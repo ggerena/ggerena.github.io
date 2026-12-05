@@ -598,21 +598,93 @@ footer {
   color: var(--muted);
   font-size: .875rem;
 }
+
+/* estilo PDF: papel kraft, etiqueta roja y letra a mano */
+:root {
+  --kraft: #aa8f6b;
+  --tag-red: #8f1d1d;
+  --cream: #f6efe1;
+  --hand: "Segoe Print", "Bradley Hand", "Noteworthy", "Chalkboard SE", cursive;
+}
+body {
+  background-color: var(--kraft);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,.55) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 70% 80%, rgba(255,255,255,.4) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 45% 55%, rgba(255,255,255,.3) 0 2px, transparent 2.5px);
+  background-size: 90px 90px, 70px 70px, 130px 130px;
+  background-repeat: repeat;
+}
+header.hero {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero-img {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 3px solid var(--cream);
+}
+.hero-text {
+  background: var(--cream);
+  border: 6px solid var(--tag-red);
+  border-radius: 14px;
+  padding: 1.25rem;
+  outline: 1.5px dashed var(--tag-red);
+  outline-offset: -14px;
+}
+.hero-text .kicker { color: var(--tag-red); }
+.hero-text h1 { font-family: var(--hand); color: var(--tag-red); font-weight: 700; }
+.hero-text .intro, .hero-text .note { color: #4a3a30; }
+@media (min-width: 768px) {
+  header.hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1.5rem; }
+  .hero-img { max-width: 100%; }
+}
+#lavazza {
+  background: var(--cream);
+  border: 6px solid var(--tag-red);
+  border-radius: 14px;
+  outline: 1.5px dashed var(--tag-red);
+  outline-offset: -14px;
+}
+#lavazza .group-head h2 { font-family: var(--hand); color: var(--tag-red); }
+.featured { background: #fffaf2; }
+#cafe, #ropa { border-top: 0; }
+#cafe .group-head, #ropa .group-head {
+  display: inline-block;
+  background: var(--tag-red);
+  color: #fff;
+  border-radius: 8px;
+  padding: .5rem 1rem;
+}
+#cafe .group-head h2, #ropa .group-head h2 { font-family: var(--hand); color: #fff; }
+#cafe .group-head p, #ropa .group-head p { color: #f6efe1; }
+.item { background: var(--cream); border-color: #d9c7a8; }
+footer { color: #fff; border-top-color: rgba(255,255,255,.4); font-family: var(--hand); font-size: 1.125rem; }
+footer .ornament line { stroke: #f6efe1; }
 </style>
 </head>
 <body>
 <main>
-  <header>
+  <header class="hero">
+    <img class="hero-img" src="portada.webp" width="640" height="669" alt="Etiqueta roja de regalo sobre papel kraft con gatitos navideños, que dice: Ideas para el amigo secreto de Gery">
+    <div class="hero-text">
     <p class="kicker">🎁 Amigo secreto 2026</p>
-    <h1>Recomendaciones para el amigo secreto de Gery</h1>
-    <p class="intro">Si te tocó Gery, acá van algunas ideas. Lo que más me gusta son las cápsulas Lavazza; si se te ocurre otra cosa, ¡bienvenida sea!</p>
-    <p class="notice">☕ Mi cafetera es <strong>Nespresso Original</strong>, no Vertuo. Todas las cápsulas de la lista son de ese tipo.</p>
-    <p class="note">Precios aproximados, revisados en noviembre de 2026.</p>
-    <nav class="toc" aria-label="Secciones">
-      <a href="#lavazza">⭐ Lavazza</a>
-      <a href="#cafe">☕ Otros cafés</a>
-      <a href="#ropa">👕 Ropa</a>
-    </nav>
+      <h1>Recomendaciones para el amigo secreto de Gery</h1>
+      <p class="intro">Si te tocó Gery, acá van algunas ideas. Lo que más me gusta son las cápsulas Lavazza; si se te ocurre otra cosa, ¡bienvenida sea!</p>
+      <p class="notice">☕ Mi cafetera es <strong>Nespresso Original</strong>, no Vertuo. Todas las cápsulas de la lista son de ese tipo.</p>
+      <p class="note">Precios aproximados, revisados en noviembre de 2026.</p>
+      <nav class="toc" aria-label="Secciones">
+        <a href="#lavazza">⭐ Lavazza</a>
+        <a href="#cafe">☕ Otros cafés</a>
+        <a href="#ropa">👕 Ropa</a>
+      </nav>
+    </div>
   </header>
 
   <section class="group" id="lavazza" aria-labelledby="lavazza-t">
