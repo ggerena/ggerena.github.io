@@ -17,13 +17,13 @@ Technical Lead based in Santiago, Chile, with 15+ years building software: healt
 
 ## Experience
 
-- 2024 – present · Technical Lead, Gear3 — queue management and patient service platform for healthcare
-- 2023 – 2024 · Co-Founder and Solutions Architect — HR software
-- 2022 – 2025 · Part-time lecturer, Universidad de Santiago de Chile — programming fundamentals (Python)
+- 2024 – present · Technical Lead, Gear3
+- 2023 – 2024 · Co-Founder and Solutions Architect
+- 2022 – 2025 · Part-time lecturer, Universidad de Santiago de Chile
 - 2020 – 2023 · Senior Software Engineer, Mercado Libre
 - 2018 – 2020 · Full Stack Developer and Tech Lead, Lagash
-- 2017 – 2018 · Full Stack Developer and Team Lead, Karibu — React Native apps
-- 2010 – 2016 · Technical Leader, InterSystems Chile — hospital integration projects
+- 2017 – 2018 · Full Stack Developer and Team Lead, Karibu
+- 2010 – 2016 · Technical Leader, InterSystems Chile
 
 ## Education and certifications
 

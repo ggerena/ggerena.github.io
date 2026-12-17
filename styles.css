@@ -10,6 +10,11 @@
   size-adjust: 85.714%;
   unicode-range: U+3000-9FFF, U+FF00-FFEF;
 }
+@font-face {
+  font-family: "DotGothic16 Body";
+  src: url("assets/fonts/dotgothic16-ja.ttf") format("truetype");
+  font-display: swap;
+}
 :root {
   --bg: #0d1117;
   --bg-bar: #161b22;
@@ -21,6 +26,7 @@
   --accent: #58a6ff;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "Courier New", monospace;
   --mono-ja: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "BIZ UDGothic", "MS Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans Mono CJK JP", "Noto Sans JP", Meiryo, monospace;
+  --body: "DotGothic16 Body", var(--mono);
   --pixel: "Jersey 10", var(--mono);
   --small: 1.16667rem;
   --medium: 1.75rem;
@@ -46,16 +52,17 @@
 [hidden] { display: none !important; }
 html { scroll-padding-top: 5rem; }
 body {
-  font-family: var(--mono);
-  font-size: clamp(0.9375rem, calc(0.75rem + 0.3vw), 1.0625rem);
-  line-height: 1.65;
+  font-family: var(--body);
+  font-size: clamp(1rem, calc(0.9rem + 0.3vw), 1.125rem);
+  line-height: 1.7;
   color: var(--text);
   background: var(--bg);
   margin: 0;
 }
 html:lang(ja) { --pixel: "Jersey 10", "DotGothic16 JA", var(--mono-ja); }
 html:lang(ja) body {
-  font-family: var(--mono-ja);
+  font-family: "DotGothic16 Body", var(--mono-ja);
+  line-height: 1.85;
   line-break: strict;
   word-break: auto-phrase;
 }
@@ -415,8 +422,8 @@ html:lang(ja) h3 { line-height: 1.2; }
 .path {
   display: block;
   margin-top: 0.5rem;
-  font-family: var(--mono);
-  font-size: 0.875rem;
+  font-family: var(--body);
+  font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--muted);
   overflow-wrap: anywhere;
