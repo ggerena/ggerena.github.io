@@ -48,9 +48,36 @@ body {
 .file-bar span { color: var(--muted); }
 .file-bar.tabs {
   display: flex;
+  flex-wrap: wrap;
   padding: 0 16px;
-  overflow-x: auto;
 }
+.files {
+  display: flex;
+  flex-wrap: wrap;
+}
+.lang {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.lang[hidden] { display: none; }
+.lang button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lang button:hover { color: var(--accent); }
+.lang button[aria-pressed="true"] {
+  color: var(--text);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 6px;
+}
+.lang button:focus-visible { outline-offset: -2px; }
 .tab {
   padding: 8px 14px;
   border-right: 1px solid var(--border);
@@ -63,6 +90,11 @@ body {
   color: var(--text);
   border-top-color: var(--accent);
   margin-bottom: -1px;
+}
+html:lang(ja) body,
+.lang button[lang="ja"] {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "BIZ UDGothic", "MS Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans Mono CJK JP", "Noto Sans JP", Meiryo, monospace;
+  line-break: strict;
 }
 .tab:focus-visible {
   outline-offset: -2px;

@@ -137,11 +137,18 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <nav class="file-bar tabs" aria-label="Files">
-    <span class="tab active" aria-current="page"><span>~/</span>README.md</span>
-    <a class="tab" href="/index.md">index.md</a>
-    <a class="tab" href="/llms.txt">llms.txt</a>
-  </nav>
+  <header class="file-bar tabs">
+    <nav class="files" aria-label="Files" data-i18n-label="ui-files">
+      <span class="tab active" aria-current="page"><span>~/</span>README.md</span>
+      <a class="tab" href="/index.md">index.md</a>
+      <a class="tab" href="/llms.txt">llms.txt</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language" data-i18n-label="ui-lang" hidden>
+      <button type="button" data-lang="en" lang="en" aria-label="EN, English" aria-pressed="true">EN</button><span aria-hidden="true">|</span>
+      <button type="button" data-lang="es" lang="es" aria-label="ES, Español" aria-pressed="false">ES</button><span aria-hidden="true">|</span>
+      <button type="button" data-lang="ja" lang="ja" aria-label="日本語" aria-pressed="false">日本語</button>
+    </div>
+  </header>
   <main>
     <div class="line"><span class="ln" aria-hidden="true">1</span><h1 class="lc h1"><span class="sym" aria-hidden="true"># </span>Gery Gerena</h1></div>
     <div class="line"><span class="ln" aria-hidden="true">2</span><span class="lc empty"></span></div>
@@ -191,58 +198,32 @@
     <div class="line" role="listitem"><span class="ln" aria-hidden="true">39</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="langs">Spanish (native), English (C2)</span></span></div>
     </div>
     <div class="line"><span class="ln" aria-hidden="true">40</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">41</span><h2 class="lc h2"><span class="sym" aria-hidden="true">## </span><span data-i18n="contact-h">Contact</span></h2></div>
+    <div class="line"><span class="ln" aria-hidden="true">41</span><h2 class="lc h2"><span class="sym" aria-hidden="true">## </span><span data-i18n="games-h">Games</span></h2></div>
     <div class="line"><span class="ln" aria-hidden="true">42</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">43</span><span class="lc txt"><span data-i18n="contact">The best way to reach me is</span> <a href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a>.</span></div>
-    <div class="line"><span class="ln" aria-hidden="true">44</span><span class="lc empty"></span></div>
     <div role="list">
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">45</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://www.linkedin.com/in/ggerena/)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">46</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://github.com/ggerena" target="_blank" rel="me noopener">GitHub</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://github.com/ggerena)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">47</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://medium.com/@ggerena" target="_blank" rel="me noopener">Medium</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://medium.com/@ggerena)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">48</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://x.com/ggerena" target="_blank" rel="me noopener">X</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://x.com/ggerena)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">49</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://www.instagram.com/gery.gerena" target="_blank" rel="noopener">Instagram</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://www.instagram.com/gery.gerena)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">50</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://facebook.com/ggerena/" target="_blank" rel="noopener">Facebook</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://facebook.com/ggerena/)</span></span></div>
+    <div class="line" role="listitem"><span class="ln" aria-hidden="true">43</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="/games/gatitos-navidad/">Gatitos de Navidad</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(/games/gatitos-navidad/)</span> — <span data-i18n="game-0">8 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio</span></span></div>
+    <div class="line" role="listitem"><span class="ln" aria-hidden="true">44</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="/games/rocoto/">Rocoto</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(/games/rocoto/)</span> — <span data-i18n="game-1">mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge</span></span></div>
     </div>
-    <div class="line"><span class="ln" aria-hidden="true">51</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">52</span><span class="lc txt" aria-hidden="true">---</span></div>
-    <div class="line"><span class="ln" aria-hidden="true">53</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">54</span><span class="lc dim">Gery Gerena &copy; 2026 &mdash; <span data-i18n="footer">Built with AI</span><span class="cursor" aria-hidden="true"></span></span></div>
+    <div class="line"><span class="ln" aria-hidden="true">45</span><span class="lc empty"></span></div>
+    <div class="line"><span class="ln" aria-hidden="true">46</span><h2 class="lc h2"><span class="sym" aria-hidden="true">## </span><span data-i18n="contact-h">Contact</span></h2></div>
+    <div class="line"><span class="ln" aria-hidden="true">47</span><span class="lc empty"></span></div>
+    <div class="line"><span class="ln" aria-hidden="true">48</span><span class="lc txt"><span data-i18n="contact">The best way to reach me is</span> <a href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a><span data-i18n="contact-after">.</span></span></div>
+    <div class="line"><span class="ln" aria-hidden="true">49</span><span class="lc empty"></span></div>
+    <div role="list">
+    <div class="line" role="listitem"><span class="ln" aria-hidden="true">50</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://www.linkedin.com/in/ggerena/)</span></span></div>
+    <div class="line" role="listitem"><span class="ln" aria-hidden="true">51</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://github.com/ggerena" target="_blank" rel="me noopener">GitHub</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://github.com/ggerena)</span></span></div>
+    <div class="line" role="listitem"><span class="ln" aria-hidden="true">52</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://medium.com/@ggerena" target="_blank" rel="me noopener">Medium</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://medium.com/@ggerena)</span></span></div>
+    <div class="line" role="listitem"><span class="ln" aria-hidden="true">53</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://x.com/ggerena" target="_blank" rel="me noopener">X</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://x.com/ggerena)</span></span></div>
+    <div class="line" role="listitem"><span class="ln" aria-hidden="true">54</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://www.instagram.com/gery.gerena" target="_blank" rel="noopener">Instagram</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://www.instagram.com/gery.gerena)</span></span></div>
+    <div class="line" role="listitem"><span class="ln" aria-hidden="true">55</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://facebook.com/ggerena/" target="_blank" rel="noopener">Facebook</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://facebook.com/ggerena/)</span></span></div>
+    </div>
+    <div class="line"><span class="ln" aria-hidden="true">56</span><span class="lc empty"></span></div>
+    <div class="line"><span class="ln" aria-hidden="true">57</span><span class="lc txt" aria-hidden="true">---</span></div>
+    <div class="line"><span class="ln" aria-hidden="true">58</span><span class="lc empty"></span></div>
+    <div class="line"><span class="ln" aria-hidden="true">59</span><span class="lc dim">Gery Gerena &copy; 2026 &mdash; <span data-i18n="footer">Built with AI</span><span class="cursor" aria-hidden="true"></span></span></div>
   </main>
   <script>
-    var lang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
     var i18n = {
-      es: {
-        "photo": "Foto de perfil",
-        "subtitle": "Humano | Líder Técnico Potenciado por IA",
-        "summary": "Líder técnico en Santiago, Chile, con más de 15 años construyendo software: integraciones en salud, plataformas de alto tráfico y desarrollo asistido por IA.",
-        "skills-h": "Habilidades",
-        "skill-0": "Liderazgo técnico, revisión de código, Scrum y Kanban",
-        "skill-1": "Desarrollo asistido por IA con Claude Code y otros modelos",
-        "skill-2": "Seguridad de aplicaciones (OWASP) y ley chilena de protección de datos (Ley 21.719)",
-        "skill-3": "React, React Native, Node.js, Strapi, Go, Python",
-        "skill-4": "MySQL, SQL Server, MQTT (EMQX)",
-        "skill-5": "Google Cloud, Azure, Cloudflare",
-        "exp-h": "Experiencia",
-        "exp-0": "2024 – hoy · Líder técnico, Gear3 — plataforma de filas y atención de público para salud",
-        "exp-1": "2023 – 2024 · Cofundador y arquitecto de soluciones — software de recursos humanos",
-        "exp-2": "2022 – 2025 · Profesor por horas, Universidad de Santiago de Chile — fundamentos de programación (Python)",
-        "exp-3": "2020 – 2023 · Ingeniero de software senior, Mercado Libre",
-        "exp-4": "2018 – 2020 · Desarrollador full stack y líder técnico, Lagash",
-        "exp-5": "2017 – 2018 · Desarrollador full stack y líder de equipo, Karibu — apps en React Native",
-        "exp-6": "2010 – 2016 · Líder técnico, InterSystems Chile — proyectos de integración en hospitales",
-        "edu-h": "Formación y certificaciones",
-        "edu-0": "Licenciado en Ciencia de la Computación, Universidad de Santiago de Chile",
-        "edu-1": "Diplomado en Gestión Estratégica de TI, Pontificia Universidad Católica de Chile",
-        "edu-2": "Claude Code in Action, Anthropic (2026)",
-        "edu-3": "Microsoft Azure Fundamentals (2024)",
-        "edu-4": "EF SET English Certificate, C2 Proficient (2024)",
-        "edu-5": "Certificados Scrum Master y Scrum Product Owner Professional (2019)",
-        "lang-h": "Idiomas",
-        "langs": "Español (nativo), inglés (C2)",
-        "contact-h": "Contacto",
-        "contact": "La mejor forma de contactarme es",
-        "footer": "Hecho con IA"
-      },
       en: {
         "photo": "Profile photo",
         "subtitle": "Human | AI-Powered Technical Lead",
@@ -273,15 +254,120 @@
         "langs": "Spanish (native), English (C2)",
         "contact-h": "Contact",
         "contact": "The best way to reach me is",
-        "footer": "Built with AI"
+        "footer": "Built with AI",
+        "title": "Gery Gerena | Technical Lead | AI-Powered Software Engineering",
+        "ui-files": "Files",
+        "ui-lang": "Language",
+        "games-h": "Games",
+        "game-0": "8 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio",
+        "game-1": "mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge",
+        "contact-after": "."
+      },
+      es: {
+        "photo": "Foto de perfil",
+        "subtitle": "Humano | Líder Técnico Potenciado por IA",
+        "summary": "Líder técnico en Santiago, Chile, con más de 15 años construyendo software: integraciones en salud, plataformas de alto tráfico y desarrollo asistido por IA.",
+        "skills-h": "Habilidades",
+        "skill-0": "Liderazgo técnico, revisión de código, Scrum y Kanban",
+        "skill-1": "Desarrollo asistido por IA con Claude Code y otros modelos",
+        "skill-2": "Seguridad de aplicaciones (OWASP) y ley chilena de protección de datos (Ley 21.719)",
+        "skill-3": "React, React Native, Node.js, Strapi, Go, Python",
+        "skill-4": "MySQL, SQL Server, MQTT (EMQX)",
+        "skill-5": "Google Cloud, Azure, Cloudflare",
+        "exp-h": "Experiencia",
+        "exp-0": "2024 – hoy · Líder técnico, Gear3 — plataforma de filas y atención de público para salud",
+        "exp-1": "2023 – 2024 · Cofundador y arquitecto de soluciones — software de recursos humanos",
+        "exp-2": "2022 – 2025 · Profesor por horas, Universidad de Santiago de Chile — fundamentos de programación (Python)",
+        "exp-3": "2020 – 2023 · Ingeniero de software senior, Mercado Libre",
+        "exp-4": "2018 – 2020 · Desarrollador full stack y líder técnico, Lagash",
+        "exp-5": "2017 – 2018 · Desarrollador full stack y líder de equipo, Karibu — apps en React Native",
+        "exp-6": "2010 – 2016 · Líder técnico, InterSystems Chile — proyectos de integración en hospitales",
+        "edu-h": "Formación y certificaciones",
+        "edu-0": "Licenciado en Ciencia de la Computación, Universidad de Santiago de Chile",
+        "edu-1": "Diplomado en Gestión Estratégica de TI, Pontificia Universidad Católica de Chile",
+        "edu-2": "Claude Code in Action, Anthropic (2026)",
+        "edu-3": "Microsoft Azure Fundamentals (2024)",
+        "edu-4": "EF SET English Certificate, C2 Proficient (2024)",
+        "edu-5": "Certificados Scrum Master y Scrum Product Owner Professional (2019)",
+        "lang-h": "Idiomas",
+        "langs": "Español (nativo), inglés (C2)",
+        "contact-h": "Contacto",
+        "contact": "La mejor forma de contactarme es",
+        "footer": "Hecho con IA",
+        "title": "Gery Gerena | Líder Técnico | Ingeniería de Software con IA",
+        "ui-files": "Archivos",
+        "ui-lang": "Idioma",
+        "games-h": "Juegos",
+        "game-0": "8 microjuegos navideños tipo WarioWare, con sprite stacking en Canvas 2D y audio sintetizado",
+        "game-1": "juego móvil/web inspirado en LocoRoco: sprite stacking, 3 niveles laterales, inclinación y Dividir/Juntar",
+        "contact-after": "."
+      },
+      ja: {
+        "photo": "プロフィール写真",
+        "subtitle": "人間 | AIを活用するテクニカルリード",
+        "summary": "チリ・サンティアゴを拠点とするテクニカルリード。15年以上にわたり、医療システム連携、大規模トラフィックのプラットフォーム、AI支援開発などのソフトウェア開発に携わっています。",
+        "skills-h": "スキル",
+        "skill-0": "技術リーダーシップ、コードレビュー、スクラム、カンバン",
+        "skill-1": "Claude Codeなどの各種AIモデルを活用した開発",
+        "skill-2": "アプリケーションセキュリティ（OWASP）、チリの個人データ保護法（法律第21.719号）",
+        "skill-3": "React、React Native、Node.js、Strapi、Go、Python",
+        "skill-4": "MySQL、SQL Server、MQTT（EMQX）",
+        "skill-5": "Google Cloud、Azure、Cloudflare",
+        "exp-h": "職務経歴",
+        "exp-0": "2024年～現在 · Gear3 テクニカルリード — 医療機関向けの順番待ち管理・患者対応プラットフォーム",
+        "exp-1": "2023～2024年 · 共同創業者 兼 ソリューションアーキテクト — 人事向けソフトウェア",
+        "exp-2": "2022～2025年 · サンティアゴ・デ・チレ大学 非常勤講師 — プログラミング基礎（Python）",
+        "exp-3": "2020～2023年 · Mercado Libre シニアソフトウェアエンジニア",
+        "exp-4": "2018～2020年 · Lagash フルスタック開発者 兼 テックリード",
+        "exp-5": "2017～2018年 · Karibu フルスタック開発者 兼 チームリード — React Nativeアプリ",
+        "exp-6": "2010～2016年 · InterSystems Chile テクニカルリーダー — 病院向けシステム連携プロジェクト",
+        "edu-h": "学歴・資格",
+        "edu-0": "サンティアゴ・デ・チレ大学 コンピュータサイエンス学士",
+        "edu-1": "チリ・カトリック大学 IT戦略マネジメント ディプロマ",
+        "edu-2": "Claude Code in Action、Anthropic（2026年）",
+        "edu-3": "Microsoft Azure Fundamentals（2024年）",
+        "edu-4": "EF SET英語認定 C2 Proficient（2024年）",
+        "edu-5": "Scrum Master・Scrum Product Owner Professional認定（2019年）",
+        "lang-h": "言語",
+        "langs": "スペイン語（母語）、英語（C2）",
+        "contact-h": "連絡先",
+        "contact": "ご連絡は",
+        "footer": "AIを活用して制作",
+        "title": "Gery Gerena | テクニカルリード | AIを活用したソフトウェア開発",
+        "ui-files": "ファイル",
+        "ui-lang": "言語の選択",
+        "games-h": "ゲーム",
+        "game-0": "WarioWare風のクリスマス・マイクロゲーム8本。Canvas 2Dのスプライトスタッキングと合成音によるサウンド",
+        "game-1": "LocoRocoに着想を得たモバイル／Web向けゲーム。スプライトスタッキング、横スクロール3ステージ、傾き操作、分裂・合体",
+        "contact-after": "からお願いいたします。"
       }
     };
-    document.documentElement.lang = lang;
-    document.title = lang === 'es' ? "Gery Gerena | Líder Técnico | Ingeniería de Software con IA" : document.title;
-    document.querySelectorAll('[data-i18n]').forEach(function(el) {
-      var key = el.getAttribute('data-i18n');
-      if (i18n[lang][key]) el.textContent = i18n[lang][key];
+    var buttons = document.querySelectorAll('.lang button');
+    function setLang(lang) {
+      var text = i18n[lang];
+      document.documentElement.lang = lang;
+      document.title = text.title;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        el.textContent = text[el.getAttribute('data-i18n')];
+      });
+      document.querySelectorAll('[data-i18n-label]').forEach(function(el) {
+        el.setAttribute('aria-label', text[el.getAttribute('data-i18n-label')]);
+      });
+      buttons.forEach(function(button) {
+        button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+      });
+    }
+    buttons.forEach(function(button) {
+      button.addEventListener('click', function() {
+        setLang(button.dataset.lang);
+        try { localStorage.setItem('siteLang', button.dataset.lang); } catch (e) {}
+      });
     });
+    var saved = null;
+    try { saved = localStorage.getItem('siteLang'); } catch (e) {}
+    var browser = (navigator.language || '').toLowerCase().slice(0, 2);
+    setLang(i18n.hasOwnProperty(saved) ? saved : i18n.hasOwnProperty(browser) ? browser : 'en');
+    document.querySelector('.lang').hidden = false;
   </script>
 </body>
 </html>

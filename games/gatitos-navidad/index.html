@@ -165,7 +165,7 @@ document.addEventListener('contextmenu',function(e){e.preventDefault();});
 </script>
 <script type="module">
 import {loadSprites} from './assets/stack.mjs?v=4';
-import {STR} from './assets/i18n.mjs?v=6';
+import {STR} from './assets/i18n.mjs?v=7';
 import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,setFontLang} from './assets/pixel.mjs?v=5';
 import {storyFile} from './assets/story.mjs?v=2';
 
@@ -1374,18 +1374,25 @@ function download(file){
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 }
+function copyGameLink(){
+  const local=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const url=local?'https://ggerena.cl/games/gatitos-navidad/':location.origin+location.pathname;
+  try{return navigator.clipboard?.writeText(url).then(()=>true,()=>false);}catch(_){}
+}
 async function shareStory(){
   if(storyBusy)return;
   storyBusy=true;
+  let copied=false;
+  copyGameLink()?.then(ok=>{copied=ok;});
   try{
     const n=nick(S.score);
     const file=await storyFile({T,stacks,score:S.score,best:S.best,rec:S.rec,nick:n});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:T.title,text:T.shareText(S.score,n)+' '+location.href});return;}
+      try{await navigator.share({files:[file],title:T.title,text:T.shareText(S.score,n)+' '+location.href});if(copied)showNotice(T.storyCopied);return;}
       catch(e){if(e&&e.name==='AbortError')return;}
     }
     download(file);
-    showNotice(T.storySaved);
+    showNotice(copied?T.storyCopied:T.storySaved);
   }catch(e){
     console.error(e);
     showNotice(T.storyError);

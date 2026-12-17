@@ -16,7 +16,7 @@ To preview locally, open `index.html` in a browser or use any static file server
 
 ## Architecture
 
-- **index.html** — Single-page landing styled as Markdown rendered in a terminal (profile for recruiters: summary, skills, experience, education, languages, contact). Monospace font, no visible images, no external dependencies. Styles live in `styles.css` (shared with `404.html`). Includes JSON-LD (`WebSite`, `ProfilePage`, `Person` with `image` and `sameAs`) and a small inline script that switches visible text to Spanish via `data-i18n` keys.
+- **index.html** — Single-page landing styled as Markdown rendered in a terminal (profile for recruiters: summary, skills, experience, education, languages, contact). Monospace font, no visible images, no external dependencies. Styles live in `styles.css` (shared with `404.html`). Includes JSON-LD (`WebSite`, `ProfilePage`, `Person` with `image` and `sameAs`) and a small inline script that switches visible text between English, Spanish and Japanese via `data-i18n` keys (EN | ES | 日本語 selector, saved in `localStorage` as `siteLang`).
 - **index.md** — Pure Markdown version of the site content for AI/crawler consumption. Linked from the HTML via `<link rel="alternate" type="text/markdown">`.
 - **llms.txt** — Profile summary for AI assistants (GEO). Keep its content consistent with `index.html` and `index.md`.
 - **404.html** — Custom error page.
@@ -35,7 +35,7 @@ To preview locally, open `index.html` in a browser or use any static file server
 - Mantener la estética de documento Markdown: no mostrar imágenes en la página; la foto aparece como línea `![Profile photo](…)` con enlace.
 - Cada imagen nueva se publica sin metadatos EXIF (la foto original `yo.jpg` exponía coordenadas GPS; se borró del sitio, pero sigue en el historial del repo).
 - Antes de cambiar el diseño, cargar la skill `frontend-ui-engineering` y verificar accesibilidad (contraste 4,5:1, foco visible, lector de pantalla, sin desborde de 320 a 1440 px).
-- Las páginas se regeneraron con un script temporal que no quedó en el repo; editar el HTML a mano manteniendo los números de línea correlativos y las claves `data-i18n` iguales en `es` y `en`.
+- Las páginas se regeneraron con un script temporal que no quedó en el repo; editar el HTML a mano manteniendo los números de línea correlativos y las claves `data-i18n` iguales en `en`, `es` y `ja`.
 
 ## Publicación del sitio personal desde Codex
 
