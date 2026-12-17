@@ -42,6 +42,7 @@ Technical Lead based in Santiago, Chile, with 15+ years building software: healt
 
 - [Gatitos de Navidad](/games/gatitos-navidad/) — 12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio
 - [Rocoto](/games/rocoto/) — mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge
+- [TURBO 81](/games/turbo-81/) — 1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes
 
 ## Contact
 

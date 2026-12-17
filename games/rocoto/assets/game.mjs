@@ -2,7 +2,7 @@ import {loadSprites} from './voxel.mjs?v=5';
 import {World,LEVELS,MOST} from './world.mjs?v=5';
 import {Scene} from './scene.mjs?v=5';
 import {Input} from './input.mjs?v=5';
-import {t,lang,setLang,pick} from './i18n.mjs?v=5';
+import {t,lang,setLang,pick} from './i18n.mjs?v=6';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=5';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
 
@@ -98,6 +98,12 @@ function showMenu(){
 function say(text){status.textContent=text;}
 const nextLevel=()=>{const i=save.stars.findIndex((stars,n)=>!stars&&unlocked(n));return i<0?0:i;};
 
+let installPrompt=null;
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(S.screen==='menu')refresh();});
+window.addEventListener('appinstalled',()=>{installPrompt=null;if(S.screen==='menu')refresh();});
+
 const actions={
   play(){startLevel(nextLevel());},
   go(){sfx.start();input.center();setScreen('play');},
@@ -118,6 +124,18 @@ const actions={
     say(t(S.note||(input.gyro.on?'gyroOn':'gyroOff')));
     refresh();
   },
+  async install(){
+    if(installPrompt){
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt=null;
+      refresh();
+    }else if(isIOS){
+      S.note='installIOS';
+      say(t('installIOS'));
+      refresh();
+    }
+  },
 };
 
 function column(x,y,w,rows){
@@ -134,6 +152,7 @@ const button=(id,title,skin,h=30,extra={})=>({kind:'button',id,title,skin,h,size
 const gap=h=>({kind:'gap',h});
 const gyroButton=()=>coarse.matches&&'DeviceOrientationEvent' in window?
   button('gyro',S.busy?t('searching'):t('gyro',{state:t(input?.gyro.on?'yes':'no')}),input?.gyro.on?'leaf':'cream',24,{size:11,on:!!input?.gyro.on}):null;
+const installButton=()=>!standalone&&(installPrompt||isIOS)?button('install',t('install'),'leaf',24,{size:12}):null;
 const noteText=w=>S.note&&!S.busy?text(t(S.note),9.5,C.redD,w,2):null;
 
 function compose(){
@@ -141,7 +160,8 @@ function compose(){
   if(screen==='play'||screen==='ending'||screen==='down')return null;
   const w=view.side?screen==='menu'?170:226:Math.min(view.w-14,186),inner=w-20;
   let rows,title='',tint='red';
-  const gyro=gyroButton(),extra=gyro?[gap(view.side?4:6),gyro,noteText(inner)&&gap(3),noteText(inner)]:[];
+  const gyro=gyroButton(),inst=screen==='menu'?installButton():null,note=noteText(inner);
+  const extra=[...(gyro?[gap(view.side?4:6),gyro]:[]),...(inst?[gap(view.side?4:6),inst]:[]),...(note?[gap(3),note]:[])];
   if(screen==='menu'){
     rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},...extra];
   }else if(screen==='card'){
