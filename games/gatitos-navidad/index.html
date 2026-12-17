@@ -1438,7 +1438,7 @@ async function shareCard(cover){
       if(load==='ready')file=await storyFile({T,stacks,cover,score:S.score,best:S.best,rec:S.rec,nick:n});
     }catch(e){console.error(e);}
     if(file&&navigator.canShare?.({files:[file]})){
-      if(await nativeShare({...data,files:[file]}))return;
+      if(await nativeShare({files:[file]}))return;
     }else if(navigator.share&&await nativeShare(data))return;
     if(file){
       download(file);
