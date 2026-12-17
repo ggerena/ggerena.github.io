@@ -40,7 +40,7 @@ Technical Lead based in Santiago, Chile, with 15+ years building software: healt
 
 ## Games
 
-- [Gatitos de Navidad](/games/gatitos-navidad/) — 8 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio
+- [Gatitos de Navidad](/games/gatitos-navidad/) — 12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio
 - [Rocoto](/games/rocoto/) — mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge
 
 ## Contact

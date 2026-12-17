@@ -1,11 +1,11 @@
 export const STR={
 es:{
   htmlLang:'es-CL',title:'Gatitos de Navidad',titleA:'Gatitos ',titleB:'de Navidad',
-  tagline:'8 minijuegos · 3 vidas',howTouch:'Toca o desliza para jugar.',howKeys:'Mouse, flechas o Espacio.',
+  tagline:'12 minijuegos · 3 vidas',howTouch:'Toca o desliza para jugar.',howKeys:'Mouse, flechas o Espacio.',
   play:'Jugar',loading:'Cargando…',retry:'Reintentar',greet:'¡Feliz Navidad!',langGroup:'Idioma',
   points:'puntos',bestLabel:'Récord: ',newRec:'¡Nuevo récord!',again:'Jugar otra vez',share:'Compartir',
-  imageSaved:'Imagen lista',imageSavedCopied:'Imagen lista y enlace copiado',cardInvite:['8 microjuegos','navideños'],imageError:'No se pudo crear la imagen',
-  install:'Instalar',inviteText:'¡Juega Gatitos de Navidad! 8 microjuegos navideños en pixel-art',
+  imageSaved:'Imagen lista',imageSavedCopied:'Imagen lista y enlace copiado',cardInvite:['12 microjuegos','navideños'],imageError:'No se pudo crear la imagen',
+  install:'Instalar',inviteText:'¡Juega Gatitos de Navidad! 12 microjuegos navideños en pixel-art',
   installIOS:'Toca Compartir → Agregar a pantalla de inicio',linkCopied:'Enlace copiado',
   nicks:['Gato dormilón','Ayudante navideño','Domador de michis','Viejito Pascuero oficial'],
   shareText:(score,nick)=>'Saqué '+score+' en Gatitos de Navidad: '+nick+' 🐱🎁 ¿Me ganas?',
@@ -27,15 +27,22 @@ es:{
   guess:{order:'¡Adivina!',hint:'Toca el regalo y escucha',goal:'Sacude el regalo y elige qué hay dentro',
     clues:['¡Miau!','¡Tilín, tilín!','¡Pum, pum, pum!'],what:'¿Qué es?',
     asks:['¿Gatito?','¿Cascabel?','¿Ovillo?'],was:['Era un gatito','Era un cascabel','Era un ovillo']},
-  decorate:{order:'¡Decora!',hint:'Toca los 3 blancos'}
+  decorate:{order:'¡Decora!',hint:'Toca los 3 blancos'},
+  complete:{order:'¡Completa!',hint:'Elige lo que falta',goal:'El gatito se comió un dibujo. ¡Elige el que falta!',
+    cards:['Te mando mi','Ya suena el','Te traje un','Préstame tu','Nos vemos en el'],munch:'¡Ñam!',yay:'¡Saludo completo!',
+    was:['Faltaba el corazón','Faltaba el cascabel','Faltaba el regalo','Faltaba el ovillo','Faltaba el árbol']},
+  stamp:{order:'¡Estampa!',hint:'Lleva la etiqueta a las marcas',goal:'Toca un lado para mover la etiqueta y sellar cada marca',
+    yay:'¡Sellos en su lugar!',late:'Faltó un sello'},
+  photo:{order:'¡Foto!',hint:'Toca y copia las poses',tied:'Los amarrados cambian juntos',yay:'¡Salieron perfectos!',late:'Faltó copiar una pose'},
+  link:{order:'¡Enlaza!',hint:n=>'Une del 1 al '+n+' en orden',wrong:'¡Ese no!',yay:'¡Quedó bien amarrado!',late:'El cordel quedó suelto'}
 },
 en:{
   htmlLang:'en',title:'Christmas Kittens',titleA:'Christmas ',titleB:'Kittens',
-  tagline:'8 minigames · 3 lives',howTouch:'Tap or swipe to play.',howKeys:'Mouse, arrows or Space.',
+  tagline:'12 minigames · 3 lives',howTouch:'Tap or swipe to play.',howKeys:'Mouse, arrows or Space.',
   play:'Play',loading:'Loading…',retry:'Try again',greet:'Merry Christmas!',langGroup:'Language',
   points:'points',bestLabel:'Best: ',newRec:'New record!',again:'Play again',share:'Share',
-  imageSaved:'Image ready!',imageSavedCopied:'Image ready and link copied',cardInvite:['8 Christmas','microgames'],imageError:'Couldn’t create the image',
-  install:'Install',inviteText:'Play Christmas Kittens! 8 Christmas microgames in pixel art',
+  imageSaved:'Image ready!',imageSavedCopied:'Image ready and link copied',cardInvite:['12 Christmas','microgames'],imageError:'Couldn’t create the image',
+  install:'Install',inviteText:'Play Christmas Kittens! 12 Christmas microgames in pixel art',
   installIOS:'Tap Share → Add to Home Screen',linkCopied:'Link copied',
   nicks:['Sleepy cat','Santa’s helper','Kitty tamer','Official Santa Claus'],
   shareText:(score,nick)=>'I scored '+score+' in Christmas Kittens: '+nick+' 🐱🎁 Can you beat me?',
@@ -57,15 +64,22 @@ en:{
   guess:{order:'Guess!',hint:'Tap the gift and listen',goal:'Shake the gift and pick what’s inside',
     clues:['Meow!','Jingle, jingle!','Thump, thump, thump!'],what:'What is it?',
     asks:['A kitty?','A bell?','Yarn?'],was:['It was a kitty','It was a bell','It was yarn']},
-  decorate:{order:'Decorate!',hint:'Tap all 3 targets'}
+  decorate:{order:'Decorate!',hint:'Tap all 3 targets'},
+  complete:{order:'Fill it in!',hint:'Pick what’s missing',goal:'The kitty ate a picture. Pick the missing one!',
+    cards:['I send you my','Hear the jingle','I got you a','Please share your','Meet me by the'],munch:'Yum!',yay:'Greeting complete!',
+    was:['The heart was missing','The bell was missing','The gift was missing','The yarn was missing','The tree was missing']},
+  stamp:{order:'Stamp!',hint:'Move the tag to the marks',goal:'Tap a side to move the tag and stamp every mark',
+    yay:'All stamped!',late:'A stamp was missing'},
+  photo:{order:'Photo!',hint:'Tap to copy the poses',tied:'Tied kitties change together',yay:'Picture perfect!',late:'A pose didn’t match'},
+  link:{order:'Link up!',hint:n=>'Join 1 to '+n+' in order',wrong:'Not that one!',yay:'All tied up!',late:'The string came loose'}
 },
 ja:{
   htmlLang:'ja',title:'クリスマス ねこ',titleA:'クリスマス ',titleB:'ねこ',
-  tagline:'ミニゲーム 8こ・ライフ 3こ',howTouch:'タッチ や スライドで あそぼう。',howKeys:'マウス・やじるし・スペース',
+  tagline:'ミニゲーム 12こ・ライフ 3こ',howTouch:'タッチ や スライドで あそぼう。',howKeys:'マウス・やじるし・スペース',
   play:'あそぶ',loading:'よみこみちゅう…',retry:'もう いちど',greet:'メリークリスマス！',langGroup:'ことば',
   points:'てん',bestLabel:'さいこう：',newRec:'しんきろく！',again:'もう いちど',share:'シェア',
-  imageSaved:'がぞうが できたよ！',imageSavedCopied:'がぞうが できて リンクも コピーしたよ！',cardInvite:['8つの','ミニゲーム'],imageError:'がぞうを つくれなかったよ',
-  install:'インストール',inviteText:'クリスマス ねこで あそぼう！ ミニゲームが 8こ あるよ。',
+  imageSaved:'がぞうが できたよ！',imageSavedCopied:'がぞうが できて リンクも コピーしたよ！',cardInvite:['12この','ミニゲーム'],imageError:'がぞうを つくれなかったよ',
+  install:'インストール',inviteText:'クリスマス ねこで あそぼう！ ミニゲームが 12こ あるよ。',
   installIOS:'シェア → 「ホームがめんに ついか」を タッチしてね',linkCopied:'リンクを コピーしたよ！',
   nicks:['ねぼすけ ねこ','サンタの おてつだい','ねこ マスター','ほんものの サンタさん'],
   shareText:(score,nick)=>'クリスマス ねこで '+score+'てん！ '+nick+' 🐱🎁 かてるかな？',
@@ -87,6 +101,13 @@ ja:{
   guess:{order:'あてよう！',hint:'タッチして きこう',goal:'プレゼントを ふって なかみを あてよう！',
     clues:['ニャー！','チリン チリン！','ポン ポン ポン！'],what:'なにかな？',
     asks:['ねこ？','すず？','けいと？'],was:['ねこ だった','すず だった','けいとだま だった']},
-  decorate:{order:'かざろう！',hint:'3つ タッチしよう'}
+  decorate:{order:'かざろう！',hint:'3つ タッチしよう'},
+  complete:{order:'えらぼう！',hint:'たりない えは どれ？',goal:'ねこが えを たべちゃった！ たりない えは どれ？',
+    cards:['これは わたしの','チリンと なる','きみに あげる','いっしょに あそぶ','みんなで かざる'],munch:'パクッ！',yay:'カードが できた！',
+    was:['ハート だったよ','すず だったよ','プレゼント だったよ','けいとだま だったよ','ツリー だったよ']},
+  stamp:{order:'スタンプ！',hint:'ふだを しるしへ',goal:'みぎ ひだりを タッチして、しるしに スタンプを おそう！',
+    yay:'ぜんぶ おせた！',late:'スタンプが たりない'},
+  photo:{order:'しゃしん！',hint:'おなじ ポーズに しよう',tied:'ひもの ねこは いっしょ',yay:'いい しゃしん！',late:'ポーズが ちがった'},
+  link:{order:'つなごう！',hint:n=>'1から '+n+'まで つなごう',wrong:'ちがうよ！',yay:'ぜんぶ つながった！',late:'ひもが つながらなかった'}
 }
 };

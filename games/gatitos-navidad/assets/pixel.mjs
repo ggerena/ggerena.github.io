@@ -1,4 +1,5 @@
 const TAU=Math.PI*2;
+const lerp=(a,b,t)=>a+(b-a)*t;
 export const C={
   ink:'#2b1420',wine:'#4d1a2a',
   pine:'#1d6650',pineD:'#0f3b31',pineL:'#46a17f',
@@ -247,6 +248,31 @@ YYWWWWWYY
 ....G....
 .........`)
 };
+[`..o..
+.oo..
+..o..
+..o..
+..o..
+..o..
+.ooo.`,`.ooo.
+o...o
+....o
+...o.
+..o..
+.o...
+ooooo`,`oooo.
+....o
+....o
+.ooo.
+....o
+....o
+oooo.`,`...o.
+..oo.
+.o.o.
+o..o.
+ooooo
+...o.
+...o.`].forEach((rows,i)=>{ICON['d'+(i+1)]=bitmap(rows);});
 ICON.flake=outlined(bitmap(FLAKE,{X:'#ffffff'}));
 
 export function blit(g,key,x,y,scale=1,flip=false){
@@ -374,8 +400,35 @@ const GESTURE={
     const spots=[[7,16],[24,6],[40,16]];
     spots.forEach(([x,y],n)=>blit(g,n<i||n===i&&down?'star':'ring',x-4,y-4));
     hand(g,spots[i][0],spots[i][1],1,down);
+  },
+  pick(g,t){
+    const p=t%2,done=p>1.1,down=p>.8&&p<1.3;
+    box(g,12,-1,22,13,SKIN.cream,{r:1,lip:1});
+    if(done)blit(g,'heart',18,0);
+    else{g.fillStyle=C.redD;for(const [x,y,w,h] of [[18,2,3,1],[25,2,3,1],[18,9,3,1],[25,9,3,1],[18,2,1,3],[27,2,1,3],[18,7,1,3],[27,7,1,3]])g.fillRect(x,y,w,h);}
+    [0,1,2].forEach(i=>box(g,5+i*13,14,11,10,down&&i===1?SKIN.gold:SKIN.red,{r:1,lip:1}));
+    hand(g,lerp(38,23,Math.min(1,p/.7)),14,1,down,false);
+  },
+  pose(g,t){
+    const p=t%2.1,i=Math.floor(p/.7),down=p%.7>.3;
+    [0,1,2].forEach(n=>{
+      const on=n<i||n===i&&down;
+      blit(g,'cat',2+n*16,10-(n===i&&down?1:0));
+      if(on)blit(g,'star',2+n*16,-2);
+    });
+    hand(g,8+i*16,14,1,down,false);
+  },
+  link(g,t){
+    const spots=[[8,18],[23,5],[39,18]],p=Math.min(2,t%2.2*1.25),i=Math.min(1,Math.floor(p)),k=p-i;
+    const x=lerp(spots[i][0],spots[i+1][0],k),y=lerp(spots[i][1],spots[i+1][1],k);
+    const line=(a,b)=>{for(let s=0;s<=12;s++){g.fillStyle=s%2?C.creamD:C.goldD;g.fillRect(Math.round(lerp(a[0],b[0],s/12))-1,Math.round(lerp(a[1],b[1],s/12))-1,2,2);}};
+    if(i)line(spots[0],spots[1]);
+    line(spots[i],[x,y]);
+    spots.forEach(([a,b],n)=>{box(g,a-5,b-5,11,11,p>=n?SKIN.gold:SKIN.cream,{r:1,lip:1});g.drawImage(ICON['d'+(n+1)],a-2,b-3);});
+    hand(g,x,y+2,1,true,false);
   }
 };
+GESTURE.link4=GESTURE.link;
 export function inputIcon(g,kind,x,y,scale,t){
   g.save();
   g.translate(x,y);g.scale(scale,scale);
@@ -385,13 +438,14 @@ export function inputIcon(g,kind,x,y,scale,t){
   GESTURE[kind](g,t);
   g.restore();
 }
-export const KEYS={swipe:'←→',sides:'←→',drag:'←↑→',spin:'←→',circle:'_',choose:'←_→',targets:'_'};
+export const KEYS={swipe:'←→',sides:'←→',drag:'←↑→',spin:'←→',circle:'_',choose:'←_→',targets:'_',pick:'←_→',pose:'123',link:'123',link4:'1234'};
 export function keycaps(g,kind,x,y,t,space){
   let left=x;
   [...KEYS[kind]].forEach((key,i,all)=>{
     const w=key==='_'?44:15,on=Math.floor(t*2.4)%all.length===i&&t*2.4%1<.6;
     box(g,left,y+on,w,15-on,on?SKIN.gold:SKIN.cream,{lip:on?1:2});
     if(key==='_')label(g,space,left+w/2,y+9.5+on,8,C.ink,{max:w-4});
+    else if(key>'0'&&key<'9')label(g,key,left+7.5,y+11+on,11,C.ink);
     else{
       g.save();g.translate(left+7.5,y+6.5+on);
       g.rotate(key==='←'?Math.PI:key==='↑'?-Math.PI/2:0);
@@ -456,7 +510,79 @@ function dashes(on,off,w){
     return x===0||x===w-1||k===0||k===10?C.ink:on;
   });
 }
+function badge(n,skin,ink){
+  const c=mkCanvas(17,17),g=c.getContext('2d');
+  box(g,0,0,17,17,skin,{r:3,lip:2});
+  g.drawImage(tint(ICON['d'+n],ink),6,4);
+  return c;
+}
+function stitched(w,h,skin,thread){
+  const c=mkCanvas(w,h),g=c.getContext('2d');
+  box(g,0,0,w,h,skin,{r:3,line:2,lip:3});
+  g.fillStyle=thread;
+  for(let x=8;x<w-9;x+=7){g.fillRect(x,5,4,1);g.fillRect(x,h-8,4,1);}
+  for(let y=9;y<h-11;y+=7){g.fillRect(5,y,1,4);g.fillRect(w-6,y,1,4);}
+  return c;
+}
+export function greetingCard(top,bottom,k){
+  const c=mkCanvas(120*k,88*k),g=c.getContext('2d');
+  g.imageSmoothingEnabled=false;
+  g.drawImage(stitched(120,88,SKIN.red,C.creamD),0,0,c.width,c.height);
+  g.scale(k,k);
+  box(g,8,8,104,70,SKIN.cream,{r:2,lip:3});
+  blit(g,'flake',13,33);blit(g,'flake',94,33);
+  g.fillStyle='#ffdf9c';g.fillRect(40,25,40,36);
+  g.fillStyle=C.red;
+  for(let i=0;i<40;i+=6){g.fillRect(40+i,24,4,1);g.fillRect(40+i,61,4,1);}
+  for(let i=0;i<36;i+=6){g.fillRect(39,25+i,1,4);g.fillRect(80,25+i,1,4);}
+  label(g,top,60,20.5,11,C.red,{max:94});
+  label(g,bottom,60,73,11,C.pine,{max:94});
+  return c;
+}
+const digits=(name,skin,ink)=>Object.fromEntries([1,2,3,4].map(n=>[name+n,()=>badge(n,skin,ink)]));
+const pawPrint=ink=>plot(26,24,(dx,dy)=>{
+  const toe=[[-9,-3],[-3.4,-8],[3.4,-8],[9,-3]].some(([x,y])=>((dx-x)/2.9)**2+((dy-y)/3.6)**2<=1);
+  const pad=(dx/7.4)**2+((dy-4.6)/5.6)**2<=1;
+  return toe||pad?ink:null;
+});
 export const ART={
+  ...digits('badge',SKIN.cream,C.ink),
+  ...digits('badgeOn',SKIN.gold,C.ink),
+  ...digits('badgeOk',SKIN.pine,C.cream),
+  card:()=>stitched(120,88,SKIN.red,C.creamD),
+  sheet:()=>{
+    const c=stitched(172,52,SKIN.cream,'#e58f74'),g=c.getContext('2d');
+    g.fillStyle=C.creamD;
+    for(let i=-2;i<=2;i++)g.fillRect(85+i*33,24,3,3);
+    return c;
+  },
+  slot:()=>{
+    const c=plot(34,34,(dx,dy)=>{
+      const r=Math.hypot(dx,dy);
+      if(r>16.6)return null;
+      if(r>15.2||r<12.4&&r>11.2)return C.ink;
+      if(r>12)return Math.floor((Math.atan2(dy,dx)+Math.PI)/TAU*16)%2?C.goldL:C.red;
+      return C.goldL;
+    });
+    c.getContext('2d').drawImage(pawPrint('#d98a3f'),7,8,20,18);
+    return c;
+  },
+  print:()=>{
+    const c=mkCanvas(34,34);
+    c.getContext('2d').drawImage(pawPrint(C.red),4,5);
+    return c;
+  },
+  photo:()=>{
+    const c=mkCanvas(128,78),g=c.getContext('2d');
+    box(g,0,0,128,78,SKIN.cream,{r:2,line:2,lip:3});
+    g.fillStyle=C.ink;g.fillRect(6,6,116,56);
+    g.fillStyle=C.pine;g.fillRect(7,7,114,54);
+    g.fillStyle=C.pineL;
+    for(const [x,y] of [[14,12],[42,10],[84,11],[112,14],[62,8],[26,24],[102,26]])g.fillRect(x,y,2,2);
+    g.fillStyle='#fffbef';g.fillRect(7,50,114,11);
+    g.fillStyle='#e3cfae';g.fillRect(7,58,114,3);
+    return c;
+  },
   bg:kraft,
   arrow:()=>button(SKIN.red),
   pointer:()=>ICON.arrow,

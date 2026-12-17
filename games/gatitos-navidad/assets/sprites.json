@@ -138,5 +138,12 @@
     "count": 33,
     "cols": 4,
     "squash": 0.22
+  },
+  "camera": {
+    "w": 47,
+    "h": 35,
+    "count": 41,
+    "cols": 6,
+    "squash": 0.26
   }
 }
