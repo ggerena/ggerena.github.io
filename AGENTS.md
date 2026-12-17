@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Static personal portfolio site for Gery Gerena (ggerena.cl), hosted on GitHub Pages. Prototype branch `feat/pixel-art-redesign`: pixel-art character sheet / game menu — no frameworks, no build step, no package manager.
+Static personal portfolio site for Gery Gerena (ggerena.cl), hosted on GitHub Pages. Pixel-art character sheet / game menu — no frameworks, no build step, no package manager.
 
 For the full redesign rationale and decisions, see [PLAN.md](./PLAN.md).
 
@@ -34,7 +34,7 @@ To preview locally, open `index.html` in a browser or use any static file server
 ## Decisiones de Gery (21-11-2026)
 
 - Mostrar poca información personal: sin teléfono, correo, segundo apellido ni colegio; contacto solo por LinkedIn. Instagram y Facebook se listan, pero no van en `sameAs` ni llevan `rel="me"`.
-- Mantener la estética de documento Markdown sin imágenes. En esta rama se reemplaza por el prototipo pixel-art pedido el 17-12-2026, pendiente de aprobación de Gery. La foto personal sigue sin mostrarse: solo hay un enlace.
+- Rediseño pixel-art / menú de videojuego con Sprite Stacking aprobado y publicado el 17-12-2026 manteniendo la paleta original (oscuro/claro). La foto personal sigue sin mostrarse: solo hay un enlace.
 - Cada imagen nueva se publica sin metadatos EXIF (la foto original `yo.jpg` exponía coordenadas GPS; se borró del sitio, pero sigue en el historial del repo).
 - Antes de cambiar el diseño, cargar la skill `frontend-ui-engineering` y verificar accesibilidad (contraste 4,5:1, foco visible, lector de pantalla, sin desborde de 320 a 1440 px).
 - Las páginas se regeneraron con un script temporal que no quedó en el repo; editar el HTML a mano manteniendo las claves `data-i18n` iguales en `en`, `es` y `ja`.

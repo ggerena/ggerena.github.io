@@ -36,7 +36,7 @@ Technical Lead based in Santiago, Chile, with 15+ years building software: healt
 
 ## Languages
 
-- Spanish (native), English (C2)
+- Spanish (native), English (C2), Japanese (N5)
 
 ## Games
 
