@@ -200,16 +200,39 @@
       </div>
       <nav class="menu" aria-label="Sections" data-i18n-label="ui-menu">
         <ul role="list">
+          <li><a href="#games"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="games-h">Games</span></a></li>
           <li><a href="#skills"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="skills-h">Skills</span></a></li>
           <li><a href="#experience"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="exp-h">Experience</span></a></li>
           <li><a href="#education"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="edu-nav">Education</span></a></li>
           <li><a href="#languages"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="lang-h">Languages</span></a></li>
-          <li><a href="#games"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="games-h">Games</span></a></li>
           <li><a href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="contact-h">Contact</span></a></li>
         </ul>
       </nav>
     </div>
     <div class="sections">
+      <section id="games" data-icon="pad" aria-labelledby="games-h">
+        <h2 id="games-h"><svg class="icon" aria-hidden="true"><use href="#i-pad"/></svg><span data-i18n="games-h">Games</span></h2>
+        <ul class="games" role="list">
+          <li class="game frame">
+            <canvas width="92" height="92" aria-hidden="true" data-src="games/gatitos-navidad/assets/catHatHappy.png" data-w="73" data-h="51" data-count="71" data-cols="7" data-squash="0.26" data-turn="-0.17"></canvas>
+            <h3><a href="/games/gatitos-navidad/">Gatitos de Navidad</a><span class="path" aria-hidden="true">/games/gatitos-navidad/</span></h3>
+            <p class="note" data-i18n="game-0">12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio</p>
+            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
+          </li>
+          <li class="game frame">
+            <canvas width="62" height="62" aria-hidden="true" data-src="games/rocoto/assets/rocoto18.png" data-w="49" data-h="49" data-count="53" data-cols="7" data-squash="0.3" data-turn="3.14"></canvas>
+            <h3><a href="/games/rocoto/">Rocoto</a><span class="path" aria-hidden="true">/games/rocoto/</span></h3>
+            <p class="note" data-i18n="game-1">mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge</p>
+            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
+          </li>
+          <li class="game frame">
+            <img src="games/turbo-81/assets/icon-192.png" width="64" height="64" alt="" aria-hidden="true" style="border-radius:10px">
+            <h3><a href="/games/turbo-81/">TURBO 81</a><span class="path" aria-hidden="true">/games/turbo-81/</span></h3>
+            <p class="note" data-i18n="game-2">1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes</p>
+            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
+          </li>
+        </ul>
+      </section>
       <section id="skills" data-icon="bag" aria-labelledby="skills-h">
         <h2 id="skills-h"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span data-i18n="skills-h">Skills</span></h2>
         <ul class="inventory" role="list">
@@ -268,29 +291,6 @@
       <section id="languages" data-icon="speech" aria-labelledby="languages-h">
         <h2 id="languages-h"><svg class="icon" aria-hidden="true"><use href="#i-speech"/></svg><span data-i18n="lang-h">Languages</span></h2>
         <p data-i18n="langs">Spanish (native), English (C2), Japanese (N5)</p>
-      </section>
-      <section id="games" data-icon="pad" aria-labelledby="games-h">
-        <h2 id="games-h"><svg class="icon" aria-hidden="true"><use href="#i-pad"/></svg><span data-i18n="games-h">Games</span></h2>
-        <ul class="games" role="list">
-          <li class="game frame">
-            <canvas width="92" height="92" aria-hidden="true" data-src="games/gatitos-navidad/assets/catHatHappy.png" data-w="73" data-h="51" data-count="71" data-cols="7" data-squash="0.26" data-turn="-0.17"></canvas>
-            <h3><a href="/games/gatitos-navidad/">Gatitos de Navidad</a><span class="path" aria-hidden="true">/games/gatitos-navidad/</span></h3>
-            <p class="note" data-i18n="game-0">12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio</p>
-            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
-          </li>
-          <li class="game frame">
-            <canvas width="62" height="62" aria-hidden="true" data-src="games/rocoto/assets/rocoto18.png" data-w="49" data-h="49" data-count="53" data-cols="7" data-squash="0.3" data-turn="3.14"></canvas>
-            <h3><a href="/games/rocoto/">Rocoto</a><span class="path" aria-hidden="true">/games/rocoto/</span></h3>
-            <p class="note" data-i18n="game-1">mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge</p>
-            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
-          </li>
-          <li class="game frame">
-            <img src="games/turbo-81/assets/icon-192.png" width="64" height="64" alt="" aria-hidden="true" style="border-radius:10px">
-            <h3><a href="/games/turbo-81/">TURBO 81</a><span class="path" aria-hidden="true">/games/turbo-81/</span></h3>
-            <p class="note" data-i18n="game-2">1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes</p>
-            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
-          </li>
-        </ul>
       </section>
       <section id="contact" data-icon="mail" aria-labelledby="contact-h">
         <h2 id="contact-h"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span data-i18n="contact-h">Contact</span></h2>
