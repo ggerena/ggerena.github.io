@@ -1,29 +1,45 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Rocoto</title>
-  <script type="module" crossorigin src="./assets/index-DdfBYKlk.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BjTavIV8.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#bfe6f5">
+<meta name="description" content="Rueda con Rocoto y guía a las semillitas hasta su puerta.">
+<title>Rocoto</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"Jersey 10";src:url("./assets/jersey10.ttf") format("truetype");font-display:block}
+:root{color-scheme:only light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;font:400 1.4rem/1.2 "Jersey 10",system-ui,sans-serif;color:#43213f}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#controls{position:absolute;inset:0;pointer-events:none}
+#controls button{position:absolute;margin:0;padding:0;border:0;background:none;color:transparent;font-size:1px;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#controls button:disabled{cursor:default}
+#controls button:focus-visible{outline:4px solid #43213f;outline-offset:3px;border-radius:8px;box-shadow:0 0 0 3px #fff6e2}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#safe{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#load[hidden]{display:none}
+#load p{margin:0;max-width:22em}
+#retry{font:inherit;min-height:48px;padding:6px 22px;border:4px solid #43213f;background:#ffc63f;color:#43213f;cursor:pointer}
+</style>
 </head>
 <body>
-  <div id="overlay">
-    <h1>
-      <span class="c1">R</span><span class="c2">o</span><span class="c3">C</span><span class="c4">o</span><span class="c5">t</span><span class="c6">o</span>
-    </h1>
-    <p id="start-btn">
-      <span class="c4">S</span><span class="c1">t</span><span class="c5">a</span><span class="c2">r</span><span class="c3">t</span>
-    </p>
-  </div>
-  <div id="win-overlay" class="hidden">
-    <h1>
-      <span class="c3">¡</span><span class="c1">B</span><span class="c2">i</span><span class="c4">e</span><span class="c5">n</span><span class="c6">!</span>
-    </h1>
-  </div>
-  <div id="rotate-msg">
-    <p>↻ Gira tu dispositivo</p>
-  </div>
-  <canvas id="game"></canvas>
+<div id="app">
+<canvas id="view" aria-hidden="true"></canvas>
+<h1 class="sr">Rocoto</h1>
+<div id="controls"></div>
+<div id="status" class="sr" role="status" aria-live="polite"></div>
+<div id="safe"></div>
+<div id="load"><p id="loadText" role="status">Cargando…</p><button id="retry" type="button" hidden>Reintentar</button></div>
+</div>
+<script>
+window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent='La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
+document.getElementById('retry').addEventListener('click',function(){location.reload();});
+</script>
+<script type="module" src="./assets/game.mjs?v=1"></script>
 </body>
 </html>
