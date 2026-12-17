@@ -206,7 +206,7 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites} from './assets/stack.mjs?v=5';
-import {STR} from './assets/i18n.mjs?v=10';
+import {STR} from './assets/i18n.mjs?v=11';
 import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=7';
 import {storyFile} from './assets/story.mjs?v=5';
 
@@ -596,7 +596,7 @@ function paintMute(){el.mute.setAttribute('aria-pressed',muted?'true':'false');e
 el.mute.addEventListener('click',e=>{if(e.detail)el.mute.blur();muted=!muted;try{localStorage.setItem('gatitosMute',muted?'1':'0');}catch(_){}audioInit();paintMute();if(!muted)sfx.tap();});
 paintMute();
 
-const S={says:[],order:null,fb:null,cue:false,jolt:0,left:0,seen:new Set(),phase:'menu',lives:3,score:0,bag:[],last:-1,mg:null,t:0,dur:5.5,res:0,clock:0,lvShown:0,conf:0,confT:0,lastTick:-1,best:0};
+const S={says:[],order:null,fb:null,cue:false,jolt:0,left:0,seen:new Set(),won:new Set(),phase:'menu',lives:3,score:0,bag:[],last:-1,mg:null,t:0,dur:5.5,res:0,clock:0,lvShown:0,conf:0,confT:0,lastTick:-1,best:0};
 try{S.best=parseInt(localStorage.getItem('gatitosRecord')||'0',10)||0;}catch(_){}
 const level=()=>Math.floor(S.score/3);
 const speedMul=lv=>Math.min(2.1,1+0.14*lv);
@@ -628,7 +628,8 @@ function makeCatch(lv){
     if(input.downId!==lastDown){lastDown=input.downId;lastPx=input.x;}
     if(input.stamp!==lastStamp){
       lastStamp=input.stamp;
-      if(input.type==='mouse'||input.held){if(lastPx!==null)tx+=(input.x-lastPx)*1.3*9*view.playUnit/app.clientWidth;lastPx=input.x;}else lastPx=null;
+      if(input.type==='mouse'){tx=input.x;lastPx=input.x;}
+      else if(input.held){if(lastPx!==null)tx+=(input.x-lastPx)*1.3*9*view.playUnit/app.clientWidth;lastPx=input.x;}else lastPx=null;
     }
     tx+=((keys.right?1:0)-(keys.left?1:0))*11*dt;
     tx=clamp(tx,-3.75,3.75);
@@ -717,7 +718,7 @@ function makeBalance(lv){
     const m=sprite('cat',3.55,3.55,6);face(m,-side);m.turn=-.29;m.shadow={y:-2.29,r:1.1};m.position.set(side*6.6,-0.7,0);m.visible=false;g.add(m);
     return {m,side,mode:'hidden',t:0,nudge:0};
   });
-  let th=rnd(-0.06,0.06),om=0,sched=0.45,act=null,age=0,lastDown=input.downId,lastL=keys.edgeL,lastR=keys.edgeR,holdT=Infinity,fallDir=0;
+  let th=rnd(-0.06,0.06),om=0,sched=0.28,act=null,age=0,lastDown=input.downId,lastL=keys.edgeL,lastR=keys.edgeR,holdT=Infinity,fallDir=0;
   const catByDir=s=>cats[s<0?0:1];
   function showCat(c,key){swap(c.m,key);}
   function enter(c,key){c.mode='in';c.t=0;c.m.visible=true;swap(c.m,key);}
@@ -727,7 +728,7 @@ function makeBalance(lv){
     helped=true;misses=0;sfx.scare();om=om*.42-s*.30;
     sparks(s*2.4,-0.2,14);
     say(s*2.6,1.5,T.balance.shoo);
-    act=null;sched=rnd(0.7,1.1);
+    act=null;sched=lv>=2?rnd(0.45,0.75):rnd(0.7,1.1);
   }
   function tap(s){
     if(act&&act.cat.side===s&&(act.phase==='in'||act.phase==='wind')){scare(s);return;}
@@ -861,7 +862,8 @@ function makeYarn(lv){
   const yarn=sprite('yarn',1.3,1.3,9);
   const side=gx>0?-1:1;
   const yx0=side*rnd(2.7,3.3);
-  const zone=sprite('zone',2.5,.77,2);zone.position.set(gx+side*3.05,GROUND+.03);zone.visible=false;g.add(zone);
+  const zoneSide=lv>=2?-side:side,wakeNeed=lv>=2?.3:.1;
+  const zone=sprite('zone',2.5,.77,2);zone.position.set(gx+zoneSide*3.05,GROUND+.03);zone.visible=false;g.add(zone);
   yarn.position.set(yx0,-5.6,0);yarn.shadow={y:-6.25,r:.57};g.add(yarn);
   let age=0,grab=false,isAwake=false,wake=0,zzzT=0,lastDown=input.downId,bounceT=0,dir=1,moving=false,land=0,hop=0;
   const catPos=()=>isAwake?awake.position:sleeper.position;
@@ -925,7 +927,7 @@ function makeYarn(lv){
         const d=Math.hypot(yarn.position.x-c.x,yarn.position.y-c.y);
         if(d<3.5)wake+=dt;else wake=Math.max(0,wake-dt*0.5);
         if(!reduced())sleeper.position.y=LID+.99+Math.sin(age*2)*0.025;
-        if(wake>=.1){isAwake=true;zone.visible=true;S.cue=false;setHint(T.yarn.lead);say(c.x,c.y+1.9,T.yarn.meow);sleeper.visible=false;awake.visible=true;awake.position.set(sleeper.position.x,LID+1.16,0);sfx.meow();squash(awake,0.2,0.4);}
+        if(wake>=wakeNeed){isAwake=true;zone.visible=true;S.cue=false;setHint(T.yarn.lead);say(c.x,c.y+1.9,T.yarn.meow);sleeper.visible=false;awake.visible=true;awake.position.set(sleeper.position.x,LID+1.16,0);sfx.meow();squash(awake,0.2,0.4);}
       }else{
         moving=false;
         if(nearNose()){
@@ -1014,14 +1016,15 @@ function instruction(finger,keyboard){
 }
 
 function makeFind(lv){
-  const api=challenge(T.find.order,'spin',T.find.hint,lv,6.5);
+  const count=lv>=2?2:1;
+  const api=challenge(T.find.order,'spin',T.find.hint(count),lv,6.5);
   api.cue=t=>({x:2.6*Math.sin(t*3),y:-3.2});
   const fir=api.add('fir',5.7,0,-1.25);
   fir.shadow={y:-5.19,r:2.4};
   const bell=api.add('bell',1.52,0,0,5);
   const glow=api.add('spark',.74,0,0,6);
   const ring=api.add('mark',2.6,0,-1.55,4);
-  const offset=rnd(2.3,TAU-2.3);
+  let offset=lv===0?(Math.random()<.5?1:-1)*1.45:rnd(2.3,TAU-2.3),found=0;
   let lastX=null,centered=0,age=0;
   function place(){
     const a=fir.turn+offset,depth=Math.cos(a);
@@ -1036,16 +1039,25 @@ function makeFind(lv){
     ring.opacity=1;
     return depth;
   }
+  function catchBell(){
+    sparks(bell.position.x,bell.position.y,10);
+    if(++found>=count){api.result='win';return;}
+    sfx.one();
+    offset+=Math.PI+rnd(-.6,.6);
+    centered=0;
+    place();
+  }
   place();
   api.press=(x,y)=>{
     lastX=x;
-    if(bell.visible&&Math.hypot(x-bell.position.x,y-bell.position.y)<1)api.result='win';
+    if(bell.visible&&Math.hypot(x-bell.position.x,y-bell.position.y)<1){catchBell();return;}
+    fir.turn+=.32;sfx.tap();place();
   };
   api.key=k=>{
     if(k==='left'||k==='right'||k==='space')fir.turn+=k==='left' ? .18 : -.18;
   };
   api.drag=x=>{
-    if(lastX===null)return;
+    if(lastX===null){lastX=x;return;}
     fir.turn-=(x-lastX)*.87;
     lastX=x;
     place();
@@ -1056,17 +1068,22 @@ function makeFind(lv){
     fir.turn+=(Number(keys.left)-Number(keys.right||keys.space))*3.3*dt;
     const depth=place();
     centered=depth>.925?centered+dt:0;
-    if(centered>.13)api.result='win';
+    if(centered>.13)catchBell();
   };
   return api;
 }
 
 function makeAlign(lv){
   const api=challenge(T.align.order,'sides',T.align.hint,lv,7);
-  api.cue=t=>({x:t%1.6>.8?3.36:-3.36,y:-4.1,down:t%.8>.3});
+  const steps=lv===0?4:8,step=TAU/steps,rounds=lv>=2?2:1;
+  let target=Math.floor(rnd(steps)),done=0;
+  let pose=target+Math.floor(rnd(1,steps));
+  api.cue=t=>{
+    const delta=((target-pose)%steps+steps)%steps;
+    const dir=delta<=steps/2?1:-1;
+    return {x:dir*3.36,y:-4.1,down:t%.7>.3};
+  };
   api.taps=true;
-  const step=TAU/8,target=Math.floor(rnd(8));
-  let pose=target+Math.floor(rnd(2,7));
   const shade=api.add('catUp',4.3,0,1.32);
   shade.turn=target*step;
   silhouette(shade);
@@ -1095,7 +1112,12 @@ function makeAlign(lv){
     const diff=pose*step-cat.turn;
     const speed=6*speedMul(lv)*dt;
     cat.turn+=reduced()?diff:clamp(diff,-speed,speed);
-    if((pose-target)%8===0&&Math.abs(cat.turn-pose*step)<.01)api.result='win';
+    if((pose-target)%steps===0&&Math.abs(cat.turn-pose*step)<.01){
+      if(++done>=rounds){api.result='win';return;}
+      sparks(0,1.32,10);sfx.one();
+      target=(target+Math.floor(rnd(2,steps-1)))%steps;
+      shade.turn=target*step;
+    }
   };
   return api;
 }
@@ -1105,8 +1127,9 @@ function makeWind(lv){
   api.cue=t=>({x:1.7*Math.cos(t*4),y:-3.87-1.7*Math.sin(t*4)});
   const tag=api.add('tag',2.47,0,1.01);
   const swirl=api.add('swirl',5.32,0,-3.87,1);
-  const flakes=Array.from({length:8},(_,i)=>api.add(i%2?'flake':'heart',i%2 ? .94 : .77,0,0,5));
-  const needed=TAU*Math.min(2.5,1.5+.1*lv);
+  const total=lv>=3?12:lv>=2?10:8;
+  const flakes=Array.from({length:total},(_,i)=>api.add(i%2?'flake':'heart',i%2 ? .94 : .77,0,0,5));
+  const needed=TAU*Math.min(2.5,1.5+.12*lv);
   let prev=null,turn=0,wind=0,caught=0,age=0;
   function trace(x,y){
     const dy=y-swirl.position.y,r=Math.hypot(x,dy);
@@ -1129,22 +1152,22 @@ function makeWind(lv){
     wind=Math.min(1,Math.max(wind,Math.abs(turn)/needed));
     const count=Math.floor(wind*flakes.length);
     if(count>caught){
-      tone(435+count*90,.29,{to:790+count*90,type:'triangle'});
+      tone(435+count*70,.29,{to:790+count*70,type:'triangle'});
       sparks(0,.42,4);
       caught=count;
     }
     tag.turn=reduced()?0:Math.sin(age*3)*(.12+.24*wind);
     swirl.rotation.z=reduced()?0:turn*.55;
     flakes.forEach((m,i)=>{
-      const t=clamp((wind*8-i+2)/3,0,1);
-      const a=i*TAU/8+(reduced()?0:turn);
+      const t=clamp((wind*total-i+2)/3,0,1);
+      const a=i*TAU/total+(reduced()?0:turn);
       const r=2.64*(1-t);
       m.position.set(Math.cos(a)*r,lerp(-3.87,.35,t)+Math.sin(a)*r*.89);
       m.turn=reduced()?0:a*.72;
       m.rotation.z=reduced()?0:Math.sin(a)*.43;
       m.visible=i>=count;
     });
-    if(count===8)api.result='win';
+    if(count===total)api.result='win';
   };
   api.update(0);
   return api;
@@ -1153,53 +1176,67 @@ function makeWind(lv){
 function makeGuess(lv){
   const api=challenge(T.guess.order,'choose',T.guess.hint,lv,8);
   api.goal=T.guess.goal;
-  api.cue=t=>({x:0,y:-.2,down:t%.7>.28});
   api.taps=true;
   const gift=api.add('gift2',4.15,0,.12);
   gift.shadow={y:-2.18,r:2.08};
-  const answer=Math.floor(rnd(3));
-  const choices=['catHappy','bell','yarn'].map((key,i)=>{
-    const x=(i-1)*2.78;
-    const plate=api.add('plate',2.72,x,-4.55,1);
-    const item=api.add(key,i===0?2.28:1.62,x,-4.55);
-    return {plate,item};
+  const n=lv>=2?4:3,gap=n===4?2.22:2.78,pw=n===4?2.14:2.72;
+  const keysList=['catHappy','bell','yarn','fir'];
+  const slots=n===4?shuffle([0,1,2,3]):[0,1,2];
+  const soundIdx=Math.floor(rnd(3)),answer=slots.indexOf(soundIdx);
+  const choices=slots.map((kind,i)=>{
+    const x=(i-(n-1)/2)*gap;
+    const plate=api.add('plate',pw,x,-4.55,1);
+    const sz=n===4?(kind===0?1.8:1.35):(kind===0?2.28:1.62);
+    const item=api.add(keysList[kind],sz,x,-4.55);
+    return {x,kind,plate,item};
   });
   const pick=api.add('pointer',.95,0,-6.5);
   pick.rotation.z=Math.PI/2;
-  let heard=false,selected=1,shake=0,age=0;
+  let heard=false,selected=-1,shake=0,age=0;
   function hint(){
-    setHint(T.guess.clues[answer]+' '+instruction(T.guess.what,T.guess.asks[selected]));
+    setHint(T.guess.clues[soundIdx]+' '+(selected>=0?instruction(T.guess.what,T.guess.asks[choices[selected].kind]):T.guess.what));
   }
   function listen(){
     if(shake>0)return;
     heard=true;shake=.55;
     hint();
-    if(answer===0)meowSound(435,.52,.23);
-    if(answer===1)for(const delay of [0,.21]){
+    if(soundIdx===0)meowSound(435,.52,.23);
+    if(soundIdx===1)for(const delay of [0,.21]){
       tone(1520,.58,{vol:.19,delay});
       tone(3100,.33,{vol:.09,delay});
     }
-    if(answer===2)for(let i=0;i<3;i++){
+    if(soundIdx===2)for(let i=0;i<3;i++){
       tone(330-40*i,.2,{delay:i*.18,to:86,vol:.35-i*.07,type:'triangle'});
     }
   }
+  api.begin=()=>{listen();};
+  api.cue=t=>({x:0,y:-4.55,down:t%.7>.3});
+  api.overlay=()=>{
+    if(!heard||api.result)return;
+    const text=T.guess.clues[soundIdx];
+    const [gx,gy]=toUi(0,2.55);
+    const w=Math.min(view.page.w-16,Math.ceil(measure(ctx,text,15))+18);
+    box(ctx,Math.round(gx-w/2),Math.round(gy-14),w,24,SKIN.cream,{drop:3,line:2});
+    label(ctx,text,gx,gy+3,15,C.ink,{max:w-10});
+  };
   function choose(i){
     selected=i;
     squash(choices[i].plate,.18,.28);
     api.result=i===answer?'win':'lose';
-    api.yay=api.why=T.guess.was[answer];
+    api.yay=api.why=T.guess.was[soundIdx];
     squash(choices[answer].item,.22,.5);
   }
   api.press=(x,y)=>{
     if(y>-2.73){listen();return;}
-    if(!heard){sfx.tap();squash(gift,.14,.32);return;}
-    const i=Math.round(x/2.78)+1;
-    if(i>=0&&i<3&&Math.abs(y+4.55)<1.55)choose(i);
+    if(!heard){listen();return;}
+    const i=Math.round(x/gap+(n-1)/2);
+    if(i>=0&&i<n&&Math.abs(y+4.55)<1.55)choose(i);
   };
+  api.digit=i=>{if(i<n){if(!heard)listen();else choose(i);}};
   api.key=k=>{
     if(!heard||k==='up'||k==='down'){listen();return;}
-    if(k==='space'){choose(selected);return;}
-    selected=(selected+(k==='left'?2:1))%3;
+    if(k==='space'){if(selected>=0)choose(selected);else listen();return;}
+    selected=selected<0?(k==='left'?n-1:0):(selected+(k==='left'?n-1:1))%n;
     hint();sfx.tap();
   };
   api.update=dt=>{
@@ -1211,10 +1248,11 @@ function makeGuess(lv){
       gift.rotation.z=wobble*.46;
       gift.position.x=wobble*.88;
     }
-    pick.visible=heard&&(!touch.matches||!!api.result);
-    pick.position.x=((api.result?answer:selected)-1)*2.78;
+    const shown=api.result?answer:selected;
+    pick.visible=heard&&shown>=0&&(!touch.matches||!!api.result);
+    if(shown>=0)pick.position.x=choices[shown].x;
     choices.forEach(({plate,item},i)=>{
-      const active=i===(api.result?answer:selected);
+      const active=i===shown;
       swap(plate,heard&&active&&(api.result||!touch.matches)?'plateOn':'plate');
       plate.opacity=heard?1:.7;
       item.opacity=!heard?.7:api.result&&!active?.35:1;
@@ -1226,7 +1264,8 @@ function makeGuess(lv){
 }
 
 function makeDecorate(lv){
-  const api=challenge(T.decorate.order,'targets',T.decorate.hint,lv,7.5);
+  const list=lv>=2?['yarn','bell','heart','gift']:['yarn','bell','heart'];
+  const api=challenge(T.decorate.order,'targets',T.decorate.hint(list.length),lv,7.5);
   api.cue=t=>({x:ring.position.x,y:ring.position.y,down:t%.6>.22});
   api.taps=true;
   const fir=api.add('firBare',5.32,0,-.64);
@@ -1234,14 +1273,15 @@ function makeDecorate(lv){
   const ring=api.add('mark',2.18,0,0,6);
   const aim=api.add('pointer',1.05,0,-4.76,7);
   aim.rotation.z=Math.PI/2;
-  const items=['yarn','bell','heart'].map((key,i)=>api.add(key,1.23,(i-1)*1.93,-6.07,5));
+  const gap=list.length===4?1.58:1.93;
+  const items=list.map((key,i)=>api.add(key,list.length===4?1.08:1.23,(i-(list.length-1)/2)*gap,-6.07,5));
   let age=0,done=0,flight=0;
   function place(){
     fir.turn=1.05*Math.cos(age*2.36*Math.min(1.52,speedMul(lv)));
     for(let i=0;i<items.length;i++){
-      const m=items[i],a=fir.turn+(i-1)*.31;
-      const radius=2.12-.41*i;
-      const x=-Math.sin(a)*radius,y=-2.5+i*1.21-.28*radius*Math.cos(a);
+      const m=items[i],a=fir.turn+(i-(items.length-1)/2)*.31;
+      const radius=2.12-.36*i;
+      const x=-Math.sin(a)*radius,y=-2.65+i*(3.3/items.length)-.28*radius*Math.cos(a);
       if(i===done){
         ring.position.set(x,y);
         ring.visible=!flight;
@@ -1253,7 +1293,7 @@ function makeDecorate(lv){
         m.turn=a;
       }else if(i===done&&flight){
         const t=1-flight;
-        m.position.set(lerp((i-1)*1.93,x,t),lerp(-6.07,y,t)+Math.sin(t*Math.PI)*1.17);
+        m.position.set(lerp((i-(items.length-1)/2)*gap,x,t),lerp(-6.07,y,t)+Math.sin(t*Math.PI)*1.17);
         m.turn=a+TAU*flight;
       }else{
         m.turn=reduced()?0:Math.sin(age*3+i)*.42;
@@ -1292,7 +1332,8 @@ const SYMBOLS=[['heart',1.5],['bell',1.62],['gift',1.75],['yarn',1.6],['fir',1.5
 function makeComplete(lv){
   const api=challenge(T.complete.order,'pick',T.complete.hint,lv,7);
   api.taps=true;
-  const options=shuffle([0,1,2,3,4]).slice(0,3),answer=Math.floor(rnd(3)),missing=options[answer];
+  const n=lv>=2?4:3,gap=n===4?2.22:2.78,pw=n===4?2.14:2.72;
+  const options=shuffle([0,1,2,3,4]).slice(0,n),answer=Math.floor(rnd(n)),missing=options[answer];
   const W=6.9,hole={x:-.75,y:2.42};
   const card=api.add('card',W,hole.x,2.4,1);
   card.image=greetingCard(T.complete.cards[missing],T.greet,Math.ceil(W*view.playUnit*view.ratio/120));
@@ -1303,14 +1344,14 @@ function makeComplete(lv){
   const thief=api.add('cat',2.9,3,-.15,6);
   thief.shadow={y:-1.46,r:1.05};
   const choices=options.map((symbol,i)=>{
-    const x=(i-1)*2.78,[key,width]=SYMBOLS[symbol];
-    return {x,plate:api.add('plate',2.72,x,-4.55,1),item:api.add(key,width,x,-4.55,7)};
+    const x=(i-(n-1)/2)*gap,[key,width]=SYMBOLS[symbol];
+    return {x,plate:api.add('plate',pw,x,-4.55,1),item:api.add(key,n===4?width*.82:width,x,-4.55,7)};
   });
   const pick=api.add('pointer',.95,0,-6.5,3);
   pick.rotation.z=Math.PI/2;
-  let selected=1,age=0,fly=0;
+  let selected=-1,age=0,fly=0;
   api.yay=T.complete.yay;
-  api.cue=t=>{const i=Math.floor(t/.8)%3;return {x:choices[i].x,y:-4.7,down:t%.8>.35};};
+  api.cue=t=>({x:hole.x,y:hole.y-.4,down:t%.8>.35});
   function choose(i){
     selected=i;
     squash(choices[i].plate,.18,.28);
@@ -1318,14 +1359,14 @@ function makeComplete(lv){
     api.why=T.complete.was[missing];
   }
   api.press=(x,y)=>{
-    const i=Math.round(x/2.78)+1;
-    if(i>=0&&i<3&&Math.abs(y+4.55)<1.7)choose(i);
+    const i=Math.round(x/gap+(n-1)/2);
+    if(i>=0&&i<n&&Math.abs(y+4.55)<1.7)choose(i);
   };
-  api.digit=i=>{if(i<3)choose(i);};
+  api.digit=i=>{if(i<n)choose(i);};
   api.key=k=>{
-    if(k==='space'){choose(selected);return;}
+    if(k==='space'){if(selected>=0)choose(selected);return;}
     if(k!=='left'&&k!=='right')return;
-    selected=(selected+(k==='left'?2:1))%3;
+    selected=selected<0?(k==='left'?n-1:0):(selected+(k==='left'?n-1:1))%n;
     sfx.tap();
   };
   api.update=dt=>{
@@ -1337,8 +1378,8 @@ function makeComplete(lv){
       thief.turn=won?.4*Math.sin(age*9):.12*Math.sin(age*3);
       if(!api.result)thief.scale.y=thief.userData.h*(1+.025*Math.sin(age*15));
     }
-    pick.visible=!touch.matches||!!api.result;
-    pick.position.x=choices[shown].x;
+    pick.visible=shown>=0&&(!touch.matches||!!api.result);
+    if(shown>=0)pick.position.x=choices[shown].x;
     choices.forEach(({plate,item},i)=>{
       const active=i===shown;
       swap(plate,active&&(api.result||!touch.matches)?'plateOn':'plate');
@@ -1369,7 +1410,7 @@ function makeStamp(lv){
   api.yay=T.stamp.yay;
   api.taps=true;
   const GAP=1.62,REST=3.02,PAPER=-.02;
-  const far=rnd(-1,1)<0?-2:2,routes=lv>=3?[[-1,1,far]]:[[-1,1],[-Math.sign(far),far]];
+  const far=rnd(-1,1)<0?-2:2,routes=lv>=2?[[-1,1,far]]:[[-1,1],[-Math.sign(far),far]];
   const slots=routes[Math.floor(rnd(routes.length))];
   const rail=cord(0);
   api.group.add(rail);
@@ -1444,25 +1485,27 @@ function makeStamp(lv){
 
 const POSES=['cat','catUp','catHatHappy'];
 function makePhoto(lv){
-  const tied=lv>=3;
+  const tied=lv>=2,poses=lv===0?['cat','catHatHappy']:POSES,P=poses.length;
   const api=challenge(T.photo.order,'pose',tied?T.photo.tied:T.photo.hint,lv,7.5);
+  api.goal=T.photo.goal;
   api.yay=T.photo.yay;
   api.taps=true;
   const GAP=2.95,pairs=tied?(Math.random()<.5?[[0,1],[2]]:[[0],[1,2]]):[[0],[1],[2]];
-  const target=[0,1,2].map(()=>Math.floor(rnd(3)));
-  if(target.every(pose=>pose===target[0]))target[Math.floor(rnd(3))]=(target[0]+1)%3;
+  const target=[0,1,2].map(()=>Math.floor(rnd(P)));
+  if(target.every(pose=>pose===target[0]))target[Math.floor(rnd(3))]=(target[0]+1)%P;
   const state=target.slice();
   for(let left=lv<1?2:3,used=pairs.map(()=>0);left>0;){
     const i=Math.floor(rnd(pairs.length));
-    if(used[i]===2)continue;
+    if(used[i]===P-1)continue;
     used[i]++;left--;
-    for(const cat of pairs[i])state[cat]=(state[cat]+2)%3;
+    for(const cat of pairs[i])state[cat]=(state[cat]+P-1)%P;
   }
   const photo=api.add('photo',6.9,0,3.72,1);
   photo.scale.y=photo.userData.h=6.9*78/128;
   function pose(m,index,base){
-    swap(m,POSES[index]);
-    m.position.y=base+(index===2?m.userData.w*.079:0);
+    const key=poses[index];
+    swap(m,key);
+    m.position.y=base+(key==='catHatHappy'?m.userData.w*.079:0);
   }
   target.forEach((index,i)=>{const m=api.add('cat',1.92,(i-1)*2.06,0,2);pose(m,index,3.7);});
   const ground=api.add('ground',12,0,-3.16,1);
@@ -1475,8 +1518,9 @@ function makePhoto(lv){
     m.shadow={y:-3.08,r:1.02};
     return m;
   });
-  const camera=api.add('camera',2.5,0,-6.1,4);
-  camera.shadow={y:-7.28,r:1.05};
+  const camera=api.add('camera',1.65,0,-6.25,4);
+  camera.opacity=.65;
+  camera.shadow={y:-7.05,r:.7};
   const pick=api.add('pointer',.85,0,-4.05,5);
   pick.rotation.z=Math.PI/2;
   const flash={order:30,visible:false,power:0,paint(g){g.globalAlpha=this.power;g.fillStyle='#fffdf2';g.fillRect(-30,-30,60,60);}};
@@ -1486,7 +1530,7 @@ function makePhoto(lv){
   function turnPose(i){
     selected=i;
     for(const cat of pairs.find(pair=>pair.includes(i))){
-      state[cat]=(state[cat]+1)%3;
+      state[cat]=(state[cat]+1)%P;
       hops[cat]=1;
       squash(cats[cat],.16,.28);
     }
@@ -1497,7 +1541,10 @@ function makePhoto(lv){
     const wrong=state.findIndex((index,i)=>index!==target[i]);
     return {x:(Math.max(0,wrong)-1)*GAP,y:-1.9,down:t%.7>.3};
   };
-  api.press=(x,y)=>{if(y<1.4&&y>-4.6)turnPose(clamp(Math.round(x/GAP)+1,0,2));};
+  api.press=(x,y)=>{
+    if(y<1.4&&y>-4.6){turnPose(clamp(Math.round(x/GAP)+1,0,2));return;}
+    if(y<=-4.6){squash(camera,.12,.25);sfx.tap();say(0,-4.9,T.photo.tapCats,C.goldL);}
+  };
   api.digit=i=>{if(i<3)turnPose(i);};
   api.key=k=>{
     if(k==='left'||k==='right'){selected=(selected+(k==='left'?2:1))%3;sfx.tap();}
@@ -1507,8 +1554,10 @@ function makePhoto(lv){
     if(api.result)return;
     state.forEach((index,i)=>{
       if(index!==target[i])return;
-      const [x,y]=toUi((i-1)*2.06,1.98);
-      blit(ctx,'star',x-5,y-5);
+      const [px,py]=toUi((i-1)*2.06,1.98);
+      blit(ctx,'star',px-5,py-5);
+      const [cx,cy]=toUi((i-1)*GAP,-.15);
+      blit(ctx,'star',cx-5,cy-5);
     });
   };
   api.update=dt=>{
@@ -1522,11 +1571,12 @@ function makePhoto(lv){
     });
     const pair=pairs.find(o=>o.length===2);
     if(pair){
-      rope.points=pair.map(i=>[cats[i].position.x,cats[i].position.y-.5-(state[i]===2?.22:0)]);
+      rope.points=pair.map(i=>[cats[i].position.x,cats[i].position.y-.5-(poses[state[i]]==='catHatHappy'?.22:0)]);
       rope.sag=.45;
     }
     pick.visible=!touch.matches&&!api.result;
     pick.position.x=(selected-1)*GAP;
+    camera.opacity=api.result==='win'?1:.65;
     camera.turn=reduced()?0:.26*Math.sin(age*2.2);
     flash.power=Math.max(0,flash.power-dt*2.6);
     flash.visible=flash.power>0;
@@ -1545,7 +1595,7 @@ function makePhoto(lv){
 }
 
 function makeLink(lv){
-  const count=lv>=3?4:3;
+  const count=lv>=2?4:3;
   const api=challenge(T.link.order,count>3?'link4':'link',T.link.hint(count),lv,7);
   api.yay=T.link.yay;
   const anchors=shuffle([[-2.4,3.15],[2.75,3.05],[.1,-.75],[-2.4,-4.7],[2.75,-4.8]]).slice(0,count);
@@ -1725,12 +1775,12 @@ function nextIdx(){
 function removeMg(){S.mg=null;}
 function showIntro(mg){
   S.phase='intro';S.t=S.seen.has(mg.order)?1.1:1.9;
-  S.seen.add(mg.order);
   showOrder(mg.order,mg.goal||mg.hint,true);
 }
 function startRound(){
   releaseControls();removeMg();hideFb();
-  const lv=level(),mg=FACT[nextIdx()](lv);
+  const idx=nextIdx(),lv=level(),mgLv=S.won.has(idx)?lv:0,mg=FACT[idx](mgLv);
+  mg._idx=idx;
   S.mg=mg;S.dur=mg.duration??durFor(lv);S.lastTick=-1;
   setFuse(1);
   if(lv>S.lvShown){
@@ -1752,7 +1802,7 @@ function finish(r,late){
   S.left=S.t;
   const m=S.mg;m.result=r;m.end(r);
   S.phase='result';S.res=r==='win'?0.9:1.1;
-  if(r==='win'){S.score++;sfx.win();showFb(T.nice,true,m.yay);}
+  if(r==='win'){S.score++;S.seen.add(m.order);if(m._idx!=null)S.won.add(m._idx);sfx.win();showFb(T.nice,true,m.yay);}
   else{S.lives--;sfx.lose();showFb(T.oops,false,m.why||(late?T.timeUp:''));}
   renderHud();
 }
@@ -1859,7 +1909,7 @@ function tick(dt){
   }
   if(S.phase==='intro'){
     S.t-=dt;
-    if(S.t<=0){S.phase='play';S.t=S.dur;S.cue=true;showOrder(m.order,m.hint);}
+    if(S.t<=0){S.phase='play';S.t=S.dur;S.cue=true;showOrder(m.order,m.hint);m.begin?.();}
     return;
   }
   if(S.phase==='play'){
