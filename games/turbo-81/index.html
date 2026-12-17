@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#202326">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<title>TURBO 81 — LCD Racing</title>
+<style>
+:root{
+  --body:#181a1d;
+  --shell:#2b2f34;
+  --shell-hi:#3d434a;
+  --shell-lo:#16181b;
+  --plate:#cfd3ce;
+  --plate-lo:#aeb4ad;
+  --red:#c9332b;
+  --red-lo:#8b1e19;
+  --bezel:#191c18;
+  --ink:#1a1e18;
+  --btn-bg:#383d44;
+  --btn-hi:#515862;
+  --btn-lo:#1b1e22;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{
+  margin:0;padding:0;height:100%;width:100%;overflow:hidden;
+  background:radial-gradient(circle at 50% 20%,#2c3138 0%,#141619 100%);
+  color:#eceee9;
+  font-family:ui-monospace,'Cascadia Mono','Consolas','Courier New',monospace;
+  display:flex;align-items:center;justify-content:center;
+  touch-action:manipulation;
+}
+.shell{
+  width:min(96vw,540px);
+  max-height:98dvh;
+  background:linear-gradient(165deg,var(--shell-hi) 0%,var(--shell) 45%,var(--shell-lo) 100%);
+  border-radius:22px;
+  padding:14px 14px 16px;
+  box-shadow:0 22px 50px rgba(0,0,0,.65),inset 0 2px 1px rgba(255,255,255,.22),inset 0 -3px 6px rgba(0,0,0,.6);
+  border:2px solid #484f57;
+  display:flex;flex-direction:column;gap:10px;
+}
+.faceplate{
+  background:linear-gradient(180deg,var(--plate) 0%,var(--plate-lo) 100%);
+  border-radius:14px;
+  padding:10px 12px 12px;
+  color:#1c201d;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 3px rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.35);
+  border:1px solid #8a9189;
+  display:flex;flex-direction:column;gap:8px;
+}
+.brand-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  border-bottom:3px solid var(--red);
+  padding-bottom:6px;
+}
+.brand{
+  display:flex;align-items:baseline;gap:8px;
+}
+.brand h1{
+  margin:0;font-size:clamp(18px,4.8vw,24px);font-weight:900;letter-spacing:2px;
+  color:#151815;text-shadow:0 1px 0 rgba(255,255,255,.65);
+}
+.brand span{
+  font-size:10px;font-weight:700;letter-spacing:1.2px;color:#4a5049;
+}
+.lang-bar{
+  display:flex;gap:4px;align-items:center;
+}
+.pill-btn{
+  appearance:none;border:1px solid #6b716b;
+  background:linear-gradient(180deg,#f0f2ee 0%,#c7ccc5 100%);
+  color:#1a1e1a;font:700 10px/1 ui-monospace,monospace;
+  padding:5px 7px;border-radius:6px;cursor:pointer;
+  box-shadow:0 2px 0 #5b615b,inset 0 1px 0 #fff;
+  letter-spacing:.5px;
+}
+.pill-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #5b615b}
+.pill-btn[aria-pressed="true"]{
+  background:linear-gradient(180deg,var(--red) 0%,var(--red-lo) 100%);
+  color:#fff;border-color:#681511;box-shadow:0 2px 0 #4d100d;
+}
+.bezel{
+  background:linear-gradient(180deg,#121512 0%,#232822 100%);
+  border-radius:10px;padding:8px;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.55);
+  border:2px solid #2c312b;
+}
+canvas#lcd{
+  display:block;width:100%;height:auto;aspect-ratio:440/320;
+  border-radius:4px;
+  box-shadow:inset 0 0 12px rgba(25,35,20,.28);
+  cursor:pointer;touch-action:none;
+}
+.util-row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+}
+.util-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.micro-btn{
+  appearance:none;border:1px solid #121417;
+  background:linear-gradient(180deg,#555c65 0%,#2f343a 100%);
+  color:#f2f4f0;font:700 10px/1 ui-monospace,monospace;
+  padding:7px 10px;border-radius:999px;cursor:pointer;
+  box-shadow:0 3px 0 #141619,inset 0 1px 0 rgba(255,255,255,.28);
+  letter-spacing:.7px;
+}
+.micro-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #141619}
+.micro-btn.active{
+  background:linear-gradient(180deg,#d8433a 0%,#9a221c 100%);
+  box-shadow:0 3px 0 #56120e,inset 0 1px 0 rgba(255,255,255,.32);
+}
+.micro-btn.install{
+  background:linear-gradient(180deg,#3d6b47 0%,#26472d 100%);
+  box-shadow:0 3px 0 #162a1b,inset 0 1px 0 rgba(255,255,255,.25);
+}
+.controls{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;
+  padding:2px 4px 0;
+}
+.pad-btn{
+  appearance:none;border:2px solid #121417;
+  background:linear-gradient(180deg,var(--red) 0%,var(--red-lo) 100%);
+  color:#fff;font:900 clamp(22px,6vw,28px)/1 ui-monospace,monospace;
+  height:clamp(62px,13vh,82px);border-radius:16px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 6px 0 #4d100d,0 10px 18px rgba(0,0,0,.45),inset 0 2px 1px rgba(255,255,255,.35);
+  touch-action:none;
+}
+.pad-btn span.lbl{font-size:10px;letter-spacing:1.4px;font-weight:700;opacity:.92}
+.pad-btn:active,.pad-btn.down{
+  transform:translateY(4px);
+  box-shadow:0 2px 0 #4d100d,0 3px 6px rgba(0,0,0,.45),inset 0 2px 2px rgba(0,0,0,.25);
+}
+.speaker{
+  display:grid;grid-template-columns:repeat(3,6px);gap:5px;
+  padding:6px;opacity:.75;
+}
+.speaker i{
+  display:block;width:6px;height:6px;border-radius:50%;
+  background:#0f1113;box-shadow:inset 0 1px 1px #000,0 1px 0 rgba(255,255,255,.15);
+}
+.foot-note{
+  text-align:center;font-size:11px;color:#aeb4b9;letter-spacing:.4px;
+  min-height:15px;
+}
+.toast{
+  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  background:#15181b;color:#f2f4f0;border:1px solid #4e565f;
+  padding:8px 12px;border-radius:10px;font-size:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:20;
+}
+@media (max-height:540px) and (min-width:560px){
+  .shell{width:min(96vw,720px);padding:10px 14px;gap:6px}
+  .controls{grid-template-columns:1fr auto 1fr}
+  .pad-btn{height:52px;font-size:20px}
+}
+@media (max-width:360px){
+  .shell{padding:10px}
+  .faceplate{padding:8px}
+  .pad-btn{height:58px}
+}
+</style>
+</head>
+<body>
+<main class="shell" aria-label="TURBO 81 LCD Handheld">
+  <section class="faceplate">
+    <header class="brand-row">
+      <div class="brand">
+        <h1>TURBO 81</h1>
+        <span id="subtitle">JUEGO LCD · 1981</span>
+      </div>
+      <div class="lang-bar" role="group" aria-label="Idioma">
+        <button class="pill-btn" type="button" data-lang="es">ES</button>
+        <button class="pill-btn" type="button" data-lang="en">EN</button>
+        <button class="pill-btn" type="button" data-lang="ja">日本語</button>
+      </div>
+    </header>
+
+    <div class="bezel">
+      <canvas id="lcd" width="440" height="320" role="img" aria-label="TURBO 81 LCD Screen"></canvas>
+    </div>
+
+    <div class="util-row">
+      <div class="util-group">
+        <button id="btnA" class="micro-btn active" type="button">JUEGO A</button>
+        <button id="btnB" class="micro-btn" type="button">JUEGO B</button>
+      </div>
+      <div class="util-group">
+        <button id="btnSound" class="micro-btn" type="button" aria-pressed="false">♪ SONIDO</button>
+        <button id="btnInstall" class="micro-btn install" type="button" hidden>INSTALAR</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button id="btnLeft" class="pad-btn" type="button" aria-label="Izquierda">
+      <span>◄</span>
+      <span class="lbl" id="lblLeft">IZQ</span>
+    </button>
+    <div class="speaker" aria-hidden="true">
+      <i></i><i></i><i></i>
+      <i></i><i></i><i></i>
+      <i></i><i></i><i></i>
+    </div>
+    <button id="btnRight" class="pad-btn" type="button" aria-label="Derecha">
+      <span>►</span>
+      <span class="lbl" id="lblRight">DER</span>
+    </button>
+  </div>
+
+  <div class="foot-note" id="footNote">Toca ◄ ► o usa flechas ← →</div>
+</main>
+<div id="toast" class="toast" hidden></div>
+
+<script type="module">
+import { STR } from './assets/i18n.mjs?v=1';
+import { LANES, ROWS, createGame } from './assets/engine.mjs?v=1';
+
+const $ = id => document.getElementById(id);
+const canvas = $('lcd');
+const ctx = canvas.getContext('2d');
+
+// Language detection & persistence
+function detectLang() {
+  try {
+    const saved = localStorage.getItem('turbo81Lang');
+    if (saved && STR[saved]) return saved;
+  } catch (_) {}
+  const nav = (navigator.language || 'es').toLowerCase();
+  if (nav.startsWith('ja')) return 'ja';
+  if (nav.startsWith('en')) return 'en';
+  return 'es';
+}
+let lang = detectLang();
+let T = STR[lang];
+
+// Audio (authentic 80s piezo buzzer)
+let AC = null;
+let muted = false;
+try { muted = localStorage.getItem('turbo81Mute') === '1'; } catch (_) {}
+
+function ensureAudio() {
+  if (!AC) {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (Ctor) {
+      try { AC = new Ctor(); } catch (_) { AC = null; }
+    }
+  }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+
+function beep(freq, dur, vol = 0.08, delay = 0) {
+  if (muted || !AC) return;
+  const t0 = AC.currentTime + delay;
+  const osc = AC.createOscillator();
+  const g = AC.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g);
+  g.connect(AC.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.01);
+}
+
+const sfx = {
+  move(dir) { beep(dir < 0 ? 1320 : 1560, 0.045, 0.07); },
+  bump() { beep(420, 0.035, 0.05); },
+  tick(lv) { beep(640 + lv * 55, 0.022, 0.035); },
+  start() { beep(1046, 0.07, 0.08, 0); beep(1318, 0.07, 0.08, 0.08); beep(1568, 0.11, 0.08, 0.16); },
+  levelup() { beep(1174, 0.06, 0.09, 0); beep(1480, 0.06, 0.09, 0.07); beep(1760, 0.06, 0.09, 0.14); beep(2349, 0.14, 0.09, 0.21); },
+  crash() { beep(240, 0.13, 0.12, 0); beep(180, 0.14, 0.12, 0.16); beep(130, 0.22, 0.12, 0.34); },
+  gameover() { beep(392, 0.12, 0.09, 0); beep(330, 0.12, 0.09, 0.15); beep(262, 0.28, 0.09, 0.30); },
+};
+
+// Game instance
+const game = createGame();
+try {
+  const savedBest = parseInt(localStorage.getItem('turbo81Best') || '0', 10);
+  if (savedBest > 0) game.state.best = savedBest;
+} catch (_) {}
+
+function handleEvents(events) {
+  for (const ev of events) {
+    if (ev.type === 'start') sfx.start();
+    else if (ev.type === 'move') sfx.move(ev.dir);
+    else if (ev.type === 'bump') sfx.bump();
+    else if (ev.type === 'tick') sfx.tick(ev.level);
+    else if (ev.type === 'levelup') sfx.levelup();
+    else if (ev.type === 'crash') {
+      sfx.crash();
+      try { localStorage.setItem('turbo81Best', String(game.state.best)); } catch (_) {}
+    } else if (ev.type === 'gameover') {
+      sfx.gameover();
+      try { localStorage.setItem('turbo81Best', String(game.state.best)); } catch (_) {}
+    }
+  }
+}
+
+// UI & Language painting
+function paintUi() {
+  T = STR[lang];
+  document.documentElement.lang = T.htmlLang;
+  document.title = T.title;
+  $('subtitle').textContent = T.subtitle;
+  $('btnA').textContent = T.gameA;
+  $('btnB').textContent = T.gameB;
+  $('btnSound').textContent = (muted ? '✕ ' : '♪ ') + T.sound;
+  $('btnSound').setAttribute('aria-pressed', String(muted));
+  $('btnSound').setAttribute('aria-label', muted ? T.muteOn : T.muteOff);
+  $('lblLeft').textContent = T.left;
+  $('lblRight').textContent = T.right;
+  $('footNote').textContent = T.controlsNote;
+  $('btnA').classList.toggle('active', game.state.mode === 'A');
+  $('btnB').classList.toggle('active', game.state.mode === 'B');
+  for (const b of document.querySelectorAll('[data-lang]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  }
+}
+
+for (const b of document.querySelectorAll('[data-lang]')) {
+  b.addEventListener('click', () => {
+    lang = b.dataset.lang;
+    try { localStorage.setItem('turbo81Lang', lang); } catch (_) {}
+    paintUi();
+  });
+}
+
+$('btnA').addEventListener('click', () => {
+  ensureAudio();
+  handleEvents(game.start('A'));
+  paintUi();
+});
+$('btnB').addEventListener('click', () => {
+  ensureAudio();
+  handleEvents(game.start('B'));
+  paintUi();
+});
+$('btnSound').addEventListener('click', () => {
+  muted = !muted;
+  try { localStorage.setItem('turbo81Mute', muted ? '1' : '0'); } catch (_) {}
+  ensureAudio();
+  if (!muted) sfx.move(1);
+  paintUi();
+});
+
+function triggerDir(dir, btn) {
+  ensureAudio();
+  if (btn) {
+    btn.classList.add('down');
+    setTimeout(() => btn.classList.remove('down'), 90);
+  }
+  handleEvents(game.move(dir));
+  paintUi();
+}
+
+$('btnLeft').addEventListener('pointerdown', e => { e.preventDefault(); triggerDir(-1, $('btnLeft')); });
+$('btnRight').addEventListener('pointerdown', e => { e.preventDefault(); triggerDir(1, $('btnRight')); });
+
+// Tap or swipe directly on the LCD screen
+let swipeStartX = null;
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  ensureAudio();
+  const rect = canvas.getBoundingClientRect();
+  swipeStartX = e.clientX;
+  const relX = (e.clientX - rect.left) / rect.width;
+  if (game.state.phase === 'attract' || game.state.phase === 'over') {
+    handleEvents(game.start(game.state.mode));
+    paintUi();
+    return;
+  }
+  triggerDir(relX < 0.5 ? -1 : 1, relX < 0.5 ? $('btnLeft') : $('btnRight'));
+});
+canvas.addEventListener('pointermove', e => {
+  if (swipeStartX === null) return;
+  const dx = e.clientX - swipeStartX;
+  if (Math.abs(dx) >= 34) {
+    swipeStartX = e.clientX;
+    triggerDir(dx < 0 ? -1 : 1, dx < 0 ? $('btnLeft') : $('btnRight'));
+  }
+});
+const endSwipe = () => { swipeStartX = null; };
+canvas.addEventListener('pointerup', endSwipe);
+canvas.addEventListener('pointercancel', endSwipe);
+
+window.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); triggerDir(-1, $('btnLeft')); }
+  else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); triggerDir(1, $('btnRight')); }
+  else if (e.code === 'Space' || e.code === 'Enter') {
+    if (game.state.phase === 'attract' || game.state.phase === 'over') {
+      e.preventDefault();
+      ensureAudio();
+      handleEvents(game.start(game.state.mode));
+      paintUi();
+    }
+  }
+});
+
+// PWA install prompt
+let deferredPrompt = null;
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+let toastTimer;
+function showToast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!standalone) $('btnInstall').hidden = false;
+});
+if (isIOS && !standalone) $('btnInstall').hidden = false;
+$('btnInstall').addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    $('btnInstall').hidden = true;
+  } else if (isIOS) {
+    showToast(lang === 'en' ? 'Tap Share → Add to Home Screen' : lang === 'ja' ? 'シェア → ホーム画面に追加' : 'Toca Compartir → Agregar a inicio');
+  }
+});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ============================================================
+// AUTHENTIC 1981 FIXED-SEGMENT LCD RENDERER
+// ============================================================
+const W = 440, H = 320;
+const ON = '#171d14';
+const OFF = 'rgba(23,29,20,0.068)';
+const SHADOW = 'rgba(23,29,20,0.16)';
+
+function segDraw(active, drawFn) {
+  if (active) {
+    ctx.save();
+    ctx.translate(2, 2);
+    ctx.fillStyle = SHADOW;
+    ctx.strokeStyle = SHADOW;
+    drawFn();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = ON;
+    ctx.strokeStyle = ON;
+    drawFn();
+    ctx.restore();
+  } else {
+    ctx.save();
+    ctx.fillStyle = OFF;
+    ctx.strokeStyle = OFF;
+    drawFn();
+    ctx.restore();
+  }
+}
+
+// 7-segment digit renderer
+const SEG_MAP = [
+  [1,1,1,1,1,1,0], // 0
+  [0,1,1,0,0,0,0], // 1
+  [1,1,0,1,1,0,1], // 2
+  [1,1,1,1,0,0,1], // 3
+  [0,1,1,0,0,1,1], // 4
+  [1,0,1,1,0,1,1], // 5
+  [1,0,1,1,1,1,1], // 6
+  [1,1,1,0,0,0,0], // 7
+  [1,1,1,1,1,1,1], // 8
+  [1,1,1,1,0,1,1], // 9
+];
+
+function drawDigit(x, y, s, val) {
+  const mask = val === null ? [0,0,0,0,0,0,0] : SEG_MAP[val % 10];
+  const t = Math.max(2, s * 0.18);
+  const w = s * 0.62;
+  const h = s * 0.48;
+  const rects = [
+    [x + t, y, w - t, t],                   // a top
+    [x + w, y + t, t, h - t],               // b top-right
+    [x + w, y + h + t, t, h - t],           // c bot-right
+    [x + t, y + 2 * h, w - t, t],           // d bottom
+    [x, y + h + t, t, h - t],               // e bot-left
+    [x, y + t, t, h - t],                   // f top-left
+    [x + t, y + h, w - t, t],               // g middle
+  ];
+  for (let i = 0; i < 7; i++) {
+    const [rx, ry, rw, rh] = rects[i];
+    segDraw(!!mask[i], () => ctx.fillRect(rx, ry, rw, rh));
+  }
+}
+
+function drawNumber(x, y, s, digits, num) {
+  const str = String(Math.min(Math.pow(10, digits) - 1, Math.max(0, num))).padStart(digits, '0');
+  const step = s * 0.92;
+  for (let i = 0; i < digits; i++) {
+    drawDigit(x + i * step, y, s, Number(str[i]));
+  }
+}
+
+// Perspective geometry for the 3-lane road
+const HORIZON_Y = 74;
+const BOTTOM_Y = 294;
+const CX = W / 2;
+
+function rowMetrics(row) {
+  // Non-linear perspective spacing: 0 (far) .. 4 (player row)
+  const stops = [0.09, 0.24, 0.43, 0.66, 0.89];
+  const p = stops[row];
+  const y = HORIZON_Y + p * (BOTTOM_Y - HORIZON_Y);
+  const roadHalf = 48 + p * 124; // 48px half-width at horizon -> 172px at bottom
+  const scale = 0.42 + p * 0.72;
+  return { y, roadHalf, scale };
+}
+
+function laneX(row, lane) {
+  const { roadHalf } = rowMetrics(row);
+  const offset = (lane - 1) * (roadHalf * 0.64);
+  return CX + offset;
+}
+
+// Crisp LCD rival car silhouette (front-facing oncoming 80s car)
+function rivalCarPath(x, y, sc, turbo) {
+  const w = 44 * sc, h = 28 * sc;
+  // Tires
+  ctx.fillRect(x - w * 0.48, y + h * 0.15, w * 0.16, h * 0.34);
+  ctx.fillRect(x + w * 0.32, y + h * 0.15, w * 0.16, h * 0.34);
+  // Lower bumper/body
+  ctx.fillRect(x - w * 0.5, y - h * 0.08, w, h * 0.32);
+  // Cabin trapezoid
+  ctx.beginPath();
+  ctx.moveTo(x - w * 0.34, y - h * 0.08);
+  ctx.lineTo(x - w * 0.24, y - h * 0.46);
+  ctx.lineTo(x + w * 0.24, y - h * 0.46);
+  ctx.lineTo(x + w * 0.34, y - h * 0.08);
+  ctx.closePath();
+  ctx.fill();
+  // Windshield cutout (painted in LCD plate color when ON, skipped for ghost)
+  // Headlight notches on turbo cars: extra spoiler bars
+  if (turbo) {
+    ctx.fillRect(x - w * 0.44, y - h * 0.56, w * 0.88, Math.max(2, h * 0.1));
+  }
+}
+
+// Crisp LCD player car silhouette (rear-view 80s F1 / sports car)
+function playerCarPath(x, y, sc) {
+  const w = 54 * sc, h = 34 * sc;
+  // Wide rear tires
+  ctx.fillRect(x - w * 0.52, y + h * 0.02, w * 0.18, h * 0.42);
+  ctx.fillRect(x + w * 0.34, y + h * 0.02, w * 0.18, h * 0.42);
+  // Front tires
+  ctx.fillRect(x - w * 0.42, y - h * 0.34, w * 0.13, h * 0.22);
+  ctx.fillRect(x + w * 0.29, y - h * 0.34, w * 0.13, h * 0.22);
+  // Rear wing
+  ctx.fillRect(x - w * 0.46, y + h * 0.28, w * 0.92, h * 0.12);
+  // Chassis wedge
+  ctx.beginPath();
+  ctx.moveTo(x - w * 0.36, y + h * 0.28);
+  ctx.lineTo(x - w * 0.24, y - h * 0.44);
+  ctx.lineTo(x + w * 0.24, y - h * 0.44);
+  ctx.lineTo(x + w * 0.36, y + h * 0.28);
+  ctx.closePath();
+  ctx.fill();
+  // Cockpit nose tip
+  ctx.fillRect(x - w * 0.12, y - h * 0.54, w * 0.24, h * 0.12);
+}
+
+// Jagged LCD crash starburst
+function crashStarPath(x, y, r) {
+  ctx.beginPath();
+  const spikes = 10;
+  for (let i = 0; i < spikes * 2; i++) {
+    const a = (i * Math.PI) / spikes;
+    const rad = i % 2 === 0 ? r : r * 0.44;
+    const px = x + Math.cos(a) * rad;
+    const py = y + Math.sin(a) * rad * 0.72;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Mini life car icon in top HUD
+function miniCarPath(x, y) {
+  ctx.fillRect(x, y + 4, 14, 5);
+  ctx.fillRect(x + 3, y, 8, 4);
+  ctx.fillRect(x + 1, y + 9, 3, 2);
+  ctx.fillRect(x + 10, y + 9, 3, 2);
+}
+
+// Printed static reflector background (painted behind LCD glass)
+function drawPrintedBackdrop() {
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#bcc7a6');
+  grad.addColorStop(0.5, '#b2bf9b');
+  grad.addColorStop(1, '#a5b38d');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle printed horizon band & mountains (low contrast reflector artwork)
+  ctx.fillStyle = 'rgba(48, 62, 42, 0.11)';
+  ctx.beginPath();
+  ctx.moveTo(0, HORIZON_Y);
+  ctx.lineTo(42, 56);
+  ctx.lineTo(84, HORIZON_Y);
+  ctx.lineTo(132, 58);
+  ctx.lineTo(175, HORIZON_Y);
+  ctx.lineTo(270, HORIZON_Y);
+  ctx.lineTo(318, 55);
+  ctx.lineTo(366, HORIZON_Y);
+  ctx.lineTo(405, 60);
+  ctx.lineTo(W, HORIZON_Y);
+  ctx.closePath();
+  ctx.fill();
+
+  // Printed static road perspective lines
+  ctx.strokeStyle = 'rgba(34, 46, 28, 0.24)';
+  ctx.lineWidth = 2;
+  // Horizon rule
+  ctx.beginPath();
+  ctx.moveTo(10, HORIZON_Y);
+  ctx.lineTo(W - 10, HORIZON_Y);
+  ctx.stroke();
+
+  // Outer road edges
+  ctx.beginPath();
+  ctx.moveTo(CX - 46, HORIZON_Y);
+  ctx.lineTo(CX - 186, BOTTOM_Y);
+  ctx.moveTo(CX + 46, HORIZON_Y);
+  ctx.lineTo(CX + 186, BOTTOM_Y);
+  ctx.stroke();
+
+  // Subtle lane dividers
+  ctx.save();
+  ctx.setLineDash([5, 7]);
+  ctx.strokeStyle = 'rgba(34, 46, 28, 0.18)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(CX - 15, HORIZON_Y);
+  ctx.lineTo(CX - 62, BOTTOM_Y);
+  ctx.moveTo(CX + 15, HORIZON_Y);
+  ctx.lineTo(CX + 62, BOTTOM_Y);
+  ctx.stroke();
+  ctx.restore();
+
+  // Top HUD divider rule
+  ctx.strokeStyle = 'rgba(34, 46, 28, 0.22)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(10, 48);
+  ctx.lineTo(W - 10, 48);
+  ctx.stroke();
+}
+
+function render() {
+  const st = game.state;
+  drawPrintedBackdrop();
+
+  // 1. Top LCD HUD (7-segment SCORE, HI, LV, LIVES, GAME A/B, SOUND)
+  ctx.font = '700 9px ui-monospace, monospace';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = 'rgba(23,29,20,0.58)';
+  ctx.fillText(T.score, 14, 7);
+  ctx.fillText(T.hi, 118, 7);
+  ctx.fillText(T.lv, 222, 7);
+  ctx.fillText(T.lives, 272, 7);
+
+  drawNumber(14, 19, 20, 4, st.score);
+  drawNumber(118, 19, 20, 4, st.best);
+  drawNumber(222, 19, 20, 1, st.level);
+
+  // 3 miniature car life segments
+  for (let i = 0; i < 3; i++) {
+    const alive = st.phase === 'attract' ? true : i < st.lives;
+    segDraw(alive, () => miniCarPath(272 + i * 20, 24));
+  }
+
+  // GAME A / GAME B LCD badges
+  segDraw(st.mode === 'A', () => {
+    ctx.strokeRect(344, 10, 44, 14);
+    ctx.font = '700 9px ui-monospace, monospace';
+    ctx.fillText('GAME A', 348, 13);
+  });
+  segDraw(st.mode === 'B', () => {
+    ctx.strokeRect(344, 28, 44, 14);
+    ctx.font = '700 9px ui-monospace, monospace';
+    ctx.fillText('GAME B', 348, 31);
+  });
+
+  // Sound icon segment
+  segDraw(!muted, () => {
+    ctx.font = '700 16px ui-monospace, monospace';
+    ctx.fillText('♪', 404, 16);
+  });
+
+  // 2. Roadside speed markers (4 perspective steps on left & right alternating)
+  const postStops = [0.12, 0.34, 0.60, 0.86];
+  for (let i = 0; i < postStops.length; i++) {
+    const p = postStops[i];
+    const y = HORIZON_Y + p * (BOTTOM_Y - HORIZON_Y);
+    const roadHalf = 48 + p * 124;
+    const pw = 6 + p * 10;
+    const ph = 4 + p * 7;
+    const on = (i % 2) === st.roadPhase;
+    segDraw(on, () => {
+      ctx.fillRect(CX - roadHalf - pw - 10, y - ph / 2, pw, ph);
+      ctx.fillRect(CX + roadHalf + 10, y - ph / 2, pw, ph);
+    });
+  }
+
+  // 3. Oncoming rival cars (rows 0..3 always, row 4 only when not overlapping player)
+  for (let r = 0; r < ROWS; r++) {
+    const { y, scale } = rowMetrics(r);
+    for (let l = 0; l < LANES; l++) {
+      const cell = st.grid[r][l];
+      const cx = laneX(r, l);
+      // Skip drawing rival ghost on player's bottom row so player car stays super crisp
+      if (r === ROWS - 1 && !cell) continue;
+      const active = !!cell && (!cell.turbo || st.blinkPhase === 0 || r === ROWS - 1);
+      segDraw(active, () => rivalCarPath(cx, y, scale, !!(cell && cell.turbo)));
+    }
+  }
+
+  // 4. Player car fixed segments (3 lanes at bottom row)
+  const pMetrics = rowMetrics(ROWS - 1);
+  for (let l = 0; l < LANES; l++) {
+    const cx = laneX(ROWS - 1, l);
+    const isPlayer = st.playerLane === l;
+    const crashBlink = st.phase === 'crash' && st.crashLane === l && st.blinkPhase === 0;
+    const active = isPlayer && st.phase !== 'over' && !crashBlink;
+    segDraw(active, () => playerCarPath(cx, pMetrics.y + 4, pMetrics.scale));
+  }
+
+  // 5. FTUE arrows beside player car before first move
+  const showCue = st.phase === 'play' && !st.movedOnce && st.clock < 3.5 && st.blinkPhase === 0;
+  const pcx = laneX(ROWS - 1, st.playerLane);
+  segDraw(showCue, () => {
+    ctx.font = '900 18px ui-monospace, monospace';
+    ctx.fillText('◄', pcx - 56, pMetrics.y - 6);
+    ctx.fillText('►', pcx + 42, pMetrics.y - 6);
+  });
+
+  // 6. Crash starburst segments (3 bottom lanes)
+  for (let l = 0; l < LANES; l++) {
+    const cx = laneX(ROWS - 1, l);
+    const crashingHere = st.phase === 'crash' && st.crashLane === l && st.blinkPhase === 1;
+    segDraw(crashingHere, () => crashStarPath(cx, pMetrics.y - 4, 34));
+  }
+
+  // 7. LCD status banner (attract / level-up / crash / game over)
+  let msg = '';
+  if (st.phase === 'attract') {
+    msg = st.blinkPhase === 0 ? T.startHint : '';
+  } else if (st.phase === 'crash') {
+    msg = T.crash;
+  } else if (st.phase === 'over') {
+    msg = st.newBest ? `${T.gameOver} · ${T.newHi}` : T.gameOver;
+  } else if (st.bannerT > 0) {
+    msg = T.levelNames[Math.min(T.levelNames.length - 1, st.level - 1)];
+  }
+
+  if (msg) {
+    ctx.save();
+    ctx.font = '900 13px ui-monospace, monospace';
+    const tw = ctx.measureText(msg).width;
+    const bw = Math.min(W - 24, tw + 22);
+    const bx = (W - bw) / 2;
+    const by = st.phase === 'over' ? 128 : 54;
+    ctx.fillStyle = '#b4c19e';
+    ctx.fillRect(bx, by, bw, 22);
+    ctx.strokeStyle = ON;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, bw, 22);
+    ctx.fillStyle = ON;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(msg, W / 2, by + 11.5, bw - 10);
+    if (st.phase === 'over') {
+      ctx.font = '700 11px ui-monospace, monospace';
+      ctx.fillText(T.retryHint, W / 2, by + 36, W - 30);
+    }
+    ctx.restore();
+  }
+}
+
+paintUi();
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  const ev = game.update(dt);
+  if (ev.length) handleEvents(ev);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
