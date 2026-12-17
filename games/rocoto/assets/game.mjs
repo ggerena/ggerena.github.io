@@ -1,12 +1,12 @@
-import {loadSprites} from './voxel.mjs?v=4';
-import {World,LEVELS,MOST} from './world.mjs?v=4';
-import {Scene} from './scene.mjs?v=4';
-import {Input} from './input.mjs?v=4';
-import {t,lang,setLang,pick} from './i18n.mjs?v=4';
-import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=4';
-import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=4';
+import {loadSprites} from './voxel.mjs?v=5';
+import {World,LEVELS,MOST} from './world.mjs?v=5';
+import {Scene} from './scene.mjs?v=5';
+import {Input} from './input.mjs?v=5';
+import {t,lang,setLang,pick} from './i18n.mjs?v=5';
+import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=5';
+import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
 
-const VERSION=4, STORE='rocoto:v2', LANG='rocotoLang', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
+const VERSION=5, STORE='rocoto:v2', LANG='rocotoLang', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),controls=$('controls'),status=$('status');
 const ctx=canvas.getContext('2d');
@@ -389,16 +389,16 @@ function drawHint(){
   const big=hint.kind==='move',keys=hintKind()==='keys',value=big?hint.text:pick(hint.text);
   const tag=keys&&{jump:t('space'),split:'S',join:'S'}[hint.kind]||'';
   const icon=big?0:tag?measure(ctx,tag,9)+10:hint.kind==='wind'||hint.kind==='pad'||hint.kind==='stomp'?16:hint.kind==='jump'?14:38;
-  const w=Math.max(big?HINT.w+14:0,measure(ctx,value,big?11:12)+icon+20),h=big?HINT.h+24:26;
+  const w=Math.min(view.w-view.left-view.right-8,Math.max(big?HINT.w+14:0,measure(ctx,value,big?11:12)+icon+20)),h=big?HINT.h+24:26;
   const x=Math.round(view.left+(view.w-view.left-view.right-w)/2),y=view.hud.y+view.hud.h+8+(still.matches?0:Math.round(Math.sin(S.t*3)));
   box(ctx,x,y,w,h,SKIN.cream,{r:4,line:2,drop:3});
-  if(big){gesture(ctx,hintKind(),x+(w-HINT.w)/2,y+5,S.t);label(ctx,value,x+w/2,y+h-8,11,C.ink);return;}
+  if(big){gesture(ctx,hintKind(),x+(w-HINT.w)/2,y+5,S.t);label(ctx,value,x+w/2,y+h-8,11,C.ink,{max:w-12});return;}
   const cx=x+8+icon/2,down=S.t*1.6%1<.4;
   if(tag)keycap(ctx,x+7,y+5,icon,tag,down);
   else if(hint.kind==='jump')blit(ctx,'jump',cx,y+12-(down?2:0),{center:true});
   else if(hint.kind==='split'||hint.kind==='join')mergeIcon(cx+2,y+12,hint.kind==='join');
   else blit(ctx,hint.kind==='wind'?'leaf':'ball',cx,y+12-(down?3:0),{center:true});
-  label(ctx,value,x+12+icon,y+16.5,12,C.ink,{align:'left'});
+  label(ctx,value,x+12+icon,y+16.5,12,C.ink,{align:'left',max:w-icon-18});
 }
 function drawSays(){
   const ratio=view.zoom/view.U;
@@ -492,7 +492,7 @@ async function boot(){
   setLang(document.documentElement.lang);
   localize();
   try{
-    const [sprites]=await Promise.all([loadSprites(VERSION),document.fonts.load('32px "Jersey 10"').catch(()=>{})]);
+    const [sprites]=await Promise.all([loadSprites(VERSION),document.fonts.load('32px "Jersey 10"').catch(()=>{}),document.fonts.load('32px "DotGothic16"','あ').catch(()=>{})]);
     scene=new Scene(sprites);
     input=new Input(canvas,()=>S.screen==='play');
     setMuted(save.muted);

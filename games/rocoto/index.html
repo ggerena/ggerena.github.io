@@ -7,13 +7,19 @@
 <meta name="theme-color" content="#bfe6f5">
 <meta name="description" content="Inclina el mundo, rueda con Rocoto y llega cantando al arcoíris.">
 <title>Rocoto</title>
-<link rel="icon" href="data:,">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 @font-face{font-family:"Jersey 10";src:url("./assets/jersey10.ttf") format("truetype");font-display:block}
+@font-face{font-family:"DotGothic16";src:url("./assets/dotgothic16-ja.ttf?v=5") format("truetype");font-display:swap}
 :root{color-scheme:only light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;font:400 1.4rem/1.2 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:#43213f}
+:lang(ja) #app{font-family:"DotGothic16","Jersey 10",sans-serif}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #controls{position:absolute;inset:0;pointer-events:none}
 #controls button{position:absolute;margin:0;padding:0;border:0;background:none;color:transparent;font-size:1px;pointer-events:auto;cursor:pointer;touch-action:manipulation}
@@ -47,7 +53,8 @@ if(boot){document.title=boot[0];document.getElementById('loadText').textContent=
 })();
 window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 </script>
-<script type="module" src="./assets/game.mjs?v=4"></script>
+<script type="module" src="./assets/game.mjs?v=5"></script>
 </body>
 </html>

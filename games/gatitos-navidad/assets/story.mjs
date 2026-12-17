@@ -1,4 +1,4 @@
-import {ART,C,SKIN,mkCanvas,box,blit,label,measure} from './pixel.mjs?v=5';
+import {ART,C,SKIN,mkCanvas,box,blit,label,measure} from './pixel.mjs?v=6';
 
 const W=360,H=640,SCALE=3,MID=W/2;
 const LINK='ggerena.cl/games/gatitos-navidad/';
@@ -19,7 +19,7 @@ export function storyCanvas({T,stacks,score,best,rec,nick}){
   for(const [x,y,s] of [[24,86,2],[318,96,2],[14,372,1],[332,356,2],[30,450,1],[322,470,1]])blit(g,'flake',x,y,s);
 
   const title={edge:C.ink,drop:4,line:6,max:W-32};
-  label(g,T.titleA.trim(),MID,108,44,C.red,title);
+  label(g,T.titleA.trim(),MID,T.htmlLang==='ja'?100:108,44,C.red,title);
   label(g,T.titleB.trim(),MID,144,34,C.pineL,title);
 
   box(g,34,156,292,204,SKIN.red,{drop:8,line:3,r:4,lip:5});
@@ -63,6 +63,7 @@ export function storyCanvas({T,stacks,score,best,rec,nick}){
 }
 
 export async function storyFile(data){
+  if(data.T.htmlLang==='ja')await document.fonts.load('16px "DotGothic16"').catch(()=>{});
   const card=storyCanvas(data);
   const blob=await new Promise((done,fail)=>card.toBlob(b=>b?done(b):fail(new Error('toBlob')),'image/png'));
   return new File([blob],STORY_NAME,{type:'image/png'});

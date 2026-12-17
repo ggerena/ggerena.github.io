@@ -1,5 +1,5 @@
-import {Field,hills,rounded,path} from './field.mjs?v=4';
-import {LEVELS} from './levels.mjs?v=4';
+import {Field,hills,rounded,path} from './field.mjs?v=5';
+import {LEVELS} from './levels.mjs?v=5';
 
 export {LEVELS};
 export const GRAVITY=640, LEAN=.42, SOLID=.88, MOST=12, NEED=8;

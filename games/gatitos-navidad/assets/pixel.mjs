@@ -273,7 +273,7 @@ export function box(g,x,y,w,h,[fill,light,dark],{edge=C.ink,r=2,line=1,drop=0,li
 }
 let ja=false;
 export function setFontLang(lang){ja=lang==='ja';}
-const fontOf=size=>ja?'700 '+size+'px "Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif':'400 '+size*1.34+'px "Jersey 10",system-ui,sans-serif';
+const fontOf=size=>ja?'400 '+size+'px "DotGothic16","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif':'400 '+size*1.34+'px "Jersey 10",system-ui,sans-serif';
 export function measure(g,text,size){g.font=fontOf(size);return g.measureText(text).width;}
 export function label(g,text,x,y,size,color,{align='center',edge,drop=0,max=0,line=3}={}){
   g.font=fontOf(size);
