@@ -1,4 +1,4 @@
-export const SIN=.8, COS=.6;
+export const SIN=.34, COS=Math.sqrt(1-SIN*SIN);
 const norm=Math.hypot(.45,.40,.80);
 const LIGHT=[-.45/norm,.40/norm,.80/norm];
 
@@ -15,7 +15,7 @@ export function rotation(x,y,z,angle){
   return [x*x*k+c,x*y*k-z*s,x*z*k+y*s,x*y*k+z*s,y*y*k+c,y*z*k-x*s,x*z*k-y*s,y*z*k+x*s,z*z*k+c];
 }
 
-export function cast(spec,m,scale=[1,1,1]){
+export function cast(spec,m,scale=[1,1,1],line=true){
   const {w,h,count,pixels,pivot,ball,tones,edge}=spec;
   const reach=Math.ceil(spec.reach*Math.max(...scale)),half=reach+1,size=2*half+1;
   const frame=new Uint32Array(size*size);
@@ -49,6 +49,7 @@ export function cast(spec,m,scale=[1,1,1]){
       }
     }
   }
+  if(!line)return {size,half,frame};
   const out=frame.slice();
   for(let k=size;k<frame.length-size;k++){
     if(!frame[k]&&(frame[k-1]||frame[k+1]||frame[k-size]||frame[k+size]))out[k]=edge;

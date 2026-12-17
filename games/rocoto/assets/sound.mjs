@@ -1,7 +1,9 @@
 const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51];
 const VOWEL={a:[820,1250],o:[480,900],i:[330,2200],u:[360,800]};
-const TUNE=[0,2,4,2,5,4,2,null,1,3,4,3,2,1,0,null];
-const BASS=[130.81,174.61,196,130.81];
+const TUNE=[0,null,2,4,4,null,5,4,2,null,4,2,0,1,2,null,3,null,5,3,5,null,6,5,4,3,2,1,0,null,null,1];
+const ROOTS=[130.81,130.81,174.61,196];
+const CHORDS=[[0,2,4],[0,2,4],[3,5,7],[1,4,6]];
+const MOODS=[{key:1,beat:.215},{key:1.3348,beat:.2},{key:.8409,beat:.235}];
 
 let audio=null,master=null,muted=false,next=0,beat=0;
 
@@ -38,9 +40,9 @@ function tone(pitch,length,{to,type='sine',volume=.2,delay=0,at}={}){
   osc.connect(envelope(start,length,volume));
   osc.start(start);osc.stop(start+length+.04);
 }
-function sing(pitch,length,{vowel='a',volume=.16,delay=0,bend=.94}={}){
+function sing(pitch,length,{vowel='a',volume=.16,delay=0,bend=.94,at}={}){
   if(!audio||muted)return;
-  const start=audio.currentTime+delay,osc=audio.createOscillator(),out=envelope(start,length,volume,.03);
+  const start=at??audio.currentTime+delay,osc=audio.createOscillator(),out=envelope(start,length,volume,.03);
   osc.type='sawtooth';
   osc.frequency.setValueAtTime(pitch*bend,start);
   osc.frequency.exponentialRampToValueAtTime(pitch,start+Math.min(.07,length*.4));
@@ -56,24 +58,26 @@ function sing(pitch,length,{vowel='a',volume=.16,delay=0,bend=.94}={}){
   osc.stop(start+length+.04);wave.stop(start+length+.04);
 }
 
+const rung=n=>SCALE[n%7]*2**Math.floor(n/7);
 export const sfx={
   tap(){tone(620,.09,{to:880,volume:.14});},
   start(){[0,2,4].forEach((n,i)=>sing(SCALE[n],.16,{vowel:'a',delay:i*.1}));},
-  wall(force){tone(190+force*90,.16,{to:90,volume:.1+.12*force});},
-  cushion(){tone(220,.26,{to:620,type:'triangle',volume:.24});tone(330,.2,{to:930,volume:.1,delay:.03});},
-  bop(force){tone(520+force*160,.08,{to:300,type:'triangle',volume:.13});},
-  giggle(id){const p=SCALE[3+id%4];[1,1.12,1].forEach((k,i)=>sing(p*k,.075,{vowel:'i',volume:.09,delay:i*.085}));},
-  hop(){tone(500,.12,{to:900,volume:.06});},
-  squeeze(){sing(980,.24,{vowel:'i',volume:.14,bend:.6});},
-  wake(){sing(440,.22,{vowel:'o',volume:.12,bend:.7});},
-  stuck(){sing(230,.16,{vowel:'u',volume:.22});sing(190,.24,{vowel:'u',volume:.22,delay:.17});},
-  goal(count){
-    [0,2,4].forEach((n,i)=>tone(SCALE[Math.min(7,count-1+n)],.34,{type:'triangle',volume:.15,delay:i*.06}));
-    sing(SCALE[Math.min(7,count+1)],.3,{vowel:'a',volume:.17,delay:.12});
-  },
-  warn(){tone(700,.1,{type:'triangle',volume:.16});tone(700,.1,{type:'triangle',volume:.16,delay:.16});},
-  flip(up){tone(up?300:900,.5,{to:up?900:300,type:'triangle',volume:.18});},
-  tick(){tone(1500,.04,{type:'square',volume:.04});},
+  bump(force,size){tone(250-size*4+force*60,.14,{to:90,volume:.05+.1*force});},
+  jump(size){tone(300-size*3,.2,{to:640-size*6,type:'triangle',volume:.16});sing(760-size*9,.12,{vowel:'i',volume:.07,bend:.7});},
+  boing(){tone(200,.34,{to:780,type:'triangle',volume:.24});tone(300,.26,{to:1180,volume:.1,delay:.04});sing(880,.3,{vowel:'i',volume:.1,bend:.5,delay:.06});},
+  split(count){for(let i=0;i<Math.min(6,count);i++){tone(420+i*90,.09,{to:700+i*90,type:'triangle',volume:.1,delay:i*.035});}sing(1046,.16,{vowel:'i',volume:.1,delay:.1});},
+  call(){[0,2,4].forEach(n=>sing(SCALE[n]/2,.7,{vowel:'o',volume:.11}));},
+  join(count){tone(rung(count%8),.12,{type:'triangle',volume:.12});},
+  whole(){[0,2,4,7].forEach((n,i)=>sing(rung(n),.6,{vowel:'a',volume:.12,delay:i*.05}));tone(130,.3,{to:260,volume:.2});},
+  tight(){sing(230,.16,{vowel:'u',volume:.18});sing(190,.22,{vowel:'u',volume:.18,delay:.17});},
+  fruit(count){tone(rung(count%9),.1,{type:'triangle',volume:.14});sing(rung((count+2)%9),.2,{vowel:'a',volume:.13,delay:.08});},
+  note(run){tone(rung(run%12)*2,.12,{type:'triangle',volume:.08});},
+  pal(){[0,4,7,9].forEach((n,i)=>sing(rung(n),.16,{vowel:'i',volume:.12,delay:i*.09}));},
+  flag(){[2,4,7].forEach((n,i)=>tone(rung(n),.24,{type:'triangle',volume:.12,delay:i*.08}));},
+  gate(){[0,2,4,5,7].forEach((n,i)=>sing(rung(n),.28,{vowel:i%2?'o':'a',volume:.11,delay:i*.1}));},
+  wind(){tone(340,.5,{to:900,volume:.05});},
+  squash(run){tone(160,.16,{to:60,type:'square',volume:.1});tone(520+run*60,.2,{to:1200+run*80,type:'triangle',volume:.2,delay:.05});sing(rung(4+run%5),.22,{vowel:'a',volume:.14,delay:.1});},
+  hurt(){sing(620,.22,{vowel:'u',volume:.2,bend:1.4});tone(280,.2,{to:120,volume:.16});},
   win(){
     [[4,.16],[4,.16],[5,.16],[4,.2],[6,.2],[7,.6]].reduce((at,[n,long])=>{
       sing(SCALE[n],long+.06,{vowel:'a',delay:at});
@@ -81,18 +85,28 @@ export const sfx={
       return at+long;
     },.1);
   },
-  lose(){[4,2,1,0].forEach((n,i)=>sing(SCALE[n]/2,i===3?.6:.2,{vowel:'o',volume:.18,delay:i*.2}));},
+  lose(){[4,2,1,0].forEach((n,i)=>sing(SCALE[n]/2,i===3?.5:.18,{vowel:'o',volume:.16,delay:i*.17}));},
+  star(i){tone(rung(2+i*2)*2,.3,{type:'triangle',volume:.14});},
 };
 
-export function music(playing,urgent){
+export function layers(count){return 1+(count>=2)+(count>=4)+(count>=7)+(count>=10);}
+export function music({playing,count=1,apart=false,singing=false,mood=0}){
   if(!audio||muted||!playing||audio.state!=='running'){next=0;return;}
-  const now=audio.currentTime;
+  const now=audio.currentTime,{key,beat:pace}=MOODS[mood];
   if(next<now-.3)next=now+.08;
   while(next<now+.2){
-    const note=TUNE[beat%TUNE.length],bar=Math.floor(beat/4)%BASS.length;
-    if(note!==null)tone(SCALE[note]/2,.2,{type:'triangle',volume:.05,at:next});
-    if(beat%2===0)tone(BASS[bar],.24,{volume:.075,at:next});
+    const step=beat%TUNE.length,bar=Math.floor(step/8),note=TUNE[step],many=layers(count),at=next;
+    if(step%4===0)tone(ROOTS[bar]*key*(step%8?1.5:1),.34,{volume:.075,at});
+    if(note!==null){
+      tone(rung(note)*key/2,.2,{type:'triangle',volume:.045,at});
+      if(many>1)sing(rung(note)*key/2,apart?.1:.24,{vowel:apart?'i':step%8<4?'a':'o',volume:apart?.06:.075,at});
+      if(many>2)sing(rung(note+2)*key/2,apart?.08:.22,{vowel:'o',volume:.045,at});
+    }
+    if(many>3&&step%4===2)for(const n of CHORDS[bar])tone(rung(n)*key,.09,{type:'triangle',volume:.028,at});
+    if(many>3&&step%2)tone(5200,.025,{type:'square',volume:.006,at});
+    if(many>4&&step%8===7)sing(rung(CHORDS[bar][2])*key,.36,{vowel:'i',volume:.05,at});
+    if(singing&&step%4===0)for(const n of CHORDS[bar])sing(rung(n)*key/2,pace*4,{vowel:'a',volume:.06,at});
     beat++;
-    next+=urgent?.17:.23;
+    next+=pace;
   }
 }

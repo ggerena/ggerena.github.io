@@ -25,14 +25,6 @@ export function bitmap(text,swap={}){
   }));
   return c;
 }
-function disc(size,color){
-  const c=surface(size,size),g=c.getContext('2d'),m=(size-1)/2;
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const fill=color(Math.hypot(x-m,y-m),x-m,y-m);
-    if(fill){g.fillStyle=fill;g.fillRect(x,y,1,1);}
-  }
-  return c;
-}
 export function noise(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 
 const STAR=`
@@ -49,15 +41,6 @@ oYYYYGGGGGGBo
 .oGGBBooBGBo.
 .oBBoo..ooBo.
 .ooo.....ooo.`;
-const SEED=`
-...HoH...
-..ooooo..
-.oNNNNNo.
-oNWWNWWNo
-oNWKNWKNo
-oNNNNNNNo
-.oNNNNNo.
-..ooooo..`;
 export const ICON={
   star:bitmap(STAR),
   starOff:bitmap(STAR,{Y:'#e8d6c6',G:'#dcc5b8',B:'#c7aaa4',o:'#a78393'}),
@@ -71,20 +54,6 @@ GGGGG
 CCCCC
 .CCC.
 .C.C.`,{C:'#c9aa95'}),
-  seed:bitmap(SEED),
-  seedOff:bitmap(SEED,{o:'#c9a98f',N:'#ecd3b2',W:'#ecd3b2',K:'#ecd3b2',H:'#c9a98f'}),
-  clock:bitmap(`
-...ooooo...
-..oWWWWWo..
-.oWWWoWWWo.
-oWWWWoWWWSo
-oWWWWoWWWSo
-oWWWWoooWSo
-oWWWWWWWWSo
-oWWWWWWWWSo
-.oWWWWWWSo.
-..oSSSSSo..
-...ooooo...`),
   sound:bitmap(`
 ....o....o..
 ...oo..o..o.
@@ -151,127 +120,6 @@ oWWWWWWWWWWSo
 .oRRRRRRDDo
 ..oRRRRDDo.
 ...oooooo..`),
-  flip:bitmap(`
-...oo.......
-..oVVo.oooo.
-.oVVVVooVVo.
-oVVVVVVoVVo.
-.ooVVooUVVo.
-..oVVooUVVo.
-..oVVooUVVoo
-..oVVooVVVVo
-..oVVoVVVVVV
-..oooooVVVVo
-.......oVVo.
-........oo..`),
-  eye:bitmap(`
-...EEE...
-.EEWWWEE.
-.EWWWWWE.
-EWWWWWWWE
-EWWWWWWWE
-EWWWWWWWE
-EWWWWWWWE
-EWWWWWWWE
-.EWWWWWE.
-.EESWSEE.
-...EEE...`),
-  pupil:bitmap(`
-.KKK.
-KWWKK
-KWWKK
-KKKKK
-KKKMK
-.KKK.`),
-  eyeShut:bitmap(`
-.........
-.........
-E.......E
-EE.....EE
-.EEEEEEE.
-...EEE...`),
-  eyeHappy:bitmap(`
-...EEE...
-.EEEEEEE.
-EEE...EEE
-EE.....EE
-E.......E`),
-  eyeOuch:bitmap(`
-EE.....
-.EEE...
-...EEE.
-.....EE
-...EEE.
-.EEE...
-EE.....`),
-  eyeDizzy:bitmap(`
-..EEEE..
-.EWWWWE.
-EWEEEWWE
-EWEWWEWE
-EWEWEEWE
-EWWEWWWE
-.EWWWWE.
-..EEEE..`),
-  brow:bitmap(`
-EE....
-EEEE..
-..EEEE
-....EE`),
-  smile:bitmap(`
-E.....E
-EE...EE
-.EEEEE.`),
-  grin:bitmap(`
-EEEEEEEEE
-EKKKKKKKE
-.EKHHHKE.
-..EHHHE..
-...EEE...`),
-  oh:bitmap(`
-.EEE.
-EKKKE
-EKHKE
-.EEE.`),
-  sad:bitmap(`
-.EEEEE.
-EE...EE
-E.....E`),
-  cheek:bitmap(`
-.HHHH.
-HHHHHH
-.HHHH.`),
-  miniEye:bitmap(`
-.WWW.
-WWWWW
-WWWWW
-WWWWW
-WWWWW
-.WWW.`),
-  miniShut:bitmap(`
-U...U
-.UUU.`),
-  miniHappy:bitmap(`
-.WWW.
-WW.WW
-W...W`),
-  miniMouth:bitmap(`
-HHH
-.H.`),
-  nap:bitmap(`
-E....E
-.EEEE.`),
-  awake:bitmap(`
-.EEE.
-EEWEE
-EEEEE
-.EEE.`),
-  zed:bitmap(`
-WWWWW
-...W.
-..W..
-.W...
-WWWWW`),
   note:bitmap(`
 ..oooo
 ..oWWo
@@ -287,10 +135,75 @@ oLRRRRo
 .oRRRo.
 ..oRo..
 ...o...`),
-};
-export const PAD={
-  base:disc(53,r=>r>26.4?null:r>24.6?'#43213fcc':r>22.6?'#fffffff0':'#ffffff59'),
-  knob:disc(25,(r,x,y)=>r>12.4?null:r>10.8?C.ink:r>9&&x+y>3?C.sunD:x+y<-7?C.sunL:C.sun),
+  zed:bitmap(`
+WWWWW
+...W.
+..W..
+.W...
+WWWWW`),
+  pal:bitmap(`
+G.......G
+.Z.....Z.
+..Z...Z..
+..ooooo..
+.oZZZZZo.
+oZKZZZKZo
+oZKZZZKZo
+oZZZKZZZo
+.oZCCCZo.
+..ooooo..`,{Z:'#6ccbea',C:'#fff0cf'}),
+  dot:bitmap(`
+...P..
+.oooo.
+oLRRRo
+oRKRKo
+oRRRRo
+.oooo.`),
+  turn:bitmap(`
+......ooo
+....ooooo
+..ooooooo
+ooooooooo
+ooooooooo
+ooooooooo
+..ooooooo
+....ooooo
+......ooo`),
+  gold:bitmap(`
+...oooooo
+...oYGGGo
+...oGoooo
+...oGo...
+...oGo...
+.oooGo...
+oYGGGo...
+oGGGBo...
+.oooo....`),
+  jump:bitmap(`
+....oo....
+...oWWo...
+..oWWWWo..
+.oWWWWWWo.
+oWWWWWWWWo
+ooooWWoooo
+...oWWo...
+...oWWo...
+...oWWo...
+...oooo...`),
+  left:bitmap(`
+......ooo
+....ooWWo
+..ooWWWWo
+ooWWWWWWo
+oWWWWWWWo
+ooWWWWWWo
+..ooWWWWo
+....ooWWo
+......ooo`),
+  leaf:bitmap(`
+.QQ.
+QQPP
+QPP.`),
 };
 
 export function blit(g,image,x,y,{scale=1,flip=false,center=false}={}){
@@ -349,61 +262,47 @@ export function wrap(g,text,size,max){
   return lines;
 }
 
-export function fuse(g,x,y,w,fraction,seconds,t,calm){
-  const urgent=fraction<=.25,flash=urgent&&!calm&&t*2.6%1<.5;
-  const [fill,light,dark]=fraction>.6?SKIN.leaf:fraction>.42?SKIN.sun:
-    !urgent?[C.orange,C.orangeL,C.orangeD]:flash?['#fff3c4','#ffffff',C.hot]:[C.hot,C.hotL,C.hotD];
-  blit(g,'clock',x,y+2);
-  const left=x+13,wide=w-35;
-  box(g,left,y,wide,15,SKIN.well,{r:2,line:2,lip:0});
-  const inner=wide-4,size=Math.round(inner*fraction);
-  g.fillStyle=fill;g.fillRect(left+2,y+2,size,11);
-  g.fillStyle=light;g.fillRect(left+2,y+3,size,2);
-  g.fillStyle=dark;g.fillRect(left+2,y+10,size,3);
-  g.fillStyle='#43213f33';
-  for(let i=10;i<inner;i+=11)g.fillRect(left+2+i,y+2,1,11);
-  box(g,x+w-20,y-1,20,17,urgent?SKIN.red:SKIN.cream,{r:2});
-  label(g,String(seconds),x+w-10,y+11.5,12,urgent?C.white:C.ink);
+export function oval(g,cx,cy,rx,ry,color){
+  g.fillStyle=color;
+  const top=Math.round(cy-ry),rows=Math.max(1,Math.round(ry*2));
+  for(let i=0;i<rows;i++){
+    const k=(i+.5)/rows*2-1,half=Math.max(.5,rx*Math.sqrt(1-k*k)),x0=Math.round(cx-half);
+    g.fillRect(x0,top+i,Math.max(1,Math.round(cx+half)-x0),1);
+  }
 }
-
-function keycap(g,x,y,turn,on){
-  box(g,x,y+on,14,14-on,on?SKIN.sun:SKIN.cream,{r:2,lip:on?1:2});
+export function keycap(g,x,y,w,text,on,turn){
+  box(g,x,y+(on?1:0),w,15-(on?1:0),on?SKIN.sun:SKIN.cream,{r:2,lip:on?1:2});
+  if(text){label(g,text,x+w/2,y+10+(on?1:0),9,C.ink);return;}
   g.save();
-  g.translate(x+7,y+6+on);g.rotate(turn);
+  g.translate(Math.round(x+w/2),y+6+(on?1:0));g.scale(turn,1);
   g.fillStyle=C.ink;g.fillRect(-3,-1,4,2);
   for(let k=0;k<3;k++)g.fillRect(k,k-2.5,1,5-2*k);
   g.restore();
 }
-export const HINT={w:104,h:40};
-export function gesture(g,kind,x,y,t,flipped){
-  const swing=Math.sin(t*2.6),way=flipped?-1:1;
+export const HINT={w:104,h:36};
+export function gesture(g,kind,x,y,t){
+  const swing=Math.sin(t*2.4),right=swing>0;
   x=Math.round(x);y=Math.round(y);
   g.save();
-  g.beginPath();g.rect(x,y-6,HINT.w,HINT.h+10);g.clip();
-  const ballAt=(cx,span)=>{
-    g.fillStyle='#43213f33';g.fillRect(x+cx-span-6,y+16,span*2+12,2);
-    blit(g,'ball',x+cx+swing*span*way-5,y+6);
-  };
+  g.save();
+  g.translate(x+78,y+20);g.rotate(swing*.28);
+  box(g,-23,4,46,8,SKIN.leaf,{r:2,lip:3});
+  blit(g,'ball',swing*13-5,-6);
+  g.restore();
   if(kind==='gyro'){
-    ballAt(78,13);
-    g.translate(x+28,y+20);g.rotate(swing*.38);
-    box(g,-11,-17,22,34,SKIN.well,{r:3,lip:0});
-    g.fillStyle='#d6efbf';g.fillRect(-8,-13,16,24);
+    g.translate(x+26,y+18);g.rotate(swing*.38);
+    box(g,-10,-16,20,32,SKIN.well,{r:3,lip:0});
+    g.fillStyle='#d6efbf';g.fillRect(-7,-12,14,22);
     g.fillStyle=C.cream;g.fillRect(-2,12,4,2);
   }else if(kind==='keys'){
-    const right=swing>0;
-    keycap(g,x+19,y+3,-Math.PI/2,0);
-    keycap(g,x+4,y+19,Math.PI,right?0:1);
-    keycap(g,x+19,y+19,Math.PI/2,0);
-    keycap(g,x+34,y+19,0,right?1:0);
-    ballAt(78,13);
+    keycap(g,x+6,y+10,18,'',!right,-1);keycap(g,x+28,y+10,18,'',right,1);
   }else{
-    ballAt(78,13);
-    g.globalAlpha=.9;
-    g.drawImage(PAD.base,x+11,y+3,35,35);
-    g.globalAlpha=1;
-    g.drawImage(PAD.knob,Math.round(x+20+swing*11),y+12,17,17);
-    blit(g,'hand',x+24+swing*11,y+17);
+    for(const side of [-1,1]){
+      const on=right===side>0,bx=x+(side<0?4:27);
+      box(g,bx,y+4+(on?1:0),20,20-(on?1:0),on?SKIN.sun:SKIN.cream,{r:3,lip:on?1:3});
+      blit(g,'left',bx+10,y+13,{flip:side>0,center:true});
+    }
+    blit(g,'hand',x+(right?32:9),y+14);
   }
   g.restore();
 }

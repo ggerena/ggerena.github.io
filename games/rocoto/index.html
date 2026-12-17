@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#bfe6f5">
-<meta name="description" content="Rueda con Rocoto y guía a las semillitas hasta su puerta.">
+<meta name="description" content="Inclina el mundo, rueda con Rocoto y llega cantando al arcoíris.">
 <title>Rocoto</title>
 <link rel="icon" href="data:,">
 <style>
@@ -31,6 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-beh
 <div id="app">
 <canvas id="view" aria-hidden="true"></canvas>
 <h1 class="sr">Rocoto</h1>
+<p class="sr">Las flechas izquierda y derecha, o A y D, inclinan el mundo. Espacio salta. S divide y junta. P pausa y M silencia.</p>
 <div id="controls"></div>
 <div id="status" class="sr" role="status" aria-live="polite"></div>
 <div id="safe"></div>
@@ -40,6 +41,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-beh
 window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent='La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 </script>
-<script type="module" src="./assets/game.mjs?v=1"></script>
+<script type="module" src="./assets/game.mjs?v=2"></script>
 </body>
 </html>
