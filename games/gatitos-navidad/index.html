@@ -49,6 +49,10 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 #again{flex:1 0 100%}
 #share,#story{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
 #play{width:82%;min-height:64px;font-size:2.3rem}
+.btns.sub{gap:12px;margin-top:14px}
+.sub button{flex:1 1 0;min-width:0;min-height:44px;display:flex;gap:8px;align-items:center;justify-content:center;padding:4px 4px 8px;font-size:1.35rem}
+.sub span{white-space:nowrap}
+.sub svg{flex:none;width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges}
 #play:enabled,#again{background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
 button:disabled{cursor:default}
 .foot{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;margin-top:20px}
@@ -88,6 +92,8 @@ button,#play{min-height:48px;padding:4px 8px 8px}
 #over #newRec{margin-top:6px;padding:0 12px}
 #over .btns{margin-top:12px;gap:12px}
 #over button{min-height:44px}
+.btns.sub{margin-top:10px}
+.sub button{min-height:40px;padding:2px 4px 6px;font-size:1.25rem}
 }
 @media(max-height:540px) and (min-width:500px){
 .screen{padding:0 0 0 14px}
@@ -109,6 +115,7 @@ html:lang(ja) .inner .big{font-size:clamp(3.2rem,16vw,4.6rem);line-height:1}
 html:lang(ja) button{font-size:1.1rem}
 html:lang(ja) #play{font-size:1.6rem}
 html:lang(ja) .lang button{font-size:1rem}
+html:lang(ja) .sub button{font-size:.86rem;gap:4px}
 @media(max-height:720px),(max-width:359px){
 html:lang(ja) .inner .big{font-size:3rem}
 html:lang(ja) .inner .foot .sig{font-size:.95rem}
@@ -118,6 +125,25 @@ html:lang(ja) .inner{padding:6px 10px 10px}
 html:lang(ja) h1{font-size:1.8rem;margin-bottom:2px}
 html:lang(ja) .btns{margin-top:8px}
 html:lang(ja) .foot{margin-top:8px}
+}
+@media(max-height:620px){
+.actions{display:flex;gap:14px;align-items:center;justify-content:center;margin:12px 4px 0}
+.actions .btns{display:contents}
+#play{order:1;flex:1 1 0;min-width:0;width:auto}
+#install{order:0}
+#invite{order:2}
+.sub button{flex:none;width:48px;min-height:48px;padding:0 0 4px}
+.sub svg{width:24px;height:24px}
+.sub span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media(max-height:620px) and (max-aspect-ratio:1/1){
+#start h1{font-size:2.3rem}
+#start .sig{display:none}
+#start .inner{padding:8px 10px 12px}
+#start .inner p{font-size:1.2rem;margin:1px 0}
+#start .foot{margin-top:10px}
+html:lang(ja) #start h1{font-size:1.6rem}
+html:lang(ja) #start .inner p{font-size:.9rem}
 }
 </style>
 </head>
@@ -140,7 +166,13 @@ html:lang(ja) .foot{margin-top:8px}
 <h1><b data-i18n="titleA">Gatitos </b><span data-i18n="titleB">de Navidad</span></h1>
 <p data-i18n="tagline">8 minijuegos · 3 vidas</p>
 <p id="how">Toca o desliza para jugar.</p>
+<div class="actions">
 <div class="btns"><button id="play" type="button" disabled>Cargando…</button></div>
+<div class="btns sub">
+<button id="install" class="alt" type="button" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v4h2v1H7v1H6v1H4V6H3V5H2V4h2zM0 6h1v3h8V6h1v4H0z"/></svg><span data-i18n="install">Instalar</span></button>
+<button id="invite" class="alt" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg><span data-i18n="share">Compartir</span></button>
+</div>
+</div>
 <div class="foot">
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 <div class="lang" id="lang" role="group" aria-label="Idioma"><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button><button type="button" data-lang="ja" lang="ja" aria-label="日本語" aria-pressed="false">日本語</button></div>
@@ -169,10 +201,12 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addE
 document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__install=e;var b=document.getElementById('install');if(b)b.hidden=false;});
+window.addEventListener('appinstalled',function(){window.__install=null;window.__installed=true;var b=document.getElementById('install');if(b)b.hidden=true;});
 </script>
 <script type="module">
 import {loadSprites} from './assets/stack.mjs?v=4';
-import {STR} from './assets/i18n.mjs?v=7';
+import {STR} from './assets/i18n.mjs?v=8';
 import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,setFontLang} from './assets/pixel.mjs?v=6';
 import {storyFile} from './assets/story.mjs?v=3';
 
@@ -189,7 +223,7 @@ const reduced=()=>motion.matches;
 
 const $=id=>document.getElementById(id);
 const canvas=$('gl'),app=$('app');
-const el={hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),story:$('story'),mute:$('mute'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec')};
+const el={hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),story:$('story'),mute:$('mute'),install:$('install'),invite:$('invite'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec')};
 
 const ctx=canvas.getContext('2d');
 const art={};
@@ -1381,10 +1415,32 @@ function download(file){
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 }
-function copyGameLink(){
+function gameUrl(){
   const local=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-  const url=local?'https://ggerena.cl/games/gatitos-navidad/':location.origin+location.pathname;
-  try{return navigator.clipboard?.writeText(url).then(()=>true,()=>false);}catch(_){}
+  return local?'https://ggerena.cl/games/gatitos-navidad/':location.origin+location.pathname;
+}
+function copyGameLink(){
+  try{return navigator.clipboard?.writeText(gameUrl()).then(()=>true,()=>false);}catch(_){}
+}
+async function shareGame(){
+  const text=T.inviteText,url=gameUrl();
+  if(navigator.share){
+    try{await navigator.share({title:T.title,text,url});return;}
+    catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  if(await copyGameLink()){showNotice(T.linkCopied);return;}
+  window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank','noopener');
+}
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const iosSafari=(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+el.install.hidden=standalone||window.__installed||!(window.__install||iosSafari);
+async function installGame(){
+  const prompt=window.__install;
+  if(!prompt){showNotice(T.installIOS);return;}
+  window.__install=null;
+  prompt.prompt();
+  await prompt.userChoice;
+  if(!window.__install)el.install.hidden=true;
 }
 async function shareStory(){
   if(storyBusy)return;
@@ -1490,6 +1546,8 @@ el.play.addEventListener('click',startGame);
 el.again.addEventListener('click',startGame);
 el.share.addEventListener('click',shareScore);
 el.story.addEventListener('click',shareStory);
+el.invite.addEventListener('click',shareGame);
+el.install.addEventListener('click',installGame);
 
 async function boot(){
   stacks=await loadSprites();
