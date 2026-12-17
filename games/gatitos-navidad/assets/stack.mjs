@@ -1,4 +1,4 @@
-export function project({w,h,count,squash,pixels}, turn) {
+export function project({w,h,count,cols=count,squash,pixels}, turn) {
   const cos=Math.cos(turn), sin=Math.sin(turn);
   const spacing=Math.sqrt(1-squash*squash);
   const halfX=Math.ceil((Math.abs(cos)*w+Math.abs(sin)*h)/2)+1;
@@ -6,7 +6,7 @@ export function project({w,h,count,squash,pixels}, turn) {
   const halfY=Math.ceil(depth*squash+count*spacing/2)+1;
   const width=2*halfX+1, height=2*halfY+1;
   const frame=new Uint32Array(width*height);
-  const stride=w*count;
+  const stride=w*cols;
   const offsets=new Int32Array(width);
   for(let d=-depth;d<=depth;d++){
     const dy=halfY+d*squash;
@@ -23,7 +23,8 @@ export function project({w,h,count,squash,pixels}, turn) {
     const bottom=Math.ceil(dy+spacing*count/2);
     for(let j=top;j<bottom;j++){
       const z=Math.floor(count/2+(dy-j)/spacing);
-      const layer=Math.min(z,count-1)*w;
+      const index=Math.min(z,count-1);
+      const layer=Math.floor(index/cols)*h*stride+(index%cols)*w;
       for(let i=left;i<=right;i++){
         const color=pixels[layer+offsets[i]];
         if(color)frame[j*width+i]=color;
@@ -39,23 +40,45 @@ export function project({w,h,count,squash,pixels}, turn) {
   return {width,height,rgba:new Uint8ClampedArray(outlined.buffer)};
 }
 
+async function loadImage(url,key){
+  for(let attempt=0;attempt<3;attempt++){
+    const image=new Image();
+    if(attempt)url.searchParams.set('r',attempt);
+    image.src=url.href;
+    try{await image.decode();return image;}
+    catch{await new Promise(done=>setTimeout(done,300*(attempt+1)));}
+  }
+  throw new Error('No se pudo abrir '+key+'.png');
+}
+
 export async function loadSprites(){
   const root=new URL('./',import.meta.url);
-  const manifest=await (await fetch(new URL('sprites.json',root))).json();
+  const url=new URL('sprites.json?v=3',root);
+  const res=await fetch(url.href);
+  if(!res.ok)throw new Error('sprites.json (HTTP '+res.status+')');
+  const manifest=await res.json();
   const sprites=new Map();
   await Promise.all(Object.entries(manifest).map(async ([key,spec])=>{
-    const image=new Image();
-    image.src=new URL(key+'.png',root);
-    await image.decode();
-    if(image.width%spec.count||image.width/spec.count!==spec.w||image.height!==spec.h){
-      throw new Error('Tira inválida '+key);
+    const cols=spec.cols??spec.count, rows=Math.ceil(spec.count/cols);
+    const image=await loadImage(new URL(key+'.png?v=3',root),key);
+    if(image.width!==spec.w*cols||image.height!==spec.h*rows){
+      throw new Error('Dimensiones incorrectas en '+key+'.png ('+image.width+'×'+image.height+')');
     }
     const sheet=document.createElement('canvas');
-    sheet.width=image.width;
-    sheet.height=image.height;
+    const packed=Math.min(cols,Math.floor(1024/spec.w));
+    if(!packed||spec.h*Math.ceil(spec.count/packed)>1024)throw new Error('Figura demasiado grande: '+key);
+    sheet.width=packed*spec.w;
+    sheet.height=Math.ceil(spec.count/packed)*spec.h;
     const ctx=sheet.getContext('2d');
-    ctx.drawImage(image,0,0);
-    spec.pixels=new Uint32Array(ctx.getImageData(0,0,image.width,image.height).data.buffer);
+    if(packed===cols)ctx.drawImage(image,0,0);
+    else{
+      for(let i=0;i<spec.count;i++){
+        ctx.drawImage(image,(i%cols)*spec.w,Math.floor(i/cols)*spec.h,spec.w,spec.h,
+          (i%packed)*spec.w,Math.floor(i/packed)*spec.h,spec.w,spec.h);
+      }
+    }
+    spec.cols=packed;
+    spec.pixels=new Uint32Array(ctx.getImageData(0,0,sheet.width,sheet.height).data.buffer);
     const frames=new Map();
     const render=turn=>{
       const angle=Math.round(turn*180/Math.PI)%360;
