@@ -1,12 +1,12 @@
-import {loadSprites} from './voxel.mjs?v=3';
-import {World,LEVELS,MOST} from './world.mjs?v=3';
-import {Scene} from './scene.mjs?v=3';
-import {Input} from './input.mjs?v=3';
-import {t,lang,setLang,pick} from './i18n.mjs?v=3';
-import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=3';
-import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=3';
+import {loadSprites} from './voxel.mjs?v=4';
+import {World,LEVELS,MOST} from './world.mjs?v=4';
+import {Scene} from './scene.mjs?v=4';
+import {Input} from './input.mjs?v=4';
+import {t,lang,setLang,pick} from './i18n.mjs?v=4';
+import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=4';
+import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=4';
 
-const VERSION=3, STORE='rocoto:v2', LANG='rocotoLang', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
+const VERSION=4, STORE='rocoto:v2', LANG='rocotoLang', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),controls=$('controls'),status=$('status');
 const ctx=canvas.getContext('2d');
@@ -108,6 +108,7 @@ const actions={
   menu(){showMenu();},
   'lang-es'(){useLang('es');},
   'lang-en'(){useLang('en');},
+  'lang-ja'(){useLang('ja');},
   mute(){save.muted=!save.muted;setMuted(save.muted);persist();refresh();},
   async gyro(){
     if(S.busy)return;
@@ -186,7 +187,7 @@ function refresh(focus){
   const size=24;
   if(S.screen==='play')add('pause',t('pause'),hud.x+3,hud.y+3,size,size,{skin:'sun',icon:'pause'});
   add('mute',t(save.muted?'soundOn':'soundOff'),S.screen==='menu'||view.side&&panel?view.w-view.right-size-6:hud.x+hud.w-size-3,hud.y+3,size,size,{skin:save.muted?'red':'sun',icon:save.muted?'silent':'sound',on:save.muted});
-  if(S.screen==='menu')[['es','Español'],['en','English']].forEach(([code,name],i)=>add('lang-'+code,name,view.left+6+i*26,hud.y,22,20,{title:code.toUpperCase(),size:11,skin:lang===code?'leaf':'cream',on:lang===code,lang:code}));
+  if(S.screen==='menu')[['es','ES','Español',0,22],['en','EN','English',26,22],['ja','日本語','日本語',52,40]].forEach(([code,title,name,dx,w])=>add('lang-'+code,name,view.left+6+dx,hud.y,w,20,{title,size:11,skin:lang===code?'leaf':'cream',on:lang===code,lang:code}));
   S.buttons=buttons;
   const keep=document.activeElement?.dataset?.id;
   controls.replaceChildren(...buttons.map(item=>{

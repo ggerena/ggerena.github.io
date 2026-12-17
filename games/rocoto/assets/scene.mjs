@@ -1,5 +1,5 @@
-import {multiply,rotation,picture,cast,IDENTITY} from './voxel.mjs?v=3';
-import {C,surface,noise,blit,oval} from './pixel.mjs?v=3';
+import {multiply,rotation,picture,cast,IDENTITY} from './voxel.mjs?v=4';
+import {C,surface,noise,blit,oval} from './pixel.mjs?v=4';
 
 const CHUNK=128, RAYS=28, SPINS=40, KEEP=110, VIEW=.28;
 const TAU=Math.PI*2;

@@ -271,7 +271,9 @@ export function box(g,x,y,w,h,[fill,light,dark],{edge=C.ink,r=2,line=1,drop=0,li
   slab(g,x,y,w,h-lip,r,light);
   slab(g,x,y+1,w,h-lip-1,r,fill);
 }
-const fontOf=size=>'400 '+size*1.34+'px "Jersey 10",system-ui,sans-serif';
+let ja=false;
+export function setFontLang(lang){ja=lang==='ja';}
+const fontOf=size=>ja?'700 '+size+'px "Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif':'400 '+size*1.34+'px "Jersey 10",system-ui,sans-serif';
 export function measure(g,text,size){g.font=fontOf(size);return g.measureText(text).width;}
 export function label(g,text,x,y,size,color,{align='center',edge,drop=0,max=0,line=3}={}){
   g.font=fontOf(size);
@@ -389,7 +391,7 @@ export function keycaps(g,kind,x,y,t,space){
   [...KEYS[kind]].forEach((key,i,all)=>{
     const w=key==='_'?44:15,on=Math.floor(t*2.4)%all.length===i&&t*2.4%1<.6;
     box(g,left,y+on,w,15-on,on?SKIN.gold:SKIN.cream,{lip:on?1:2});
-    if(key==='_')label(g,space,left+w/2,y+9.5+on,8,C.ink);
+    if(key==='_')label(g,space,left+w/2,y+9.5+on,8,C.ink,{max:w-4});
     else{
       g.save();g.translate(left+7.5,y+6.5+on);
       g.rotate(key==='←'?Math.PI:key==='↑'?-Math.PI/2:0);

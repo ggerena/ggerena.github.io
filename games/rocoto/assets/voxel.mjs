@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs?v=3';
+import {t} from './i18n.mjs?v=4';
 export const SIN=.34, COS=Math.sqrt(1-SIN*SIN);
 const norm=Math.hypot(.45,.40,.80);
 const LIGHT=[-.45/norm,.40/norm,.80/norm];

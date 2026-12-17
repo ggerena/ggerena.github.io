@@ -1,0 +1,69 @@
+import {ART,C,SKIN,mkCanvas,box,blit,label,measure} from './pixel.mjs?v=5';
+
+const W=360,H=640,SCALE=3,MID=W/2;
+const LINK='ggerena.cl/games/gatitos-navidad/';
+export const STORY_NAME='gatitos-navidad-story.png';
+
+export function storyCanvas({T,stacks,score,best,rec,nick}){
+  const low=mkCanvas(W,H),g=low.getContext('2d');
+  g.imageSmoothingEnabled=false;
+
+  g.fillStyle=g.createPattern(ART.bg(),'repeat');
+  g.fillRect(0,0,W,H);
+  const glow=g.createRadialGradient(MID,H*.48,0,MID,H*.48,Math.hypot(W,H)*.54);
+  glow.addColorStop(0,'#fff6d466');
+  glow.addColorStop(.6,'#f0b45c12');
+  glow.addColorStop(1,'#7a2f1b70');
+  g.fillStyle=glow;
+  g.fillRect(0,0,W,H);
+  for(const [x,y,s] of [[24,86,2],[318,96,2],[14,372,1],[332,356,2],[30,450,1],[322,470,1]])blit(g,'flake',x,y,s);
+
+  const title={edge:C.ink,drop:4,line:6,max:W-32};
+  label(g,T.titleA.trim(),MID,108,44,C.red,title);
+  label(g,T.titleB.trim(),MID,144,34,C.pineL,title);
+
+  box(g,34,156,292,204,SKIN.red,{drop:8,line:3,r:4,lip:5});
+  box(g,45,167,270,181,SKIN.cream,{line:2,r:3,lip:5});
+  label(g,nick,MID,194,23,C.red,{max:254});
+  label(g,String(score),MID,269,80,C.pine,{edge:C.creamD,drop:5,line:6,max:254});
+  label(g,T.points,MID,297,17,C.ink);
+  label(g,T.bestLabel+best,MID,rec?316:324,17,C.redD);
+  if(rec){
+    const w=Math.min(250,Math.ceil(measure(g,T.newRec,18))+44);
+    box(g,MID-w/2,323,w,26,SKIN.gold,{drop:3,line:2,r:3,lip:3});
+    blit(g,'star',MID-w/2+6,330);
+    blit(g,'star',MID+w/2-17,330);
+    label(g,T.newRec,MID,341,18,C.ink,{max:w-40});
+  }
+
+  const floor=524;
+  g.drawImage(ART.ground(),MID-192,floor-10,384,24);
+  const figure=(key,turn,x,base,scale)=>{
+    const frame=stacks.get(key)(turn);
+    const w=frame.width*scale,h=frame.height*scale;
+    g.fillStyle='#2b142033';
+    g.beginPath();
+    g.ellipse(x,base-7,w*.4,7,0,0,Math.PI*2);
+    g.fill();
+    g.drawImage(frame,Math.round(x-w/2),Math.round(base-h),w,h);
+  };
+  figure('fir',.4,282,floor-4,2);
+  figure('catHatHappy',0,158,floor+4,2);
+  figure('gift',-.39,68,floor+8,2);
+  figure('gift2',.48,292,floor+10,1);
+
+  const pill=Math.ceil(measure(g,LINK,15))+28;
+  box(g,MID-pill/2,532,pill,24,SKIN.pine,{drop:3,line:2,r:4,lip:3});
+  label(g,LINK,MID,548,15,C.cream);
+
+  const card=mkCanvas(W*SCALE,H*SCALE),out=card.getContext('2d');
+  out.imageSmoothingEnabled=false;
+  out.drawImage(low,0,0,card.width,card.height);
+  return card;
+}
+
+export async function storyFile(data){
+  const card=storyCanvas(data);
+  const blob=await new Promise((done,fail)=>card.toBlob(b=>b?done(b):fail(new Error('toBlob')),'image/png'));
+  return new File([blob],STORY_NAME,{type:'image/png'});
+}

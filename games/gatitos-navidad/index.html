@@ -39,6 +39,9 @@ h2{font-size:clamp(2.5rem,12vw,3.4rem)}
 #newRec{display:inline-block;background:var(--gold);padding:2px 12px;box-shadow:var(--frame)}
 .btns{display:flex;gap:16px;justify-content:center;margin:20px 4px 0}
 button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 12px 10px;border:0;border-radius:0;background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -6px 0 var(--pineD);cursor:pointer;touch-action:manipulation}
+#over .btns{flex-wrap:wrap;gap:14px 12px}
+#again{flex:1 0 100%}
+#share,#story{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
 #play{width:82%;min-height:64px;font-size:2.3rem}
 #play:enabled,#again{background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
 button:disabled{cursor:default}
@@ -46,6 +49,7 @@ button:disabled{cursor:default}
 .inner .foot .sig{margin:0}
 .lang{display:flex;gap:8px;padding:4px}
 .lang button{width:46px;min-height:40px;padding:2px 0 6px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
+.lang button[data-lang="ja"]{width:auto;padding-left:8px;padding-right:8px;font:700 1rem/1 "Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
 .lang button[aria-pressed="true"]{background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -4px 0 var(--pineD)}
 button:active:not(:disabled){transform:translateY(4px)}
 button:focus-visible{outline:4px solid var(--red);outline-offset:6px}
@@ -72,6 +76,12 @@ h1,h2{font-size:2.9rem;margin-bottom:6px}
 .inner .big{font-size:3.8rem}
 .btns{margin-top:12px}
 button,#play{min-height:48px;padding:4px 8px 8px}
+#over h2{font-size:2.5rem;margin-bottom:2px}
+#over .inner p{margin:0}
+#over .inner .sig{display:none}
+#over #newRec{margin-top:6px;padding:0 12px}
+#over .btns{margin-top:12px;gap:12px}
+#over button{min-height:44px}
 }
 @media(max-height:540px) and (min-width:500px){
 .screen{padding:0 0 0 14px}
@@ -81,6 +91,27 @@ button,#play{min-height:48px;padding:4px 8px 8px}
 h1,h2{font-size:2.4rem}
 .btns button{font-size:1.35rem}
 #hud:not(.idle){left:8px;right:auto;margin:0;width:32vw;min-width:176px}
+}
+html:lang(ja) body{font:700 1.05rem/1.25 "Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
+html:lang(ja) .inner{word-break:keep-all;overflow-wrap:anywhere}
+html:lang(ja) h1,html:lang(ja) h2,html:lang(ja) h1 b{font-weight:700}
+html:lang(ja) h1{font-size:clamp(1.9rem,10vw,2.7rem);line-height:1.15}
+html:lang(ja) h1 span{font-size:1.15em}
+html:lang(ja) h2,html:lang(ja) #over h2{font-size:clamp(1.5rem,7vw,2rem);line-height:1.2}
+html:lang(ja) .inner p{font-size:1.05rem}
+html:lang(ja) .inner .big{font-size:clamp(3.2rem,16vw,4.6rem);line-height:1}
+html:lang(ja) button{font-size:1.1rem;font-weight:700}
+html:lang(ja) #play{font-size:1.6rem}
+html:lang(ja) .lang button{font-size:1rem}
+@media(max-height:720px),(max-width:359px){
+html:lang(ja) .inner .big{font-size:3rem}
+html:lang(ja) .inner .foot .sig{font-size:.95rem}
+}
+@media(max-height:380px) and (min-width:500px){
+html:lang(ja) .inner{padding:6px 10px 10px}
+html:lang(ja) h1{font-size:1.8rem;margin-bottom:2px}
+html:lang(ja) .btns{margin-top:8px}
+html:lang(ja) .foot{margin-top:8px}
 }
 </style>
 </head>
@@ -106,7 +137,7 @@ h1,h2{font-size:2.4rem}
 <div class="btns"><button id="play" type="button" disabled>Cargando…</button></div>
 <div class="foot">
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
-<div class="lang" id="lang" role="group" aria-label="Idioma"><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+<div class="lang" id="lang" role="group" aria-label="Idioma"><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button><button type="button" data-lang="ja" lang="ja" aria-label="日本語" aria-pressed="false">日本語</button></div>
 </div>
 </div></div>
 </section>
@@ -117,7 +148,7 @@ h1,h2{font-size:2.4rem}
 <p class="lbl" data-i18n="points">puntos</p>
 <p id="bestLine"><span data-i18n="bestLabel">Récord: </span><span id="best">0</span></p>
 <p id="newRec" data-i18n="newRec" hidden>¡Nuevo récord!</p>
-<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="share" type="button" data-i18n="share">Compartir</button></div>
+<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="share" type="button" data-i18n="share">Compartir</button><button id="story" type="button" data-i18n="story">Stories</button></div>
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 </div></div>
 </section>
@@ -126,18 +157,20 @@ h1,h2{font-size:2.4rem}
 </div>
 <script>
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
-if(window.__lang!=='es'&&window.__lang!=='en')window.__lang=/^es/i.test(navigator.language)?'es':'en';
-window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||(window.__lang==='es'?'La carga está tardando. Revisa tu conexión.':'Loading is taking a while. Check your connection.');}},15000);
+if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='ja')window.__lang=/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':'en';
+window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。'})[window.__lang];}},15000);
 document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
 </script>
 <script type="module">
 import {loadSprites} from './assets/stack.mjs?v=4';
-import {STR} from './assets/i18n.mjs?v=4';
-import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse} from './assets/pixel.mjs?v=4';
+import {STR} from './assets/i18n.mjs?v=6';
+import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,setFontLang} from './assets/pixel.mjs?v=5';
+import {storyFile} from './assets/story.mjs?v=2';
 
 let lang=window.__lang,T=STR[lang];
+setFontLang(lang);
 const rnd=(a,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -149,7 +182,7 @@ const reduced=()=>motion.matches;
 
 const $=id=>document.getElementById(id);
 const canvas=$('gl'),app=$('app');
-const el={hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),mute:$('mute'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec')};
+const el={hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),story:$('story'),mute:$('mute'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec')};
 
 const ctx=canvas.getContext('2d');
 const art={};
@@ -351,7 +384,7 @@ function drawResult(){
     box(ctx,Math.round(x-w/2),y+8,w,22,win?SKIN.pine:SKIN.wine,{drop:3,line:2});
     label(ctx,f.why,x,y+23,13,C.cream,{edge:C.ink,max:w-10});
   }
-  label(ctx,f.text,x,y,Math.round(42*pop),win?C.goldL:C.hotL,{edge:C.ink,drop:4,line:8});
+  label(ctx,f.text,x,y,Math.round(42*pop),win?C.goldL:C.hotL,{edge:C.ink,drop:4,line:8,max:view.page.w-12});
 }
 function drawUi(){
   const t=reduced()?.4:S.clock;
@@ -1284,6 +1317,7 @@ function startGame(){
   audioInit();
   clearParts();removeMg();hideFb();
   Object.assign(S,{lives:3,score:0,bag:[],last:-1,lvShown:0,conf:0});
+  hideNotice();
   el.start.hidden=true;el.over.hidden=true;el.hud.classList.remove('idle');
   menu.visible=false;resize();
   renderHud();startRound();
@@ -1306,6 +1340,7 @@ function gameOver(){
   el.finalScore.textContent=String(S.score);
   el.best.textContent=String(S.best);
   el.newRec.hidden=!rec;
+  S.rec=rec;
   S.conf=rec?4:0;S.confT=0;
   el.hud.classList.add('idle');el.over.hidden=false;menu.visible=true;resize();
   swap(menuCat,S.score>3?'catHatHappy':'catHat');
@@ -1321,6 +1356,40 @@ async function shareScore(){
     catch(e){if(e&&e.name==='AbortError')return;}
   }
   window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank','noopener');
+}
+
+let noticeTimer,storyBusy=false;
+function hideNotice(){clearTimeout(noticeTimer);el.msg.hidden=true;}
+function showNotice(text){
+  clearTimeout(noticeTimer);
+  el.msg.textContent=text;el.msg.hidden=false;
+  noticeTimer=setTimeout(hideNotice,3500);
+}
+function download(file){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(file);
+  link.download=file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+}
+async function shareStory(){
+  if(storyBusy)return;
+  storyBusy=true;
+  try{
+    const n=nick(S.score);
+    const file=await storyFile({T,stacks,score:S.score,best:S.best,rec:S.rec,nick:n});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:T.title,text:T.shareText(S.score,n)+' '+location.href});return;}
+      catch(e){if(e&&e.name==='AbortError')return;}
+    }
+    download(file);
+    showNotice(T.storySaved);
+  }catch(e){
+    console.error(e);
+    showNotice(T.storyError);
+  }finally{storyBusy=false;}
 }
 
 function menuAnim(dt){
@@ -1397,7 +1466,7 @@ function paintLang(){
 $('lang').addEventListener('click',e=>{
   const next=e.target.dataset.lang;
   if(!next)return;
-  lang=next;T=STR[lang];
+  lang=next;T=STR[lang];setFontLang(lang);
   try{localStorage.setItem('gatitosLang',lang);}catch(_){}
   paintLang();
 });
@@ -1406,6 +1475,7 @@ paintLang();
 el.play.addEventListener('click',startGame);
 el.again.addEventListener('click',startGame);
 el.share.addEventListener('click',shareScore);
+el.story.addEventListener('click',shareStory);
 
 async function boot(){
   stacks=await loadSprites();

@@ -235,13 +235,15 @@ export function box(g,x,y,w,h,[fill,light,dark],{r=3,line=1,drop=0,lip=2}={}){
   slab(g,x,y+1,w,h-lip-1,r,fill);
 }
 
-const fontOf=size=>'400 '+size*1.34+'px "Jersey 10",system-ui,sans-serif';
-export function measure(g,text,size){g.font=fontOf(size);return g.measureText(text).width;}
+const KANA=/[\u3040-\u30ff\u4e00-\u9fff]/;
+const JA='"Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif';
+const fontOf=(size,text)=>KANA.test(text)?'700 '+size*1.05+'px '+JA:'400 '+size*1.34+'px "Jersey 10",'+JA;
+export function measure(g,text,size){g.font=fontOf(size,text);return g.measureText(text).width;}
 export function label(g,text,x,y,size,color,{align='center',edge,drop=0,max=0,line=3}={}){
-  g.font=fontOf(size);
+  g.font=fontOf(size,text);
   if(max){
     const width=g.measureText(text).width;
-    if(width>max)g.font=fontOf(size*max/width);
+    if(width>max)g.font=fontOf(size*max/width,text);
   }
   g.textAlign=align;g.textBaseline='alphabetic';
   if(edge){
@@ -252,7 +254,7 @@ export function label(g,text,x,y,size,color,{align='center',edge,drop=0,max=0,li
   g.fillStyle=color;g.fillText(text,x,y);
 }
 export function wrap(g,text,size,max){
-  g.font=fontOf(size);
+  g.font=fontOf(size,text);
   const lines=[];
   for(const word of text.split(' ')){
     const last=lines[lines.length-1];

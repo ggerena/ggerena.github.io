@@ -49,9 +49,34 @@ const TEXT={
     mojaTook:'A Moja took your last little ball',backToFlag:'Back to the last flag',downSay:'{reason}. Back to the last flag',
     loadFailed:'The game could not load. {error}.',openFailed:'Could not open {file}',badSize:'Wrong dimensions in {file}',
   },
+  ja:{
+    title:'ロコト · ころがろう！',
+    description:'せかいを かたむけて、ロコトと ころがって、うたいながら にじへ いこう。',
+    keysHelp:'ひだりと みぎの やじるしキー、または AとDで せかいを かたむけます。スペースで ジャンプ。Sで わかれる・あつまる。Pで ポーズ、Mで おとを けします。',
+    langSet:'ことば: にほんご',
+    tagline:'せかいを かたむけて にじまで ころがろう',
+    play:'あそぶ',go:'いくよ！',pauseTitle:'ポーズ',resume:'つづける',again:'もう いちど',menu:'メニュー',next:'つぎへ',backToMenu:'メニューへ もどる',
+    pause:'ポーズ',soundOn:'おとを だす',soundOff:'おとを けす',
+    level:'ステージ {code}',levelStart:'ステージ {code}: {name}。{goal}',levelOpen:'ステージ {code}、{name}。ほし 3こ ちゅう {stars}こ',levelLocked:'ステージ {code}、{name}。まだ あそべません',
+    gyro:'ジャイロ: {state}',yes:'オン',no:'オフ',searching:'さがしてるよ…',gyroSearching:'ジャイロを さがしてるよ…',gyroOn:'ジャイロ オン',gyroOff:'ジャイロ オフ',
+    gyroHttps:'ジャイロには https の アドレスが いります。',gyroNone:'この きかいには ジャイロが ありません。',
+    gyroDenied:'うごきの きょかが ありません。 ボタンで あそべるよ。',gyroSilent:'ジャイロが うごきません。 ボタンで あそべるよ。',
+    moveGyro:'スマホを かたむけて ころがろう',moveTouch:'やじるしで かたむけよう！',moveKeys:'やじるしキーか AとDで かたむけよう',
+    jump:'ジャンプ',merge:'あつまる',split:'わかれる',space:'スペース',
+    won:'ゴール！',worldDone:'ワールド1 クリア！',
+    goalReach:'ゴールに ついたよ',goalCount:'ロコト {most}こ ちゅう {total}こ (ひつよう {need}こ)',
+    goalPal:'ともだち {pals}/{all} と おんぷ {notes}/{allNotes} (ひつよう {need})',
+    goalPals:'ともだち {pals}/{all} と おんぷ {notes}/{allNotes} (ひつよう {need})',
+    wonSay:'ゴール！ {goals}。ほし 3こ ちゅう {stars}こ',
+    splitSay:'ロコトが {count}こに わかれたよ',needFruit:'フルーツを たべて わかれよう！',whole:'ロコトが ひとつに もどったよ',tight:'せまくて あつまれないよ',
+    full:'いっぱい！',countSay:'ロコト {most}こ ちゅう {count}こ',pal:'ともだち！',palSay:'ともだちを みつけたよ',flag:'はた！',gateSay:'つぼみが ひらいたよ',
+    plop:'ぽよん！',plopCombo:'ぽよん x{n}！',hurtSay:'モジャに ボールを 1こ とられた。のこり {count}こ',
+    mojaTook:'モジャに さいごの ボールを とられた',backToFlag:'まえの はたに もどるよ',downSay:'{reason}。まえの はたに もどるよ',
+    loadFailed:'ゲームを よみこめませんでした。{error}。',openFailed:'{file}を ひらけません',badSize:'{file}の サイズが ちがいます',
+  },
 };
 
 export let lang='es';
-export function setLang(value){lang=value==='en'?'en':'es';}
+export function setLang(value){lang=Object.hasOwn(TEXT,value)?value:'en';}
 export const t=(key,vars={})=>TEXT[lang][key].replace(/\{(\w+)\}/g,(_,name)=>vars[name]);
 export const pick=value=>value[lang];
