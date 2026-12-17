@@ -4,7 +4,7 @@ const W=360,H=640,SCALE=3,MID=W/2;
 const LINK='ggerena.cl/games/gatitos-navidad/';
 export const STORY_NAME='gatitos-navidad-story.png';
 
-export function storyCanvas({T,stacks,score,best,rec,nick}){
+export function storyCanvas({T,stacks,score,best,rec,nick,cover}){
   const low=mkCanvas(W,H),g=low.getContext('2d');
   g.imageSmoothingEnabled=false;
 
@@ -24,16 +24,20 @@ export function storyCanvas({T,stacks,score,best,rec,nick}){
 
   box(g,34,156,292,204,SKIN.red,{drop:8,line:3,r:4,lip:5});
   box(g,45,167,270,181,SKIN.cream,{line:2,r:3,lip:5});
-  label(g,nick,MID,194,23,C.red,{max:254});
-  label(g,String(score),MID,269,80,C.pine,{edge:C.creamD,drop:5,line:6,max:254});
-  label(g,T.points,MID,297,17,C.ink);
-  label(g,T.bestLabel+best,MID,rec?316:324,17,C.redD);
-  if(rec){
-    const w=Math.min(250,Math.ceil(measure(g,T.newRec,18))+44);
-    box(g,MID-w/2,323,w,26,SKIN.gold,{drop:3,line:2,r:3,lip:3});
-    blit(g,'star',MID-w/2+6,330);
-    blit(g,'star',MID+w/2-17,330);
-    label(g,T.newRec,MID,341,18,C.ink,{max:w-40});
+  if(cover){
+    T.cardInvite.forEach((line,i)=>label(g,line,MID,246+i*44,32,i?C.redD:C.pine,{max:254}));
+  }else{
+    label(g,nick,MID,194,23,C.red,{max:254});
+    label(g,String(score),MID,269,80,C.pine,{edge:C.creamD,drop:5,line:6,max:254});
+    label(g,T.points,MID,297,17,C.ink);
+    label(g,T.bestLabel+best,MID,rec?316:324,17,C.redD);
+    if(rec){
+      const w=Math.min(250,Math.ceil(measure(g,T.newRec,18))+44);
+      box(g,MID-w/2,323,w,26,SKIN.gold,{drop:3,line:2,r:3,lip:3});
+      blit(g,'star',MID-w/2+6,330);
+      blit(g,'star',MID+w/2-17,330);
+      label(g,T.newRec,MID,341,18,C.ink,{max:w-40});
+    }
   }
 
   const floor=524;

@@ -47,7 +47,7 @@ h2{font-size:clamp(2.5rem,12vw,3.4rem)}
 button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 12px 10px;border:0;border-radius:0;background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -6px 0 var(--pineD);cursor:pointer;touch-action:manipulation}
 #over .btns{flex-wrap:wrap;gap:14px 12px}
 #again{flex:1 0 100%}
-#share,#story{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
+#share{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
 #play{width:82%;min-height:64px;font-size:2.3rem}
 .btns.sub{gap:12px;margin-top:14px}
 .sub button{flex:1 1 0;min-width:0;min-height:44px;display:flex;gap:8px;align-items:center;justify-content:center;padding:4px 4px 8px;font-size:1.35rem}
@@ -186,7 +186,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <p class="lbl" data-i18n="points">puntos</p>
 <p id="bestLine"><span data-i18n="bestLabel">Récord: </span><span id="best">0</span></p>
 <p id="newRec" data-i18n="newRec" hidden>¡Nuevo récord!</p>
-<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="share" type="button" data-i18n="share">Compartir</button><button id="story" type="button" data-i18n="story">Stories</button></div>
+<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="share" type="button" data-i18n="share">Compartir</button></div>
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 </div></div>
 </section>
@@ -206,9 +206,9 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites} from './assets/stack.mjs?v=4';
-import {STR} from './assets/i18n.mjs?v=8';
+import {STR} from './assets/i18n.mjs?v=9';
 import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,setFontLang} from './assets/pixel.mjs?v=6';
-import {storyFile} from './assets/story.mjs?v=3';
+import {storyFile} from './assets/story.mjs?v=4';
 
 let lang=window.__lang,T=STR[lang];
 setFontLang(lang);
@@ -223,7 +223,7 @@ const reduced=()=>motion.matches;
 
 const $=id=>document.getElementById(id);
 const canvas=$('gl'),app=$('app');
-const el={hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),story:$('story'),mute:$('mute'),install:$('install'),invite:$('invite'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec')};
+const el={hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),mute:$('mute'),install:$('install'),invite:$('invite'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec')};
 
 const ctx=canvas.getContext('2d');
 const art={};
@@ -1388,18 +1388,7 @@ function gameOver(){
   layoutMenu();
   if(!touch.matches)el.again.focus();
 }
-async function shareScore(){
-  const n=nick(S.score);
-  const text=T.shareText(S.score,n);
-  const url=location.href;
-  if(navigator.share){
-    try{await navigator.share({title:T.title,text,url});return;}
-    catch(e){if(e&&e.name==='AbortError')return;}
-  }
-  window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank','noopener');
-}
-
-let noticeTimer,storyBusy=false;
+let noticeTimer,shareBusy=false;
 function hideNotice(){clearTimeout(noticeTimer);el.msg.hidden=true;}
 function showNotice(text){
   clearTimeout(noticeTimer);
@@ -1422,15 +1411,6 @@ function gameUrl(){
 function copyGameLink(){
   try{return navigator.clipboard?.writeText(gameUrl()).then(()=>true,()=>false);}catch(_){}
 }
-async function shareGame(){
-  const text=T.inviteText,url=gameUrl();
-  if(navigator.share){
-    try{await navigator.share({title:T.title,text,url});return;}
-    catch(e){if(e&&e.name==='AbortError')return;}
-  }
-  if(await copyGameLink()){showNotice(T.linkCopied);return;}
-  window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank','noopener');
-}
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const iosSafari=(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
 el.install.hidden=standalone||window.__installed||!(window.__install||iosSafari);
@@ -1442,24 +1422,29 @@ async function installGame(){
   await prompt.userChoice;
   if(!window.__install)el.install.hidden=true;
 }
-async function shareStory(){
-  if(storyBusy)return;
-  storyBusy=true;
-  let copied=false;
-  copyGameLink()?.then(ok=>{copied=ok;});
+async function nativeShare(data){
+  try{await navigator.share(data);return true;}
+  catch(e){return e?.name==='AbortError';}
+}
+async function shareCard(cover){
+  if(shareBusy)return;
+  shareBusy=true;
+  const copied=copyGameLink();
   try{
-    const n=nick(S.score);
-    const file=await storyFile({T,stacks,score:S.score,best:S.best,rec:S.rec,nick:n});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:T.title,text:T.shareText(S.score,n)+' '+location.href});if(copied)showNotice(T.storyCopied);return;}
-      catch(e){if(e&&e.name==='AbortError')return;}
-    }
-    download(file);
-    showNotice(copied?T.storyCopied:T.storySaved);
-  }catch(e){
-    console.error(e);
-    showNotice(T.storyError);
-  }finally{storyBusy=false;}
+    const n=cover?'':nick(S.score);
+    const data={title:T.title,text:cover?T.inviteText:T.shareText(S.score,n),url:gameUrl()};
+    let file;
+    try{
+      if(load==='ready')file=await storyFile({T,stacks,cover,score:S.score,best:S.best,rec:S.rec,nick:n});
+    }catch(e){console.error(e);}
+    if(file&&navigator.canShare?.({files:[file]})){
+      if(await nativeShare({...data,files:[file]}))return;
+    }else if(navigator.share&&await nativeShare(data))return;
+    if(file){
+      download(file);
+      showNotice(await copied?T.imageSavedCopied:T.imageSaved);
+    }else showNotice(await copied?T.linkCopied:T.imageError);
+  }finally{shareBusy=false;}
 }
 
 function menuAnim(dt){
@@ -1544,9 +1529,8 @@ paintLang();
 
 el.play.addEventListener('click',startGame);
 el.again.addEventListener('click',startGame);
-el.share.addEventListener('click',shareScore);
-el.story.addEventListener('click',shareStory);
-el.invite.addEventListener('click',shareGame);
+el.share.addEventListener('click',()=>shareCard(false));
+el.invite.addEventListener('click',()=>shareCard(true));
 el.install.addEventListener('click',installGame);
 
 async function boot(){
