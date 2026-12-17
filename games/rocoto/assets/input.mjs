@@ -62,18 +62,18 @@ export class Input{
       this.gyro={on:false,seen:false,beta:0,gamma:0,zero:null};
       return '';
     }
-    if(!window.isSecureContext)return 'El giroscopio necesita una dirección https.';
+    if(!window.isSecureContext)return 'gyroHttps';
     const Sensor=window.DeviceOrientationEvent;
-    if(!Sensor)return 'Este equipo no tiene giroscopio.';
+    if(!Sensor)return 'gyroNone';
     if(typeof Sensor.requestPermission==='function'){
       const answer=await Sensor.requestPermission().catch(()=>'denied');
-      if(answer!=='granted')return 'Falta el permiso de movimiento. Puedes jugar con los botones.';
+      if(answer!=='granted')return 'gyroDenied';
     }
     window.addEventListener('deviceorientation',this.onOrientation);
     for(let i=0;i<15&&!this.gyro.seen;i++)await new Promise(done=>setTimeout(done,100));
     if(!this.gyro.seen){
       window.removeEventListener('deviceorientation',this.onOrientation);
-      return 'No llegó señal del giroscopio. Puedes jugar con los botones.';
+      return 'gyroSilent';
     }
     this.gyro.on=true;
     this.center();

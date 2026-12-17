@@ -1,3 +1,4 @@
+import {t} from './i18n.mjs?v=3';
 export const SIN=.34, COS=Math.sqrt(1-SIN*SIN);
 const norm=Math.hypot(.45,.40,.80);
 const LIGHT=[-.45/norm,.40/norm,.80/norm];
@@ -77,7 +78,7 @@ async function retry(label,task){
   for(let attempt=0;;attempt++){
     try{return await task(attempt);}
     catch(error){
-      if(attempt===2)throw new Error('No se pudo abrir '+label,{cause:error});
+      if(attempt===2)throw new Error(t('openFailed',{file:label}),{cause:error});
       await wait(350*(attempt+1));
     }
   }
@@ -104,7 +105,7 @@ export async function loadSprites(version){
       return img;
     });
     const width=spec.w*spec.cols,height=spec.h*Math.ceil(spec.count/spec.cols);
-    if(image.width!==width||image.height!==height)throw new Error('Dimensiones incorrectas en '+key+'.png');
+    if(image.width!==width||image.height!==height)throw new Error(t('badSize',{file:key+'.png'}));
     const sheet=document.createElement('canvas');
     sheet.width=width;sheet.height=height;
     const g=sheet.getContext('2d',{willReadFrequently:true});

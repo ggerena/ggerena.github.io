@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-CL">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -31,16 +31,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-beh
 <div id="app">
 <canvas id="view" aria-hidden="true"></canvas>
 <h1 class="sr">Rocoto</h1>
-<p class="sr">Las flechas izquierda y derecha, o A y D, inclinan el mundo. Espacio salta. S divide y junta. P pausa y M silencia.</p>
+<p id="keysHelp" class="sr">Las flechas izquierda y derecha, o A y D, inclinan el mundo. Espacio salta. S divide y junta. P pausa y M silencia.</p>
 <div id="controls"></div>
 <div id="status" class="sr" role="status" aria-live="polite"></div>
 <div id="safe"></div>
 <div id="load"><p id="loadText" role="status">Cargando…</p><button id="retry" type="button" hidden>Reintentar</button></div>
 </div>
 <script>
-window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent='La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
+(function(){
+var saved=null;try{saved=localStorage.getItem('rocotoLang');}catch(e){}
+var en=(saved==='es'||saved==='en'?saved:/^es/i.test(navigator.language)?'es':'en')==='en';
+document.documentElement.lang=en?'en':'es';
+if(en){document.title='Rocoto · Let\u2019s roll!';document.getElementById('loadText').textContent='Loading…';document.getElementById('retry').textContent='Retry';}
+})();
+window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent=document.documentElement.lang==='en'?'Loading is taking a while. Check your connection.':'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 </script>
-<script type="module" src="./assets/game.mjs?v=2"></script>
+<script type="module" src="./assets/game.mjs?v=3"></script>
 </body>
 </html>

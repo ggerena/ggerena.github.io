@@ -2,7 +2,7 @@ const THIN=11.5;
 
 export const LEVELS=[
   {
-    code:'1-1',name:'Colinas de Rocoto',goalText:'Rueda, come frutas y llega al arcoíris.',theme:0,size:[6660,1150],
+    code:'1-1',name:{es:'Colinas de Rocoto',en:'Rocoto Hills'},goalText:{es:'Rueda, come frutas y llega al arcoíris.',en:'Roll, eat fruit and reach the rainbow.'},theme:0,size:[6660,1150],
     ground:[[-20,250],[60,300],[110,560],[170,600],[300,590],[460,545],[640,500],[820,560],[980,620],[1140,590],[1300,510],[1440,500],[1600,580],[1720,600],[1800,600],[1813,536],[1900,534],
       [2040,540],[2085,645],[2160,650],[2400,730],[2560,740],[2740,670],[2900,640],[3000,640],[3790,640],[3950,596],[4130,520],[4270,492],[4500,640],[4620,690],[4760,690],[4900,620],[5040,600],[5110,600],[5130,656],[5260,660],[5280,600],[5450,540],[5620,470],[5760,450],[6050,640],[6300,800],[6460,830],[6560,830],[6610,560],[6680,520]],
     solids:[[[3040,720],[3040,200],[3120,120],[3560,120],[3660,220],[3680,420],[3660,720]],[[4580,598],[4640,584],[4760,584],[4810,598],[4760,622],[4640,622]]],
@@ -14,10 +14,10 @@ export const LEVELS=[
     notes:[{x:330,to:600},{x:650,to:880,arc:34,lift:34},{x:1060,to:1280},{x:1450,to:1640,arc:30,lift:34},{x:1742,to:1872,arc:46,lift:24,step:22},{x:2000,to:2150,arc:20,lift:40},
       {x:2190,to:2500},{x:3090,to:3350,from:612,lift:12,step:32},{x:3640,to:3760,from:600},{x:4020,to:4240},{x:4270,to:4480,arc:26,lift:40},{x:4620,to:4780},{x:5090,to:5300,arc:34,lift:34},{x:5400,to:5620},{x:5760,to:5980,arc:30,lift:40},{x:6020,to:6300}],
     pals:[[1930,600]],mojas:[],pads:[],gates:[[3570,600]],flags:[[2220,0],[3740,600],[5340,0]],
-    hints:[{x:1560,to:1800,kind:'jump',text:'¡Salta el escalón!'},{x:2880,to:3060,kind:'split',text:'No cabes: ¡divídete!'},{x:3400,to:3560,kind:'join',text:'¡Canten para abrir!',gate:true}],
+    hints:[{x:1560,to:1800,kind:'jump',text:{es:'¡Salta el escalón!',en:'Jump the step!'}},{x:2880,to:3060,kind:'split',text:{es:'No cabes: ¡divídete!',en:'Too big: split up!'}},{x:3400,to:3560,kind:'join',text:{es:'¡Canten para abrir!',en:'Sing to open it!'},gate:true}],
   },
   {
-    code:'1-2',name:'Bosque Elástico',goalText:'Salta en las flores y aplasta a los Mojas.',theme:1,size:[6220,1500],hue:1,
+    code:'1-2',name:{es:'Bosque Elástico',en:'Bouncy Woods'},goalText:{es:'Salta en las flores y aplasta a los Mojas.',en:'Bounce on flowers and squash the Mojas.'},theme:1,size:[6220,1500],hue:1,
     ground:[[-20,850],[60,900],[110,1160],[170,1200],[340,1190],[520,1150],[680,1180],[780,1190],[870,1190],[900,1050],[960,1040],[1200,1040],[1350,1000],[1500,1030],[1600,1040],[1970,1040],
       [2000,520],[2100,510],[2300,500],[2500,560],[2650,560],[2800,620],[3000,700],[3150,700],[3200,860],[3500,865],[3545,700],[3640,690],[3800,650],[3930,700],[4350,700],[4450,716],[4490,900],[5200,905],[5240,700],[5330,690],[5500,760],[5700,900],[5850,920],[6060,920],[6110,660],[6240,620]],
     solids:[[[1765,884],[1800,866],[2060,866],[2060,920],[1800,912]],[[1480,724],[1530,706],[1640,706],[1680,724],[1640,750],[1530,750]],[[1780,584],[1820,566],[2060,566],[2060,620],[1820,610]],
@@ -32,10 +32,10 @@ export const LEVELS=[
     pals:[[2180,830]],mojas:[{x:1130,far:50},{x:2430,far:60},{x:3350,far:60},{x:3730,far:60},{x:4930,y:730,far:30}],
     pads:[[805,505],[1700,555,.1,760],[1795,590,-.36,820],[1590,560,.3,650],[3475,560,.1],[3955,620,.05],[4600,520,.12],[4820,520,.12],[5090,600,.1]],
     gates:[],flags:[[1290,0],[2160,0],[3600,0],[4400,0]],
-    hints:[{x:720,to:850,kind:'pad',text:'¡Las flores te lanzan!'},{x:980,to:1120,kind:'stomp',text:'Cáele encima al Moja'}],
+    hints:[{x:720,to:850,kind:'pad',text:{es:'¡Las flores te lanzan!',en:'Flowers launch you!'}},{x:980,to:1120,kind:'stomp',text:{es:'Cáele encima al Moja',en:'Land on the Moja'}}],
   },
   {
-    code:'1-3',name:'Cuevas del Viento',goalText:'Monta el viento y baja el gran tobogán.',theme:2,size:[6420,1500],hue:2,
+    code:'1-3',name:{es:'Cuevas del Viento',en:'Wind Caves'},goalText:{es:'Monta el viento y baja el gran tobogán.',en:'Ride the wind and zoom down the big slide.'},theme:2,size:[6420,1500],hue:2,
     ground:[[-20,600],[60,640],[110,860],[170,900],[350,900],[520,850],[700,870],[1400,870],[1520,900],[1790,900],[1812,560],[1900,550],[2200,560],[2350,600],[2520,600],[2700,760],[2850,780],[3010,780],[3040,1000],[3110,1010],
       [3222,1010],[3245,640],[3340,630],[3600,640],[4650,640],[4680,500],[4800,490],[5040,480],[5200,540],[5400,760],[5650,1020],[5850,1130],[6000,1160],[6240,1160],[6310,900],[6440,850]],
     roofs:[[[-20,450],[400,560],[700,600],[860,620],[1300,640],[1600,660],[1666,640],[1690,400],[1760,350],[1900,340],[2400,380],[2700,520],[3000,540],[3100,440],[3300,390],[3600,400],[4300,400],[4600,360],[4800,270],[5100,270],[5400,520],[5700,800],[5950,880],[6440,880]]],
@@ -52,6 +52,6 @@ export const LEVELS=[
     mojas:[{x:1460,far:40,from:760},{x:2180,far:60,from:450},{x:2440,y:530,far:40},{x:3500,far:50,from:500},{x:4470,far:50,from:500},{x:4960,y:420,far:40}],
     winds:[{x:1692,y:450,w:112,h:460},{x:3120,y:530,w:112,h:490}],
     pads:[[4600,540,.1,500]],gates:[[4110,600]],flags:[[1290,760],[1900,450],[3330,500],[4310,600]],
-    hints:[{x:700,to:860,kind:'split',text:'No cabes: ¡divídete!'},{x:1600,to:1800,kind:'wind',text:'¡El viento te levanta!'},{x:4000,to:4110,kind:'join',text:'¡Canten para abrir!',gate:true}],
+    hints:[{x:700,to:860,kind:'split',text:{es:'No cabes: ¡divídete!',en:'Too big: split up!'}},{x:1600,to:1800,kind:'wind',text:{es:'¡El viento te levanta!',en:'The wind lifts you!'}},{x:4000,to:4110,kind:'join',text:{es:'¡Canten para abrir!',en:'Sing to open it!'},gate:true}],
   },
 ];

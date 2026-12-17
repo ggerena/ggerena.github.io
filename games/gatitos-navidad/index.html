@@ -28,7 +28,7 @@ body{position:fixed;inset:0;width:100%}
 .panel::before{content:"";position:absolute;left:50%;bottom:calc(100% + 4px);width:12px;height:max(26px,calc(11dvh - 68px));margin-left:-6px;background:repeating-linear-gradient(0deg,#ecca8e 0 4px,#a9793f 4px 8px);border:solid var(--ink);border-width:0 4px}
 .inner{background:var(--cream);box-shadow:var(--frame),inset 0 0 0 4px #fff,inset 0 -8px 0 var(--creamD);padding:18px 14px 22px;text-align:center}
 h1,h2{margin:0 0 10px;line-height:1;color:var(--red);text-shadow:0 3px 0 var(--creamD);text-wrap:balance}
-h1,h2{font-weight:400}
+h1,h2,h1 b{font-weight:400}
 h1{font-size:clamp(3.2rem,18vw,4.6rem);line-height:.86}
 h1 span{display:block;color:var(--pine);font-size:.8em}
 h2{font-size:clamp(2.5rem,12vw,3.4rem)}
@@ -42,6 +42,11 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 #play{width:82%;min-height:64px;font-size:2.3rem}
 #play:enabled,#again{background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
 button:disabled{cursor:default}
+.foot{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;margin-top:20px}
+.inner .foot .sig{margin:0}
+.lang{display:flex;gap:8px;padding:4px}
+.lang button{width:46px;min-height:40px;padding:2px 0 6px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
+.lang button[aria-pressed="true"]{background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -4px 0 var(--pineD)}
 button:active:not(:disabled){transform:translateY(4px)}
 button:focus-visible{outline:4px solid var(--red);outline-offset:6px}
 #mute:focus-visible{outline:4px solid var(--goldL);outline-offset:-4px}
@@ -60,6 +65,10 @@ button:focus-visible{outline:4px solid var(--red);outline-offset:6px}
 h1,h2{font-size:2.9rem;margin-bottom:6px}
 .inner p{font-size:1.35rem;margin:2px 0}
 .inner .sig{margin-top:14px}
+.foot{margin-top:12px;gap:8px}
+.inner .foot .sig{font-size:1.2rem}
+.lang{gap:6px}
+.lang button{width:38px}
 .inner .big{font-size:3.8rem}
 .btns{margin-top:12px}
 button,#play{min-height:48px;padding:4px 8px 8px}
@@ -68,6 +77,7 @@ button,#play{min-height:48px;padding:4px 8px 8px}
 .screen{padding:0 0 0 14px}
 .panel{width:47vw}
 .inner .sig{display:none}
+.foot{margin-top:10px}
 h1,h2{font-size:2.4rem}
 .btns button{font-size:1.35rem}
 #hud:not(.idle){left:8px;right:auto;margin:0;width:32vw;min-width:176px}
@@ -90,37 +100,44 @@ h1,h2{font-size:2.4rem}
 <div id="fb" class="sr" role="status" aria-live="polite"></div>
 <section id="start" class="screen">
 <div class="panel"><div class="inner">
-<h1>Gatitos <span>de Navidad</span></h1>
-<p>8 minijuegos · 3 vidas</p>
+<h1><b data-i18n="titleA">Gatitos </b><span data-i18n="titleB">de Navidad</span></h1>
+<p data-i18n="tagline">8 minijuegos · 3 vidas</p>
 <p id="how">Toca o desliza para jugar.</p>
 <div class="btns"><button id="play" type="button" disabled>Cargando…</button></div>
-<p class="sig">¡Feliz Navidad!</p>
+<div class="foot">
+<p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
+<div class="lang" id="lang" role="group" aria-label="Idioma"><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+</div>
 </div></div>
 </section>
 <section id="over" class="screen" hidden>
 <div class="panel"><div class="inner">
 <h2 id="nick">Gato dormilón</h2>
 <p class="big" id="finalScore">0</p>
-<p class="lbl">puntos</p>
-<p id="bestLine">Récord: <span id="best">0</span></p>
-<p id="newRec" hidden>¡Nuevo récord!</p>
-<div class="btns"><button id="again" type="button">Jugar otra vez</button><button id="share" type="button">Compartir</button></div>
-<p class="sig">¡Feliz Navidad!</p>
+<p class="lbl" data-i18n="points">puntos</p>
+<p id="bestLine"><span data-i18n="bestLabel">Récord: </span><span id="best">0</span></p>
+<p id="newRec" data-i18n="newRec" hidden>¡Nuevo récord!</p>
+<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="share" type="button" data-i18n="share">Compartir</button></div>
+<p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 </div></div>
 </section>
 <div id="msg" role="status">Cargando…</div>
 </div>
 </div>
 <script>
-window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');var p=document.getElementById('play');if(m)m.textContent='La carga está tardando. Revisa tu conexión.';if(p)p.textContent='Cargando…';}},15000);
+try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
+if(window.__lang!=='es'&&window.__lang!=='en')window.__lang=/^es/i.test(navigator.language)?'es':'en';
+window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||(window.__lang==='es'?'La carga está tardando. Revisa tu conexión.':'Loading is taking a while. Check your connection.');}},15000);
 document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
 </script>
 <script type="module">
-import {loadSprites} from './assets/stack.mjs?v=3';
-import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse} from './assets/pixel.mjs?v=3';
+import {loadSprites} from './assets/stack.mjs?v=4';
+import {STR} from './assets/i18n.mjs?v=4';
+import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse} from './assets/pixel.mjs?v=4';
 
+let lang=window.__lang,T=STR[lang];
 const rnd=(a,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -252,7 +269,7 @@ function drawHud(t){
   blit(ctx,muted?'silent':'sound',right+5,y+8);
   if(idle){
     blit(ctx,'star',x+7,y+8);
-    label(ctx,'Récord '+S.best,x+22,y+18,13,C.cream,{align:'left',edge:C.ink});
+    label(ctx,T.record(S.best),x+22,y+18,13,C.cream,{align:'left',edge:C.ink});
     return;
   }
   for(let i=0;i<3;i++){
@@ -288,7 +305,7 @@ function drawOrder(t){
     inputIcon(ctx,kind,Math.round(mid-25*scale),y+34,scale,t);
     let line=y+32*scale+47;
     for(const part of lines){label(ctx,part,mid,line,12,C.goldL,{edge:C.ink});line+=13;}
-    if(keys)keycaps(ctx,kind,Math.round(mid-keysWidth(kind)/2),line-8,t);
+    if(keys)keycaps(ctx,kind,Math.round(mid-keysWidth(kind)/2),line-8,t,T.space);
     return;
   }
   const {x,w}=hud,y=hud.y+hud.h+FIELD.gap;
@@ -305,7 +322,7 @@ function drawOrder(t){
   const keys=!touch.matches&&w>250?keysWidth(kind)+6:0,room=w-60-keys,mid=x+54+room/2;
   label(ctx,o.main,mid,y+16,16,C.cream,{edge:C.ink,max:room});
   label(ctx,o.sub,mid,y+28.5,10.5,C.goldL,{edge:C.ink,max:room});
-  if(keys)keycaps(ctx,kind,x+w-keys-1,y+10,t);
+  if(keys)keycaps(ctx,kind,x+w-keys-1,y+10,t,T.space);
 }
 const toUi=(x,y)=>[(view.playX+x*view.playUnit)/view.u,(view.playY-y*view.playUnit)/view.u];
 function drawCue(t){
@@ -498,7 +515,7 @@ const sfx={
   swipe(){tone(900,0.12,{type:'triangle',to:300,vol:0.14});},
   faster(){const p=pitch();[523,659,784,1047].forEach((f,i)=>tone(f*p,0.18,{vol:0.14,delay:i*0.07,type:'triangle'}));}
 };
-function paintMute(){el.mute.setAttribute('aria-pressed',muted?'true':'false');el.mute.setAttribute('aria-label',muted?'Activar sonido':'Silenciar sonido');if(master)master.gain.value=muted?0:0.7;}
+function paintMute(){el.mute.setAttribute('aria-pressed',muted?'true':'false');el.mute.setAttribute('aria-label',muted?T.muteOn:T.muteOff);if(master)master.gain.value=muted?0:0.7;}
 el.mute.addEventListener('click',e=>{if(e.detail)el.mute.blur();muted=!muted;try{localStorage.setItem('gatitosMute',muted?'1':'0');}catch(_){}audioInit();paintMute();if(!muted)sfx.tap();});
 paintMute();
 
@@ -572,19 +589,19 @@ function makeCatch(lv){
       }
       if(!e.caught&&e.gift.position.y<=FLOOR){
         e.gift.position.y=FLOOR;
-        if(!api.result){api.result='lose';api.why='Se cayó el regalo';}
+        if(!api.result){api.result='lose';api.why=T.catch.dropped;}
       }
     }
     if(e.coalOn){
       e.coal.position.y-=4.4*sp*dt;if(!reduced()){e.coal.rotation.z+=dt*2;e.coal.turn+=dt*3;}
       if(!e.coalChecked&&e.coal.position.y<=CATCH){
         e.coalChecked=true;
-        if(Math.abs(e.coal.position.x-cat.position.x)<1.15&&!api.result){api.result='lose';e.coal.visible=false;api.soot=true;api.why='¡Era carbón!';}
+        if(Math.abs(e.coal.position.x-cat.position.x)<1.15&&!api.result){api.result='lose';e.coal.visible=false;api.soot=true;api.why=T.catch.coal;}
       }
       if(e.coal.position.y<-6.8)e.coal.visible=false;
     }
   }
-  api.group=g;api.order='¡Atrapa!';api.icon='swipe';api.hint='Desliza y atrapa el regalo';
+  api.group=g;api.order=T.catch.order;api.icon='swipe';api.hint=T.catch.hint;
   api.cue=t=>({x:2.3*Math.sin(t*4),y:-5.9});
   api.update=dt=>{
     age+=dt;
@@ -632,7 +649,7 @@ function makeBalance(lv){
     c.mode='hop';c.t=0;swap(c.m,'catSad');
     helped=true;misses=0;sfx.scare();om=om*.42-s*.30;
     sparks(s*2.4,-0.2,14);
-    say(s*2.6,1.5,'¡Fuera!');
+    say(s*2.6,1.5,T.balance.shoo);
     act=null;sched=rnd(0.7,1.1);
   }
   function tap(s){
@@ -665,10 +682,10 @@ function makeBalance(lv){
       }
     });
   }
-  api.group=g;api.order='¡Equilibra!';api.icon='sides';
-  api.hint='Espanta al gato y aguanta';
-  api.goal='Espanta a los gatos. ¡Que la etiqueta aguante hasta el final!';
-  api.yay='¡La etiqueta aguantó!';
+  api.group=g;api.order=T.balance.order;api.icon='sides';
+  api.hint=T.balance.hint;
+  api.goal=T.balance.goal;
+  api.yay=T.balance.yay;
   api.overlay=t=>{
     if(api.result)return;
     const warned=act&&(act.phase==='in'||act.phase==='wind');
@@ -713,7 +730,7 @@ function makeBalance(lv){
           }else{
             act.phase='hit';act.t=0;showCat(act.cat,'catHit');act.cat.nudge=0.22;
             om=act.side*(misses++?2.1:1.22);sfx.swipe();
-            S.jolt=.3;flash=.35;say(act.side*1.2,.9,'¡Zas!',C.hotL);sparks(act.side*1.25,-.3,12,[C.hot,C.gold,'#fffdf2']);
+            S.jolt=.3;flash=.35;say(act.side*1.2,.9,T.balance.whack,C.hotL);sparks(act.side*1.25,-.3,12,[C.hot,C.gold,'#fffdf2']);
           }
         }else if(act.phase==='hit'&&act.t>=0.22){
           act.cat.mode='leave';act.cat.t=0;act=null;sched=rnd(0.5,0.9)/Math.min(1.4,sp);
@@ -721,7 +738,7 @@ function makeBalance(lv){
       }
       const h=dt/2;
       for(let i=0;i<2;i++){om+=(-G*Math.sin(th)-DAMP*om)*h;om=clamp(om,-6,6);th+=om*h;}
-      if(Math.abs(th)>LIMIT){api.result='lose';api.why='¡Se cayó la etiqueta!';fallDir=th>0?1:-1;}
+      if(Math.abs(th)>LIMIT){api.result='lose';api.why=T.balance.fell;fallDir=th>0?1:-1;}
     }else if(api.result==='lose'){
       th=clamp(th+fallDir*dt*2.2,-1.5,1.5);
     }else{
@@ -741,7 +758,7 @@ function makeBalance(lv){
     });
   };
   api.onTimeout=()=>{
-    if(!helped){fallDir=th<0?-1:1;api.why='Nadie espantó al gatito';}
+    if(!helped){fallDir=th<0?-1:1;api.why=T.balance.idle;}
     return helped?'win':'lose';
   };
   api.end=r=>{
@@ -775,10 +792,10 @@ function makeYarn(lv){
     const c=catPos();
     return Math.hypot(yarn.position.x-c.x,(yarn.position.y-c.y)*.62)<3.9;
   }
-  api.group=g;api.order='¡Sácalo!';api.icon='drag';
-  api.hint='Acerca el ovillo al gatito';
-  api.goal='Despierta al gatito con el ovillo y llévalo fuera de la caja';
-  api.yay='¡Bajó de la caja!';
+  api.group=g;api.order=T.yarn.order;api.icon='drag';
+  api.hint=T.yarn.hint;
+  api.goal=T.yarn.goal;
+  api.yay=T.yarn.yay;
   api.overlay=t=>{
     if(api.result)return;
     const y=toUi(yarn.position.x,yarn.position.y),c=toUi(catPos().x-dir*.2,catPos().y);
@@ -831,7 +848,7 @@ function makeYarn(lv){
         const d=Math.hypot(yarn.position.x-c.x,yarn.position.y-c.y);
         if(d<3.5)wake+=dt;else wake=Math.max(0,wake-dt*0.5);
         if(!reduced())sleeper.position.y=LID+.99+Math.sin(age*2)*0.025;
-        if(wake>=.1){isAwake=true;zone.visible=true;S.cue=false;setHint('¡Ahora llévalo a la marca!');say(c.x,c.y+1.9,'¡Miau!');sleeper.visible=false;awake.visible=true;awake.position.set(sleeper.position.x,LID+1.16,0);sfx.meow();squash(awake,0.2,0.4);}
+        if(wake>=.1){isAwake=true;zone.visible=true;S.cue=false;setHint(T.yarn.lead);say(c.x,c.y+1.9,T.yarn.meow);sleeper.visible=false;awake.visible=true;awake.position.set(sleeper.position.x,LID+1.16,0);sfx.meow();squash(awake,0.2,0.4);}
       }else{
         moving=false;
         if(nearNose()){
@@ -860,7 +877,7 @@ function makeYarn(lv){
       zone.position.x=awake.position.x;
     }else if(isAwake&&!reduced())zone.opacity=.72+.28*Math.sin(age*8);
   };
-  api.onTimeout=()=>{api.why=isAwake?'No alcanzó a bajar':'Siguió durmiendo';return 'lose';};
+  api.onTimeout=()=>{api.why=isAwake?T.yarn.late:T.yarn.asleep;return 'lose';};
   api.end=r=>{
     zone.visible=r==='win';
     if(r==='win'){swap(awake,'catHappy');sparks(awake.position.x,awake.position.y+1,16);squash(awake,0.28,0.5);}
@@ -892,10 +909,9 @@ const touch=window.matchMedia('(pointer: coarse)');
 function instruction(finger,keyboard){
   return touch.matches?finger:keyboard;
 }
-$('how').textContent=instruction('Toca o desliza para jugar.','Mouse, flechas o Espacio.');
 
 function makeFind(lv){
-  const api=challenge('¡Encuéntralo!','spin','Gira y centra el cascabel',lv,6.5);
+  const api=challenge(T.find.order,'spin',T.find.hint,lv,6.5);
   api.cue=t=>({x:2.6*Math.sin(t*3),y:-3.2});
   const fir=api.add('fir',5.7,0,-1.25);
   fir.shadow={y:-5.19,r:2.4};
@@ -943,7 +959,7 @@ function makeFind(lv){
 }
 
 function makeAlign(lv){
-  const api=challenge('¡Alinea!','sides','Gíralo hasta copiar la sombra',lv,7);
+  const api=challenge(T.align.order,'sides',T.align.hint,lv,7);
   api.cue=t=>({x:t%1.6>.8?3.36:-3.36,y:-4.1,down:t%.8>.3});
   api.taps=true;
   const step=TAU/8,target=Math.floor(rnd(8));
@@ -988,7 +1004,7 @@ function makeAlign(lv){
 }
 
 function makeWind(lv){
-  const api=challenge('¡Sopla!','circle','Haz círculos en la espiral',lv,7);
+  const api=challenge(T.wind.order,'circle',T.wind.hint,lv,7);
   api.cue=t=>({x:1.7*Math.cos(t*4),y:-3.87-1.7*Math.sin(t*4)});
   const tag=api.add('tag',2.47,0,1.01);
   const swirl=api.add('swirl',5.32,0,-3.87,1);
@@ -1038,13 +1054,12 @@ function makeWind(lv){
 }
 
 function makeGuess(lv){
-  const api=challenge('¡Adivina!','choose','Toca el regalo y escucha',lv,8);
-  api.goal='Sacude el regalo y elige qué hay dentro';
+  const api=challenge(T.guess.order,'choose',T.guess.hint,lv,8);
+  api.goal=T.guess.goal;
   api.cue=t=>({x:0,y:-.2,down:t%.7>.28});
   api.taps=true;
   const gift=api.add('gift2',4.15,0,.12);
   gift.shadow={y:-2.18,r:2.08};
-  const names=['Gatito','Cascabel','Ovillo'],clues=['¡Miau!','¡Tilín, tilín!','¡Pum, pum, pum!'];
   const answer=Math.floor(rnd(3));
   const choices=['catHappy','bell','yarn'].map((key,i)=>{
     const x=(i-1)*2.78;
@@ -1056,7 +1071,7 @@ function makeGuess(lv){
   pick.rotation.z=Math.PI/2;
   let heard=false,selected=1,shake=0,age=0;
   function hint(){
-    setHint(clues[answer]+' '+instruction('¿Qué es?','¿'+names[selected]+'?'));
+    setHint(T.guess.clues[answer]+' '+instruction(T.guess.what,T.guess.asks[selected]));
   }
   function listen(){
     if(shake>0)return;
@@ -1075,7 +1090,7 @@ function makeGuess(lv){
     selected=i;
     squash(choices[i].plate,.18,.28);
     api.result=i===answer?'win':'lose';
-    api.yay=api.why='Era '+['un gatito','un cascabel','un ovillo'][answer];
+    api.yay=api.why=T.guess.was[answer];
     squash(choices[answer].item,.22,.5);
   }
   api.press=(x,y)=>{
@@ -1114,7 +1129,7 @@ function makeGuess(lv){
 }
 
 function makeDecorate(lv){
-  const api=challenge('¡Decora!','targets','Toca los 3 blancos',lv,7.5);
+  const api=challenge(T.decorate.order,'targets',T.decorate.hint,lv,7.5);
   api.cue=t=>({x:ring.position.x,y:ring.position.y,down:t%.6>.22});
   api.taps=true;
   const fir=api.add('firBare',5.32,0,-.64);
@@ -1215,8 +1230,8 @@ window.addEventListener('resize',layoutMenu);
 layoutMenu();
 
 function renderHud(){
-  el.hearts.setAttribute('aria-label','Vidas: '+S.lives+' de 3');
-  el.score.textContent='Puntos: '+S.score;
+  el.hearts.setAttribute('aria-label',T.lives(S.lives));
+  el.score.textContent=T.score(S.score);
 }
 function setFuse(fraction=clamp(S.t/S.dur,0,1)){
   const percent=String(Math.ceil(fraction*10)*10);
@@ -1260,7 +1275,7 @@ function startRound(){
   S.mg=mg;S.dur=mg.duration??durFor(lv);S.lastTick=-1;
   setFuse(1);
   if(lv>S.lvShown){
-    S.lvShown=lv;S.phase='speed';S.t=0.8;showOrder('¡Más rápido!','',true);sfx.faster();
+    S.lvShown=lv;S.phase='speed';S.t=0.8;showOrder(T.faster,'',true);sfx.faster();
   }else{
     showIntro(mg);
   }
@@ -1277,11 +1292,11 @@ function finish(r,late){
   S.left=S.t;
   const m=S.mg;m.result=r;m.end(r);
   S.phase='result';S.res=r==='win'?0.9:1.1;
-  if(r==='win'){S.score++;sfx.win();showFb('¡Bien!',true,m.yay);}
-  else{S.lives--;sfx.lose();showFb('¡Uy!',false,m.why||(late?'Se acabó el tiempo':''));}
+  if(r==='win'){S.score++;sfx.win();showFb(T.nice,true,m.yay);}
+  else{S.lives--;sfx.lose();showFb(T.oops,false,m.why||(late?T.timeUp:''));}
   renderHud();
 }
-function nick(n){return n<=3?'Gato dormilón':n<=7?'Ayudante navideño':n<=12?'Domador de michis':'Viejito Pascuero oficial';}
+function nick(n){return T.nicks[n<=3?0:n<=7?1:n<=12?2:3];}
 function gameOver(){
   S.phase='over';
   removeMg();hideFb();hideOrder();
@@ -1299,10 +1314,10 @@ function gameOver(){
 }
 async function shareScore(){
   const n=nick(S.score);
-  const text='Saqué '+S.score+' en Gatitos de Navidad: '+n+' 🐱🎁 ¿Me ganas?';
+  const text=T.shareText(S.score,n);
   const url=location.href;
   if(navigator.share){
-    try{await navigator.share({title:'Gatitos de Navidad',text,url});return;}
+    try{await navigator.share({title:T.title,text,url});return;}
     catch(e){if(e&&e.name==='AbortError')return;}
   }
   window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank','noopener');
@@ -1360,6 +1375,34 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
+let load='loading',loadError;
+function paintLang(){
+  document.documentElement.lang=T.htmlLang;
+  document.title=T.title;
+  window.__slow=T.slow;
+  for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=T[node.dataset.i18n];
+  $('how').textContent=instruction(T.howTouch,T.howKeys);
+  $('lang').setAttribute('aria-label',T.langGroup);
+  for(const b of $('lang').children)b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
+  el.fuse.setAttribute('aria-label',T.timeLeft);
+  el.play.textContent=load==='ready'?T.play:load==='error'?T.retry:T.loading;
+  if(load==='loading')el.msg.textContent=T.loading;
+  if(load==='error'){
+    const i18n=loadError?.i18n;
+    const detail=i18n?T[i18n[0]](...i18n.slice(1)):String(loadError?.message||loadError||T.unknownError).slice(0,140);
+    el.msg.textContent=T.loadError(detail);
+  }
+  paintMute();renderHud();
+}
+$('lang').addEventListener('click',e=>{
+  const next=e.target.dataset.lang;
+  if(!next)return;
+  lang=next;T=STR[lang];
+  try{localStorage.setItem('gatitosLang',lang);}catch(_){}
+  paintLang();
+});
+paintLang();
+
 el.play.addEventListener('click',startGame);
 el.again.addEventListener('click',startGame);
 el.share.addEventListener('click',shareScore);
@@ -1371,15 +1414,13 @@ async function boot(){
   art.pattern=ctx.createPattern(art.bg,'repeat');
   render();
   canvas.style.visibility='visible';el.mute.hidden=false;
-  el.play.disabled=false;el.play.textContent='Jugar';el.msg.hidden=true;
+  el.play.disabled=false;load='ready';el.play.textContent=T.play;el.msg.hidden=true;
   window.__ready=true;
   if(!touch.matches)el.play.focus();
 }
 boot().then(()=>requestAnimationFrame(frame)).catch(error=>{
   console.error(error);
-  const detail=String(error?.message||error||'error desconocido').slice(0,140);
-  el.msg.textContent='No se pudieron cargar las figuras. Revisa tu conexión y vuelve a intentarlo. Detalle: '+detail;
-  el.play.textContent='Reintentar';
+  load='error';loadError=error;el.msg.hidden=false;paintLang();
   el.play.disabled=false;
   el.play.removeEventListener('click',startGame);
   el.play.addEventListener('click',()=>location.reload());

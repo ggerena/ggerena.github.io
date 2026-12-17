@@ -40,6 +40,8 @@ export function project({w,h,count,cols=count,squash,pixels}, turn) {
   return {width,height,rgba:new Uint8ClampedArray(outlined.buffer)};
 }
 
+const fail=(...i18n)=>Object.assign(new Error(i18n.join(' ')),{i18n});
+
 async function loadImage(url,key){
   for(let attempt=0;attempt<3;attempt++){
     const image=new Image();
@@ -48,7 +50,7 @@ async function loadImage(url,key){
     try{await image.decode();return image;}
     catch{await new Promise(done=>setTimeout(done,300*(attempt+1)));}
   }
-  throw new Error('No se pudo abrir '+key+'.png');
+  throw fail('noImage',key);
 }
 
 export async function loadSprites(){
@@ -62,11 +64,11 @@ export async function loadSprites(){
     const cols=spec.cols??spec.count, rows=Math.ceil(spec.count/cols);
     const image=await loadImage(new URL(key+'.png?v=3',root),key);
     if(image.width!==spec.w*cols||image.height!==spec.h*rows){
-      throw new Error('Dimensiones incorrectas en '+key+'.png ('+image.width+'×'+image.height+')');
+      throw fail('badSize',key,image.width+'×'+image.height);
     }
     const sheet=document.createElement('canvas');
     const packed=Math.min(cols,Math.floor(1024/spec.w));
-    if(!packed||spec.h*Math.ceil(spec.count/packed)>1024)throw new Error('Figura demasiado grande: '+key);
+    if(!packed||spec.h*Math.ceil(spec.count/packed)>1024)throw fail('tooBig',key);
     sheet.width=packed*spec.w;
     sheet.height=Math.ceil(spec.count/packed)*spec.h;
     const ctx=sheet.getContext('2d');

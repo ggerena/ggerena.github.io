@@ -384,12 +384,12 @@ export function inputIcon(g,kind,x,y,scale,t){
   g.restore();
 }
 export const KEYS={swipe:'←→',sides:'←→',drag:'←↑→',spin:'←→',circle:'_',choose:'←_→',targets:'_'};
-export function keycaps(g,kind,x,y,t){
+export function keycaps(g,kind,x,y,t,space){
   let left=x;
   [...KEYS[kind]].forEach((key,i,all)=>{
     const w=key==='_'?44:15,on=Math.floor(t*2.4)%all.length===i&&t*2.4%1<.6;
     box(g,left,y+on,w,15-on,on?SKIN.gold:SKIN.cream,{lip:on?1:2});
-    if(key==='_')label(g,'Espacio',left+w/2,y+9.5+on,8,C.ink);
+    if(key==='_')label(g,space,left+w/2,y+9.5+on,8,C.ink);
     else{
       g.save();g.translate(left+7.5,y+6.5+on);
       g.rotate(key==='←'?Math.PI:key==='↑'?-Math.PI/2:0);

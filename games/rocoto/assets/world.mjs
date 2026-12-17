@@ -1,5 +1,5 @@
-import {Field,hills,rounded,path} from './field.mjs?v=2';
-import {LEVELS} from './levels.mjs?v=2';
+import {Field,hills,rounded,path} from './field.mjs?v=3';
+import {LEVELS} from './levels.mjs?v=3';
 
 export {LEVELS};
 export const GRAVITY=640, LEAN=.42, SOLID=.88, MOST=12, NEED=8;
@@ -172,7 +172,7 @@ export class World{
     this.say('hurt',{x:b.x,y:b.y,count:this.count});
     if(b.n)return;
     this.bodies.splice(this.bodies.indexOf(b),1);
-    if(!this.bodies.length){this.status='down';this.reason='Un Moja se llevó a tu última bolita';this.say('down');}
+    if(!this.bodies.length){this.status='down';this.reason='mojaTook';this.say('down');}
     else if(this.lead===b)this.lead=this.bodies[0];
   }
   push(b,nx,ny,gap,bounce){
@@ -346,9 +346,9 @@ export class World{
   result(){
     const total=this.count,notes=this.notesGot,pals=this.palsGot,need=Math.ceil(this.notes.length*.6);
     const goals=[
-      {ok:true,text:'Llegaste a la meta'},
-      {ok:total>=NEED,text:`${total} de ${MOST} rocotos (pide ${NEED})`},
-      {ok:pals===this.pals.length&&notes>=need,text:`${pals} de ${this.pals.length} ${this.pals.length>1?'amiguitos':'amiguito'} y ${notes} de ${this.notes.length} notas (pide ${need})`},
+      {ok:true,key:'goalReach'},
+      {ok:total>=NEED,key:'goalCount',vars:{total,most:MOST,need:NEED}},
+      {ok:pals===this.pals.length&&notes>=need,key:this.pals.length>1?'goalPals':'goalPal',vars:{pals,all:this.pals.length,notes,allNotes:this.notes.length,need}},
     ];
     return {total,notes,pals,goals,stars:goals.filter(g=>g.ok).length};
   }
