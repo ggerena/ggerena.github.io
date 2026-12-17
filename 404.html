@@ -9,13 +9,11 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="file-bar"><span>~/</span>404.md</div>
-  <main>
-    <div class="line"><span class="ln">1</span><span class="lc h1"><span class="sym"># </span><span data-i18n="title-404">404 &mdash; Page not found</span></span></div>
-    <div class="line"><span class="ln">2</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln">3</span><span class="lc dim" data-i18n="not-found-msg">The page you're looking for doesn't exist.</span></div>
-    <div class="line"><span class="ln">4</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln">5</span><span class="lc"><span class="sym">[</span><a href="/" data-i18n="go-home">go back home</a><span class="sym">]</span><span class="url">(/)</span></span></div>
+  <header class="hud"><span class="tab active">404.md</span></header>
+  <main class="lost">
+    <h1 data-i18n="title-404">404 &mdash; Page not found</h1>
+    <div class="dialog frame"><p data-i18n="not-found-msg">The page you're looking for doesn't exist.</p></div>
+    <a class="btn primary" href="/" data-i18n="go-home">go back home</a>
   </main>
   <script>
     var lang = navigator.language.startsWith('es') ? 'es' : 'en';

@@ -134,93 +134,171 @@
   ]
 }
   </script>
+  <link rel="preload" href="assets/fonts/jersey10.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="file-bar tabs">
+  <svg width="0" height="0" aria-hidden="true" hidden>
+    <symbol id="i-prompt" viewBox="0 0 12 12"><path d="M1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM4 4h2v1h-2zM5 5h2v1h-2zM4 6h2v1h-2zM3 7h2v1h-2zM2 8h2v1h-2zM1 9h2v1h-2zM6 9h5v1h-5zM6 10h5v1h-5z"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 12 12"><path d="M2 2h2v1h-2zM8 2h2v1h-2zM2 3h2v1h-2zM8 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2zM1 6h2v1h-2zM9 6h2v1h-2zM1 7h2v1h-2zM9 7h2v1h-2zM2 8h2v1h-2zM8 8h2v1h-2zM3 9h6v1h-6zM4 10h4v1h-4z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 12 12"><path d="M4 0h4v1h-4zM3 1h2v1h-2zM7 1h2v1h-2zM3 2h1v1h-1zM8 2h1v1h-1zM1 3h10v1h-10zM0 4h12v1h-12zM0 5h12v1h-12zM0 6h2v1h-2zM10 6h2v1h-2zM0 7h2v1h-2zM3 7h6v1h-6zM10 7h2v1h-2zM0 8h2v1h-2zM3 8h6v1h-6zM10 8h2v1h-2zM0 9h2v1h-2zM3 9h2v1h-2zM7 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 12 12"><path d="M0 0h12v1h-12zM1 1h10v1h-10zM2 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM4 3h4v1h-4zM9 3h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM8 4h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM3 7h1v1h-1zM5 7h2v1h-2zM8 7h1v1h-1zM2 8h1v1h-1zM4 8h4v1h-4zM9 8h1v1h-1zM2 9h8v1h-8zM1 10h10v1h-10zM0 11h12v1h-12z"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 12 12"><path d="M5 1h2v1h-2zM3 2h6v1h-6zM1 3h10v1h-10zM0 4h12v1h-12zM1 5h10v1h-10zM3 6h6v1h-6zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h4v1h-4zM10 7h1v1h-1zM2 8h2v1h-2zM8 8h1v1h-1zM10 8h1v1h-1zM2 9h7v1h-7zM10 9h1v1h-1zM3 10h5v1h-5zM10 10h1v1h-1zM9 11h3v1h-3z"/></symbol>
+    <symbol id="i-speech" viewBox="0 0 12 12"><path d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM0 3h12v1h-12zM0 4h2v1h-2zM7 4h5v1h-5zM0 5h12v1h-12zM0 6h12v1h-12zM1 7h10v1h-10zM2 8h3v1h-3zM2 9h2v1h-2zM2 10h1v1h-1z"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 12 12"><path d="M2 2h8v1h-8zM1 3h10v1h-10zM0 4h2v1h-2zM3 4h4v1h-4zM9 4h3v1h-3zM0 5h1v1h-1zM4 5h3v1h-3zM9 5h3v1h-3zM0 6h2v1h-2zM3 6h5v1h-5zM10 6h2v1h-2zM0 7h8v1h-8zM10 7h2v1h-2zM0 8h12v1h-12zM0 9h4v1h-4zM8 9h4v1h-4zM0 10h3v1h-3zM9 10h3v1h-3zM1 11h1v1h-1zM10 11h1v1h-1z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 12 12"><path d="M0 1h12v1h-12zM0 2h1v1h-1zM2 2h8v1h-8zM11 2h1v1h-1zM0 3h2v1h-2zM3 3h6v1h-6zM10 3h2v1h-2zM0 4h3v1h-3zM4 4h4v1h-4zM9 4h3v1h-3zM0 5h4v1h-4zM5 5h2v1h-2zM8 5h4v1h-4zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h12v1h-12zM0 8h12v1h-12zM0 9h12v1h-12zM0 10h12v1h-12z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 12 12"><path d="M1 0h2v1h-2zM1 1h8v1h-8zM1 2h10v1h-10zM1 3h11v1h-11zM1 4h10v1h-10zM1 5h8v1h-8zM1 6h2v1h-2zM1 7h2v1h-2zM1 8h2v1h-2zM1 9h2v1h-2zM1 10h2v1h-2zM0 11h4v1h-4z"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 12 12"><path d="M3 0h1v1h-1zM5 0h2v1h-2zM8 0h1v1h-1zM3 1h1v1h-1zM5 1h2v1h-2zM8 1h1v1h-1zM2 2h8v1h-8zM0 3h3v1h-3zM9 3h3v1h-3zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1zM0 5h3v1h-3zM4 5h4v1h-4zM9 5h3v1h-3zM0 6h3v1h-3zM4 6h4v1h-4zM9 6h3v1h-3zM2 7h1v1h-1zM4 7h4v1h-4zM9 7h1v1h-1zM0 8h3v1h-3zM9 8h3v1h-3zM2 9h8v1h-8zM3 10h1v1h-1zM5 10h2v1h-2zM8 10h1v1h-1zM3 11h1v1h-1zM5 11h2v1h-2zM8 11h1v1h-1z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM2 1h8v1h-8zM0 2h12v1h-12zM0 3h8v1h-8zM10 3h2v1h-2zM0 4h7v1h-7zM9 4h3v1h-3zM0 5h2v1h-2zM4 5h2v1h-2zM8 5h4v1h-4zM0 6h3v1h-3zM7 6h5v1h-5zM0 7h4v1h-4zM6 7h6v1h-6zM1 8h10v1h-10zM2 9h8v1h-8zM3 10h6v1h-6zM5 11h2v1h-2z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 12 12"><path d="M7 1h2v1h-2zM2 2h2v1h-2zM7 2h2v1h-2zM1 3h2v1h-2zM6 3h2v1h-2zM9 3h2v1h-2zM0 4h2v1h-2zM6 4h2v1h-2zM10 4h2v1h-2zM0 5h1v1h-1zM6 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h2v1h-2zM5 7h2v1h-2zM10 7h2v1h-2zM1 8h2v1h-2zM5 8h2v1h-2zM9 8h2v1h-2zM4 9h2v1h-2zM8 9h2v1h-2zM4 10h2v1h-2z"/></symbol>
+    <symbol id="i-data" viewBox="0 0 12 12"><path d="M2 0h8v1h-8zM0 1h12v1h-12zM0 2h12v1h-12zM2 3h8v1h-8zM0 4h2v1h-2zM10 4h2v1h-2zM0 5h12v1h-12zM0 6h12v1h-12zM2 7h8v1h-8zM0 8h2v1h-2zM10 8h2v1h-2zM0 9h12v1h-12zM0 10h12v1h-12zM2 11h8v1h-8z"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 12 12"><path d="M5 2h3v1h-3zM4 3h5v1h-5zM1 4h2v1h-2zM4 4h6v1h-6zM0 5h10v1h-10zM0 6h11v1h-11zM0 7h12v1h-12zM0 8h12v1h-12zM1 9h10v1h-10z"/></symbol>
+    <symbol id="i-medal" viewBox="0 0 12 12"><path d="M0 0h2v1h-2zM10 0h2v1h-2zM0 1h3v1h-3zM9 1h3v1h-3zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM3 5h6v1h-6zM2 6h8v1h-8zM2 7h3v1h-3zM7 7h3v1h-3zM2 8h2v1h-2zM8 8h2v1h-2zM2 9h3v1h-3zM7 9h3v1h-3zM2 10h8v1h-8zM4 11h4v1h-4z"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 12 12"><path d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM4 2h4v1h-4zM11 2h1v1h-1zM0 3h1v1h-1zM3 3h6v1h-6zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h6v1h-6zM11 4h1v1h-1zM0 5h1v1h-1zM4 5h4v1h-4zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM3 7h6v1h-6zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h8v1h-8zM11 8h1v1h-1zM0 9h1v1h-1zM2 9h8v1h-8zM11 9h1v1h-1zM0 10h12v1h-12z"/></symbol>
+    <symbol id="i-left" viewBox="0 0 12 12"><path d="M7 1h2v1h-2zM6 2h3v1h-3zM5 3h4v1h-4zM4 4h5v1h-5zM3 5h6v1h-6zM3 6h6v1h-6zM4 7h5v1h-5zM5 8h4v1h-4zM6 9h3v1h-3zM7 10h2v1h-2z"/></symbol>
+    <symbol id="i-right" viewBox="0 0 12 12"><path d="M3 1h2v1h-2zM3 2h3v1h-3zM3 3h4v1h-4zM3 4h5v1h-5zM3 5h6v1h-6zM3 6h6v1h-6zM3 7h5v1h-5zM3 8h4v1h-4zM3 9h3v1h-3zM3 10h2v1h-2z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 12 12"><path d="M3 0h6v1h-6zM1 1h10v1h-10zM0 2h12v1h-12zM1 3h10v1h-10zM3 4h6v1h-6zM0 5h2v1h-2zM10 5h2v1h-2zM1 6h4v1h-4zM7 6h4v1h-4zM3 7h6v1h-6zM0 8h2v1h-2zM10 8h2v1h-2zM1 9h4v1h-4zM7 9h4v1h-4zM3 10h6v1h-6z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 12 12"><path d="M2 0h2v1h-2zM2 1h4v1h-4zM2 2h6v1h-6zM2 3h8v1h-8zM2 4h10v1h-10zM2 5h10v1h-10zM2 6h10v1h-10zM2 7h8v1h-8zM2 8h6v1h-6zM2 9h4v1h-4zM2 10h2v1h-2z"/></symbol>
+  </svg>
+  <header class="hud">
     <nav class="files" aria-label="Files" data-i18n-label="ui-files">
-      <span class="tab active" aria-current="page"><span>~/</span>README.md</span>
+      <span class="tab active" aria-current="page">README.md</span>
       <a class="tab" href="/index.md">index.md</a>
       <a class="tab" href="/llms.txt">llms.txt</a>
     </nav>
     <div class="lang" role="group" aria-label="Language" data-i18n-label="ui-lang" hidden>
-      <button type="button" data-lang="en" lang="en" aria-label="EN, English" aria-pressed="true">EN</button><span aria-hidden="true">|</span>
-      <button type="button" data-lang="es" lang="es" aria-label="ES, Español" aria-pressed="false">ES</button><span aria-hidden="true">|</span>
+      <button type="button" data-lang="en" lang="en" aria-label="EN, English" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" lang="es" aria-label="ES, Español" aria-pressed="false">ES</button>
       <button type="button" data-lang="ja" lang="ja" aria-label="日本語" aria-pressed="false">日本語</button>
     </div>
   </header>
   <main>
-    <div class="line"><span class="ln" aria-hidden="true">1</span><h1 class="lc h1"><span class="sym" aria-hidden="true"># </span>Gery Gerena</h1></div>
-    <div class="line"><span class="ln" aria-hidden="true">2</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">3</span><span class="lc"><span class="sym" aria-hidden="true">![</span><a href="/assets/images/avatar/gery-gerena.jpg" target="_blank" rel="noopener"><span data-i18n="photo">Profile photo</span></a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(/assets/images/avatar/gery-gerena.jpg)</span></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">4</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">5</span><span class="lc dim"><span data-i18n="subtitle">Human | AI-Powered Technical Lead</span></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">6</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">7</span><span class="lc txt"><span data-i18n="summary">Technical Lead based in Santiago, Chile, with 15+ years building software: healthcare integrations, high-traffic platforms and AI-assisted development.</span></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">8</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">9</span><h2 class="lc h2"><span class="sym" aria-hidden="true">## </span><span data-i18n="skills-h">Skills</span></h2></div>
-    <div class="line"><span class="ln" aria-hidden="true">10</span><span class="lc empty"></span></div>
-    <div role="list">
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">11</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="skill-0">Technical leadership, code review, Scrum and Kanban</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">12</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="skill-1">AI-assisted development with Claude Code and other models</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">13</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="skill-2">Application security (OWASP) and Chilean data protection law (Ley 21.719)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">14</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="skill-3">React, React Native, Node.js, Strapi, Go, Python</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">15</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="skill-4">MySQL, SQL Server, MQTT (EMQX)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">16</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="skill-5">Google Cloud, Azure, Cloudflare</span></span></div>
+    <div class="intro">
+      <h1>Gery Gerena</h1>
+      <p class="subtitle" data-i18n="subtitle">Human | AI-Powered Technical Lead</p>
+      <div class="dialog frame">
+        <p data-i18n="summary">Technical Lead based in Santiago, Chile, with 15+ years building software: healthcare integrations, high-traffic platforms and AI-assisted development.</p>
+        <a class="photo" href="/assets/images/avatar/gery-gerena.jpg" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span data-i18n="photo">Profile photo</span></a>
+      </div>
     </div>
-    <div class="line"><span class="ln" aria-hidden="true">17</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">18</span><h2 class="lc h2"><span class="sym" aria-hidden="true">## </span><span data-i18n="exp-h">Experience</span></h2></div>
-    <div class="line"><span class="ln" aria-hidden="true">19</span><span class="lc empty"></span></div>
-    <div role="list">
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">20</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="exp-0">2024 – present · Technical Lead, Gear3 — queue management and patient service platform for healthcare</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">21</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="exp-1">2023 – 2024 · Co-Founder and Solutions Architect — HR software</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">22</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="exp-2">2022 – 2025 · Part-time lecturer, Universidad de Santiago de Chile — programming fundamentals (Python)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">23</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="exp-3">2020 – 2023 · Senior Software Engineer, Mercado Libre</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">24</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="exp-4">2018 – 2020 · Full Stack Developer and Tech Lead, Lagash</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">25</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="exp-5">2017 – 2018 · Full Stack Developer and Team Lead, Karibu — React Native apps</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">26</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="exp-6">2010 – 2016 · Technical Leader, InterSystems Chile — hospital integration projects</span></span></div>
+    <div class="console">
+      <div class="stage" hidden>
+        <div class="screen frame">
+          <canvas width="60" height="60" role="img" aria-label="Retro computer drawn by stacking sprite layers" data-i18n-label="ui-stage"></canvas>
+        </div>
+        <div class="pads">
+          <button type="button" class="btn" data-turn="1" aria-label="Turn left" data-i18n-label="ui-left"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+          <button type="button" class="btn" data-layers aria-pressed="false" aria-label="Separate the layers" data-i18n-label="ui-layers"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></button>
+          <button type="button" class="btn" data-turn="-1" aria-label="Turn right" data-i18n-label="ui-right"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+      <nav class="menu" aria-label="Sections" data-i18n-label="ui-menu">
+        <ul role="list">
+          <li><a href="#skills"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="skills-h">Skills</span></a></li>
+          <li><a href="#experience"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="exp-h">Experience</span></a></li>
+          <li><a href="#education"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="edu-nav">Education</span></a></li>
+          <li><a href="#languages"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="lang-h">Languages</span></a></li>
+          <li><a href="#games"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="games-h">Games</span></a></li>
+          <li><a href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="contact-h">Contact</span></a></li>
+        </ul>
+      </nav>
     </div>
-    <div class="line"><span class="ln" aria-hidden="true">27</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">28</span><h2 class="lc h2"><span class="sym" aria-hidden="true">## </span><span data-i18n="edu-h">Education and certifications</span></h2></div>
-    <div class="line"><span class="ln" aria-hidden="true">29</span><span class="lc empty"></span></div>
-    <div role="list">
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">30</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="edu-0">B.Sc. in Computer Science, Universidad de Santiago de Chile</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">31</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="edu-1">Diploma in Strategic IT Management, Pontificia Universidad Católica de Chile</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">32</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="edu-2">Claude Code in Action, Anthropic (2026)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">33</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="edu-3">Microsoft Azure Fundamentals (2024)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">34</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="edu-4">EF SET English Certificate, C2 Proficient (2024)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">35</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="edu-5">Scrum Master and Scrum Product Owner Professional Certificates (2019)</span></span></div>
+    <div class="sections">
+      <section id="skills" data-icon="bag" aria-labelledby="skills-h">
+        <h2 id="skills-h"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span data-i18n="skills-h">Skills</span></h2>
+        <ul class="inventory" role="list">
+          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span><span data-i18n="skill-0">Technical leadership, code review, Scrum and Kanban</span></li>
+          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg></span><span data-i18n="skill-1">AI-assisted development with Claude Code and other models</span></li>
+          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span data-i18n="skill-2">Application security (OWASP) and Chilean data protection law (Ley 21.719)</span></li>
+          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span><span data-i18n="skill-3">React, React Native, Node.js, Strapi, Go, Python</span></li>
+          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-data"/></svg></span><span data-i18n="skill-4">MySQL, SQL Server, MQTT (EMQX)</span></li>
+          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span data-i18n="skill-5">Google Cloud, Azure, Cloudflare</span></li>
+        </ul>
+      </section>
+      <section id="experience" data-icon="hourglass" aria-labelledby="experience-h">
+        <h2 id="experience-h"><svg class="icon" aria-hidden="true"><use href="#i-hourglass"/></svg><span data-i18n="exp-h">Experience</span></h2>
+        <ol class="quests" role="list">
+          <li>
+            <p class="when" data-i18n="exp-0-when">2024 – present</p>
+            <h3 data-i18n="exp-0-role">Technical Lead, Gear3</h3>
+            <p class="note" data-i18n="exp-0-note">queue management and patient service platform for healthcare</p>
+          </li>
+          <li>
+            <p class="when" data-i18n="exp-1-when">2023 – 2024</p>
+            <h3 data-i18n="exp-1-role">Co-Founder and Solutions Architect</h3>
+            <p class="note" data-i18n="exp-1-note">HR software</p>
+          </li>
+          <li>
+            <p class="when" data-i18n="exp-2-when">2022 – 2025</p>
+            <h3 data-i18n="exp-2-role">Part-time lecturer, Universidad de Santiago de Chile</h3>
+            <p class="note" data-i18n="exp-2-note">programming fundamentals (Python)</p>
+          </li>
+          <li>
+            <p class="when" data-i18n="exp-3-when">2020 – 2023</p>
+            <h3 data-i18n="exp-3-role">Senior Software Engineer, Mercado Libre</h3>
+          </li>
+          <li>
+            <p class="when" data-i18n="exp-4-when">2018 – 2020</p>
+            <h3 data-i18n="exp-4-role">Full Stack Developer and Tech Lead, Lagash</h3>
+          </li>
+          <li>
+            <p class="when" data-i18n="exp-5-when">2017 – 2018</p>
+            <h3 data-i18n="exp-5-role">Full Stack Developer and Team Lead, Karibu</h3>
+            <p class="note" data-i18n="exp-5-note">React Native apps</p>
+          </li>
+          <li>
+            <p class="when" data-i18n="exp-6-when">2010 – 2016</p>
+            <h3 data-i18n="exp-6-role">Technical Leader, InterSystems Chile</h3>
+            <p class="note" data-i18n="exp-6-note">hospital integration projects</p>
+          </li>
+        </ol>
+      </section>
+      <section id="education" data-icon="cap" aria-labelledby="education-h">
+        <h2 id="education-h"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><span data-i18n="edu-h">Education and certifications</span></h2>
+        <ul class="trophies" role="list">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><span data-i18n="edu-0">B.Sc. in Computer Science, Universidad de Santiago de Chile</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><span data-i18n="edu-1">Diploma in Strategic IT Management, Pontificia Universidad Católica de Chile</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg><span data-i18n="edu-2">Claude Code in Action, Anthropic (2026)</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg><span data-i18n="edu-3">Microsoft Azure Fundamentals (2024)</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg><span data-i18n="edu-4">EF SET English Certificate, C2 Proficient (2024)</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg><span data-i18n="edu-5">Scrum Master and Scrum Product Owner Professional Certificates (2019)</span></li>
+        </ul>
+      </section>
+      <section id="languages" data-icon="speech" aria-labelledby="languages-h">
+        <h2 id="languages-h"><svg class="icon" aria-hidden="true"><use href="#i-speech"/></svg><span data-i18n="lang-h">Languages</span></h2>
+        <p data-i18n="langs">Spanish (native), English (C2)</p>
+      </section>
+      <section id="games" data-icon="pad" aria-labelledby="games-h">
+        <h2 id="games-h"><svg class="icon" aria-hidden="true"><use href="#i-pad"/></svg><span data-i18n="games-h">Games</span></h2>
+        <ul class="games" role="list">
+          <li class="game frame">
+            <canvas width="92" height="92" aria-hidden="true" data-src="games/gatitos-navidad/assets/catHatHappy.png" data-w="73" data-h="51" data-count="71" data-cols="7" data-squash="0.26" data-turn="-0.17"></canvas>
+            <h3><a href="/games/gatitos-navidad/">Gatitos de Navidad</a><span class="path" aria-hidden="true">/games/gatitos-navidad/</span></h3>
+            <p class="note" data-i18n="game-0">8 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio</p>
+            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
+          </li>
+          <li class="game frame">
+            <canvas width="62" height="62" aria-hidden="true" data-src="games/rocoto/assets/rocoto18.png" data-w="49" data-h="49" data-count="53" data-cols="7" data-squash="0.3" data-turn="3.14"></canvas>
+            <h3><a href="/games/rocoto/">Rocoto</a><span class="path" aria-hidden="true">/games/rocoto/</span></h3>
+            <p class="note" data-i18n="game-1">mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge</p>
+            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
+          </li>
+        </ul>
+      </section>
+      <section id="contact" data-icon="mail" aria-labelledby="contact-h">
+        <h2 id="contact-h"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span data-i18n="contact-h">Contact</span></h2>
+        <p><span data-i18n="contact">The best way to reach me is</span> <a href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a><span data-i18n="contact-after">.</span></p>
+        <ul class="links" role="list">
+          <li><a class="btn primary" href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a></li>
+          <li><a class="btn" href="https://github.com/ggerena" target="_blank" rel="me noopener">GitHub</a></li>
+          <li><a class="btn" href="https://medium.com/@ggerena" target="_blank" rel="me noopener">Medium</a></li>
+          <li><a class="btn" href="https://x.com/ggerena" target="_blank" rel="me noopener">X</a></li>
+          <li><a class="btn" href="https://www.instagram.com/gery.gerena" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a class="btn" href="https://facebook.com/ggerena/" target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </section>
     </div>
-    <div class="line"><span class="ln" aria-hidden="true">36</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">37</span><h2 class="lc h2"><span class="sym" aria-hidden="true">## </span><span data-i18n="lang-h">Languages</span></h2></div>
-    <div class="line"><span class="ln" aria-hidden="true">38</span><span class="lc empty"></span></div>
-    <div role="list">
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">39</span><span class="lc li"><span class="sym" aria-hidden="true">- </span><span data-i18n="langs">Spanish (native), English (C2)</span></span></div>
-    </div>
-    <div class="line"><span class="ln" aria-hidden="true">40</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">41</span><h2 class="lc h2"><span class="sym" aria-hidden="true">## </span><span data-i18n="games-h">Games</span></h2></div>
-    <div class="line"><span class="ln" aria-hidden="true">42</span><span class="lc empty"></span></div>
-    <div role="list">
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">43</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="/games/gatitos-navidad/">Gatitos de Navidad</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(/games/gatitos-navidad/)</span> — <span data-i18n="game-0">8 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">44</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="/games/rocoto/">Rocoto</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(/games/rocoto/)</span> — <span data-i18n="game-1">mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge</span></span></div>
-    </div>
-    <div class="line"><span class="ln" aria-hidden="true">45</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">46</span><h2 class="lc h2"><span class="sym" aria-hidden="true">## </span><span data-i18n="contact-h">Contact</span></h2></div>
-    <div class="line"><span class="ln" aria-hidden="true">47</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">48</span><span class="lc txt"><span data-i18n="contact">The best way to reach me is</span> <a href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a><span data-i18n="contact-after">.</span></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">49</span><span class="lc empty"></span></div>
-    <div role="list">
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">50</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://www.linkedin.com/in/ggerena/)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">51</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://github.com/ggerena" target="_blank" rel="me noopener">GitHub</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://github.com/ggerena)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">52</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://medium.com/@ggerena" target="_blank" rel="me noopener">Medium</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://medium.com/@ggerena)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">53</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://x.com/ggerena" target="_blank" rel="me noopener">X</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://x.com/ggerena)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">54</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://www.instagram.com/gery.gerena" target="_blank" rel="noopener">Instagram</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://www.instagram.com/gery.gerena)</span></span></div>
-    <div class="line" role="listitem"><span class="ln" aria-hidden="true">55</span><span class="lc li"><span class="sym" aria-hidden="true">- [</span><a href="https://facebook.com/ggerena/" target="_blank" rel="noopener">Facebook</a><span class="sym" aria-hidden="true">]</span><span class="url" aria-hidden="true">(https://facebook.com/ggerena/)</span></span></div>
-    </div>
-    <div class="line"><span class="ln" aria-hidden="true">56</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">57</span><span class="lc txt" aria-hidden="true">---</span></div>
-    <div class="line"><span class="ln" aria-hidden="true">58</span><span class="lc empty"></span></div>
-    <div class="line"><span class="ln" aria-hidden="true">59</span><span class="lc dim">Gery Gerena &copy; 2026 &mdash; <span data-i18n="footer">Built with AI</span><span class="cursor" aria-hidden="true"></span></span></div>
+    <footer class="foot">Gery Gerena &copy; 2026 &mdash; <span data-i18n="footer">Built with AI</span><span class="cursor" aria-hidden="true"></span></footer>
   </main>
   <script>
     var i18n = {
@@ -236,13 +314,25 @@
         "skill-4": "MySQL, SQL Server, MQTT (EMQX)",
         "skill-5": "Google Cloud, Azure, Cloudflare",
         "exp-h": "Experience",
-        "exp-0": "2024 – present · Technical Lead, Gear3 — queue management and patient service platform for healthcare",
-        "exp-1": "2023 – 2024 · Co-Founder and Solutions Architect — HR software",
-        "exp-2": "2022 – 2025 · Part-time lecturer, Universidad de Santiago de Chile — programming fundamentals (Python)",
-        "exp-3": "2020 – 2023 · Senior Software Engineer, Mercado Libre",
-        "exp-4": "2018 – 2020 · Full Stack Developer and Tech Lead, Lagash",
-        "exp-5": "2017 – 2018 · Full Stack Developer and Team Lead, Karibu — React Native apps",
-        "exp-6": "2010 – 2016 · Technical Leader, InterSystems Chile — hospital integration projects",
+        "exp-0-when": "2024 – present",
+        "exp-0-role": "Technical Lead, Gear3",
+        "exp-0-note": "queue management and patient service platform for healthcare",
+        "exp-1-when": "2023 – 2024",
+        "exp-1-role": "Co-Founder and Solutions Architect",
+        "exp-1-note": "HR software",
+        "exp-2-when": "2022 – 2025",
+        "exp-2-role": "Part-time lecturer, Universidad de Santiago de Chile",
+        "exp-2-note": "programming fundamentals (Python)",
+        "exp-3-when": "2020 – 2023",
+        "exp-3-role": "Senior Software Engineer, Mercado Libre",
+        "exp-4-when": "2018 – 2020",
+        "exp-4-role": "Full Stack Developer and Tech Lead, Lagash",
+        "exp-5-when": "2017 – 2018",
+        "exp-5-role": "Full Stack Developer and Team Lead, Karibu",
+        "exp-5-note": "React Native apps",
+        "exp-6-when": "2010 – 2016",
+        "exp-6-role": "Technical Leader, InterSystems Chile",
+        "exp-6-note": "hospital integration projects",
         "edu-h": "Education and certifications",
         "edu-0": "B.Sc. in Computer Science, Universidad de Santiago de Chile",
         "edu-1": "Diploma in Strategic IT Management, Pontificia Universidad Católica de Chile",
@@ -261,7 +351,14 @@
         "games-h": "Games",
         "game-0": "8 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio",
         "game-1": "mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge",
-        "contact-after": "."
+        "contact-after": ".",
+        "edu-nav": "Education",
+        "ui-menu": "Sections",
+        "ui-stage": "Retro computer drawn by stacking sprite layers",
+        "ui-left": "Turn left",
+        "ui-right": "Turn right",
+        "ui-layers": "Separate the layers",
+        "play": "Play"
       },
       es: {
         "photo": "Foto de perfil",
@@ -275,13 +372,25 @@
         "skill-4": "MySQL, SQL Server, MQTT (EMQX)",
         "skill-5": "Google Cloud, Azure, Cloudflare",
         "exp-h": "Experiencia",
-        "exp-0": "2024 – hoy · Líder técnico, Gear3 — plataforma de filas y atención de público para salud",
-        "exp-1": "2023 – 2024 · Cofundador y arquitecto de soluciones — software de recursos humanos",
-        "exp-2": "2022 – 2025 · Profesor por horas, Universidad de Santiago de Chile — fundamentos de programación (Python)",
-        "exp-3": "2020 – 2023 · Ingeniero de software senior, Mercado Libre",
-        "exp-4": "2018 – 2020 · Desarrollador full stack y líder técnico, Lagash",
-        "exp-5": "2017 – 2018 · Desarrollador full stack y líder de equipo, Karibu — apps en React Native",
-        "exp-6": "2010 – 2016 · Líder técnico, InterSystems Chile — proyectos de integración en hospitales",
+        "exp-0-when": "2024 – hoy",
+        "exp-0-role": "Líder técnico, Gear3",
+        "exp-0-note": "plataforma de filas y atención de público para salud",
+        "exp-1-when": "2023 – 2024",
+        "exp-1-role": "Cofundador y arquitecto de soluciones",
+        "exp-1-note": "software de recursos humanos",
+        "exp-2-when": "2022 – 2025",
+        "exp-2-role": "Profesor por horas, Universidad de Santiago de Chile",
+        "exp-2-note": "fundamentos de programación (Python)",
+        "exp-3-when": "2020 – 2023",
+        "exp-3-role": "Ingeniero de software senior, Mercado Libre",
+        "exp-4-when": "2018 – 2020",
+        "exp-4-role": "Desarrollador full stack y líder técnico, Lagash",
+        "exp-5-when": "2017 – 2018",
+        "exp-5-role": "Desarrollador full stack y líder de equipo, Karibu",
+        "exp-5-note": "apps en React Native",
+        "exp-6-when": "2010 – 2016",
+        "exp-6-role": "Líder técnico, InterSystems Chile",
+        "exp-6-note": "proyectos de integración en hospitales",
         "edu-h": "Formación y certificaciones",
         "edu-0": "Licenciado en Ciencia de la Computación, Universidad de Santiago de Chile",
         "edu-1": "Diplomado en Gestión Estratégica de TI, Pontificia Universidad Católica de Chile",
@@ -300,7 +409,14 @@
         "games-h": "Juegos",
         "game-0": "8 microjuegos navideños tipo WarioWare, con sprite stacking en Canvas 2D y audio sintetizado",
         "game-1": "juego móvil/web inspirado en LocoRoco: sprite stacking, 3 niveles laterales, inclinación y Dividir/Juntar",
-        "contact-after": "."
+        "contact-after": ".",
+        "edu-nav": "Formación",
+        "ui-menu": "Secciones",
+        "ui-stage": "Computador retro dibujado apilando capas de sprites",
+        "ui-left": "Girar a la izquierda",
+        "ui-right": "Girar a la derecha",
+        "ui-layers": "Separar las capas",
+        "play": "Jugar"
       },
       ja: {
         "photo": "プロフィール写真",
@@ -314,13 +430,25 @@
         "skill-4": "MySQL、SQL Server、MQTT（EMQX）",
         "skill-5": "Google Cloud、Azure、Cloudflare",
         "exp-h": "職務経歴",
-        "exp-0": "2024年～現在 · Gear3 テクニカルリード — 医療機関向けの順番待ち管理・患者対応プラットフォーム",
-        "exp-1": "2023～2024年 · 共同創業者 兼 ソリューションアーキテクト — 人事向けソフトウェア",
-        "exp-2": "2022～2025年 · サンティアゴ・デ・チレ大学 非常勤講師 — プログラミング基礎（Python）",
-        "exp-3": "2020～2023年 · Mercado Libre シニアソフトウェアエンジニア",
-        "exp-4": "2018～2020年 · Lagash フルスタック開発者 兼 テックリード",
-        "exp-5": "2017～2018年 · Karibu フルスタック開発者 兼 チームリード — React Nativeアプリ",
-        "exp-6": "2010～2016年 · InterSystems Chile テクニカルリーダー — 病院向けシステム連携プロジェクト",
+        "exp-0-when": "2024年～現在",
+        "exp-0-role": "Gear3 テクニカルリード",
+        "exp-0-note": "医療機関向けの順番待ち管理・患者対応プラットフォーム",
+        "exp-1-when": "2023～2024年",
+        "exp-1-role": "共同創業者 兼 ソリューションアーキテクト",
+        "exp-1-note": "人事向けソフトウェア",
+        "exp-2-when": "2022～2025年",
+        "exp-2-role": "サンティアゴ・デ・チレ大学 非常勤講師",
+        "exp-2-note": "プログラミング基礎（Python）",
+        "exp-3-when": "2020～2023年",
+        "exp-3-role": "Mercado Libre シニアソフトウェアエンジニア",
+        "exp-4-when": "2018～2020年",
+        "exp-4-role": "Lagash フルスタック開発者 兼 テックリード",
+        "exp-5-when": "2017～2018年",
+        "exp-5-role": "Karibu フルスタック開発者 兼 チームリード",
+        "exp-5-note": "React Nativeアプリ",
+        "exp-6-when": "2010～2016年",
+        "exp-6-role": "InterSystems Chile テクニカルリーダー",
+        "exp-6-note": "病院向けシステム連携プロジェクト",
         "edu-h": "学歴・資格",
         "edu-0": "サンティアゴ・デ・チレ大学 コンピュータサイエンス学士",
         "edu-1": "チリ・カトリック大学 IT戦略マネジメント ディプロマ",
@@ -339,7 +467,14 @@
         "games-h": "ゲーム",
         "game-0": "WarioWare風のクリスマス・マイクロゲーム8本。Canvas 2Dのスプライトスタッキングと合成音によるサウンド",
         "game-1": "LocoRocoに着想を得たモバイル／Web向けゲーム。スプライトスタッキング、横スクロール3ステージ、傾き操作、分裂・合体",
-        "contact-after": "からお願いいたします。"
+        "contact-after": "からお願いいたします。",
+        "edu-nav": "学歴・資格",
+        "ui-menu": "セクション",
+        "ui-stage": "スプライトの層を重ねて描いたレトロなコンピューター",
+        "ui-left": "左に回す",
+        "ui-right": "右に回す",
+        "ui-layers": "層を分ける",
+        "play": "プレイ"
       }
     };
     var buttons = document.querySelectorAll('.lang button');
@@ -369,5 +504,6 @@
     setLang(i18n.hasOwnProperty(saved) ? saved : i18n.hasOwnProperty(browser) ? browser : 'en');
     document.querySelector('.lang').hidden = false;
   </script>
+  <script src="assets/javascripts/stack.js"></script>
 </body>
 </html>
