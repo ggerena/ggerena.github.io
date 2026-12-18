@@ -1119,6 +1119,7 @@ function makeAlign(lv){
       sparks(0,1.32,10);sfx.one();
       target=(target+Math.floor(rnd(2,steps-1)))%steps;
       shade.turn=target*step;
+      silhouette(shade);
     }
   };
   return api;

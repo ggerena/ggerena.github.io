@@ -413,6 +413,10 @@ html:lang(ja) h3 { line-height: 1.2; }
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
+}
+.game .btn {
+  pointer-events: none;
 }
 .game h3 a:focus-visible::after {
   outline: 3px solid var(--accent);
