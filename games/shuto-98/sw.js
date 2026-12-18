@@ -1,0 +1,52 @@
+// © Gery Gerena — https://ggerena.cl
+const CACHE = 'shuto98-v1';
+const FILES = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './assets/vendor/three.module.min.js',
+  './assets/vendor/THREE-LICENSE',
+  './assets/track.mjs',
+  './assets/sim.mjs',
+  './assets/ps1.mjs',
+  './assets/world.mjs',
+  './assets/cars.mjs',
+  './assets/audio.mjs',
+  './assets/i18n.mjs',
+  './assets/telemetry.mjs',
+  './assets/feedback.mjs',
+  './assets/jersey10.ttf',
+  './assets/jersey10-OFL.txt',
+  './assets/dotgothic16-ja.ttf',
+  './assets/dotgothic16-OFL.txt',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+];
+
+const key = url => url.split(/[?#]/)[0];
+
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('shuto98-') && k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    fetch(e.request).then(res => {
+      if (res.status === 200 && new URL(e.request.url).origin === self.location.origin) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(key(e.request.url), copy));
+      }
+      return res;
+    }).catch(() => caches.match(key(e.request.url)))
+  );
+});

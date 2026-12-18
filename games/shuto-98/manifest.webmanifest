@@ -1,0 +1,15 @@
+{
+  "name": "SHUTO 98 — Tokyo C1 Night Racer",
+  "short_name": "SHUTO 98",
+  "description": "Arcade racing on Tokyo's C1 expressway in 1998, with PlayStation 1 style graphics.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#07050d",
+  "theme_color": "#120c22",
+  "orientation": "any",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
