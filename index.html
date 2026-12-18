@@ -213,25 +213,57 @@
       <section id="games" data-icon="pad" aria-labelledby="games-h">
         <h2 id="games-h"><svg class="icon" aria-hidden="true"><use href="#i-pad"/></svg><span data-i18n="games-h">Games</span></h2>
         <ul class="games" role="list">
-          <li class="game frame">
-            <canvas width="92" height="92" aria-hidden="true" data-src="games/gatitos-navidad/assets/catHatHappy.png" data-w="73" data-h="51" data-count="71" data-cols="7" data-squash="0.26" data-turn="-0.17"></canvas>
-            <h3><a href="/games/gatitos-navidad/">Gatitos de Navidad</a><span class="path" aria-hidden="true">/games/gatitos-navidad/</span></h3>
-            <p class="note" data-i18n="game-0">12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio</p>
-            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
+          <li class="game cart cart-xmas frame">
+            <span class="cart-top" aria-hidden="true"><span class="serial">GG-01</span></span>
+            <span class="label" aria-hidden="true"><canvas width="92" height="92" data-src="games/gatitos-navidad/assets/catHatHappy.png" data-w="73" data-h="51" data-count="71" data-cols="7" data-squash="0.26" data-turn="-0.17"></canvas></span>
+            <h3><a href="/games/gatitos-navidad/" aria-describedby="game-0-desc">Gatitos de Navidad</a></h3>
+            <span class="cart-foot" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
           </li>
-          <li class="game frame">
-            <canvas width="62" height="62" aria-hidden="true" data-src="games/rocoto/assets/rocoto18.png" data-w="49" data-h="49" data-count="53" data-cols="7" data-squash="0.3" data-turn="3.14"></canvas>
-            <h3><a href="/games/rocoto/">Rocoto</a><span class="path" aria-hidden="true">/games/rocoto/</span></h3>
-            <p class="note" data-i18n="game-1">mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge</p>
-            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
+          <li class="game cart cart-rocoto frame">
+            <span class="cart-top" aria-hidden="true"><span class="serial">GG-02</span></span>
+            <span class="label" aria-hidden="true"><canvas width="62" height="62" data-src="games/rocoto/assets/rocoto18.png" data-w="49" data-h="49" data-count="53" data-cols="7" data-squash="0.3" data-turn="3.14"></canvas></span>
+            <h3><a href="/games/rocoto/" aria-describedby="game-1-desc">Rocoto</a></h3>
+            <span class="cart-foot" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
           </li>
-          <li class="game frame">
-            <img src="games/turbo-81/assets/icon-192.png" width="64" height="64" alt="" aria-hidden="true" style="border-radius:10px">
-            <h3><a href="/games/turbo-81/">TURBO 81</a><span class="path" aria-hidden="true">/games/turbo-81/</span></h3>
-            <p class="note" data-i18n="game-2">1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes</p>
-            <span class="btn primary" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span></span>
+          <li class="game cart cart-turbo frame">
+            <span class="cart-top" aria-hidden="true"><span class="serial">GG-03</span></span>
+            <span class="label" aria-hidden="true"><img src="games/turbo-81/assets/icon-192.png" width="64" height="64" alt=""></span>
+            <h3><a href="/games/turbo-81/" aria-describedby="game-2-desc">TURBO 81</a></h3>
+            <span class="cart-foot" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
+          </li>
+          <li class="game cart cart-dot frame on">
+            <span class="cart-top" aria-hidden="true"><span class="serial">GG-04</span></span>
+            <span class="label" aria-hidden="true"><img src="games/red-dot/assets/icon-192.png" width="64" height="64" alt=""><span class="tag" data-i18n="new">NEW</span></span>
+            <h3><a href="/games/red-dot/" aria-describedby="game-3-desc">Red Dot</a></h3>
+            <span class="cart-foot" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
           </li>
         </ul>
+        <div class="viewer frame">
+          <div class="slide">
+            <p class="slide-head"><span class="serial">GG-01</span></p>
+            <p class="slide-title">Gatitos de Navidad</p>
+            <p class="note" id="game-0-desc" data-i18n="game-0">12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio</p>
+            <a class="btn primary" href="/games/gatitos-navidad/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Gatitos de Navidad</span></a>
+          </div>
+          <div class="slide">
+            <p class="slide-head"><span class="serial">GG-02</span></p>
+            <p class="slide-title">Rocoto</p>
+            <p class="note" id="game-1-desc" data-i18n="game-1">mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge</p>
+            <a class="btn primary" href="/games/rocoto/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Rocoto</span></a>
+          </div>
+          <div class="slide">
+            <p class="slide-head"><span class="serial">GG-03</span></p>
+            <p class="slide-title">TURBO 81</p>
+            <p class="note" id="game-2-desc" data-i18n="game-2">1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes</p>
+            <a class="btn primary" href="/games/turbo-81/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> TURBO 81</span></a>
+          </div>
+          <div class="slide on">
+            <p class="slide-head"><span class="serial">GG-04</span><span class="tag" data-i18n="new">NEW</span></p>
+            <p class="slide-title">Red Dot</p>
+            <p class="note" id="game-3-desc" data-i18n="game-3">The Hunt for the Red Dot: move the red laser dot to guide a chubby cat up living room shelves without losing Human Points</p>
+            <a class="btn primary" href="/games/red-dot/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Red Dot</span></a>
+          </div>
+        </div>
       </section>
       <section id="skills" data-icon="bag" aria-labelledby="skills-h">
         <h2 id="skills-h"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span data-i18n="skills-h">Skills</span></h2>
@@ -354,6 +386,8 @@
         "game-0": "12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio",
         "game-1": "mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge",
         "game-2": "1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes",
+        "game-3": "The Hunt for the Red Dot: move the red laser dot to guide a chubby cat up living room shelves without losing Human Points",
+        "new": "NEW",
         "contact-after": ".",
         "edu-nav": "Education",
         "ui-menu": "Sections",
@@ -408,6 +442,8 @@
         "game-0": "12 microjuegos navideños tipo WarioWare, con sprite stacking en Canvas 2D y audio sintetizado",
         "game-1": "juego móvil/web inspirado en LocoRoco: sprite stacking, 3 niveles laterales, inclinación y Dividir/Juntar",
         "game-2": "juego de carreras estilo consola LCD de segmentos fijos de los 80, con audio piezoeléctrico, 5 niveles y modos Juego A / Juego B",
+        "game-3": "La Caza del Punto Rojo: mueve el puntero láser para guiar a un gato por las repisas del living sin perder Puntos Humanos",
+        "new": "NUEVO",
         "contact-after": ".",
         "edu-nav": "Formación",
         "ui-menu": "Secciones",
@@ -462,6 +498,8 @@
         "game-0": "WarioWare風のクリスマス・マイクロゲーム12本。Canvas 2Dのスプライトスタッキングと合成音によるサウンド",
         "game-1": "LocoRocoに着想を得たモバイル／Web向けゲーム。スプライトスタッキング、横スクロール3ステージ、傾き操作、分裂・合体",
         "game-2": "1980年代の携帯型LCDゲーム機風レーシング。固定セグメント表示、電子音、5段階の難易度とGAME A／Bを搭載",
+        "game-3": "レッド・ドットを追え！：赤いレーザーでねこをリビングの棚の上へ導くアクションゲーム",
+        "new": "NEW",
         "contact-after": "からお願いいたします。",
         "edu-nav": "学歴・資格",
         "ui-menu": "セクション",
@@ -498,6 +536,16 @@
     var browser = (navigator.language || '').toLowerCase().slice(0, 2);
     setLang(i18n.hasOwnProperty(saved) ? saved : i18n.hasOwnProperty(browser) ? browser : 'en');
     document.querySelector('.lang').hidden = false;
+    var carts = document.querySelectorAll('.cart');
+    var slides = document.querySelectorAll('.slide');
+    function pick(index) {
+      carts.forEach(function(cart, i) { cart.classList.toggle('on', i === index); });
+      slides.forEach(function(slide, i) { slide.classList.toggle('on', i === index); });
+    }
+    carts.forEach(function(cart, i) {
+      cart.addEventListener('pointerenter', function() { pick(i); });
+      cart.addEventListener('focusin', function() { pick(i); });
+    });
   </script>
   <script src="assets/javascripts/stack.js"></script>
 </body>
