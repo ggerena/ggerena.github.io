@@ -118,6 +118,20 @@ export const sfx={
   },
   treat(){[4,7,9,11].forEach((n,i)=>tone(rung(n),.14,{type:'triangle',volume:.12,delay:i*.07}));meow(820,.22,{volume:.06,delay:.2,bend:1.2,end:1.05});},
   combo(n){tone(rung(6+n),.09,{type:'square',volume:.05});},
+  bark(){
+    for(const at of [0,.2]){
+      tone(330,.13,{to:150,type:'sawtooth',volume:.12,delay:at});
+      tone(165,.12,{to:90,type:'square',volume:.07,delay:at});
+      noise(.09,{volume:.12,freq:900,delay:at});
+    }
+  },
+  growl(){tone(96,.7,{to:82,type:'sawtooth',volume:.06});tone(101,.7,{to:86,type:'square',volume:.025});noise(.6,{volume:.05,freq:300});},
+  dogStun(){
+    tone(620,.22,{to:260,type:'triangle',volume:.1});
+    [2093,2637,3136].forEach((f,i)=>tone(f,.09,{type:'sine',volume:.05,delay:.2+i*.09}));
+  },
+  scare(){meow(980,.2,{volume:.1,bend:1.6,end:1.3});noise(.07,{volume:.1,freq:1400});tone(180,.08,{to:110,volume:.06});},
+  slip(){tone(1500,.16,{to:2300,type:'sine',volume:.045});tone(2300,.12,{to:1300,type:'sine',volume:.035,delay:.12});},
   confused(){meow(560,.32,{volume:.12,bend:1.4,end:1.3});},
   angry(){meow(480,.5,{volume:.16,bend:1.1,end:.6});noise(.3,{volume:.06,freq:3200,delay:.05});},
   bored(){meow(380,.6,{volume:.08,bend:.95,end:.75});},

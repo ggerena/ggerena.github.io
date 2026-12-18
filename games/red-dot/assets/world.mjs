@@ -1,20 +1,24 @@
 // © Gery Gerena — https://ggerena.cl
-import {LEVELS,W} from './levels.mjs';
-export {LEVELS,W};
+import {LEVELS,CHAPTERS,W} from './levels.mjs';
+export {LEVELS,CHAPTERS,W};
 
 export const G=720,RUN=86,ACCEL=900,JUMP_H=44,JUMP_H_BOOST=64,JUMP_X=44,BAND=30,REACH_X=6,START_HP=80,MAX_HP=100;
 export const BOX={shake:1.8,gone:2.5};
+export const SLIP={delay:.8,acc:22,max:28,walk:6};
+export const ROOMBA={w:16,hit:18,safe:1.4,hop:150};
+export const DOG={warn:1.2,bark:.5,shake:1.2,wave:.004,stun:5,near:34};
 export const RULES={offGrace:1,stillGrace:2.5,angryAfter:3,farGrace:.7,drainBored:8,drainAngry:14,drainFar:14,regen:1.5,catchMove:18,comboWindow:4,stillMove:5};
 export const POINTS={catch:50,shelf:100,knock:150,treat:300,goal:1000,chaos:400};
 const HEAL={catch:3,shelf:8,knock:6,treat:20,goal:0};
 export const ORNAMENTS=new Set(['mug','plant','books','vase','clock','yarn','frame','bottle']);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export const quakes=(level,p)=>!!level.dog&&p.y>=level.dog.reach&&(p.kind==='shelf'||p.kind==='slip');
 
 export class World{
   constructor(index,{demo=false}={}){
     const level=this.level=LEVELS[index];
     this.index=index;this.demo=demo;this.time=0;
-    this.plats=level.plats.map((p,i)=>({...p,i,base:p.x,dx:0,visited:p.kind==='floor',state:'rest',timer:0,hitT:-9,changed:-9}));
+    this.plats=level.plats.map((p,i)=>({...p,i,base:p.x,dx:0,visited:p.kind==='floor',state:'rest',timer:0,shakeFor:BOX.shake,hitT:-9,changed:-9}));
     this.floor=this.plats[0];
     this.items=level.items.map(it=>{
       const plat=this.plats.find(p=>p.id===it.on);
@@ -22,13 +26,16 @@ export class World{
     });
     this.ornaments=this.items.filter(it=>ORNAMENTS.has(it.kind));
     this.goal=this.items.find(it=>it.kind==='goal');
-    this.cat={x:level.start,y:0,vx:0,vy:0,face:-1,plat:this.floor,air:false,jump:null,plan:null,goal:null,crouch:0,swipe:0,happy:0,run:false,land:0,hit:0};
+    this.cat={x:level.start,y:0,vx:0,vy:0,face:-1,plat:this.floor,air:false,jump:null,plan:null,goal:null,crouch:0,swipe:0,happy:0,run:false,land:0,hit:0,slip:0,slipT:0,slid:false};
     this.hp=START_HP;this.score=0;this.combo=0;this.comboT=-99;
     this.status='play';this.reason='';this.mood='wait';
     this.laser={on:false,x:level.start,y:-12};
     this.anchor=null;this.stillT=0;this.offT=-3;this.farT=0;this.lastCatch=null;this.touched=false;
-    this.target=null;this.reach=false;
-    this.stats={shelves:0,knocks:0,treats:0,catches:0,maxCombo:0,chaos:false};
+    this.target=null;this.reach=false;this.short=false;this.ghost=false;this.safeUntil=0;
+    const R=level.roomba,D=level.dog;
+    this.roomba=R?{x:R.x0,min:R.x0,max:R.x1,speed:R.speed,dir:1,hitT:-9}:null;
+    this.dog=D?{x:D.x0,min:D.x0,max:D.x1,speed:D.speed,dir:1,every:D.every,state:'walk',timer:D.every,changed:0}:null;
+    this.stats={shelves:0,knocks:0,treats:0,catches:0,maxCombo:0,chaos:false,slips:0,scares:0,stuns:0};
     this.swing(0);
   }
 
@@ -69,12 +76,14 @@ export class World{
     this.swing(this.time);
     this.readLaser(input,dt);
     this.boxes(dt,events);
+    this.pets(dt,events);
     const cat=this.cat;
     if(!cat.air&&cat.plat.dx)cat.x+=cat.plat.dx;
     for(const it of this.items)if(it.state==='rest'){it.x=it.plat.x+it.x0;it.y=it.plat.y;}
     this.think(dt,events);
     this.move(dt,events);
     this.touch(events);
+    this.bump(events);
     this.fall(dt,events);
     this.humans(dt,events);
     return events;
@@ -82,12 +91,12 @@ export class World{
 
   boxes(dt,events){
     for(const p of this.plats){
-      if(p.kind!=='box'||p.state==='rest')continue;
+      if(p.state==='rest')continue;
       p.timer-=dt;
       if(p.timer>0)continue;
       if(p.state==='shake'){
         p.state='gone';p.timer=BOX.gone;p.changed=this.time;
-        events.push({type:'collapse',x:p.x+p.w/2,y:p.y});
+        events.push({type:'collapse',x:p.x+p.w/2,y:p.y,kind:p.kind});
         const cat=this.cat;
         if(!cat.air&&cat.plat===p){
           cat.air=true;cat.plat=null;cat.vy=0;cat.vx=0;cat.crouch=0;cat.plan=null;cat.goal=null;
@@ -96,6 +105,62 @@ export class World{
         }
       }else{p.state='rest';p.timer=0;p.changed=this.time;events.push({type:'respawn',x:p.x+p.w/2,y:p.y});}
     }
+  }
+
+  pets(dt,events){
+    const R=this.roomba,D=this.dog;
+    if(R){
+      R.x+=R.dir*R.speed*dt;
+      if(R.x<R.min||R.x>R.max){R.x=clamp(R.x,R.min,R.max);R.dir=-R.dir;}
+    }
+    if(!D)return;
+    D.timer-=dt;
+    if(D.state==='walk'){
+      D.x+=D.dir*D.speed*dt;
+      if(D.x<D.min||D.x>D.max){D.x=clamp(D.x,D.min,D.max);D.dir=-D.dir;}
+      if(D.timer<=0){D.state='warn';D.timer=DOG.warn;D.changed=this.time;events.push({type:'dog_warn',x:D.x,y:-18});}
+    }else if(D.timer<=0){
+      if(D.state==='warn')this.bark(events);
+      else{D.state='walk';D.timer=D.every;D.changed=this.time;}
+    }
+  }
+
+  bark(events){
+    const D=this.dog;
+    D.state='bark';D.timer=DOG.bark;D.changed=this.time;
+    let n=0;
+    for(const p of this.plats)if(p.state==='rest'&&quakes(this.level,p)){
+      p.state='shake';p.shakeFor=p.timer=DOG.shake-p.y*DOG.wave;p.changed=this.time;n++;
+    }
+    events.push({type:'dog_bark',x:D.x,y:-18,n});
+  }
+
+  distract(it,events){
+    const D=this.dog;
+    if(!D||it.dog||Math.abs(it.x-D.x)>DOG.near)return;
+    it.dog=true;
+    D.state='stun';D.timer=DOG.stun;D.changed=this.time;
+    this.stats.stuns++;
+    events.push({type:'dog_stun',x:D.x,y:-20,kind:it.kind});
+  }
+
+  bump(events){
+    const R=this.roomba,cat=this.cat;
+    if(!R||cat.air||cat.plat!==this.floor||this.time<this.safeUntil||Math.abs(cat.x-R.x)>ROOMBA.w/2+3)return;
+    this.safeUntil=this.time+ROOMBA.safe;R.hitT=this.time;
+    if(!this.demo)this.hp=Math.max(1,this.hp-ROOMBA.hit);
+    const away=cat.x<R.x?-1:1;
+    R.dir=-away;
+    cat.air=true;cat.plat=null;cat.vy=-ROOMBA.hop;cat.vx=away*50;cat.face=away;cat.crouch=0;cat.plan=null;cat.goal=null;
+    cat.jump={to:this.floor,from:this.floor,drop:true,scare:true};
+    this.stats.scares++;
+    events.push({type:'roomba_hit',x:cat.x,y:cat.y-16,dmg:ROOMBA.hit});
+  }
+
+  nearMiss(from,to){
+    if(!from||!to||from===to||from.state==='gone'||to.state==='gone')return false;
+    const rise=from.y-to.y,gap=Math.max(0,to.x-(from.x+from.w),from.x-(to.x+to.w)),lim=rise<=0?JUMP_X+30:JUMP_X;
+    return rise<=(from.kind==='cushion'?JUMP_H_BOOST:JUMP_H)&&gap>lim&&gap<=lim+12;
   }
 
   readLaser(input,dt){
@@ -118,6 +183,8 @@ export class World{
   think(dt,events){
     const cat=this.cat,L=this.laser;
     this.target=L.on?this.surfaceUnder(L.x,L.y):null;
+    this.short=false;
+    this.ghost=!!(this.level.risky&&L.on&&!this.target&&this.plats.some(p=>p.state==='gone'&&L.x>=p.x-REACH_X&&L.x<=p.x+p.w+REACH_X&&p.y-L.y>=-3&&p.y-L.y<=BAND));
     if(cat.swipe>0)cat.swipe-=dt;
     if(cat.happy>0)cat.happy-=dt;
     if(cat.land>0)cat.land-=dt;
@@ -125,6 +192,7 @@ export class World{
     if(cat.air)return;
     const P=cat.plat,T=this.target;
     this.reach=!!(L.on&&T&&this.canReach(P,T));
+    if(!this.reach&&L.on&&this.level.risky&&this.nearMiss(P,T))this.reach=this.short=true;
     if(cat.crouch>0){
       cat.crouch-=dt;
       if(cat.crouch<=0)this.launch(events);
@@ -148,7 +216,7 @@ export class World{
       land=clamp(left?P.x-12:P.x+P.w+12,T.x+4,T.x+T.w-4);
     }else launch=clamp(land,P.x+3,P.x+P.w-3);
     if(Math.abs(launch-cat.x)>2)cat.goal=launch;
-    else{cat.plan={to:T,x:land-T.x};cat.crouch=.16;}
+    else{cat.plan=this.short?{to:T,short:true,x:(T.x>P.x?1:-1)*JUMP_X*.7}:{to:T,x:land-T.x};cat.crouch=.16;}
   }
 
   launch(events){
@@ -156,7 +224,7 @@ export class World{
     cat.plan=null;
     if(!plan)return;
     const T=plan.to;
-    if(plan.pounce===undefined&&!this.canReach(from,T))return;
+    if(plan.pounce===undefined&&!plan.short&&!this.canReach(from,T))return;
     let vy0,flight;
     if(plan.pounce!==undefined){
       const h=clamp(plan.pounce-8,4,BAND);
@@ -166,10 +234,10 @@ export class World{
       if(rise>0){const h=rise+(from.kind==='cushion'?16:12);vy0=Math.sqrt(2*G*h);flight=vy0/G+Math.sqrt(2*12/G);}
       else{const h=8;vy0=Math.sqrt(2*G*h);flight=vy0/G+Math.sqrt(2*(h-rise)/G);}
     }
-    const landX=this.xAt(T,this.time+flight)+plan.x;
+    const landX=plan.short?cat.x+plan.x:(this.level.risky&&(T.swing||T.slide)?T.x:this.xAt(T,this.time+flight))+plan.x;
     cat.vx=clamp((landX-cat.x)/flight,-170,170);cat.vy=-vy0;
     if(Math.abs(cat.vx)>5)cat.face=cat.vx>0?1:-1;
-    cat.air=true;cat.jump={to:T,from,pounce:plan.pounce!==undefined};cat.plat=null;
+    cat.air=true;cat.jump={to:T,from,pounce:plan.pounce!==undefined,short:!!plan.short};cat.plat=null;
     const boing=from.kind==='cushion'&&!cat.jump.pounce;
     if(boing)from.hitT=this.time;
     events.push({type:'jump',x:cat.x,y:cat.y,pounce:cat.jump.pounce,boing});
@@ -198,6 +266,7 @@ export class World{
         cat.x+=cat.vx*dt;
         if(L.on&&cat.crouch<=0&&Math.abs(cat.vx)<20&&Math.abs(L.x-cat.x)>3)cat.face=L.x>cat.x?1:-1;
       }
+      if(P.kind==='slip'&&this.slide(P,dt,events))return;
       const x=clamp(cat.x,P.x+1,P.x+P.w-1);
       if(x!==cat.x){cat.x=x;cat.vx=0;}
       cat.y=P.y;cat.run=cat.goal!==null||Math.abs(cat.vx)>10;
@@ -210,14 +279,34 @@ export class World{
     if(cat.vy<=0)return;
     const J=cat.jump;
     const drop=J.drop||J.to.state==='gone';
-    const hits=this.plats.filter(p=>p.state!=='gone'&&p.y>=y0-.01&&p.y<=cat.y&&cat.x>=p.x-2&&cat.x<=p.x+p.w+2&&(drop||p===J.to||p.kind==='floor'||y0>J.to.y+2)).sort((a,b)=>a.y-b.y);
+    const hits=this.plats.filter(p=>p.state!=='gone'&&!(J.slip&&p===J.from)&&p.y>=y0-.01&&p.y<=cat.y&&cat.x>=p.x-2&&cat.x<=p.x+p.w+2&&(drop||p===J.to||p.kind==='floor'||y0>J.to.y+2)).sort((a,b)=>a.y-b.y);
     const p=hits[0]??(cat.y>0?this.floor:null);
+    if(this.level.risky&&p!==J.to&&!J.drop&&!J.pounce&&!J.missed&&cat.y>J.to.y+2){
+      J.missed=true;events.push({type:'drop',x:cat.x,y:cat.y,miss:true,short:J.short});
+    }
     if(!p)return;
     cat.air=false;cat.plat=p;cat.y=p.y;cat.hit=cat.vy;cat.land=.18;cat.vx=clamp(cat.vx*.25,-25,25);cat.vy=0;cat.jump=null;
+    cat.slip=0;cat.slipT=0;cat.slid=false;
     events.push({type:'land',x:cat.x,y:p.y,vy:cat.hit,kind:p.kind});
     if(p.kind==='cushion')p.hitT=this.time;
     if(p.kind==='box'&&p.state==='rest'){p.state='shake';p.timer=BOX.shake;p.changed=this.time;events.push({type:'creak',x:cat.x,y:p.y});}
     if(!p.visited){p.visited=true;this.stats.shelves++;this.reward(events,'shelf',cat.x,p.y-12);}
+  }
+
+  slide(P,dt,events){
+    const cat=this.cat,d=P.dir??(cat.x<P.x+P.w/2?-1:1);
+    cat.slipT+=dt;
+    if(cat.slipT<SLIP.delay)return false;
+    cat.slip+=clamp((cat.goal===null?SLIP.max:SLIP.walk)-cat.slip,-SLIP.acc*3*dt,SLIP.acc*dt);
+    cat.x+=d*cat.slip*dt;
+    if(!cat.slid){cat.slid=true;events.push({type:'slip',x:cat.x,y:P.y});}
+    if(cat.x>=P.x+1&&cat.x<=P.x+P.w-1)return false;
+    cat.x+=d*3;cat.air=true;cat.plat=null;cat.vy=0;cat.vx=d*Math.max(20,cat.slip);cat.crouch=0;cat.plan=null;cat.goal=null;cat.run=false;
+    cat.jump={to:P,from:P,drop:true,slip:true};
+    cat.slip=0;cat.slipT=0;cat.slid=false;
+    this.stats.slips++;
+    events.push({type:'slip_fall',x:cat.x,y:P.y},{type:'drop',x:cat.x,y:P.y});
+    return true;
   }
 
   touch(events){
@@ -258,6 +347,7 @@ export class World{
         it.vx-=Math.sign(it.vx)*Math.min(Math.abs(it.vx),40*dt);
         it.x+=it.vx*dt;it.angle+=it.vx/4*dt;
         if(it.x<3||it.x>W-3){it.x=clamp(it.x,3,W-3);it.vx*=-.6;}
+        this.distract(it,events);
         if(Math.abs(it.vx)<3){it.state='broken';events.push({type:'crash',x:it.x,y:0,kind:it.kind});}
         continue;
       }
@@ -266,6 +356,7 @@ export class World{
       if(it.x<3||it.x>W-3){it.x=clamp(it.x,3,W-3);it.vx*=-.4;}
       if(it.y<0)continue;
       it.y=0;
+      this.distract(it,events);
       if(it.kind==='yarn'&&it.bounces<2&&it.vy>60){
         it.bounces++;it.vy=-it.vy*.45;it.vx=(it.vx||1)*1.1;it.spin*=-.8;
         events.push({type:'bounce',x:it.x,y:0,kind:it.kind,n:it.bounces});
@@ -291,7 +382,7 @@ export class World{
   humans(dt,events){
     const cat=this.cat,L=this.laser,R=RULES;
     const idle=L.on?this.stillT-R.stillGrace:this.offT-R.offGrace;
-    if(!L.on||this.reach)this.farT=0;
+    if(!L.on||this.reach||this.ghost)this.farT=0;
     else if(!cat.air)this.farT+=dt;
     let mood=L.on?'chase':'wait',drain=0,why='';
     if(this.farT>0){

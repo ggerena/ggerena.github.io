@@ -67,6 +67,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 #menu .panel{padding-top:12px}
 .tag{font-size:1.35rem;color:#6f5a6c}
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chapters{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -2px;padding:2px 2px 5px}
+.chapters::-webkit-scrollbar{display:none}
+.chap{flex:0 0 auto;min-width:58px;min-height:38px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:1.2rem;padding:2px 8px 5px;scroll-snap-align:start;--f:#efe0c6;--l:#fff6e2;--d:#d9c09a}
+.chap .num{font-size:1.5rem}
+.chap .cname{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chap[aria-selected="true"]{flex:1 1 auto;min-width:0}
+.chap[aria-selected="true"] .cname{display:block}
+.chap .badge{flex:none;image-rendering:pixelated}
+.chap[aria-selected="true"]{--f:#ffc63f;--l:#fff09a;--d:#d2801f}
+.chap.locked{color:#8a7380}
+.chap.locked[aria-selected="true"]{--f:#d9c6bd;--l:#eadcd2;--d:#b79d9a}
+:lang(ja) .chap{font-size:.9rem}
 .lvl{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:1.7rem;padding:2px 4px 5px}
 .lvl .badge{image-rendering:pixelated}
 .note{min-height:0;font-size:1.15rem;color:#a3203a}
@@ -99,6 +111,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
   .panel{gap:7px;padding:10px 12px 12px}
   .big{min-height:46px;font-size:1.75rem}
   .lvl{min-height:38px;font-size:1.5rem}
+  .chap{min-height:34px;padding:1px 6px 4px}
   .levels{gap:5px}
   .btn{min-height:40px}
   .tag{font-size:1.2rem}
@@ -133,7 +146,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
     <div class="panel">
       <p class="tag" data-t="tagline"></p>
       <button type="button" class="btn sun big" data-act="play" data-t="play"></button>
-      <div class="levels" id="levels"></div>
+      <div class="chapters" id="chapters" role="tablist"></div>
+      <div class="levels" id="levels" role="tabpanel"></div>
       <div class="row">
         <button type="button" class="btn lilac wiggle" data-act="story" data-t="story"></button>
         <button type="button" class="btn leaf" id="installBtn" data-act="install" data-t="install" hidden></button>

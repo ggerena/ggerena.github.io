@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-import {World,LEVELS,W} from './world.mjs';
+import {World,LEVELS,CHAPTERS,W,quakes} from './world.mjs';
 import {Scene,drawCat,drawDot,drawShelf,drawItem,drawPlat,wallStrip,floorStrip} from './scene.mjs';
 import {Intro,REVEAL} from './intro.mjs';
 import {t,lang,setLang,pick} from './i18n.mjs';
@@ -8,7 +8,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.3.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.4.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -18,7 +18,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TOUCH_LIFT=92;
 
 const tel=createTracker(GAME,{version:APP_VERSION});
-const S={screen:'menu',then:'menu',level:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
+const S={screen:'menu',then:'menu',level:0,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
   pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:()=>{if(S.screen==='play')show('pause');tel.track('feedback_open');},
   getContext:()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null})});
@@ -30,7 +30,9 @@ try{
   LEVELS.forEach((_,i)=>{const b=old.best?.[i];save.done[i]=old.done?.[i]===true;save.best[i]=typeof b==='number'&&Number.isFinite(b)?Math.max(0,Math.trunc(b)):0;});
 }catch{}
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(save));}catch{}};
-const unlocked=i=>i===0||save.done[i-1];
+const TRY_ALL=new URLSearchParams(location.search).get('unlock')==='1';
+const unlocked=i=>TRY_ALL||i===0||save.done[i-1];
+const chapterAt=i=>Math.max(0,CHAPTERS.findIndex(ch=>ch.levels.includes(i)));
 const hasProgress=()=>save.done.some(Boolean);
 const nextLevel=()=>{const i=save.done.findIndex((d,n)=>!d&&unlocked(n));return i<0?0:i;};
 let introSeen=false;
@@ -54,6 +56,7 @@ function localize(){
   $('pauseBtn').setAttribute('aria-label',t('pause'));
   $('intro').setAttribute('aria-label',t('introSay'));
   muteButton();levelButtons();
+  if(S.screen==='menu'&&!unlocked(CHAPTERS[S.chapter].levels[0]))chapterNote();
   if(S.screen==='card')fillCard();
   if(S.screen==='result')fillResult();
 }
@@ -71,9 +74,33 @@ function muteButton(){
   b.setAttribute('aria-label',t(save.muted?'soundOn':'soundOff'));b.setAttribute('aria-pressed',String(save.muted));
   b.classList.toggle('red',save.muted);
 }
+function chapterTabs(){
+  const bar=$('chapters');
+  bar.setAttribute('aria-label',t('chapters'));
+  bar.replaceChildren(...CHAPTERS.map((ch,n)=>{
+    const b=document.createElement('button'),open=unlocked(ch.levels[0]),done=ch.levels.every(i=>save.done[i]),on=n===S.chapter;
+    b.type='button';b.className='btn chap'+(open?'':' locked');
+    b.dataset.act='chapter';b.dataset.n=String(n);
+    b.setAttribute('role','tab');b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;
+    const badge=iconCanvas(!open?'lock':done?'check':ch.badge,2);badge.className='badge';
+    const num=document.createElement('span');num.className='num';num.textContent=String(ch.code);
+    const label=document.createElement('span');label.className='cname';label.textContent=pick(ch.name);
+    b.append(badge,num,label);
+    b.setAttribute('aria-label',t(open?'chapterTab':'chapterTabLocked',{code:ch.code,name:pick(ch.name)}));
+    b.title=pick(ch.name);
+    return b;
+  }));
+  bar.children[S.chapter]?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+}
+function chapterNote(){
+  const ch=CHAPTERS[S.chapter];
+  $('menuNote').textContent=unlocked(ch.levels[0])?'':t('chapterLocked',{code:ch.code,prev:CHAPTERS[S.chapter-1]?.code??1});
+}
 function levelButtons(){
+  chapterTabs();
   const box=$('levels');
-  box.replaceChildren(...LEVELS.map((level,i)=>{
+  box.replaceChildren(...CHAPTERS[S.chapter].levels.map(i=>{
+    const level=LEVELS[i];
     const b=document.createElement('button');
     b.type='button';b.className='btn lvl '+(save.done[i]?'leaf':unlocked(i)?'sun':'off');
     b.dataset.act='level';b.dataset.i=String(i);b.disabled=!unlocked(i);
@@ -112,6 +139,7 @@ function show(name){
 }
 
 function showMenu(){
+  S.chapter=chapterAt(S.world&&!S.world.demo?S.level:nextLevel());
   S.world=new World(0,{demo:true});
   S.demoNext=0;
   scene.bits=[];scene.puffs=[];scene.pops=[];scene.trail=[];
@@ -169,8 +197,9 @@ function finish(win){
 }
 function reasonText(world){return world.status==='won'?pick(world.level.win):t(world.reason==='far'?'reasonFar':'reasonBored');}
 function fillResult(){
-  const world=S.world,won=world.status==='won',last=S.level===LEVELS.length-1;
-  $('resTitle').textContent=won?t(last?'allDone':'wonTitle'):t('lostTitle');
+  const world=S.world,won=world.status==='won',last=S.level===LEVELS.length-1,ch=CHAPTERS[chapterAt(S.level)];
+  const end=ch.levels[ch.levels.length-1]===S.level;
+  $('resTitle').textContent=won?last?t('allDone'):end?t('chapterDone',{code:ch.code}):t('wonTitle'):t('lostTitle');
   $('resTitle').className='ribbon '+(won?'leaf':'red');
   $('resReason').textContent=reasonText(world);
   $('resReason').className='reason '+(won?'good':'bad');
@@ -260,6 +289,7 @@ let sharing=false;
 const actions={
   play(){S.via='play';if(!introSeen&&!hasProgress())openIntro('play');else startLevel(nextLevel());},
   level(node){const i=+node.dataset.i;if(unlocked(i)){S.via='level_pick';startLevel(i);}},
+  chapter(node){pickChapter(+node.dataset.n);},
   story(){openIntro('menu');},
   skip(){closeIntro(true);},
   'intro-go'(){closeIntro(false);},
@@ -303,6 +333,20 @@ const actions={
     }finally{sharing=false;}
   },
 };
+function pickChapter(n,focus=false){
+  if(!CHAPTERS[n])return;
+  S.chapter=n;
+  levelButtons();chapterNote();
+  const ch=CHAPTERS[n];
+  say(t(unlocked(ch.levels[0])?'chapterTab':'chapterTabLocked',{code:ch.code,name:pick(ch.name)}));
+  if(focus)$('chapters').children[n]?.focus({preventScroll:true});
+}
+$('chapters').addEventListener('keydown',event=>{
+  const step={ArrowLeft:-1,ArrowRight:1}[event.code];
+  if(!step)return;
+  event.preventDefault();
+  pickChapter((S.chapter+step+CHAPTERS.length)%CHAPTERS.length,true);
+});
 $('ui').addEventListener('click',event=>{
   const node=event.target.closest('[data-act]');
   if(!node||node.disabled)return;
@@ -401,9 +445,14 @@ function react(events){
     else if(e.type==='land')sfx.land();
     else if(e.type==='tip')sfx.tip();
     else if(e.type==='creak')sfx.creak();
-    else if(e.type==='collapse'){sfx.collapse();scene.spark(e.x,e.y+6,['#d9a560','#a8743a','#f3e3b8'],8,.7);}
+    else if(e.type==='collapse'){sfx.collapse();scene.spark(e.x,e.y+6,e.kind==='box'?['#d9a560','#a8743a','#f3e3b8']:['#f2c48a','#c98b4f','#8f5a32'],8,.7);}
     else if(e.type==='respawn')sfx.respawn();
     else if(e.type==='drop'&&!world.demo)sfx.confused();
+    else if(e.type==='slip')sfx.slip();
+    else if(e.type==='roomba_hit'){sfx.scare();scene.pop(e.x,e.y,t('scare',{dmg:e.dmg}),'#ff6f95');scene.spark(e.x,e.y+10,['#ffffff','#ff6f95','#c9ccd8'],8,.6);}
+    else if(e.type==='dog_warn')sfx.growl();
+    else if(e.type==='dog_bark'){sfx.bark();scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');}
+    else if(e.type==='dog_stun'){sfx.dogStun();scene.pop(e.x,e.y-6,t('dogStun'),'#9be084');scene.spark(e.x,e.y,['#ffc63f','#fff09a','#ffffff'],10,.7);}
     else if(e.type==='bounce'){sfx.bounce(e.n);scene.spark(e.x,e.y-2,['#b79cf0','#e4d8ff'],3,.4);}
     else if(e.type==='crash'){
       (CRASH[e.kind]??sfx.crash)();
@@ -472,12 +521,13 @@ function drawHud(){
   const tip=tipKey(world);
   if(tip){
     const text=t(tip),tw=Math.min(view.uw-16,measure(ctx,text,9)+14),wob=still.matches?0:Math.round(Math.sin(S.t*8));
-    box(ctx,(view.uw-tw)/2+wob,y+h+(world.comboLive()?20:4),tw,15,tip==='tipFar'?SKIN.red:SKIN.sky,{r:2,line:1,lip:2});
+    box(ctx,(view.uw-tw)/2+wob,y+h+(world.comboLive()?20:4),tw,15,tip==='tipFar'||tip==='tipDog'?SKIN.red:SKIN.sky,{r:2,line:1,lip:2});
     label(ctx,text,view.uw/2+wob,y+h+(world.comboLive()?20:4)+11,9,C.white,{edge:C.ink,line:2.5,max:tw-8});
   }
 }
 function tipKey(world){
   if(S.ended||!world.touched)return '';
+  if(world.dog?.state==='warn'&&!world.cat.air&&quakes(world.level,world.cat.plat))return 'tipDog';
   if(world.mood==='far'||world.mood==='confused'&&world.farT>.35)return 'tipFar';
   if(world.mood==='angry'||world.mood==='bored')return world.laser.on?'tipBored':'tipOff';
   if(world.mood==='wait'&&world.offT>.6)return 'tipOff';

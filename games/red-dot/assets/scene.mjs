@@ -1,5 +1,6 @@
 // © Gery Gerena — https://ggerena.cl
 import {W} from './levels.mjs';
+import {quakes} from './world.mjs';
 import {surface,oval,rect,tri,blit,ICON} from './pixel.mjs';
 
 const TAU=Math.PI*2,PI=Math.PI,G_FALL=720,R=2,SW=60,SH=50,OX=30,OY=38,TRAIL=.18;
@@ -18,8 +19,13 @@ const THEMES={
   tree:{wall:'#f3ecf7',stripe:'#ebe1f2',low:'#e2d5ec',panel:'#c9b6da',side:'#e5dbee',ceil:'#faf6fc'},
   curtain:{wall:'#f9e6ea',stripe:'#f3d9df',low:'#edcdd5',panel:'#d7a8b4',side:'#f0d6dc',ceil:'#fdf3f5'},
   final:{wall:'#e3e1f1',stripe:'#d9d6ec',low:'#d0cce6',panel:'#b3acd6',side:'#d2cee6',ceil:'#efedf8'},
+  moving:{wall:'#f4ecdf',stripe:'#ede2d0',low:'#e6d6bd',panel:'#cdb48e',side:'#e8dcc6',ceil:'#fbf6ee'},
+  wax:{wall:'#e8f3f0',stripe:'#ddece8',low:'#d2e5e0',panel:'#a7c9c0',side:'#d7e8e4',ceil:'#f4faf8'},
+  alert:{wall:'#f8ead9',stripe:'#f2dfc8',low:'#ebd2b4',panel:'#d4ad83',side:'#eedcc4',ceil:'#fdf5ea'},
 };
-const LIVE=new Set(['floor','lamp','slide','cushion','box']);
+const LIVE=new Set(['floor','lamp','slide','cushion','box','slip']);
+const WAX={top:'#ffffff',mid:'#9fd8ec',low:'#4f9fc0',mark:'#2f86a8'};
+const DOGC={o:'#3a2418',fur:'#d9955a',lite:'#f0bb80',dark:'#9a5a30',cream:'#fbe9cc',nose:'#2b1d2e',tongue:'#ff8fa3',collar:'#5cc4e6',tag:'#ffc63f'};
 const PILLOW={fill:'#f58fae',lite:'#ffc4d6',dark:'#c95f86',button:'#fff2c8'};
 const CARD={fill:'#d9a560',lite:'#f1c98a',dark:'#a8743a',tape:'#f3e3b8'};
 
@@ -187,6 +193,97 @@ export function drawShelf(g,x,y,w){
   rect(g,x-1,y-1,w+2,6,WOOD.o);
   rect(g,x,y,w,1,WOOD.top);rect(g,x,y+1,w,2,WOOD.mid);rect(g,x,y+3,w,1,WOOD.low);
   for(const bx of [x+3,x+w-7])for(let i=0;i<4;i++){rect(g,bx-1+i,y+5+i,5-i,1,WOOD.o);rect(g,bx+i,y+5+i,Math.max(1,3-i),1,WOOD.low);}
+}
+export function drawSlip(g,x,y,w,dir=1,t=0){
+  rect(g,x-1,y-1,w+2,6,WOOD.o);
+  rect(g,x,y,w,1,WAX.top);rect(g,x,y+1,w,2,WAX.mid);rect(g,x,y+3,w,1,WAX.low);
+  for(const bx of [x+3,x+w-7])for(let i=0;i<4;i++){rect(g,bx-1+i,y+5+i,5-i,1,WOOD.o);rect(g,bx+i,y+5+i,Math.max(1,3-i),1,WOOD.low);}
+  const gx=x+2+((t*18)%(w+20))-10;
+  if(gx>x&&gx<x+w-4){rect(g,gx,y+1,3,1,'#ffffff');rect(g,gx+3,y+2,2,1,'#e8fbff');}
+  rect(g,x+2,y+2,Math.min(6,w/5),1,'#d8f4fb');
+  g.globalAlpha=.55;
+  const step=7,shift=Math.floor((t*8)%step)*dir;
+  for(let cx=x+11;cx<x+w-13;cx+=step){
+    const ax=cx+shift;
+    if(ax<x+10||ax>x+w-12)continue;
+    rect(g,ax-dir,y+5,1,1,WAX.mark);rect(g,ax,y+6,1,1,WAX.mark);rect(g,ax-dir,y+7,1,1,WAX.mark);
+  }
+  g.globalAlpha=1;
+}
+export function drawRoomba(g,R,t,calm,now){
+  const x=Math.round(R.x),d=R.dir;
+  if(!calm)for(let i=1;i<=4;i++){g.globalAlpha=.5-i*.1;rect(g,x-d*(9+i*5)+((i*7)%3)-1,-2-(i&1),2,1,'#cdb9a2');rect(g,x-d*(11+i*5),-1,1,1,'#e9dccb');}
+  g.globalAlpha=.2;rect(g,x-9,-1,18,1,'#2b1d2e');g.globalAlpha=1;
+  rect(g,x-8,-7,16,7,'#2b1d2e');rect(g,x-9,-6,18,5,'#2b1d2e');
+  rect(g,x-7,-6,14,5,'#5b6378');rect(g,x-8,-5,16,3,'#5b6378');
+  rect(g,x-6,-6,12,1,'#8f97ad');rect(g,x-7,-5,4,1,'#8f97ad');
+  rect(g,x-8,-3,16,1,'#3f4559');
+  rect(g,x+(d>0?6:-8),-5,2,3,'#c9ccd8');
+  const on=calm||Math.sin(t*7)>-.2;
+  rect(g,x-1,-7,3,1,on?'#ff1f3a':'#7a2030');
+  if(on){g.globalAlpha=.35;rect(g,x-2,-8,5,1,'#ff6b7a');g.globalAlpha=1;}
+  if(!calm&&now-R.hitT<.5)for(const [dx,dy] of [[-11,-9],[10,-10],[0,-12]])rect(g,x+dx,dy,1,2,'#ff6f95');
+}
+function dogBody(g,state,t,calm,age){
+  const o=DOGC.o,walk=state==='walk'&&!calm,ph=t*12,sit=state==='stun',low=state==='warn'?1:0;
+  const lift=i=>walk?Math.max(0,Math.round(Math.sin(ph+i*PI)*1.5)):0;
+  const wag=calm?0:Math.round(Math.sin(t*(state==='stun'?3:14))*1.5);
+  for(const [lx,i] of [[-8,0],[-4,1],[4,1],[8,0]]){
+    if(sit&&lx<0)continue;
+    rect(g,lx-1,-6+low,4,6-low,o);rect(g,lx,-5+low-lift(i),2,5-low,i?DOGC.fur:DOGC.dark);rect(g,lx,-1,2,1,DOGC.cream);
+  }
+  const by=sit?-6:-9+low;
+  rect(g,-11,by-5+wag,3,4,o);rect(g,-10,by-4+wag,2,3,DOGC.fur);rect(g,-10,by-4+wag,1,1,DOGC.lite);
+  oval(g,0,by,10,5,o);oval(g,0,by,9,4,DOGC.fur);oval(g,1,by+2,6,2,DOGC.cream);oval(g,-2,by-2,5,1,DOGC.lite);
+  oval(g,-5,by-1,3,2,DOGC.dark);
+  const up=state==='bark'?-2:0,hx=sit?7:9,hy=(sit?-14:-15+low)+up;
+  oval(g,hx,hy,6,5,o);oval(g,hx,hy,5,4,DOGC.fur);oval(g,hx+4,hy+2,4,3,o);oval(g,hx+4,hy+2,3,2,DOGC.cream);
+  rect(g,hx+6,hy,2,2,DOGC.nose);rect(g,hx+6,hy,1,1,'#ffffff');
+  const flop=state==='warn'||state==='bark'?-2:0;
+  oval(g,hx-3,hy-1+flop,2,4,o);oval(g,hx-3,hy-1+flop,1,3,DOGC.dark);
+  if(sit){
+    const spin=calm?0:t*6;
+    for(const [ex,ey] of [[hx,hy-1],[hx+3,hy-1]]){rect(g,ex-1+Math.round(Math.cos(spin)),ey-1,1,1,o);rect(g,ex,ey,1,1,o);rect(g,ex+1-Math.round(Math.cos(spin)),ey+1,1,1,o);}
+  }else{
+    rect(g,hx+1,hy-2,1,2,o);
+    if(state==='warn')rect(g,hx+1,hy-3,1,1,o);
+  }
+  if(state==='bark'){rect(g,hx+3,hy+4,5,3,o);rect(g,hx+4,hy+5,3,1,DOGC.tongue);}
+  else if(!sit)rect(g,hx+3,hy+4,2,1,o);
+  else {rect(g,hx+3,hy+4,3,2,o);rect(g,hx+4,hy+5,2,2,DOGC.tongue);}
+  rect(g,hx-2,hy+4,5,2,o);rect(g,hx-1,hy+4,3,1,DOGC.collar);rect(g,hx,hy+5,1,1,DOGC.tag);
+}
+export function drawDog(g,D,t,calm,now){
+  const x=Math.round(D.x),age=now-D.changed,dir=D.dir;
+  g.globalAlpha=.2;oval(g,x,0,12,1,'#2b1d2e');g.globalAlpha=1;
+  g.save();g.translate(x,0);if(dir<0)g.scale(-1,1);
+  const jit=D.state==='warn'&&!calm?Math.round(Math.sin(age*40)*.6):0;
+  g.translate(jit,0);
+  dogBody(g,D.state,t,calm,age);
+  if(D.state==='bark'){
+    g.strokeStyle='#ff6f95';g.lineWidth=1;
+    for(let i=0;i<3;i++){
+      const r=5+i*5+(calm?0:age*24);
+      g.globalAlpha=Math.max(0,.8-i*.2-(calm?0:age*1.2));
+      g.beginPath();g.arc(17,-14,r,-1,.7);g.stroke();
+    }
+    g.globalAlpha=1;
+  }
+  g.restore();
+  if(D.state==='warn'){
+    const pop=calm?1:Math.min(1,age*6),bob=calm?0:Math.round(Math.sin(age*14)),by=-34+bob,show=calm||Math.sin(age*18)>-.6;
+    if(show){
+      const w=Math.round(9*pop),h=Math.round(11*pop);
+      rect(g,x-w/2-1,by-1,w+2,h+2,'#2b1d2e');rect(g,x-w/2,by,w,h,'#ffc63f');
+      rect(g,x-1,by+2,2,4,'#2b1d2e');rect(g,x-1,by+7,2,2,'#2b1d2e');
+      rect(g,x-1,by+h+1,3,2,'#2b1d2e');
+    }
+  }else if(D.state==='stun'){
+    for(let i=0;i<3;i++){
+      const a=(calm?0:t*4)+i*TAU/3,sx=x+dir*7+Math.cos(a)*8,sy=-25+Math.sin(a)*2.5;
+      rect(g,sx-1,sy,3,1,'#ffc63f');rect(g,sx,sy-1,1,3,'#ffc63f');rect(g,sx,sy,1,1,'#ffffff');
+    }
+  }
 }
 function couch(g,p,color,dark,light){
   const {x,w,y}=p;
@@ -419,6 +516,15 @@ function backdrop(level,ext,y0,height){
     frame(14,-140,40,30,'#c9cde6');oval(g,34,-125,6,6,'#fdf6d8');
     for(const [sx,sy] of [[146,-300],[160,-420],[30,-380],[176,-210],[22,-480],[120,-500]])rect(g,sx,sy,1,1,'#ffffff'),rect(g,sx-1,sy+1,3,1,'#fff3a0');
     frame(140,-372,44,30,'#d5dcef');oval(g,162,-357,7,7,'#ff6b7a');oval(g,162,-357,3,3,'#ff1f3a');
+  }else if(level.theme==='moving'){
+    frame(96,-150,34,26,'#e6dcc8');oval(g,113,-138,6,4,'#d9cbb0');
+    for(const [bx,by,bw,bh] of [[-ext+6,-36,26,20],[-ext+12,-54,18,18],[W+6,-30,24,16]]){rect(g,bx-1,by-1,bw+2,bh+2,T.panel);rect(g,bx,by,bw,bh,T.low);rect(g,bx+bw/2-1,by,2,bh,'#f6efe0');}
+  }else if(level.theme==='wax'){
+    frame(150,-140,36,30,'#d4ecf2');rect(g,167,-138,2,26,'#f9f1e2');
+    frame(10,-210,28,22,'#e3f1ee');oval(g,24,-199,5,5,'#cfe6e0');
+  }else if(level.theme==='alert'){
+    frame(150,-150,34,28,'#f3e3cc');for(const [px,py] of [[160,-140],[170,-134],[164,-130]])oval(g,px,py,2,2,T.panel);
+    frame(14,-260,30,24,'#e7d8c4');oval(g,29,-249,6,4,'#d9b88e');
   }else{
     frame(152,-162,38,34,'#c9cde6');oval(g,180,-152,4,4,'#fdf6d8');for(const [sx,sy] of [[158,-156],[166,-140],[172,-158],[160,-134]])rect(g,sx,sy,1,1,'#ffffff');
     frame(12,-236,48,26,'#d5dcef');
@@ -426,8 +532,10 @@ function backdrop(level,ext,y0,height){
   }
   floorStrip(g,-ext,0,w,height+y0);
   if(level.theme==='living'){rect(g,72,1,84,4,'#d9b2c8');rect(g,72,1,84,1,'#e8c8da');}
+  if(level.theme==='wax'){g.globalAlpha=.45;for(let x=Math.floor(-ext/30)*30;x<W+ext;x+=30){rect(g,x+4,2,12,1,'#ffffff');rect(g,x+18,4,6,1,'#ffffff');}g.globalAlpha=1;}
+  if(level.theme==='alert'){rect(g,180,-5,16,5,T.panel);rect(g,181,-4,14,3,'#ecd7b8');rect(g,183,-5,10,1,'#c9a37a');}
   for(const p of level.plats){
-    if(!LIVE.has(p.kind))drawPlat(g,p,0);
+    if(!LIVE.has(p.kind)&&!quakes(level,p))drawPlat(g,p,0);
     if(p.kind==='slide')rail(g,p);
     if(p.kind==='box')for(const bx of [p.x+5,p.x+p.w-8]){rect(g,bx-1,p.y+11,5,3,WOOD.o);rect(g,bx,p.y+11,3,2,WOOD.low);}
   }
@@ -601,17 +709,17 @@ export class Scene{
     ctx.fillStyle='#6f5a6c';ctx.fillRect(Math.round(cx-3),top,7,3);
     ctx.drawImage(art,lx-art.width/2,p.y-2);
   }
-  box(ctx,p,now,calm){
-    const age=now-p.changed;
+  box(ctx,p,now,calm,t=0){
+    const age=now-p.changed,art=p.kind==='box'?drawBox:p.kind==='slip'?(g,x,y,w)=>drawSlip(g,x,y,w,p.dir??1,t):drawShelf;
     if(p.state==='rest'){
       const pop=calm||age>.3?1:clamp(age/.3,0,1);
-      if(pop<1)this.stamp(ctx,g=>drawBox(g,-p.w/2,-11,p.w),p.x+p.w/2,p.y+11,{w:p.w+12,h:20,ox:p.w/2+6,oy:16,scale:.4+.6*pop+Math.sin(pop*PI)*.15});
-      else drawBox(ctx,p.x,p.y,p.w);
+      if(pop<1)this.stamp(ctx,g=>art(g,-p.w/2,-11,p.w),p.x+p.w/2,p.y+11,{w:p.w+12,h:20,ox:p.w/2+6,oy:16,scale:.4+.6*pop+Math.sin(pop*PI)*.15});
+      else art(ctx,p.x,p.y,p.w);
     }else if(p.state==='shake'){
-      const k=clamp(age/1.8,0,1),j=calm?0:Math.round(Math.sin(age*(30+40*k))*(.6+1.4*k));
-      this.stamp(ctx,g=>drawBox(g,-p.w/2,-11,p.w),p.x+p.w/2+j,p.y+11,{w:p.w+12,h:20,ox:p.w/2+6,oy:16,rot:calm?0:Math.sin(age*25)*.05*k});
+      const k=clamp(age/p.shakeFor,0,1),j=calm?0:Math.round(Math.sin(age*(30+40*k))*(.6+1.4*k));
+      this.stamp(ctx,g=>art(g,-p.w/2,-11,p.w),p.x+p.w/2+j,p.y+11,{w:p.w+12,h:20,ox:p.w/2+6,oy:16,rot:calm?0:Math.sin(age*25)*.05*k});
     }else if(!calm&&age<.6){
-      this.stamp(ctx,g=>drawBox(g,-p.w/2,-11,p.w),p.x+p.w/2,p.y+11+.5*G_FALL*age*age,{w:p.w+12,h:20,ox:p.w/2+6,oy:16,rot:age*3,alpha:1-age/.6,pivot:-5});
+      this.stamp(ctx,g=>art(g,-p.w/2,-11,p.w),p.x+p.w/2,p.y+11+.5*G_FALL*age*age,{w:p.w+12,h:20,ox:p.w/2+6,oy:16,rot:age*3,alpha:1-age/.6,pivot:-5});
     }
   }
   drawCatRig(ctx,world){
@@ -648,8 +756,10 @@ export class Scene{
       if(p.kind==='lamp')this.lamp(ctx,p,top);
       else if(p.kind==='slide')drawTray(ctx,p.x,p.y,p.w);
       else if(p.kind==='cushion')drawCushion(ctx,p.x,p.y,p.w,ft,calm?9:world.time-p.hitT);
-      else if(p.kind==='box')this.box(ctx,p,world.time,calm);
+      else if(p.kind==='box'||p.kind==='slip'||quakes(world.level,p))this.box(ctx,p,world.time,calm,ft);
     }
+    if(world.roomba)drawRoomba(ctx,world.roomba,ft,calm,world.time);
+    if(world.dog)drawDog(ctx,world.dog,ft,calm,world.time);
     if(hints&&!cat.air&&world.status==='play'){
       ctx.globalAlpha=calm?.7:.45+.35*Math.sin(t*5);
       ctx.fillStyle='#fffbd0';
