@@ -77,7 +77,7 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-export function mountFeedback({ game, version = '0.2.0', pos = 'bottom-left' } = {}) {
+export function mountFeedback({ game, version = '0.2.1', pos = 'bottom-left', getContext } = {}) {
   if (document.getElementById('gg-fb-pill')) return;
 
   const style = document.createElement('style');
@@ -228,6 +228,11 @@ export function mountFeedback({ game, version = '0.2.0', pos = 'bottom-left' } =
 
     const isMobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
     const isPwa = (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const dpr = Math.round((window.devicePixelRatio || 1) * 10) / 10;
+    let extra = {};
+    if (typeof getContext === 'function') {
+      try { extra = getContext() || {}; } catch (_) {}
+    }
 
     try {
       const res = await fetch(FEEDBACK_ENDPOINT, {
@@ -244,6 +249,7 @@ export function mountFeedback({ game, version = '0.2.0', pos = 'bottom-left' } =
           lang: getLang(),
           pwa: isPwa,
           app_version: version,
+          context: { dpr, ...extra },
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
