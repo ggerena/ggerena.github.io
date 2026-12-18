@@ -1,4 +1,4 @@
-const CACHE='rocoto-v3';
+const CACHE='rocoto-v4';
 const FILES=[
   './',
   './index.html',
@@ -13,6 +13,7 @@ const FILES=[
   './assets/crystal.png',
   './assets/dotgothic16-OFL.txt',
   './assets/dotgothic16-ja.ttf',
+  './assets/feedback.mjs',
   './assets/field.mjs',
   './assets/flagOff.png',
   './assets/flagOn.png',

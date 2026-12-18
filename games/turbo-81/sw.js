@@ -1,10 +1,11 @@
-const CACHE = 'turbo81-v2';
+const CACHE = 'turbo81-v3';
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/i18n.mjs',
   './assets/engine.mjs',
+  './assets/feedback.mjs',
   './assets/telemetry.mjs',
   './assets/icon-192.png',
   './assets/icon-512.png',

@@ -6,7 +6,10 @@ import {t,lang,setLang,pick} from './i18n.mjs?v=6';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=5';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
 import {createTracker} from './telemetry.mjs?v=1';
+import {mountFeedback} from './feedback.mjs?v=1';
+const APP_VERSION='0.2.0';
 const tel=createTracker('rocoto');
+mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left'});
 
 const VERSION=5, STORE='rocoto:v2', LANG='rocotoLang', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
 const $=id=>document.getElementById(id);
