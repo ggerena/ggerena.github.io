@@ -1,14 +1,14 @@
 import {loadSprites} from './voxel.mjs?v=5';
 import {World,LEVELS,MOST} from './world.mjs?v=5';
 import {Scene} from './scene.mjs?v=5';
-import {Input} from './input.mjs?v=5';
+import {Input} from './input.mjs?v=6';
 import {t,lang,setLang,pick} from './i18n.mjs?v=7';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=5';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
 import {createTracker} from './telemetry.mjs?v=1';
 import {mountFeedback} from './feedback.mjs?v=4';
 import * as intro from './intro.mjs?v=2';
-const APP_VERSION='0.3.1';
+const APP_VERSION='0.3.2';
 const tel=createTracker('rocoto');
 mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notes??null})});
 

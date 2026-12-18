@@ -1,7 +1,13 @@
 const KEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyS:'merge',ArrowDown:'merge',ShiftLeft:'merge',ShiftRight:'merge',KeyX:'merge'};
-const RANGE=20, QUIET=2, NEAR=30;
+const RANGE=26, QUIET=2.5, NEAR=30, CALM=14, D=Math.PI/180;
 const limit=v=>Math.max(-1,Math.min(1,v));
 const steer=id=>id==='left'||id==='right';
+const turned=()=>((screen.orientation?.angle??window.orientation??0)%360+360)%360;
+export const roll=(beta,gamma,angle=0)=>{
+  const b=beta*D,g=gamma*D,a=angle*D;
+  return Math.asin(limit(Math.cos(b)*Math.sin(g)*Math.cos(a)+Math.sin(b)*Math.sin(a)))/D;
+};
+export const lean=deg=>Math.abs(deg)<QUIET?0:limit((deg-Math.sign(deg)*QUIET)/(RANGE-QUIET));
 
 export class Input{
   constructor(canvas,ready){
@@ -10,11 +16,10 @@ export class Input{
     this.zones=[];
     this.soft=0;
     this.used='';
-    this.gyro={on:false,seen:false,beta:0,gamma:0,zero:null};
+    this.gyro={on:false,seen:false,roll:0,calm:null};
     this.onOrientation=event=>{
-      if(event.beta===null||event.gamma===null)return;
-      Object.assign(this.gyro,{seen:true,beta:event.beta,gamma:event.gamma});
-      this.gyro.zero??={beta:event.beta,gamma:event.gamma};
+      if(event.beta==null||event.gamma==null)return;
+      Object.assign(this.gyro,{seen:true,roll:roll(event.beta,event.gamma,turned())});
     };
     const spot=event=>{const box=canvas.getBoundingClientRect();return [event.clientX-box.left,event.clientY-box.top];};
     canvas.addEventListener('pointerdown',event=>{
@@ -55,11 +60,11 @@ export class Input{
     return best;
   }
   release(){this.held.clear();this.touches.clear();this.soft=0;}
-  center(){this.gyro.zero=this.gyro.seen?{beta:this.gyro.beta,gamma:this.gyro.gamma}:null;}
+  center(){this.gyro.calm=null;}
   async toggleGyro(){
     if(this.gyro.on){
       window.removeEventListener('deviceorientation',this.onOrientation);
-      this.gyro={on:false,seen:false,beta:0,gamma:0,zero:null};
+      this.gyro={on:false,seen:false,roll:0,calm:null};
       return '';
     }
     if(!window.isSecureContext)return 'gyroHttps';
@@ -79,13 +84,11 @@ export class Input{
     this.center();
     return '';
   }
-  lean(){
+  lean(dt){
     const {gyro}=this;
-    if(!gyro.on||!gyro.zero)return 0;
-    const beta=gyro.beta-gyro.zero.beta,gamma=gyro.gamma-gyro.zero.gamma;
-    const angle=((screen.orientation?.angle??window.orientation??0)+360)%360;
-    const side=angle===90?beta:angle===270?-beta:angle===180?-gamma:gamma;
-    return Math.abs(side)<QUIET?0:limit((side-Math.sign(side)*QUIET)/RANGE);
+    if(!gyro.on||!gyro.seen)return 0;
+    gyro.calm=gyro.calm===null?gyro.roll:gyro.calm+(gyro.roll-gyro.calm)*(1-Math.exp(-CALM*dt));
+    return lean(gyro.calm);
   }
   read(dt){
     const down=new Set([...this.held.values(),...this.touches.values()]),both=down.has('left')&&down.has('right');
@@ -93,6 +96,7 @@ export class Input{
     this.soft+=(want-this.soft)*(1-Math.exp(-16*dt));
     if(!want&&Math.abs(this.soft)<.04)this.soft=0;
     this.down=down;
-    return {tilt:want||this.soft?this.soft:this.lean(),jump:both||down.has('jump'),merge:down.has('merge')};
+    const gyro=this.lean(dt);
+    return {tilt:want||this.soft?this.soft:gyro,jump:both||down.has('jump'),merge:down.has('merge')};
   }
 }
