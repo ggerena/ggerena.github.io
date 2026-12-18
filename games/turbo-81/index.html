@@ -118,6 +118,8 @@ canvas#lcd{
   background:linear-gradient(180deg,#d8433a 0%,#9a221c 100%);
   box-shadow:0 3px 0 #56120e,inset 0 1px 0 rgba(255,255,255,.32);
 }
+.micro-btn[aria-disabled="true"]{opacity:.42;cursor:default}
+.micro-btn[aria-disabled="true"]:active{transform:none;box-shadow:0 3px 0 #141619,inset 0 1px 0 rgba(255,255,255,.28)}
 .micro-btn.install{
   background:linear-gradient(180deg,#3d6b47 0%,#26472d 100%);
   box-shadow:0 3px 0 #162a1b,inset 0 1px 0 rgba(255,255,255,.25);
@@ -191,8 +193,8 @@ canvas#lcd{
 
     <div class="util-row">
       <div class="util-group">
-        <button id="btnA" class="micro-btn active" type="button">JUEGO A</button>
-        <button id="btnB" class="micro-btn" type="button">JUEGO B</button>
+        <button id="btnDiff" class="micro-btn" type="button" aria-disabled="false">DIF</button>
+        <button id="btnStart" class="micro-btn active" type="button">INICIO</button>
       </div>
       <div class="util-group">
         <button id="btnSound" class="micro-btn" type="button" aria-pressed="false">♪ SONIDO</button>
@@ -222,13 +224,13 @@ canvas#lcd{
 <div id="toast" class="toast" hidden></div>
 
 <script type="module">
-import { STR } from './assets/i18n.mjs?v=1';
-import { LANES, ROWS, createGame } from './assets/engine.mjs?v=1';
+import { STR } from './assets/i18n.mjs?v=2';
+import { LANES, ROWS, createGame } from './assets/engine.mjs?v=2';
 import { createTracker } from './assets/telemetry.mjs?v=2';
 import { mountFeedback } from './assets/feedback.mjs?v=5';
-const APP_VERSION = '0.2.4';
+const APP_VERSION = '0.3.0';
 const tel = createTracker('turbo-81', { version: APP_VERSION });
-mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: () => tel.track('feedback_open'), getContext: () => ({ phase: game.state.phase, mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score }) });
+mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: () => tel.track('feedback_open'), getContext: () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score }) });
 
 const $ = id => document.getElementById(id);
 const canvas = $('lcd');
@@ -283,6 +285,7 @@ const sfx = {
   move(dir) { beep(dir < 0 ? 1320 : 1560, 0.045, 0.07); },
   bump() { beep(420, 0.035, 0.05); },
   tick(lv) { beep(640 + lv * 55, 0.022, 0.035); },
+  gear(d) { beep([523, 659, 784][d - 1], 0.07, 0.08); },
   start() { beep(1046, 0.07, 0.08, 0); beep(1318, 0.07, 0.08, 0.08); beep(1568, 0.11, 0.08, 0.16); },
   levelup() { beep(1174, 0.06, 0.09, 0); beep(1480, 0.06, 0.09, 0.07); beep(1760, 0.06, 0.09, 0.14); beep(2349, 0.14, 0.09, 0.21); },
   crash() { beep(240, 0.13, 0.12, 0); beep(180, 0.14, 0.12, 0.16); beep(130, 0.22, 0.12, 0.34); },
@@ -291,14 +294,42 @@ const sfx = {
 
 // Game instance
 const game = createGame();
+const bests = { 1: 0, 2: 0, 3: 0 };
+let savedDiff = 1;
 try {
-  const savedBest = parseInt(localStorage.getItem('turbo81Best') || '0', 10);
-  if (savedBest > 0) game.state.best = savedBest;
+  const legacy = localStorage.getItem('turbo81Best');
+  if (legacy !== null && localStorage.getItem('turbo81Best_2') === null) {
+    try { localStorage.setItem('turbo81Best_2', legacy); } catch (_) {}
+  }
+  for (const d of [1, 2, 3]) {
+    const raw = localStorage.getItem('turbo81Best_' + d) ?? (d === 2 ? legacy : null);
+    bests[d] = parseInt(raw || '0', 10) || 0;
+  }
+  savedDiff = parseInt(localStorage.getItem('turbo81Diff') || '1', 10);
 } catch (_) {}
+game.setDifficulty(savedDiff);
+game.state.best = bests[game.state.difficulty];
+
+function saveBest() {
+  const d = game.state.difficulty;
+  if (game.state.best <= bests[d]) return;
+  bests[d] = game.state.best;
+  try { localStorage.setItem('turbo81Best_' + d, String(bests[d])); } catch (_) {}
+}
+
+let gearChangedAt = -Infinity;
+function onDifficulty(d) {
+  game.state.best = bests[d];
+  gearChangedAt = performance.now();
+  try { localStorage.setItem('turbo81Diff', String(d)); } catch (_) {}
+  sfx.gear(d);
+}
 
 function handleEvents(events) {
   for (const ev of events) {
-    if (ev.type === 'start') {
+    if (ev.type === 'difficulty') onDifficulty(ev.difficulty);
+    else if (ev.type === 'start') {
+      gearChangedAt = -Infinity;
       sfx.start();
       tel.start({ mode: game.state.mode });
     } else if (ev.type === 'move') sfx.move(ev.dir);
@@ -309,14 +340,14 @@ function handleEvents(events) {
       tel.track('level_up', { mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score });
     } else if (ev.type === 'crash') {
       sfx.crash();
-      try { localStorage.setItem('turbo81Best', String(game.state.best)); } catch (_) {}
       tel.track('crash', { mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score, meta: { lives: game.state.lives } });
     } else if (ev.type === 'gameover') {
       sfx.gameover();
-      try { localStorage.setItem('turbo81Best', String(game.state.best)); } catch (_) {}
       tel.track('game_over', { mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score, duration_s: tel.elapsed(), meta: { best: game.state.best } });
     }
   }
+  saveBest();
+  if (events.some(ev => ev.type === 'start' || ev.type === 'gameover' || ev.type === 'difficulty')) paintUi();
 }
 
 // UI & Language painting
@@ -325,16 +356,16 @@ function paintUi() {
   document.documentElement.lang = T.htmlLang;
   document.title = T.title;
   $('subtitle').textContent = T.subtitle;
-  $('btnA').textContent = T.gameA;
-  $('btnB').textContent = T.gameB;
+  $('btnDiff').textContent = T.diff;
+  $('btnStart').textContent = T.start;
+  $('btnDiff').setAttribute('aria-label', `${T.diffAria}: ${T.diffNames[game.state.difficulty - 1]}`);
+  $('btnDiff').setAttribute('aria-disabled', String(game.state.phase === 'play' || game.state.phase === 'crash'));
   $('btnSound').textContent = (muted ? '✕ ' : '♪ ') + T.sound;
   $('btnSound').setAttribute('aria-pressed', String(muted));
   $('btnSound').setAttribute('aria-label', muted ? T.muteOn : T.muteOff);
   $('lblLeft').textContent = T.left;
   $('lblRight').textContent = T.right;
   $('footNote').textContent = T.controlsNote;
-  $('btnA').classList.toggle('active', game.state.mode === 'A');
-  $('btnB').classList.toggle('active', game.state.mode === 'B');
   for (const b of document.querySelectorAll('[data-lang]')) {
     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   }
@@ -348,16 +379,16 @@ for (const b of document.querySelectorAll('[data-lang]')) {
   });
 }
 
-$('btnA').addEventListener('click', () => {
+function startGame() {
   ensureAudio();
-  handleEvents(game.start('A'));
-  paintUi();
-});
-$('btnB').addEventListener('click', () => {
+  handleEvents(game.start());
+}
+function changeDifficulty(d) {
   ensureAudio();
-  handleEvents(game.start('B'));
-  paintUi();
-});
+  handleEvents(d === undefined ? game.cycleDifficulty() : game.setDifficulty(d));
+}
+$('btnDiff').addEventListener('click', () => changeDifficulty());
+$('btnStart').addEventListener('click', startGame);
 $('btnSound').addEventListener('click', () => {
   muted = !muted;
   try { localStorage.setItem('turbo81Mute', muted ? '1' : '0'); } catch (_) {}
@@ -388,8 +419,7 @@ canvas.addEventListener('pointerdown', e => {
   swipeStartX = e.clientX;
   const relX = (e.clientX - rect.left) / rect.width;
   if (game.state.phase === 'attract' || game.state.phase === 'over') {
-    handleEvents(game.start(game.state.mode));
-    paintUi();
+    startGame();
     return;
   }
   triggerDir(relX < 0.5 ? -1 : 1, relX < 0.5 ? $('btnLeft') : $('btnRight'));
@@ -407,15 +437,16 @@ canvas.addEventListener('pointerup', endSwipe);
 canvas.addEventListener('pointercancel', endSwipe);
 
 window.addEventListener('keydown', e => {
-  if (e.repeat) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const digit = /^(?:Digit|Numpad)([123])$/.exec(e.code);
+  if (digit) { changeDifficulty(Number(digit[1])); return; }
+  if (e.code === 'KeyG') { changeDifficulty(); return; }
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); triggerDir(-1, $('btnLeft')); }
   else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); triggerDir(1, $('btnRight')); }
   else if (e.code === 'Space' || e.code === 'Enter') {
     if (game.state.phase === 'attract' || game.state.phase === 'over') {
       e.preventDefault();
-      ensureAudio();
-      handleEvents(game.start(game.state.mode));
-      paintUi();
+      startGame();
     }
   }
 });
@@ -461,8 +492,10 @@ const ON = '#171d14';
 const OFF = 'rgba(23,29,20,0.068)';
 const SHADOW = 'rgba(23,29,20,0.16)';
 
+let lampTest = false;
+
 function segDraw(active, drawFn) {
-  if (active) {
+  if (active || lampTest) {
     ctx.save();
     ctx.translate(2, 2);
     ctx.fillStyle = SHADOW;
@@ -616,6 +649,44 @@ function miniCarPath(x, y) {
   ctx.fillRect(x + 10, y + 9, 3, 2);
 }
 
+// Gear selector block (x 344..388, y 7..44)
+function drawGearSelector(difficulty) {
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.fillText('GEAR', 366, 7);
+  ctx.restore();
+
+  const since = performance.now() - gearChangedAt;
+  const flashOff = since < 80 || (since >= 160 && since < 240);
+  for (let i = 0; i < 3; i++) {
+    const x = 347 + i * 14;
+    const h = 5 + i * 4;
+    segDraw(!flashOff && i < difficulty, () => {
+      ctx.beginPath();
+      ctx.moveTo(x, 30);
+      ctx.lineTo(x + 3, 30 - h);
+      ctx.lineTo(x + 13, 30 - h);
+      ctx.lineTo(x + 10, 30);
+      ctx.closePath();
+      ctx.fill();
+    });
+    const lit = !flashOff && difficulty === i + 1;
+    segDraw(lit, () => {
+      ctx.font = '900 9px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), x + 5, 31);
+    });
+    segDraw(lit, () => {
+      ctx.beginPath();
+      ctx.moveTo(x + 5, 40);
+      ctx.lineTo(x + 9, 44);
+      ctx.lineTo(x + 1, 44);
+      ctx.closePath();
+      ctx.fill();
+    });
+  }
+}
+
 // Printed static reflector background (painted behind LCD glass)
 function drawPrintedBackdrop() {
   const grad = ctx.createLinearGradient(0, 0, 0, H);
@@ -684,7 +755,7 @@ function render() {
   const st = game.state;
   drawPrintedBackdrop();
 
-  // 1. Top LCD HUD (7-segment SCORE, HI, LV, LIVES, GAME A/B, SOUND)
+  // 1. Top LCD HUD (7-segment SCORE, HI, LV, LIVES, GEAR, SOUND)
   ctx.font = '700 9px ui-monospace, monospace';
   ctx.textBaseline = 'top';
   ctx.fillStyle = 'rgba(23,29,20,0.58)';
@@ -703,17 +774,7 @@ function render() {
     segDraw(alive, () => miniCarPath(272 + i * 20, 24));
   }
 
-  // GAME A / GAME B LCD badges
-  segDraw(st.mode === 'A', () => {
-    ctx.strokeRect(344, 10, 44, 14);
-    ctx.font = '700 9px ui-monospace, monospace';
-    ctx.fillText('GAME A', 348, 13);
-  });
-  segDraw(st.mode === 'B', () => {
-    ctx.strokeRect(344, 28, 44, 14);
-    ctx.font = '700 9px ui-monospace, monospace';
-    ctx.fillText('GAME B', 348, 31);
-  });
+  drawGearSelector(st.difficulty);
 
   // Sound icon segment
   segDraw(!muted, () => {
@@ -743,9 +804,9 @@ function render() {
       const cell = st.grid[r][l];
       const cx = laneX(r, l);
       // Skip drawing rival ghost on player's bottom row so player car stays super crisp
-      if (r === ROWS - 1 && !cell) continue;
+      if (r === ROWS - 1 && !cell && !lampTest) continue;
       const active = !!cell && (!cell.turbo || st.blinkPhase === 0 || r === ROWS - 1);
-      segDraw(active, () => rivalCarPath(cx, y, scale, !!(cell && cell.turbo)));
+      segDraw(active, () => rivalCarPath(cx, y, scale, lampTest || !!(cell && cell.turbo)));
     }
   }
 
@@ -777,7 +838,11 @@ function render() {
 
   // 7. LCD status banner (attract / level-up / crash / game over)
   let msg = '';
-  if (st.phase === 'attract') {
+  if (lampTest) {
+    msg = '';
+  } else if (performance.now() - gearChangedAt < 1200) {
+    msg = T.diffNames[st.difficulty - 1];
+  } else if (st.phase === 'attract') {
     msg = st.blinkPhase === 0 ? T.startHint : '';
   } else if (st.phase === 'crash') {
     msg = T.crash;
@@ -814,11 +879,14 @@ function render() {
 paintUi();
 
 let last = performance.now();
+let bootAt = null;
 function loop(now) {
+  if (bootAt === null) bootAt = now;
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
   const ev = game.update(dt);
   if (ev.length) handleEvents(ev);
+  lampTest = now - bootAt < 350 && game.state.phase === 'attract';
   render();
   requestAnimationFrame(loop);
 }

@@ -1,29 +1,58 @@
 export const LANES = 3;
 export const ROWS = 5; // 0 (horizon) .. 4 (player row)
 
-export function levelFor(score, mode = 'A') {
-  const base = mode === 'B' ? 3 : 1;
-  let lv = 1;
-  if (score >= 70) lv = 5;
-  else if (score >= 45) lv = 4;
-  else if (score >= 25) lv = 3;
-  else if (score >= 10) lv = 2;
-  return Math.max(base, lv);
+export const DIFFICULTIES = {
+  1: {
+    thresholds: [0, 6, 14, 26, 42],
+    tickMs: [680, 600, 530, 460, 400],
+    minGap: [2, 2, 2, 1, 1],
+    twoCarChance: [0, 0, 0.15, 0.25, 0.35],
+    turboChance: [0, 0, 0, 0, 0.1],
+  },
+  2: {
+    thresholds: [0, 10, 25, 45, 70],
+    tickMs: [520, 415, 340, 280, 235],
+    minGap: [2, 1, 1, 1, 1],
+    twoCarChance: [0, 0, 0.55, 0.65, 0.72],
+    turboChance: [0, 0, 0, 0.3, 0.45],
+    tail: { step: 8, floor: 195 },
+  },
+  3: {
+    thresholds: [0, 10, 25, 45, 70],
+    tickMs: [340, 310, 280, 250, 220],
+    minGap: [1, 1, 1, 1, 1],
+    twoCarChance: [0.55, 0.6, 0.65, 0.7, 0.72],
+    turboChance: [0, 0.15, 0.3, 0.4, 0.45],
+    tail: { step: 6, floor: 185 },
+  },
+};
+
+export function normalizeDifficulty(d) {
+  if (d === 1 || d === 2 || d === 3) return d;
+  if (d === 'A') return 2;
+  if (d === 'B') return 3;
+  return 1;
 }
 
-export function tickMsFor(score, mode = 'A') {
-  const lv = levelFor(score, mode);
-  if (lv === 1) return 520;
-  if (lv === 2) return 415;
-  if (lv === 3) return 340;
-  if (lv === 4) return 280;
-  return Math.max(195, 235 - Math.floor((score - 70) / 15) * 8);
+export function levelFor(score, difficulty = 1) {
+  const { thresholds } = DIFFICULTIES[normalizeDifficulty(difficulty)];
+  let lv = 1;
+  while (lv < thresholds.length && score >= thresholds[lv]) lv++;
+  return lv;
+}
+
+export function tickMsFor(score, difficulty = 1) {
+  const { thresholds, tickMs, tail } = DIFFICULTIES[normalizeDifficulty(difficulty)];
+  const lv = levelFor(score, difficulty);
+  if (lv < 5 || !tail) return tickMs[lv - 1];
+  return Math.max(tail.floor, tickMs[4] - Math.floor((score - thresholds[4]) / 15) * tail.step);
 }
 
 export function createGame(rng = Math.random) {
   const state = {
     phase: 'attract', // 'attract' | 'play' | 'crash' | 'over'
-    mode: 'A',
+    difficulty: 1,
+    mode: 'G1',
     score: 0,
     best: 0,
     newBest: false,
@@ -50,13 +79,31 @@ export function createGame(rng = Math.random) {
     for (let r = 0; r < ROWS; r++) state.grid[r] = [null, null, null];
   }
 
-  function start(mode = 'A') {
+  function applyDifficulty(d) {
+    state.difficulty = normalizeDifficulty(d);
+    state.mode = 'G' + state.difficulty;
+  }
+
+  function setDifficulty(d) {
+    if (state.phase !== 'attract' && state.phase !== 'over') return [{ type: 'locked' }];
+    applyDifficulty(d);
+    state.level = 1;
+    state.tickAcc = 0;
+    state.newBest = false;
+    return [{ type: 'difficulty', difficulty: state.difficulty }];
+  }
+
+  function cycleDifficulty() {
+    return setDifficulty((state.difficulty % 3) + 1);
+  }
+
+  function start(difficulty) {
+    if (difficulty !== undefined) applyDifficulty(difficulty);
     state.phase = 'play';
-    state.mode = mode === 'B' ? 'B' : 'A';
     state.score = 0;
     state.newBest = false;
     state.lives = 3;
-    state.level = levelFor(0, state.mode);
+    state.level = 1;
     state.playerLane = 1;
     state.roadPhase = 0;
     state.tickAcc = 0;
@@ -73,7 +120,7 @@ export function createGame(rng = Math.random) {
 
   function move(dir) {
     if (state.phase === 'attract' || state.phase === 'over') {
-      return start(state.mode);
+      return start();
     }
     if (state.phase !== 'play') return [];
     const next = Math.max(0, Math.min(LANES - 1, state.playerLane + dir));
@@ -102,9 +149,9 @@ export function createGame(rng = Math.random) {
   }
 
   function spawnRow(forAttract = false) {
-    const lv = forAttract ? 2 : state.level;
-    const minGap = lv === 1 ? 2 : 1;
-    if (state.gapSinceSpawn < minGap) {
+    const cfg = DIFFICULTIES[state.difficulty];
+    const i = forAttract ? 0 : state.level - 1;
+    if (state.gapSinceSpawn < cfg.minGap[i]) {
       state.gapSinceSpawn++;
       return [null, null, null];
     }
@@ -122,8 +169,8 @@ export function createGame(rng = Math.random) {
 
     const row = [null, null, null];
     const otherLanes = [0, 1, 2].filter(l => l !== safeLane);
-    const twoCarChance = lv >= 5 ? 0.72 : lv === 4 ? 0.65 : lv === 3 ? 0.55 : 0;
-    const turboChance = lv >= 4 ? (lv >= 5 ? 0.45 : 0.3) : 0;
+    const twoCarChance = cfg.twoCarChance[i];
+    const turboChance = cfg.turboChance[i];
 
     if (rng() < twoCarChance) {
       for (const l of otherLanes) {
@@ -184,7 +231,7 @@ export function createGame(rng = Math.random) {
         state.best = state.score;
         state.newBest = true;
       }
-      const nextLv = levelFor(state.score, state.mode);
+      const nextLv = levelFor(state.score, state.difficulty);
       if (nextLv > state.level) {
         state.level = nextLv;
         state.banner = `LV${nextLv}`;
@@ -202,8 +249,9 @@ export function createGame(rng = Math.random) {
 
     if (state.phase === 'attract') {
       state.tickAcc += dt * 1000;
-      if (state.tickAcc >= 480) {
-        state.tickAcc -= 480;
+      const demoMs = tickMsFor(0, state.difficulty);
+      if (state.tickAcc >= demoMs) {
+        state.tickAcc -= demoMs;
         stepAttract();
       }
       return [];
@@ -228,7 +276,7 @@ export function createGame(rng = Math.random) {
 
     if (state.phase !== 'play') return [];
 
-    const stepMs = tickMsFor(state.score, state.mode);
+    const stepMs = tickMsFor(state.score, state.difficulty);
     state.tickAcc += dt * 1000;
     const events = [];
     if (state.tickAcc >= stepMs) {
@@ -238,5 +286,5 @@ export function createGame(rng = Math.random) {
     return events;
   }
 
-  return { state, start, move, update };
+  return { state, start, move, update, setDifficulty, cycleDifficulty };
 }
