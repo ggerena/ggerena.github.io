@@ -210,8 +210,8 @@ import {STR} from './assets/i18n.mjs?v=11';
 import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=7';
 import {storyFile} from './assets/story.mjs?v=5';
 import {createTracker} from './assets/telemetry.mjs?v=1';
-import {mountFeedback} from './assets/feedback.mjs?v=2';
-const APP_VERSION='0.2.1';
+import {mountFeedback} from './assets/feedback.mjs?v=3';
+const APP_VERSION='0.2.2';
 const tel=createTracker('gatitos-navidad');
 mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',getContext:()=>({phase:S.phase,micro:S.lastMicro||null,lv:level(),score:S.score})});
 

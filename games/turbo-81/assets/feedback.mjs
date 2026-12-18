@@ -77,7 +77,7 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-export function mountFeedback({ game, version = '0.2.1', pos = 'bottom-left', getContext } = {}) {
+export function mountFeedback({ game, version = '0.2.2', pos = 'bottom-left', getContext } = {}) {
   if (document.getElementById('gg-fb-pill')) return;
 
   const style = document.createElement('style');
@@ -87,21 +87,22 @@ export function mountFeedback({ game, version = '0.2.1', pos = 'bottom-left', ge
     #gg-fb-pill.bl{left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
     #gg-fb-pill.br{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
     #gg-fb-pill.tl{left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px)}
-    #gg-fb-backdrop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,18,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    #gg-fb-backdrop{position:fixed;inset:0;height:100dvh;box-sizing:border-box;z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px;overflow-y:auto;background:rgba(10,12,18,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    @media (min-height:700px) and (pointer:fine){#gg-fb-backdrop{align-items:center}}
     #gg-fb-backdrop.open{display:flex}
-    #gg-fb-box{width:min(100%,400px);background:#1b1f2a;color:#f3f5f8;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px;font:400 14px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:left}
-    #gg-fb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-    #gg-fb-title{margin:0;font-size:16px;font-weight:700;color:#fff}
+    #gg-fb-box{width:min(100%,400px);background:#1b1f2a;color:#f3f5f8;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px;font:400 14px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:left;text-shadow:none}
+    #gg-fb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    #gg-fb-title{margin:0;font-size:16px;font-weight:700;color:#fff;text-shadow:none;line-height:1.2}
     #gg-fb-ver{font-size:12px;font-weight:600;color:#b8c0d4;background:rgba(255,255,255,.08);padding:2px 8px;border-radius:999px}
-    #gg-fb-text{width:100%;box-sizing:border-box;min-height:96px;max-height:200px;resize:vertical;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#11141c;color:#fff;font:inherit}
+    #gg-fb-text{width:100%;box-sizing:border-box;min-height:76px;max-height:160px;resize:vertical;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#11141c;color:#fff;font:inherit}
     #gg-fb-text:focus{outline:2px solid #f7c948;border-color:transparent}
-    #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;margin:6px 0 8px;font-size:12px;color:#a8b2c8}
-    #gg-fb-priv{margin:0 0 12px;font-size:12px;line-height:1.4;color:#aeb7cc}
-    #gg-fb-status{min-height:18px;margin:0 0 10px;font-size:13px;font-weight:600}
+    #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px;font-size:12px;color:#a8b2c8}
+    #gg-fb-priv{margin:0 0 8px;font-size:12px;line-height:1.35;color:#aeb7cc}
+    #gg-fb-status{min-height:16px;margin:0 0 8px;font-size:13px;font-weight:600}
     #gg-fb-status.ok{color:#6ee7b7}
     #gg-fb-status.err{color:#fca5a5}
     #gg-fb-actions{display:flex;justify-content:flex-end;gap:8px}
-    #gg-fb-actions button{min-height:38px;padding:6px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.18);font:600 14px/1 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:none}
+    #gg-fb-actions button{min-height:38px;padding:6px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.18);font:600 14px/1 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:none;text-shadow:none}
     #gg-fb-cancel{background:transparent;color:#d6dce8}
     #gg-fb-send{background:#f7c948;color:#141720;border-color:transparent}
     #gg-fb-send:disabled{opacity:.55;cursor:not-allowed}

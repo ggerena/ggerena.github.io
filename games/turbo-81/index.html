@@ -222,8 +222,8 @@ canvas#lcd{
 import { STR } from './assets/i18n.mjs?v=1';
 import { LANES, ROWS, createGame } from './assets/engine.mjs?v=1';
 import { createTracker } from './assets/telemetry.mjs?v=1';
-import { mountFeedback } from './assets/feedback.mjs?v=2';
-const APP_VERSION = '0.2.1';
+import { mountFeedback } from './assets/feedback.mjs?v=3';
+const APP_VERSION = '0.2.2';
 const tel = createTracker('turbo-81');
 mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', getContext: () => ({ phase: game.state.phase, mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score }) });
 
