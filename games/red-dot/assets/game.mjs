@@ -1,6 +1,6 @@
 // © Gery Gerena — https://ggerena.cl
 import {World,LEVELS,W} from './world.mjs';
-import {Scene} from './scene.mjs';
+import {Scene,drawCat,drawDot,drawShelf,drawItem,drawPlat,wallStrip,floorStrip} from './scene.mjs';
 import {Intro,REVEAL} from './intro.mjs';
 import {t,lang,setLang,pick} from './i18n.mjs';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs';
@@ -8,7 +8,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.3.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.3.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -196,6 +196,48 @@ const installState=()=>{$('installBtn').hidden=standalone||!(installPrompt||isIO
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installState();});
 window.addEventListener('appinstalled',()=>{installPrompt=null;installState();});
 
+function storyCanvas(){
+  const c=document.createElement('canvas');c.width=540;c.height=960;
+  const g=c.getContext('2d');
+  g.imageSmoothingEnabled=false;g.scale(2,2);
+  wallStrip(g,0,0,270,330);
+  rect(g,0,308,270,18,'#ecd7b8');rect(g,0,326,270,4,'#d9b48a');
+  floorStrip(g,0,330,270,150);
+  g.save();g.translate(0,330);g.scale(2,2);
+  drawPlat(g,{kind:'sofa',x:12,w:52,y:-22},0);
+  drawShelf(g,80,-48,44);
+  drawItem(g,{kind:'plant',state:'rest',x:92,y:-48},0);
+  drawItem(g,{kind:'mug',state:'rest',x:112,y:-48},0);
+  g.restore();
+  const dx=202,dy=152;
+  g.strokeStyle=C.laser;g.lineWidth=2;
+  [[18,.6],[29,.35],[40,.18]].forEach(([r,a])=>{g.globalAlpha=a;g.beginPath();g.arc(dx,dy,r,0,7);g.stroke();});
+  g.globalAlpha=1;
+  drawDot(g,dx,dy,0,3);
+  g.save();g.translate(104,240);g.rotate(-.35);g.scale(4,4);drawCat(g,0,0,1,'jump',0);g.restore();
+  paintLogo(g,135,100,46,0,true);
+  box(g,14,340,242,96,SKIN.cream,{r:4,line:1,drop:3,lip:3});
+  const lines=wrap(g,t('shareText'),11,218),done=save.done.filter(Boolean).length,best=Math.max(...save.best),stats=done>0||best>0;
+  let y=359+(3-lines.length)*5+(stats?0:7);
+  for(const line of lines){label(g,line,135,y,11,C.ink,{max:222});y+=15;}
+  if(stats)label(g,t('shareStats',{done,total:LEVELS.length,best}),135,y+1,9,C.inkL,{max:222});
+  label(g,URL_HOME.replace('https://',''),135,424,15,C.red,{max:222});
+  return c;
+}
+function storyFile(){
+  return new Promise((resolve,reject)=>storyCanvas().toBlob(blob=>{
+    try{if(blob)resolve(new File([blob],'red-dot-story.png',{type:'image/png'}));else reject(new Error('toBlob'));}
+    catch(err){reject(err);}
+  },'image/png'));
+}
+async function copyLink(){
+  try{
+    await navigator.clipboard.writeText(URL_HOME);
+    $('menuNote').textContent=t('copied');say(t('copied'));
+  }catch{}
+}
+let sharing=false;
+
 const actions={
   play(){S.via='play';if(!introSeen&&!hasProgress())openIntro('play');else startLevel(nextLevel());},
   level(node){const i=+node.dataset.i;if(unlocked(i)){S.via='level_pick';startLevel(i);}},
@@ -225,13 +267,21 @@ const actions={
     }else if(isIOS){$('menuNote').textContent=t('installIOS');say(t('installIOS'));}
   },
   async share(){
-    tel.track('share_click',{meta:{native:!!navigator.share}});
-    const data={title:'Red Dot',text:t('shareText'),url:URL_HOME};
-    try{
-      if(navigator.share){await navigator.share(data);return;}
-      await navigator.clipboard.writeText(URL_HOME);
-      $('menuNote').textContent=t('copied');say(t('copied'));
+    if(sharing)return;
+    sharing=true;
+    const native=!!navigator.share;
+    let file=null,sharedImage=false;
+    if(native)try{
+      file=await storyFile();
+      sharedImage=!!navigator.canShare?.({files:[file]});
     }catch{}
+    tel.track('share_click',{meta:{native,image:sharedImage}});
+    try{
+      if(!native)await copyLink();
+      else await navigator.share(sharedImage?{files:[file],title:'Red Dot',text:`${t('shareText')} ${URL_HOME}`}:{title:'Red Dot',text:t('shareText'),url:URL_HOME});
+    }catch(error){
+      if(error?.name!=='AbortError')await copyLink();
+    }finally{sharing=false;}
   },
 };
 $('ui').addEventListener('click',event=>{
@@ -455,29 +505,32 @@ function drawLogo(){
   const side=view.css.w>view.css.h*1.05;
   const cx=side?view.uw*.3:view.uw/2,y=side?Math.max(58,view.uh*.26):(view.inset[0]+64)/view.k+56,size=side?42:Math.min(44,view.uw*.21);
   const subSize=Math.max(12,Math.round(size*.34));
-  label(ctx,t('eyebrow'),cx,y-size*.88,subSize,C.sun,{edge:C.ink,line:4});
-  const text='RED D',tw=measure(ctx,text,size),dotR=size*.3,total=tw+dotR*2+measure(ctx,'T',size)+2;
+  paintLogo(ctx,cx,y,size,S.t,still.matches,subSize);
+}
+function paintLogo(g,cx,y,size,time,calm,subSize=Math.max(12,Math.round(size*.34))){
+  label(g,t('eyebrow'),cx,y-size*.88,subSize,C.sun,{edge:C.ink,line:4});
+  const text='RED D',tw=measure(g,text,size),dotR=size*.3,total=tw+dotR*2+measure(g,'T',size)+2;
   let x=cx-total/2;
-  const hop=i=>still.matches?0:Math.round(Math.max(0,Math.sin(S.t*2.4-i*.55))*3);
-  [...text].forEach((ch,i)=>{const cw=measure(ctx,ch,size);label(ctx,ch,x+cw/2,y-hop(i),size,i<3?C.red:C.cream,{edge:C.ink,line:6});x+=cw;});
-  const dx=x+dotR+1,dy=y-size*.33,p=still.matches?0:Math.sin(S.t*6)*.12;
-  if(!still.matches){
-    const ping=(S.t*.85)%1;
-    ctx.save();
-    ctx.globalAlpha=(1-ping)*.55;
-    ctx.strokeStyle=C.laser;
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.arc(dx,dy,dotR*(1.3+ping*2.1),0,7);
-    ctx.stroke();
-    ctx.restore();
+  const hop=i=>calm?0:Math.round(Math.max(0,Math.sin(time*2.4-i*.55))*3);
+  [...text].forEach((ch,i)=>{const cw=measure(g,ch,size);label(g,ch,x+cw/2,y-hop(i),size,i<3?C.red:C.cream,{edge:C.ink,line:6});x+=cw;});
+  const dx=x+dotR+1,dy=y-size*.33,p=calm?0:Math.sin(time*6)*.12;
+  if(!calm){
+    const ping=(time*.85)%1;
+    g.save();
+    g.globalAlpha=(1-ping)*.55;
+    g.strokeStyle=C.laser;
+    g.lineWidth=2;
+    g.beginPath();
+    g.arc(dx,dy,dotR*(1.3+ping*2.1),0,7);
+    g.stroke();
+    g.restore();
   }
-  ctx.globalAlpha=.3;ctx.fillStyle=C.laser;ctx.beginPath();ctx.arc(dx,dy,dotR*(1.5+p),0,7);ctx.fill();ctx.globalAlpha=1;
-  ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(dx,dy,dotR+2,0,7);ctx.fill();
-  ctx.fillStyle=C.laser;ctx.beginPath();ctx.arc(dx,dy,dotR,0,7);ctx.fill();
-  ctx.fillStyle=C.laserL;ctx.fillRect(Math.round(dx-dotR*.45),Math.round(dy-dotR*.45),Math.max(2,dotR*.35),Math.max(2,dotR*.35));
+  g.globalAlpha=.3;g.fillStyle=C.laser;g.beginPath();g.arc(dx,dy,dotR*(1.5+p),0,7);g.fill();g.globalAlpha=1;
+  g.fillStyle=C.ink;g.beginPath();g.arc(dx,dy,dotR+2,0,7);g.fill();
+  g.fillStyle=C.laser;g.beginPath();g.arc(dx,dy,dotR,0,7);g.fill();
+  g.fillStyle=C.laserL;g.fillRect(Math.round(dx-dotR*.45),Math.round(dy-dotR*.45),Math.max(2,dotR*.35),Math.max(2,dotR*.35));
   x+=dotR*2+2;
-  label(ctx,'T',x+measure(ctx,'T',size)/2,y-hop(6),size,C.cream,{edge:C.ink,line:6});
+  label(g,'T',x+measure(g,'T',size)/2,y-hop(6),size,C.cream,{edge:C.ink,line:6});
 }
 function draw(){
   const world=S.world;
