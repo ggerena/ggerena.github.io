@@ -193,7 +193,7 @@ canvas#lcd{
 
     <div class="util-row">
       <div class="util-group">
-        <button id="btnDiff" class="micro-btn" type="button" aria-disabled="false">DIF</button>
+        <button id="btnDiff" class="micro-btn" type="button" aria-disabled="false">DIFICULTAD</button>
         <button id="btnStart" class="micro-btn active" type="button">INICIO</button>
       </div>
       <div class="util-group">
@@ -224,11 +224,11 @@ canvas#lcd{
 <div id="toast" class="toast" hidden></div>
 
 <script type="module">
-import { STR } from './assets/i18n.mjs?v=2';
+import { STR } from './assets/i18n.mjs?v=3';
 import { LANES, ROWS, createGame } from './assets/engine.mjs?v=2';
 import { createTracker } from './assets/telemetry.mjs?v=2';
 import { mountFeedback } from './assets/feedback.mjs?v=5';
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.3.1';
 const tel = createTracker('turbo-81', { version: APP_VERSION });
 mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: () => tel.track('feedback_open'), getContext: () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score }) });
 
