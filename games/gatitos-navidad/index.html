@@ -154,6 +154,23 @@ html:lang(ja) .foot{margin-top:8px}
 .sens button{gap:4px;padding:2px 6px 6px;font-size:1.05rem}
 .sens svg{width:14px;height:14px}
 }
+#picker{position:fixed;inset:0;height:100dvh;z-index:9995;display:flex;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:#2b1420d9}
+#picker .inner{margin:auto;width:min(100%,400px);padding:12px 10px 16px}
+#picker h2{margin:0}
+#picker button{touch-action:pan-y}
+.pickHead{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:14px}
+#lvls{display:flex;gap:10px;align-items:center}
+#lvls button{width:clamp(32px,9vw,40px);min-height:40px;padding:0 0 6px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
+#lvls button[aria-pressed="true"]{background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -4px 0 var(--pineD)}
+#games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:0 4px}
+#games button{min-width:0;min-height:48px;padding:2px 1px 6px;font-size:clamp(17px,5vw,23px)}
+#pickClose{margin-top:16px;min-height:44px;background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
+html:lang(ja) #games button{font-size:.85rem}
+@media(max-height:540px) and (min-width:500px){
+#picker .inner{width:min(100%,680px)}
+.pickHead{flex-direction:row;justify-content:center;gap:24px}
+#games{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
 @media(max-height:620px) and (max-aspect-ratio:1/1){
 #start h1{font-size:2.3rem}
 #start .sig{display:none}
@@ -212,12 +229,22 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div id="msg" role="status">Cargando…</div>
 </div>
 </div>
+<section id="picker" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
+<div class="inner">
+<div class="pickHead">
+<h2 id="pickTitle" data-i18n="pickTitle">Práctica</h2>
+<div id="lvls" role="group"><span data-i18n="pickLevel">Nivel</span><button type="button" data-lv="0">0</button><button type="button" data-lv="1">1</button><button type="button" data-lv="2">2</button><button type="button" data-lv="3">3</button><button type="button" data-lv="4">4</button></div>
+</div>
+<div id="games"></div>
+<button id="pickClose" type="button" data-i18n="pickClose">Volver al menú</button>
+</div>
+</section>
 <script>
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
 if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='ja')window.__lang=/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':'en';
 window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。'})[window.__lang];}},15000);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
-document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__install=e;var b=document.getElementById('install');if(b)b.hidden=false;});
@@ -225,15 +252,15 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=6';
-import {STR} from './assets/i18n.mjs?v=12';
+import {STR} from './assets/i18n.mjs?v=13';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=8';
 import {createSensors} from './assets/sensors.mjs?v=1';
 import {storyFile} from './assets/story.mjs?v=6';
 import {createTracker} from './assets/telemetry.mjs?v=2';
-import {mountFeedback} from './assets/feedback.mjs?v=5';
-const APP_VERSION='0.3.0';
+import {mountFeedback} from './assets/feedback.mjs?v=6';
+const APP_VERSION='0.3.1';
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION});
-mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:()=>tel.track('feedback_open'),getContext:()=>({phase:S.phase,micro:S.lastMicro||null,lv:level(),score:S.score})});
+mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:()=>tel.track('feedback_open'),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:()=>({phase:S.phase,micro:S.lastMicro||null,lv:level(),score:S.score})});
 
 let lang=window.__lang,T=STR[lang];
 const sense=createSensors();
@@ -249,7 +276,7 @@ const reduced=()=>motion.matches;
 
 const $=id=>document.getElementById(id);
 const canvas=$('gl'),app=$('app');
-const el={motion:$('motion'),mic:$('mic'),sens:$('sens'),hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),mute:$('mute'),install:$('install'),invite:$('invite'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec')};
+const el={motion:$('motion'),mic:$('mic'),sens:$('sens'),hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),mute:$('mute'),install:$('install'),invite:$('invite'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec'),picker:$('picker'),games:$('games'),lvls:$('lvls'),pickClose:$('pickClose')};
 
 const ctx=canvas.getContext('2d');
 const art={};
@@ -535,6 +562,7 @@ function playing(){
 }
 canvas.addEventListener('pointerdown',e=>{
   e.preventDefault();
+  if(S.practice)audioInit();
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}
   input.held=true;input.downId++;setPos(e);
   const m=playing();
@@ -550,6 +578,8 @@ canvas.addEventListener('pointercancel',release);
 canvas.addEventListener('lostpointercapture',release);
 const KEYMAP={Space:'space',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&(S.practice||!el.picker.hidden)){e.preventDefault();closePicker();return;}
+  if(S.practice)audioInit();
   const digit=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);
   if(digit&&!e.repeat&&playing()?.digit){S.cue=false;S.mg.digit(digit[1]-1);return;}
   const k=KEYMAP[e.code];
@@ -623,9 +653,9 @@ function paintMute(){sense.quiet=muted;el.mute.setAttribute('aria-pressed',muted
 el.mute.addEventListener('click',e=>{if(e.detail)el.mute.blur();muted=!muted;try{localStorage.setItem('gatitosMute',muted?'1':'0');}catch(_){}audioInit();paintMute();if(!muted)sfx.tap();});
 paintMute();
 
-const S={says:[],order:null,fb:null,cue:false,jolt:0,left:0,seen:new Set(),won:new Set(),phase:'menu',lives:3,score:0,bag:[],last:-1,mg:null,t:0,dur:5.5,res:0,clock:0,lvShown:0,conf:0,confT:0,lastTick:-1,best:0};
+const S={says:[],order:null,fb:null,cue:false,jolt:0,left:0,seen:new Set(),won:new Set(),phase:'menu',lives:3,score:0,bag:[],last:-1,mg:null,t:0,dur:5.5,res:0,clock:0,lvShown:0,conf:0,confT:0,lastTick:-1,best:0,practice:null};
 try{S.best=parseInt(localStorage.getItem('gatitosRecord')||'0',10)||0;}catch(_){}
-const level=()=>Math.floor(S.score/3);
+const level=()=>S.practice?S.practice.lv:Math.floor(S.score/3);
 const speedMul=lv=>Math.min(2.1,1+0.14*lv);
 const durFor=lv=>Math.max(2.5,5.5-0.4*lv);
 
@@ -2019,6 +2049,7 @@ function makeBlow(lv){
 }
 
 const FACT=[makeCatch,makeBalance,makeYarn,makeFind,makeAlign,makeWind,makeGuess,makeDecorate,makeComplete,makeStamp,makePhoto,makeLink,makeShake,makeRoll,makeBlow];
+const SLUGS=['catch','balance','yarn','find','align','wind','guess','decorate','complete','stamp','photo','link','shake','roll','blow'];
 
 const menu=group();
 function decoration(key,w,x,y,order,ground,r){
@@ -2125,9 +2156,9 @@ function finish(r,late){
   sense.stopBlow();
   S.lastMicro=m.order||'';
   S.phase='result';S.res=r==='win'?0.9:1.1;
-  if(r==='win'){S.score++;S.seen.add(m.order);if(m._idx!=null)S.won.add(m._idx);sfx.win();sense.buzz([14,40,22]);showFb(T.nice,true,m.yay);}
-  else{S.lives--;sfx.lose();sense.buzz(80);showFb(T.oops,false,m.why||(late?T.timeUp:''));}
-  tel.track(r==='win'?'micro_win':'micro_fail',{level:S.lastMicro,score:S.score,meta:{idx:m._idx,lv:level(),lives:S.lives,late:!!late,motion:sense.motion,mic:sense.mic}});
+  if(r==='win'){if(!S.practice){S.score++;S.seen.add(m.order);if(m._idx!=null)S.won.add(m._idx);}sfx.win();sense.buzz([14,40,22]);showFb(T.nice,true,m.yay);}
+  else{if(!S.practice)S.lives--;sfx.lose();sense.buzz(80);showFb(T.oops,false,m.why||(late?T.timeUp:''));}
+  if(!S.practice)tel.track(r==='win'?'micro_win':'micro_fail',{level:S.lastMicro,score:S.score,meta:{idx:m._idx,lv:level(),lives:S.lives,late:!!late,motion:sense.motion,mic:sense.mic}});
   renderHud();
 }
 function nick(n){return T.nicks[n<=3?0:n<=7?1:n<=12?2:3];}
@@ -2147,6 +2178,59 @@ function gameOver(){
   swap(menuCat,S.score>3?'catHatHappy':'catHat');
   layoutMenu();
   if(!touch.matches)el.again.focus();
+}
+let pickLv=0,pickLast=0;
+function paintLevels(){
+  for(const b of el.lvls.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.lv)===pickLv));
+}
+function toMenu(){
+  S.practice=null;S.phase='menu';S.jolt=0;S.cue=false;
+  removeMg();hideFb();hideOrder();clearParts();releaseControls();
+  Object.assign(S,{lives:3,score:0,lastMicro:''});
+  el.over.hidden=true;el.start.querySelector('.actions').before(el.sens);
+  el.start.hidden=false;el.hud.classList.add('idle');menu.visible=true;resize();renderHud();layoutMenu();
+}
+function openPicker(){
+  toMenu();hideNotice();paintLevels();
+  app.inert=true;el.picker.hidden=false;
+  if(!touch.matches)el.games.children[pickLast].focus();
+}
+function closePicker(){
+  toMenu();
+  el.picker.hidden=true;app.inert=false;
+  if(!touch.matches)el.play.focus();
+}
+function startPractice(idx,lv){
+  el.picker.hidden=true;app.inert=false;
+  clearParts();removeMg();hideFb();hideOrder();releaseControls();
+  pickLast=idx;pickLv=lv;
+  S.practice={idx,lv};
+  Object.assign(S,{lives:3,score:0,lastMicro:''});
+  hideNotice();
+  el.start.hidden=true;el.hud.classList.remove('idle');menu.visible=false;resize();renderHud();
+  const mg=FACT[idx](lv);
+  mg._idx=idx;
+  S.mg=mg;S.dur=mg.duration??durFor(lv);S.lastTick=-1;
+  setFuse(1);
+  showIntro(mg);
+}
+SLUGS.forEach((slug,i)=>{
+  const b=document.createElement('button');
+  b.type='button';b.dataset.g=slug;
+  b.addEventListener('click',()=>{audioInit();startPractice(i,pickLv);});
+  el.games.append(b);
+});
+el.lvls.addEventListener('click',e=>{
+  const lv=e.target.dataset.lv;
+  if(lv===undefined)return;
+  pickLv=Number(lv);paintLevels();
+});
+el.pickClose.addEventListener('click',closePicker);
+function openFromUrl(){
+  const query=new URLSearchParams(location.search),g=query.get('g'),lv=query.get('lv');
+  if(g===null)return;
+  const idx=/^(?:[0-9]|1[0-4])$/.test(g)?Number(g):SLUGS.indexOf(g);
+  if(idx>=0)startPractice(idx,/^[0-4]$/.test(lv)?Number(lv):0);
 }
 let noticeTimer,shareBusy=false;
 function hideNotice(){clearTimeout(noticeTimer);el.msg.hidden=true;}
@@ -2274,7 +2358,7 @@ function tick(dt){
   }
   if(S.phase==='result'){
     m.update(dt);S.res-=dt;
-    if(S.res<=0){if(S.lives<=0)gameOver();else startRound();}
+    if(S.res<=0){if(S.practice)openPicker();else if(S.lives<=0)gameOver();else startRound();}
   }
 }
 let prev=performance.now();
@@ -2293,6 +2377,8 @@ function paintLang(){
   for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=T[node.dataset.i18n];
   $('how').textContent=instruction(T.howTouch,T.howKeys);
   $('lang').setAttribute('aria-label',T.langGroup);
+  SLUGS.forEach((slug,i)=>{el.games.children[i].textContent=T[slug].order;});
+  el.lvls.setAttribute('aria-label',T.pickLevel);
   for(const b of $('lang').children)b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
   el.fuse.setAttribute('aria-label',T.timeLeft);
   el.play.textContent=load==='ready'?T.play:load==='error'?T.retry:T.loading;
@@ -2331,7 +2417,7 @@ async function boot(){
   window.__ready=true;
   if(!touch.matches)el.play.focus();
 }
-boot().then(()=>requestAnimationFrame(frame)).catch(error=>{
+boot().then(()=>{openFromUrl();requestAnimationFrame(frame);}).catch(error=>{
   console.error(error);
   load='error';loadError=error;el.msg.hidden=false;paintLang();
   el.play.disabled=false;
