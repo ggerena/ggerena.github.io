@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-import {drawCat,drawDot,drawShelf,drawItem,wallStrip,floorStrip,CAT} from './scene.mjs';
+import {drawCat,drawDot,drawShelf,drawItem,wallStrip,floorStrip,paint} from './scene.mjs';
 import {rect,oval,ICON} from './pixel.mjs';
 
 export const PANELS=4,PW=112,PH=70;
@@ -29,21 +29,31 @@ function hand(g,x,y,press,t){
 }
 function bigHead(g,x,y,t,calm){
   const p=calm?1:.6+.4*Math.min(1,(t%2.4)/.5);
-  for(const [ex,dir] of [[-12,-1],[12,1]]){
-    for(let i=0;i<9;i++)rect(g,x+ex-5+(dir<0?i*.3:-i*.3)+(dir>0?1:0),y-24+i,11-i,1,INK);
-    for(let i=1;i<8;i++)rect(g,x+ex-4+(dir<0?i*.3:-i*.3)+(dir>0?1:0),y-23+i,9-i,1,CAT.fur);
-    for(let i=3;i<7;i++)rect(g,x+ex-2+(dir>0?1:0),y-21+i,5-i+2,1,CAT.ear);
+  const edge=[],fill=[],det=[],add=(s,out=true)=>{if(out)edge.push(s);fill.push(s);};
+  add(['o',x,y+28,18,9,'dark']);add(['o',x+1,y+27,16,8,'fur'],false);add(['o',x,y+26,7,5,'white'],false);
+  add(['o',x,y+19,14,3.5,'collar']);add(['o',x,y+20.5,13,1.8,'collarD'],false);
+  for(const s of [-1,1]){
+    const ax=x+s*23,ay=y-5,bx=x+s*5,by=y-17,tx=x+s*19,ty=y-31,cx=tx+((ax+bx)/2-tx)*.25,cy=ty+((ay+by)/2-ty)*.25;
+    add(['t',ax,ay,bx,by,cx,cy,'fur']);add(['o',cx,cy+.5,2.4,2.4,'fur']);
+    const mx=(ax+bx+tx)/3,my=(ay+by+ty)/3+2,in_=(px,py)=>[mx+(px-mx)*.55,my+(py-my)*.55];
+    add(['t',...in_(ax,ay),...in_(bx,by),...in_(tx,ty),'ear'],false);
   }
-  oval(g,x,y,25,19,INK);oval(g,x,y,24,18,CAT.fur);
-  for(const sx of [-6,-2,2])rect(g,x+sx,y-17,2,5,CAT.dark);
-  oval(g,x,y+9,11,7,CAT.white);
-  for(const ex of [-10,10]){
-    oval(g,x+ex,y-3,8,9,INK);oval(g,x+ex,y-3,7,8,CAT.eye);
-    oval(g,x+ex-2,y-3,5*p+1,6*p+1,CAT.pupil);
-    rect(g,x+ex-4,y-8,2,2,'#ffffff');rect(g,x+ex+1,y-6,1,1,'#ffffff');
+  add(['o',x,y,23,19,'dark']);
+  add(['o',x-17,y+7,8,7,'fur']);add(['o',x+17,y+7,8,7,'fur']);
+  add(['o',x+1,y-1.5,21.5,17.5,'fur'],false);
+  add(['o',x+2,y-9,15,8,'lite'],false);
+  add(['o',x,y+10,11,7,'white'],false);
+  det.push(['r',x-5,y-18,2,6,'dark'],['r',x-1,y-19,2,7,'dark'],['r',x+3,y-18,2,6,'dark']);
+  for(const ex of [x-10,x+10]){
+    const ey=y-1;
+    det.push(['o',ex,ey,8,9,'o'],['o',ex,ey,7,8,'eye'],['o',ex-2.5,ey-1.5,4.5*p+1.5,5.5*p+1.5,'pupil'],
+      ['r',ex-5,ey-6,3,3,'shine'],['r',ex+1,ey+2,2,2,'shine'],['r',ex+3,ey-5,1,1,'shine']);
   }
-  rect(g,x-2,y+4,4,2,CAT.nose);rect(g,x-1,y+6,2,2,INK);
-  for(const side of [-1,1])for(const dy of [5,8])rect(g,x+side*14+(side<0?-10:0),y+dy,10,1,INK);
+  det.push(['o',x-17,y+8,4,2,'blush'],['o',x+17,y+8,4,2,'blush'],['t',x-3,y+5,x+3,y+5,x,y+8,'nose'],['r',x-1,y+5,1,1,'shine']);
+  for(const [dx,dy] of [[0,8],[0,9],[-1,10],[-2,10],[-3,9],[1,10],[2,10],[3,9]])det.push(['r',x+dx,y+dy,1,1,'o']);
+  for(const s of [-1,1])for(const dy of [6,10])det.push(['r',s<0?x-32:x+24,y+dy,8,1,'o']);
+  det.push(['o',x,y+23,3,3,'o'],['o',x,y+23,2.2,2.2,'bell'],['r',x-2,y+23.5,4,1,'bellD'],['r',x-1,y+21,1,1,'shine']);
+  paint(g,{edge,fill,det},1);
 }
 
 function koma1(g,t,calm){
@@ -64,7 +74,7 @@ function koma2(g,t,calm){
   }
   g.globalAlpha=1;
   drawDot(g,dx,dy,calm?0:t,1.4);
-  bigHead(g,82,44,t,calm);
+  bigHead(g,82,40,t,calm);
   const bang=ICON.bang;
   if(calm||t%1.2<.8){rect(g,100,4,6,9,'#ffffff');g.drawImage(bang,102,5);}
 }
@@ -72,10 +82,11 @@ function koma3(g,t,calm){
   room(g);
   drawShelf(g,54,34,48);
   const k=calm?.75:(t*.4)%1;
+  const ft=calm?0:t;
   if(k<.45){
     const s=k/.45,x=18+s*58,y=FLOOR+(34-FLOOR)*s-Math.sin(s*Math.PI)*22;
-    drawCat(g,x,y,1,s<.5?'jump':'fall',t);
-  }else drawCat(g,80,34,1,k<.6?'swipe':'stand',t);
+    drawCat(g,x,y,1,s<.5?'jump':'fall',ft);
+  }else drawCat(g,80,34,1,k<.6?'swipe':'stand',ft);
   const tip=Math.max(0,(k-.5)/.5),mug={kind:'mug',state:tip>.12?'fall':'rest',x:94+tip*16,y:34+Math.max(0,tip-.12)**2*90,angle:tip*5};
   if(mug.y<FLOOR)drawItem(g,mug,t);
   else drawItem(g,{kind:'mug',state:'broken',x:108,y:FLOOR},t);

@@ -2,7 +2,7 @@
 import {LEVELS,W} from './levels.mjs';
 export {LEVELS,W};
 
-export const G=720,RUN=86,JUMP_H=44,JUMP_X=44,BAND=30,REACH_X=6,START_HP=80,MAX_HP=100;
+export const G=720,RUN=86,ACCEL=900,JUMP_H=44,JUMP_X=44,BAND=30,REACH_X=6,START_HP=80,MAX_HP=100;
 export const RULES={offGrace:1,stillGrace:2.5,angryAfter:3,farGrace:.7,drainBored:8,drainAngry:14,drainFar:14,regen:1.5,catchMove:18,comboWindow:4,stillMove:5};
 export const POINTS={catch:50,shelf:100,knock:150,treat:300,goal:1000};
 const HEAL={catch:3,shelf:8,knock:6,treat:20,goal:0};
@@ -20,7 +20,7 @@ export class World{
       return {...it,plat,x0:it.x,x:plat.x+it.x,y:plat.y,state:'rest',vx:0,vy:0,spin:0,angle:0};
     });
     this.goal=this.items.find(it=>it.kind==='goal');
-    this.cat={x:level.start,y:0,vx:0,vy:0,face:-1,plat:this.floor,air:false,jump:null,plan:null,goal:null,crouch:0,swipe:0,happy:0,run:false};
+    this.cat={x:level.start,y:0,vx:0,vy:0,face:-1,plat:this.floor,air:false,jump:null,plan:null,goal:null,crouch:0,swipe:0,happy:0,run:false,land:0,hit:0};
     this.hp=START_HP;this.score=0;this.combo=0;this.comboT=-99;
     this.status='play';this.reason='';this.mood='wait';
     this.laser={on:false,x:level.start,y:-12};
@@ -98,6 +98,7 @@ export class World{
     this.target=L.on?this.surfaceUnder(L.x,L.y):null;
     if(cat.swipe>0)cat.swipe-=dt;
     if(cat.happy>0)cat.happy-=dt;
+    if(cat.land>0)cat.land-=dt;
     cat.goal=null;
     if(cat.air)return;
     const P=cat.plat,T=this.target;
@@ -162,13 +163,20 @@ export class World{
     const cat=this.cat,L=this.laser;
     if(!cat.air){
       const P=cat.plat;
-      cat.run=false;
       if(cat.goal!==null){
-        const d=cat.goal-cat.x;
-        cat.x+=Math.sign(d)*Math.min(Math.abs(d),RUN*dt);
-        cat.face=d>0?1:-1;cat.run=true;
-      }else if(L.on&&cat.crouch<=0&&Math.abs(L.x-cat.x)>3)cat.face=L.x>cat.x?1:-1;
-      cat.x=clamp(cat.x,P.x+1,P.x+P.w-1);cat.y=P.y;
+        const d=cat.goal-cat.x,want=Math.sign(d)*Math.min(RUN,Math.sqrt(2*ACCEL*Math.abs(d))+4);
+        cat.vx+=clamp(want-cat.vx,-ACCEL*dt,ACCEL*dt);
+        cat.face=d>0?1:-1;
+        const step=cat.vx*dt;
+        cat.x=step*d>0&&Math.abs(step)>=Math.abs(d)?cat.goal:cat.x+step;
+      }else{
+        cat.vx-=Math.sign(cat.vx)*Math.min(Math.abs(cat.vx),ACCEL*dt);
+        cat.x+=cat.vx*dt;
+        if(L.on&&cat.crouch<=0&&Math.abs(cat.vx)<20&&Math.abs(L.x-cat.x)>3)cat.face=L.x>cat.x?1:-1;
+      }
+      const x=clamp(cat.x,P.x+1,P.x+P.w-1);
+      if(x!==cat.x){cat.x=x;cat.vx=0;}
+      cat.y=P.y;cat.run=cat.goal!==null||Math.abs(cat.vx)>10;
       return;
     }
     const y0=cat.y;
@@ -180,8 +188,8 @@ export class World{
     const hits=this.plats.filter(p=>p.y>=y0-.01&&p.y<=cat.y&&cat.x>=p.x-2&&cat.x<=p.x+p.w+2&&(p===J.to||p.kind==='floor'||y0>J.to.y+2)).sort((a,b)=>a.y-b.y);
     const p=hits[0]??(cat.y>0?this.floor:null);
     if(!p)return;
-    cat.air=false;cat.plat=p;cat.y=p.y;cat.vx=0;cat.vy=0;cat.jump=null;
-    events.push({type:'land',x:cat.x,y:p.y});
+    cat.air=false;cat.plat=p;cat.y=p.y;cat.hit=cat.vy;cat.land=.18;cat.vx=clamp(cat.vx*.25,-25,25);cat.vy=0;cat.jump=null;
+    events.push({type:'land',x:cat.x,y:p.y,vy:cat.hit});
     if(!p.visited){p.visited=true;this.stats.shelves++;this.reward(events,'shelf',cat.x,p.y-12);}
   }
 

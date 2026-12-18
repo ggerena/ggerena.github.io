@@ -224,6 +224,18 @@ export function oval(g,cx,cy,rx,ry,color){
     g.fillRect(x0,top+i,Math.max(1,Math.round(cx+half)-x0),1);
   }
 }
+export function tri(g,ax,ay,bx,by,cx,cy,color){
+  g.fillStyle=color;
+  const edges=[[ax,ay,bx,by],[bx,by,cx,cy],[cx,cy,ax,ay]];
+  for(let y=Math.round(Math.min(ay,by,cy));y<Math.round(Math.max(ay,by,cy));y++){
+    const yc=y+.5;let lo=Infinity,hi=-Infinity;
+    for(const [x0,y0,x1,y1] of edges){
+      if(y0===y1||(yc-y0)*(yc-y1)>0)continue;
+      const x=x0+(x1-x0)*(yc-y0)/(y1-y0);lo=Math.min(lo,x);hi=Math.max(hi,x);
+    }
+    if(hi>=lo){const a=Math.round(lo);g.fillRect(a,y,Math.max(1,Math.round(hi)-a),1);}
+  }
+}
 export function rect(g,x,y,w,h,color){g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
 export function line(g,x0,y0,x1,y1,color,step=1){
   const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))/step));

@@ -8,7 +8,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.1.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.1.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -113,6 +113,7 @@ function show(name){
 function showMenu(){
   S.world=new World(0,{demo:true});
   S.demoNext=0;
+  scene.bits=[];scene.puffs=[];scene.pops=[];scene.trail=[];
   scene.follow(S.world,0,true);
   levelButtons();
   $('menuNote').textContent='';
@@ -126,7 +127,7 @@ function fillCard(){
 }
 function startLevel(index){
   S.level=index;S.world=new World(index);S.ended=false;S.kl.on=false;
-  scene.bits=[];scene.pops=[];scene.trail=[];
+  scene.bits=[];scene.puffs=[];scene.pops=[];scene.trail=[];
   scene.follow(S.world,0,true);
   fillCard();
   show('card');
