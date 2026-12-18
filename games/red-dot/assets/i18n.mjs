@@ -22,7 +22,7 @@ const TEXT={
     winSay:'{reason} {score} puntos.',loseSay:'Fin del juego. {reason}',
     skip:'Saltar',introEnd:'¡A jugar!',
     introSay:'Historieta sin palabras en 4 viñetas. 1: el gato duerme aburrido y una mano enciende un puntero láser. 2: aparece un punto rojo que pulsa como sonar y el gato abre ojos enormes. 3: el gato salta a una repisa y empuja una taza. 4: el punto rojo brilla junto a una galleta en la repisa alta y el gato se agacha listo para cazar.',
-    combo:'Combo x{n}',
+    combo:'Combo x{n}',chaos:'¡CAOS TOTAL!',
     loadFailed:'No se pudo cargar el juego. {error}.',
   },
   en:{
@@ -47,7 +47,7 @@ const TEXT={
     winSay:'{reason} {score} points.',loseSay:'Game over. {reason}',
     skip:'Skip',introEnd:'Let’s play!',
     introSay:'Wordless four-panel comic. 1: the bored cat sleeps and a hand switches on a laser pointer. 2: a red dot pulses like sonar and the cat opens huge eyes. 3: the cat jumps onto a shelf and pushes a mug. 4: the red dot shines next to a treat on the top shelf while the cat crouches, ready to pounce.',
-    combo:'Combo x{n}',
+    combo:'Combo x{n}',chaos:'TOTAL CHAOS!',
     loadFailed:'The game could not load. {error}.',
   },
   ja:{
@@ -72,7 +72,7 @@ const TEXT={
     winSay:'{reason} {score} てん。',loseSay:'ゲームオーバー。{reason}',
     skip:'スキップ',introEnd:'あそぼう！',
     introSay:'ことばの ない 4コマまんが。1: たいくつな ねこが ねていて、てが レーザーポインターを つける。2: あかい てんが ソナーのように ひかり、ねこの めが おおきく なる。3: ねこが たなに とびのり、カップを おす。4: たかい たなの クッキーの よこで あかい てんが ひかり、ねこが かまえる。',
-    combo:'コンボ x{n}',
+    combo:'コンボ x{n}',chaos:'だいこんらん！',
     loadFailed:'ゲームを よみこめませんでした。{error}。',
   },
 };

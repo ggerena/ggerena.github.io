@@ -100,6 +100,22 @@ export const sfx={
   respawn(){tone(rung(4),.08,{type:'triangle',volume:.06});tone(rung(7),.1,{type:'triangle',volume:.05,delay:.05});},
   tip(){tone(900,.12,{to:300,type:'square',volume:.05});},
   crash(){noise(.25,{volume:.26,freq:2600});noise(.18,{volume:.14,freq:5200,delay:.05});tone(1500,.18,{to:600,type:'triangle',volume:.05,delay:.02});},
+  ring(){
+    for(let i=0;i<9;i++)tone(i%2?2350:2050,.05,{type:'square',volume:.035,delay:i*.045});
+    tone(1760,.35,{type:'sine',volume:.06,delay:.4});noise(.12,{volume:.1,freq:1800});
+  },
+  bounce(n=1){tone(240+n*40,.12,{to:420+n*60,type:'sine',volume:.1/n});tone(150,.06,{to:110,volume:.05});},
+  plop(){noise(.08,{volume:.05,freq:600});tone(300,.1,{to:200,type:'sine',volume:.05});},
+  shatter(){this.crash();[2637,3136,3951].forEach((f,i)=>tone(f,.08,{type:'sine',volume:.05,delay:.08+i*.05}));},
+  tinkle(){
+    noise(.12,{volume:.14,freq:4800});
+    [2093,2794,2349,3136,2637].forEach((f,i)=>tone(f,.1,{type:'sine',volume:.07,delay:.03+i*.055}));
+  },
+  chaos(){
+    [0,2,4,7,9,11,14].forEach((n,i)=>tone(rung(n),.1,{type:'square',volume:.05,delay:i*.05}));
+    tone(rung(14),.4,{type:'triangle',volume:.12,delay:.38});
+    meow(950,.3,{volume:.07,delay:.45,bend:1.35,end:1.15});
+  },
   treat(){[4,7,9,11].forEach((n,i)=>tone(rung(n),.14,{type:'triangle',volume:.12,delay:i*.07}));meow(820,.22,{volume:.06,delay:.2,bend:1.2,end:1.05});},
   combo(n){tone(rung(6+n),.09,{type:'square',volume:.05});},
   confused(){meow(560,.32,{volume:.12,bend:1.4,end:1.3});},

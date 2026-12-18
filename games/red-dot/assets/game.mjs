@@ -8,17 +8,18 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.2.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.3.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
 const still=window.matchMedia('(prefers-reduced-motion: reduce)');
 const coarse=window.matchMedia('(pointer: coarse)');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const TOUCH_LIFT=92;
 
 const tel=createTracker(GAME,{version:APP_VERSION});
 const S={screen:'menu',then:'menu',level:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
-  pointer:{on:false,x:0,y:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
+  pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:()=>{if(S.screen==='play')show('pause');tel.track('feedback_open');},
   getContext:()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null})});
 
@@ -243,7 +244,15 @@ $('ui').addEventListener('click',event=>{
 
 function pointAt(event){
   const r=canvas.getBoundingClientRect(),touch=event.pointerType!=='mouse';
-  S.pointer.x=event.clientX-r.left;S.pointer.y=event.clientY-r.top-(touch?44:0);
+  const fx=clamp(event.clientX-r.left,0,r.width),fy=clamp(event.clientY-r.top,0,r.height);
+  S.pointer.fingerX=fx;S.pointer.fingerY=fy;
+  let lift=0;
+  if(touch){
+    const maxLift=Math.min(TOUCH_LIFT,r.height*.26);
+    const bot=Math.max(1,r.height*.18);
+    lift=maxLift*clamp((r.height-fy)/bot,0,1);
+  }
+  S.pointer.x=fx;S.pointer.y=clamp(fy-lift,8,Math.max(8,r.height-4));
   S.mode=touch?'touch':'mouse';
 }
 $('strip').addEventListener('click',()=>{if(S.screen==='intro'&&!still.matches&&S.since<REVEAL)S.since=REVEAL;});
@@ -326,7 +335,17 @@ function react(events){
     else if(e.type==='collapse'){sfx.collapse();scene.spark(e.x,e.y+6,['#d9a560','#a8743a','#f3e3b8'],8,.7);}
     else if(e.type==='respawn')sfx.respawn();
     else if(e.type==='drop'&&!world.demo)sfx.confused();
-    else if(e.type==='crash'){sfx.crash();scene.spark(e.x,e.y-3,['#f6f1e7','#ee3b48','#c96a3f','#5b9bd5'],10,.8);}
+    else if(e.type==='bounce'){sfx.bounce(e.n);scene.spark(e.x,e.y-2,['#b79cf0','#e4d8ff'],3,.4);}
+    else if(e.type==='crash'){
+      (CRASH[e.kind]??sfx.crash)();
+      if(e.kind!=='yarn')scene.spark(e.x,e.y-3,CRASH_COLORS[e.kind]??['#f6f1e7','#ee3b48','#c96a3f','#5b9bd5'],10,.8);
+    }
+    else if(e.type==='chaos'&&!world.demo){
+      sfx.chaos();
+      scene.pop(W/2,world.cat.y-34,t('chaos'),'#ff6f95');
+      scene.pop(W/2,world.cat.y-22,`+${e.pts}`,'#ffc63f');
+      scene.spark(W/2,world.cat.y-30,['#ff6f95','#ffc63f','#9be084','#5cc4e6','#ffffff'],28,1.5);
+    }
     else if(POINTS_EVENTS.has(e.type)){
       scene.pop(e.x,e.y,`+${e.pts}${e.mult>1?' x'+e.mult:''}`,POP_COLOR[e.type]);
       if(e.type==='catch')sfx.catch(e.mult);
@@ -343,6 +362,8 @@ function react(events){
   }
 }
 const POINTS_EVENTS=new Set(['catch','shelf','knock','treat','goal']);
+const CRASH={clock:()=>sfx.ring(),yarn:()=>sfx.plop(),frame:()=>sfx.shatter(),bottle:()=>sfx.tinkle()};
+const CRASH_COLORS={clock:['#ee3b48','#ffc63f','#fff6e2'],frame:['#ffffff','#fff09a','#bfe6f5','#d9a560'],bottle:['#e8fff6','#7fd4b8','#bfe6f5','#ffffff']};
 
 function update(dt){
   S.t+=dt;S.since+=dt;
@@ -397,7 +418,7 @@ function drawGesture(){
   const world=S.world;
   if(S.ended||world.touched)return;
   const kind=S.mode,text=t(kind==='keys'?'hintKeys':kind==='touch'?'hintTouch':'hintMouse');
-  const lines=wrap(ctx,text,9,140),w=152,h=40+lines.length*11;
+  const lines=wrap(ctx,text,9,140),w=152,h=46+lines.length*11;
   const x=(view.uw-w)/2,y=view.uh-(view.inset[2]+70)/view.k-h;
   box(ctx,x,y,w,h,SKIN.cream,{r:3,line:1,drop:2,lip:2});
   const k=still.matches?.5:(Math.sin(S.t*2.2)+1)/2,cx=x+w/2-28+k*56,cy=y+18;
@@ -410,14 +431,15 @@ function drawGesture(){
       label(ctx,arrow,x+w/2+dx,y+26+(on?1:0),7,C.ink);
     }
   }else if(kind==='touch'){
-    dot(cx,cy-8);
-    ctx.globalAlpha=.25;rect(ctx,cx,cy-5,1,6,C.laser);ctx.globalAlpha=1;
-    blit(ctx,'hand',cx-5,cy);
+    dot(cx,cy-10);
+    ctx.globalAlpha=.25;rect(ctx,cx,cy-7,1,12,C.laser);ctx.globalAlpha=1;
+    ctx.globalAlpha=.35;ctx.strokeStyle=C.laser;ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx+.5,cy+6.5,4,0,7);ctx.stroke();ctx.globalAlpha=1;
+    blit(ctx,'hand',cx-5,cy+6);
   }else{
     dot(cx,cy-2);
     blit(ctx,'cursor',cx+2,cy+1);
   }
-  lines.forEach((line,i)=>label(ctx,line,x+w/2,y+44+i*11,9,C.ink));
+  lines.forEach((line,i)=>label(ctx,line,x+w/2,y+50+i*11,9,C.ink));
 }
 function drawPops(){
   for(const p of scene.pops){
@@ -460,7 +482,8 @@ function drawLogo(){
 function draw(){
   const world=S.world;
   ctx.setTransform(1,0,0,1,0,0);
-  scene.draw(ctx,world,S.t,{calm:still.matches,hints:S.screen==='play'||S.screen==='card',mood:S.screen==='result'&&world.status==='won'?'happy':''});
+  const finger=S.screen==='play'&&S.mode==='touch'&&S.pointer.on?scene.toWorld(S.pointer.fingerX*view.ratio,S.pointer.fingerY*view.ratio):null;
+  scene.draw(ctx,world,S.t,{calm:still.matches,hints:S.screen==='play'||S.screen==='card',mood:S.screen==='result'&&world.status==='won'?'happy':'',touchOrigin:finger});
   ui();
   if(S.screen==='menu')drawLogo();
   if(S.screen==='play'||S.screen==='pause'||S.screen==='card'||S.screen==='result'){drawHud();drawPops();}

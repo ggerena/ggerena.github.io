@@ -5,9 +5,9 @@ export {LEVELS,W};
 export const G=720,RUN=86,ACCEL=900,JUMP_H=44,JUMP_H_BOOST=64,JUMP_X=44,BAND=30,REACH_X=6,START_HP=80,MAX_HP=100;
 export const BOX={shake:1.8,gone:2.5};
 export const RULES={offGrace:1,stillGrace:2.5,angryAfter:3,farGrace:.7,drainBored:8,drainAngry:14,drainFar:14,regen:1.5,catchMove:18,comboWindow:4,stillMove:5};
-export const POINTS={catch:50,shelf:100,knock:150,treat:300,goal:1000};
+export const POINTS={catch:50,shelf:100,knock:150,treat:300,goal:1000,chaos:400};
 const HEAL={catch:3,shelf:8,knock:6,treat:20,goal:0};
-const ORNAMENTS=new Set(['mug','plant','books','vase']);
+export const ORNAMENTS=new Set(['mug','plant','books','vase','clock','yarn','frame','bottle']);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 export class World{
@@ -18,8 +18,9 @@ export class World{
     this.floor=this.plats[0];
     this.items=level.items.map(it=>{
       const plat=this.plats.find(p=>p.id===it.on);
-      return {...it,plat,x0:it.x,x:plat.x+it.x,y:plat.y,state:'rest',vx:0,vy:0,spin:0,angle:0};
+      return {...it,plat,x0:it.x,x:plat.x+it.x,y:plat.y,state:'rest',vx:0,vy:0,spin:0,angle:0,bounces:0};
     });
+    this.ornaments=this.items.filter(it=>ORNAMENTS.has(it.kind));
     this.goal=this.items.find(it=>it.kind==='goal');
     this.cat={x:level.start,y:0,vx:0,vy:0,face:-1,plat:this.floor,air:false,jump:null,plan:null,goal:null,crouch:0,swipe:0,happy:0,run:false,land:0,hit:0};
     this.hp=START_HP;this.score=0;this.combo=0;this.comboT=-99;
@@ -27,7 +28,7 @@ export class World{
     this.laser={on:false,x:level.start,y:-12};
     this.anchor=null;this.stillT=0;this.offT=-3;this.farT=0;this.lastCatch=null;this.touched=false;
     this.target=null;this.reach=false;
-    this.stats={shelves:0,knocks:0,treats:0,catches:0,maxCombo:0};
+    this.stats={shelves:0,knocks:0,treats:0,catches:0,maxCombo:0,chaos:false};
     this.swing(0);
   }
 
@@ -224,10 +225,11 @@ export class World{
     for(const it of this.items){
       if(it.state!=='rest'||Math.abs(cat.x-it.x)>(it.kind==='goal'?8:7)||cat.y-it.y<-16||cat.y-it.y>2)continue;
       if(ORNAMENTS.has(it.kind)){
-        it.state='fall';it.vx=(cat.face||1)*48;it.vy=-80;it.spin=(cat.face||1)*9;
+        it.state='fall';it.vx=(cat.face||1)*48;it.vy=-80;it.spin=(cat.face||1)*(it.kind==='frame'?15:9);
         this.stats.knocks++;
         events.push({type:'tip',x:it.x,y:it.y,kind:it.kind});
         this.reward(events,'knock',it.x,it.y-10);
+        this.chaos(events,it);
       }else if(it.kind==='treat'){
         it.state='gone';this.stats.treats++;
         this.reward(events,'treat',it.x,it.y-10);
@@ -242,12 +244,35 @@ export class World{
     }
   }
 
+  chaos(events,it){
+    const list=this.ornaments;
+    if(this.stats.chaos||list.length<3||list.some(o=>o.state==='rest'))return;
+    this.stats.chaos=true;
+    if(!this.demo){this.score+=POINTS.chaos;this.hp=Math.min(MAX_HP,this.hp+10);}
+    events.push({type:'chaos',x:it.x,y:it.y-16,pts:POINTS.chaos,count:list.length});
+  }
+
   fall(dt,events){
     for(const it of this.items){
+      if(it.state==='roll'){
+        it.vx-=Math.sign(it.vx)*Math.min(Math.abs(it.vx),40*dt);
+        it.x+=it.vx*dt;it.angle+=it.vx/4*dt;
+        if(it.x<3||it.x>W-3){it.x=clamp(it.x,3,W-3);it.vx*=-.6;}
+        if(Math.abs(it.vx)<3){it.state='broken';events.push({type:'crash',x:it.x,y:0,kind:it.kind});}
+        continue;
+      }
       if(it.state!=='fall')continue;
       it.vy+=G*dt;it.x+=it.vx*dt;it.y+=it.vy*dt;it.angle+=it.spin*dt;
       if(it.x<3||it.x>W-3){it.x=clamp(it.x,3,W-3);it.vx*=-.4;}
-      if(it.y>=0){it.y=0;it.state='broken';events.push({type:'crash',x:it.x,y:0,kind:it.kind});}
+      if(it.y<0)continue;
+      it.y=0;
+      if(it.kind==='yarn'&&it.bounces<2&&it.vy>60){
+        it.bounces++;it.vy=-it.vy*.45;it.vx=(it.vx||1)*1.1;it.spin*=-.8;
+        events.push({type:'bounce',x:it.x,y:0,kind:it.kind,n:it.bounces});
+      }else if(it.kind==='yarn'){
+        it.state='roll';it.vy=0;it.vx=Math.sign(it.vx||1)*Math.max(26,Math.abs(it.vx));
+        events.push({type:'bounce',x:it.x,y:0,kind:it.kind,n:it.bounces+1});
+      }else{it.state='broken';events.push({type:'crash',x:it.x,y:0,kind:it.kind});}
     }
   }
 
