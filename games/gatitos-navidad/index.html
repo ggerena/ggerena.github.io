@@ -163,8 +163,9 @@ html:lang(ja) .foot{margin-top:8px}
 #lvls button{width:clamp(32px,9vw,40px);min-height:40px;padding:0 0 6px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 #lvls button[aria-pressed="true"]{background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -4px 0 var(--pineD)}
 #games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:0 4px}
-#games button{min-width:0;min-height:48px;padding:2px 1px 6px;font-size:clamp(17px,5vw,23px)}
-#pickClose{margin-top:16px;min-height:44px;background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
+#games button{min-width:0;min-height:48px;padding:2px 1px 6px;font-size:clamp(17px,5vw,23px);background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -6px 0 var(--pineD)}
+#games button[data-exp="1"]{background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
+#pickClose{margin-top:16px;min-height:44px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -6px 0 #d3a86a}
 html:lang(ja) #games button{font-size:.85rem}
 @media(max-height:540px) and (min-width:500px){
 #picker .inner{width:min(100%,680px)}
@@ -258,7 +259,7 @@ import {createSensors} from './assets/sensors.mjs?v=1';
 import {storyFile} from './assets/story.mjs?v=6';
 import {createTracker} from './assets/telemetry.mjs?v=2';
 import {mountFeedback} from './assets/feedback.mjs?v=6';
-const APP_VERSION='0.3.2';
+const APP_VERSION='0.3.3';
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION});
 mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:()=>tel.track('feedback_open'),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:()=>({phase:S.phase,micro:S.lastMicro||null,lv:level(),score:S.score})});
 
@@ -2217,6 +2218,7 @@ function startPractice(idx,lv){
 SLUGS.forEach((slug,i)=>{
   const b=document.createElement('button');
   b.type='button';b.dataset.g=slug;
+  if(i>=12)b.dataset.exp='1';
   b.addEventListener('click',()=>{audioInit();startPractice(i,pickLv);});
   el.games.append(b);
 });
