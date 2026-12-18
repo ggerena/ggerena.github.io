@@ -22,6 +22,8 @@ const TEXT={
     full:'¡Lleno!',countSay:'{count} de {most} rocotos',pal:'¡Amiguito!',palSay:'Encontraste un amiguito',flag:'¡Bandera!',gateSay:'El brote se abrió',
     plop:'¡Plop!',plopCombo:'¡Plop x{n}!',hurtSay:'Un Moja te quitó una bolita. Quedan {count}',
     mojaTook:'Un Moja se llevó tu última bolita',backToFlag:'Vuelves a la última bandera',downSay:'{reason}. Vuelves a la última bandera',
+    story:'Historia',introEnd:'¡A rodar!',
+    introSay:'Historieta sin palabras en 4 viñetas. 1: Rocoto canta feliz en la tabla, junto a la olla. 2: ¡Cae un cuchillo! Rocoto se asusta. 3: El cuchillo se clava en la tabla vacía y Rocoto salta por la ventana. 4: Rocoto rueda libre hacia el arcoíris mientras el chef se enoja a lo lejos.',
     loadFailed:'No se pudo cargar el juego. {error}.',openFailed:'No se pudo abrir {file}',badSize:'Dimensiones incorrectas en {file}',
   },
   en:{
@@ -47,6 +49,8 @@ const TEXT={
     full:'Full!',countSay:'{count} of {most} rocotos',pal:'A buddy!',palSay:'You found a buddy',flag:'Flag!',gateSay:'The bud opened',
     plop:'Plop!',plopCombo:'Plop x{n}!',hurtSay:'A Moja took one of your little balls. {count} left',
     mojaTook:'A Moja took your last little ball',backToFlag:'Back to the last flag',downSay:'{reason}. Back to the last flag',
+    story:'Story',introEnd:'Let’s roll!',
+    introSay:'Wordless four-panel comic. 1: Rocoto sings happily on the cutting board next to the pot. 2: A knife drops! Rocoto panics. 3: The knife sticks in the empty board as Rocoto leaps out the window. 4: Rocoto rolls free toward the rainbow while the chef fumes far away.',
     loadFailed:'The game could not load. {error}.',openFailed:'Could not open {file}',badSize:'Wrong dimensions in {file}',
   },
   ja:{
@@ -72,6 +76,8 @@ const TEXT={
     full:'いっぱい！',countSay:'ロコト {most}こ ちゅう {count}こ',pal:'ともだち！',palSay:'ともだちを みつけたよ',flag:'はた！',gateSay:'つぼみが ひらいたよ',
     plop:'ぽよん！',plopCombo:'ぽよん x{n}！',hurtSay:'モジャに ボールを 1こ とられた。のこり {count}こ',
     mojaTook:'モジャに さいごの ボールを とられた',backToFlag:'まえの はたに もどるよ',downSay:'{reason}。まえの はたに もどるよ',
+    story:'おはなし',introEnd:'ころがろう！',
+    introSay:'ことばの ない 4コマまんが。1: ロコトは まないたの うえで ごきげんに うたう。2: ほうちょうが おちてきて びっくり！ 3: ほうちょうは からの まないたに ささり、ロコトは まどから だっしゅつ。4: ロコトは にじへ ころがり、とおくで シェフが おこっている。',
     loadFailed:'ゲームを よみこめませんでした。{error}。',openFailed:'{file}を ひらけません',badSize:'{file}の サイズが ちがいます',
   },
 };

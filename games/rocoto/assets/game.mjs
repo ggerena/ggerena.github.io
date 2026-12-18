@@ -2,16 +2,17 @@ import {loadSprites} from './voxel.mjs?v=5';
 import {World,LEVELS,MOST} from './world.mjs?v=5';
 import {Scene} from './scene.mjs?v=5';
 import {Input} from './input.mjs?v=5';
-import {t,lang,setLang,pick} from './i18n.mjs?v=6';
+import {t,lang,setLang,pick} from './i18n.mjs?v=7';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=5';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
 import {createTracker} from './telemetry.mjs?v=1';
 import {mountFeedback} from './feedback.mjs?v=4';
-const APP_VERSION='0.2.4';
+import * as intro from './intro.mjs?v=2';
+const APP_VERSION='0.3.0';
 const tel=createTracker('rocoto');
 mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notes??null})});
 
-const VERSION=5, STORE='rocoto:v2', LANG='rocotoLang', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
+const VERSION=5, STORE='rocoto:v2', LANG='rocotoLang', SEEN='rocotoIntroSeen', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),controls=$('controls'),status=$('status');
 const ctx=canvas.getContext('2d');
@@ -27,8 +28,12 @@ try{
 }catch{}
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(save));}catch{}};
 const unlocked=i=>i===0||save.stars[i-1]>0;
+const hasProgress=()=>save.stars.some(s=>s>0);
+let introSeen=false;
+try{introSeen=localStorage.getItem(SEEN)==='1';}catch{}
+const calmScreen=name=>name==='menu'||name==='intro';
 
-const S={screen:'menu',level:0,world:null,t:0,since:0,buttons:[],pressed:'',freeze:0,says:[],note:'',busy:false,result:null,run:0,ran:-9,combo:0,rang:0,squashed:-9,hint:null,moved:false};
+const S={screen:'menu',then:'menu',level:0,world:null,t:0,since:0,buttons:[],pressed:'',freeze:0,says:[],note:'',busy:false,result:null,run:0,ran:-9,combo:0,rang:0,squashed:-9,hint:null,moved:false};
 const view={};
 let scene,input;
 
@@ -73,12 +78,12 @@ function layout(){
 }
 function frameScene(){
   if(!scene||!view.zoom)return;
-  const menu=S.screen==='menu',fx=menu&&view.side?.27:.5,fy=menu?view.side?.62:.4:view.side?.54:.51;
+  const menu=calmScreen(S.screen),fx=menu&&view.side?.27:.5,fy=menu?view.side?.62:.4:view.side?.54:.51;
   scene.resize(Math.ceil(canvas.width/view.zoom),Math.ceil(canvas.height/view.zoom),fx,fy,still.matches);
 }
 
 function setScreen(name){
-  const swap=(name==='menu')!==(S.screen==='menu');
+  const swap=calmScreen(name)!==calmScreen(S.screen);
   S.screen=name;S.since=0;S.pressed='';
   if(name!=='play')input.release();
   if(swap)frameScene();
@@ -101,6 +106,23 @@ function showMenu(){
   setScreen('menu');
 }
 function say(text){status.textContent=text;}
+function openIntro(then){
+  Object.assign(S,{then,note:''});
+  setScreen('intro');
+  say(t('introSay'));
+}
+function tapIntro(){
+  if(S.screen!=='intro')return;
+  if(!still.matches&&S.since<intro.REVEAL){S.since=intro.REVEAL;return;}
+  closeIntro(false);
+}
+function closeIntro(skipped){
+  if(S.screen!=='intro')return;
+  introSeen=true;
+  try{localStorage.setItem(SEEN,'1');}catch{}
+  if(S.then==='play')startLevel(nextLevel());
+  else setScreen('menu');
+}
 const nextLevel=()=>{const i=save.stars.findIndex((stars,n)=>!stars&&unlocked(n));return i<0?0:i;};
 
 let installPrompt=null;
@@ -110,7 +132,9 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 window.addEventListener('appinstalled',()=>{installPrompt=null;if(S.screen==='menu')refresh();});
 
 const actions={
-  play(){startLevel(nextLevel());},
+  play(){if(introSeen||hasProgress())startLevel(nextLevel());else openIntro('play');},
+  story(){openIntro('menu');},
+  'intro-next'(){closeIntro(false);},
   go(){sfx.start();input.center();tel.start({level:S.world.level.code});setScreen('play');},
   pause(){if(S.screen==='play')setScreen('pause');},
   resume(){input.center();setScreen('play');},
@@ -163,13 +187,13 @@ const noteText=w=>S.note&&!S.busy?text(t(S.note),9.5,C.redD,w,2):null;
 
 function compose(){
   const {screen}=S;
-  if(screen==='play'||screen==='ending'||screen==='down')return null;
+  if(screen==='play'||screen==='ending'||screen==='down'||screen==='intro')return null;
   const w=view.side?screen==='menu'?170:226:Math.min(view.w-14,186),inner=w-20;
   let rows,title='',tint='red';
   const gyro=gyroButton(),inst=screen==='menu'?installButton():null,note=noteText(inner);
   const extra=[...(gyro?[gap(view.side?4:6),gyro]:[]),...(inst?[gap(view.side?4:6),inst]:[]),...(note?[gap(3),note]:[])];
   if(screen==='menu'){
-    rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},...extra];
+    rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},gap(view.side?4:6),button('story',t('story'),'cream',22,{size:12}),...extra];
   }else if(screen==='card'){
     const {level}=S.world;
     title=t('level',{code:level.code});tint=['leaf','red','lilac'][level.theme];
@@ -211,8 +235,12 @@ function refresh(focus){
     });
   }
   const size=24;
+  if(S.screen==='intro'){
+    const go=t('introEnd'),plan=S.intro=intro.plan(view,{goW:Math.round(Math.max(110,measure(ctx,go,16)+40))});
+    add('intro-next',go,plan.go.x,plan.go.y,plan.go.w,plan.go.h,{skin:'sun',title:go,size:16});
+  }
   if(S.screen==='play')add('pause',t('pause'),hud.x+3,hud.y+3,size,size,{skin:'sun',icon:'pause'});
-  add('mute',t(save.muted?'soundOn':'soundOff'),S.screen==='menu'||view.side&&panel?view.w-view.right-size-6:hud.x+hud.w-size-3,hud.y+3,size,size,{skin:save.muted?'red':'sun',icon:save.muted?'silent':'sound',on:save.muted});
+  add('mute',t(save.muted?'soundOn':'soundOff'),calmScreen(S.screen)||view.side&&panel?view.w-view.right-size-6:hud.x+hud.w-size-3,hud.y+3,size,size,{skin:save.muted?'red':'sun',icon:save.muted?'silent':'sound',on:save.muted});
   if(S.screen==='menu')[['es','ES','Español',0,22],['en','EN','English',26,22],['ja','日本語','日本語',52,40]].forEach(([code,title,name,dx,w])=>add('lang-'+code,name,view.left+6+dx,hud.y,w,20,{title,size:11,skin:lang===code?'leaf':'cream',on:lang===code,lang:code}));
   S.buttons=buttons;
   const keep=document.activeElement?.dataset?.id;
@@ -225,7 +253,7 @@ function refresh(focus){
     return node;
   }));
   const first=panel?.parts.find(part=>part.kind==='button'||part.kind==='pair'),primary=first?.id??first?.pair[0][0];
-  const target=focus?primary:keep;
+  const target=focus?S.screen==='intro'?'intro-next':primary:keep;
   if(target)controls.querySelector(`[data-id="${target}"]`)?.focus({preventScroll:true});
 }
 controls.addEventListener('pointerdown',event=>{S.pressed=event.target.dataset?.id??'';});
@@ -242,10 +270,16 @@ window.addEventListener('keydown',event=>{
   if(event.repeat||!scene||event.ctrlKey||event.metaKey||event.altKey)return;
   if(event.code==='Escape'||event.code==='KeyP'){if(S.screen==='play')actions.pause();else if(S.screen==='pause')actions.resume();}
   if(event.code==='KeyM')actions.mute();
+  if(S.screen==='intro'){
+    const onButton=event.target?.tagName==='BUTTON'&&(event.code==='Space'||event.code==='Enter'||event.code==='NumpadEnter');
+    if(event.code==='Escape'){event.preventDefault?.();sfx.tap();closeIntro(true);}
+    else if(!onButton&&['Space','Enter','NumpadEnter'].includes(event.code)){event.preventDefault?.();wake();sfx.tap();closeIntro(false);}
+  }
 });
+canvas.addEventListener('click',()=>{if(S.screen==='intro'){wake();tapIntro();}});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){input?.release();if(S.screen==='play')actions.pause();sleep();}
-  else if(S.screen!=='menu')wake();
+  else if(!calmScreen(S.screen))wake();
 });
 for(const type of ['touchmove','gesturestart','contextmenu'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});
 
@@ -254,7 +288,7 @@ function talk(x,y,value,color=C.white,size=13){
   S.says.push({x,y,value,color,size,life:1.1});
 }
 function react(event){
-  const {world,t:now}=S,quiet=S.screen==='menu',hit=sound=>{if(!quiet)sound();},{type,body}=event;
+  const {world,t:now}=S,quiet=calmScreen(S.screen),hit=sound=>{if(!quiet)sound();},{type,body}=event;
   if(type==='bump'){
     const force=Math.min(1,event.speed/420);
     scene.dent(body,event.nx,event.ny,force*1.5);
@@ -349,7 +383,7 @@ function update(dt){
   S.t+=dt;S.since+=dt;
   const {world,screen}=S;
   let singing=false;
-  if(screen==='menu')world.advance(dt,demo()).forEach(react);
+  if(calmScreen(screen))world.advance(dt,demo()).forEach(react);
   else if(screen==='play'){
     const act=input.read(dt);
     if(S.freeze>0)S.freeze-=dt;
@@ -502,6 +536,7 @@ function draw(){
   ctx.imageSmoothingEnabled=false;
   ctx.setTransform(view.U,0,0,view.U,0,0);
   if(screen==='menu')drawTitle();
+  else if(screen==='intro'&&S.intro)intro.draw(ctx,scene,view,S.intro,{t:S.t,since:S.since,calm:still.matches});
   else if(!view.side||!S.panel)drawHud();
   drawSays();drawPads();drawHint();drawPanel();
   S.buttons.forEach(drawButton);
