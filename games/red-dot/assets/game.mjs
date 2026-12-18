@@ -8,7 +8,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.1.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.2.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -26,7 +26,7 @@ const save={done:LEVELS.map(()=>false),best:LEVELS.map(()=>0),muted:false};
 try{
   const old=JSON.parse(localStorage.getItem(STORE))??{};
   save.muted=old.muted===true;
-  LEVELS.forEach((_,i)=>{save.done[i]=old.done?.[i]===true;save.best[i]=Math.max(0,Math.trunc(Number(old.best?.[i]))||0);});
+  LEVELS.forEach((_,i)=>{const b=old.best?.[i];save.done[i]=old.done?.[i]===true;save.best[i]=typeof b==='number'&&Number.isFinite(b)?Math.max(0,Math.trunc(b)):0;});
 }catch{}
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(save));}catch{}};
 const unlocked=i=>i===0||save.done[i-1];
@@ -319,9 +319,13 @@ const POP_COLOR={catch:'#ffffff',shelf:'#fff09a',knock:'#dcc2ff',treat:'#9be084'
 function react(events){
   const world=S.world;
   for(const e of events){
-    if(e.type==='jump'){(e.pounce?sfx.pounce:sfx.jump)();}
+    if(e.type==='jump'){(e.pounce?sfx.pounce:e.boing?sfx.boing:sfx.jump)();}
     else if(e.type==='land')sfx.land();
     else if(e.type==='tip')sfx.tip();
+    else if(e.type==='creak')sfx.creak();
+    else if(e.type==='collapse'){sfx.collapse();scene.spark(e.x,e.y+6,['#d9a560','#a8743a','#f3e3b8'],8,.7);}
+    else if(e.type==='respawn')sfx.respawn();
+    else if(e.type==='drop'&&!world.demo)sfx.confused();
     else if(e.type==='crash'){sfx.crash();scene.spark(e.x,e.y-3,['#f6f1e7','#ee3b48','#c96a3f','#5b9bd5'],10,.8);}
     else if(POINTS_EVENTS.has(e.type)){
       scene.pop(e.x,e.y,`+${e.pts}${e.mult>1?' x'+e.mult:''}`,POP_COLOR[e.type]);

@@ -2,7 +2,8 @@
 import {LEVELS,W} from './levels.mjs';
 export {LEVELS,W};
 
-export const G=720,RUN=86,ACCEL=900,JUMP_H=44,JUMP_X=44,BAND=30,REACH_X=6,START_HP=80,MAX_HP=100;
+export const G=720,RUN=86,ACCEL=900,JUMP_H=44,JUMP_H_BOOST=64,JUMP_X=44,BAND=30,REACH_X=6,START_HP=80,MAX_HP=100;
+export const BOX={shake:1.8,gone:2.5};
 export const RULES={offGrace:1,stillGrace:2.5,angryAfter:3,farGrace:.7,drainBored:8,drainAngry:14,drainFar:14,regen:1.5,catchMove:18,comboWindow:4,stillMove:5};
 export const POINTS={catch:50,shelf:100,knock:150,treat:300,goal:1000};
 const HEAL={catch:3,shelf:8,knock:6,treat:20,goal:0};
@@ -13,7 +14,7 @@ export class World{
   constructor(index,{demo=false}={}){
     const level=this.level=LEVELS[index];
     this.index=index;this.demo=demo;this.time=0;
-    this.plats=level.plats.map((p,i)=>({...p,i,base:p.x,dx:0,visited:p.kind==='floor'}));
+    this.plats=level.plats.map((p,i)=>({...p,i,base:p.x,dx:0,visited:p.kind==='floor',state:'rest',timer:0,hitT:-9,changed:-9}));
     this.floor=this.plats[0];
     this.items=level.items.map(it=>{
       const plat=this.plats.find(p=>p.id===it.on);
@@ -30,10 +31,10 @@ export class World{
     this.swing(0);
   }
 
-  xAt(p,t){return p.swing?p.base+p.swing*Math.sin(2*Math.PI*t/p.period):p.x;}
+  xAt(p,t){const amp=p.swing??p.slide;return amp?p.base+amp*Math.sin(2*Math.PI*t/p.period+(p.phase??0)):p.x;}
   swing(t){
     for(const p of this.plats){
-      if(!p.swing)continue;
+      if(!p.swing&&!p.slide)continue;
       const x=this.xAt(p,t);
       p.dx=x-p.x;p.x=x;
     }
@@ -42,15 +43,16 @@ export class World{
   canReach(from,to,{fixed=false}={}){
     if(!from||!to)return false;
     if(from===to)return true;
-    const fx=fixed?from.base:from.x,tx=fixed?to.base:to.x;
-    const rise=from.y-to.y,gap=Math.max(0,tx-(fx+from.w),fx-(tx+to.w));
-    return rise<=0?gap<=JUMP_X+30:rise<=JUMP_H&&gap<=JUMP_X;
+    if(!fixed&&(from.state==='gone'||to.state==='gone'))return false;
+    const fx=fixed?from.base:from.x,tx=fixed?to.base:to.x,span=fixed?Math.abs(from.swing??from.slide??0)+Math.abs(to.swing??to.slide??0):0;
+    const rise=from.y-to.y,gap=Math.max(0,tx-(fx+from.w),fx-(tx+to.w))-span;
+    return rise<=0?gap<=JUMP_X+30:rise<=(from.kind==='cushion'?JUMP_H_BOOST:JUMP_H)&&gap<=JUMP_X;
   }
 
   surfaceUnder(x,y){
     let best=null,gap=Infinity;
     for(const p of this.plats){
-      if(x<p.x-REACH_X||x>p.x+p.w+REACH_X)continue;
+      if(p.state==='gone'||x<p.x-REACH_X||x>p.x+p.w+REACH_X)continue;
       const d=p.y-y;
       if(d>=-3&&d<=BAND&&d<gap){gap=d;best=p;}
     }
@@ -65,6 +67,7 @@ export class World{
     this.time+=dt;
     this.swing(this.time);
     this.readLaser(input,dt);
+    this.boxes(dt,events);
     const cat=this.cat;
     if(!cat.air&&cat.plat.dx)cat.x+=cat.plat.dx;
     for(const it of this.items)if(it.state==='rest'){it.x=it.plat.x+it.x0;it.y=it.plat.y;}
@@ -74,6 +77,24 @@ export class World{
     this.fall(dt,events);
     this.humans(dt,events);
     return events;
+  }
+
+  boxes(dt,events){
+    for(const p of this.plats){
+      if(p.kind!=='box'||p.state==='rest')continue;
+      p.timer-=dt;
+      if(p.timer>0)continue;
+      if(p.state==='shake'){
+        p.state='gone';p.timer=BOX.gone;p.changed=this.time;
+        events.push({type:'collapse',x:p.x+p.w/2,y:p.y});
+        const cat=this.cat;
+        if(!cat.air&&cat.plat===p){
+          cat.air=true;cat.plat=null;cat.vy=0;cat.vx=0;cat.crouch=0;cat.plan=null;cat.goal=null;
+          cat.jump={to:p,from:p,drop:true};
+          events.push({type:'drop',x:cat.x,y:cat.y});
+        }
+      }else{p.state='rest';p.timer=0;p.changed=this.time;events.push({type:'respawn',x:p.x+p.w/2,y:p.y});}
+    }
   }
 
   readLaser(input,dt){
@@ -141,14 +162,16 @@ export class World{
       vy0=Math.sqrt(2*G*h);flight=2*vy0/G;
     }else{
       const rise=from.y-T.y;
-      if(rise>0){const h=rise+12;vy0=Math.sqrt(2*G*h);flight=vy0/G+Math.sqrt(2*12/G);}
+      if(rise>0){const h=rise+(from.kind==='cushion'?16:12);vy0=Math.sqrt(2*G*h);flight=vy0/G+Math.sqrt(2*12/G);}
       else{const h=8;vy0=Math.sqrt(2*G*h);flight=vy0/G+Math.sqrt(2*(h-rise)/G);}
     }
     const landX=this.xAt(T,this.time+flight)+plan.x;
     cat.vx=clamp((landX-cat.x)/flight,-170,170);cat.vy=-vy0;
     if(Math.abs(cat.vx)>5)cat.face=cat.vx>0?1:-1;
     cat.air=true;cat.jump={to:T,from,pounce:plan.pounce!==undefined};cat.plat=null;
-    events.push({type:'jump',x:cat.x,y:cat.y,pounce:cat.jump.pounce});
+    const boing=from.kind==='cushion'&&!cat.jump.pounce;
+    if(boing)from.hitT=this.time;
+    events.push({type:'jump',x:cat.x,y:cat.y,pounce:cat.jump.pounce,boing});
   }
 
   tryCatch(events){
@@ -185,11 +208,14 @@ export class World{
     if(L.on&&Math.hypot(cat.x+cat.face*6-L.x,cat.y-12-L.y)<10)this.tryCatch(events);
     if(cat.vy<=0)return;
     const J=cat.jump;
-    const hits=this.plats.filter(p=>p.y>=y0-.01&&p.y<=cat.y&&cat.x>=p.x-2&&cat.x<=p.x+p.w+2&&(p===J.to||p.kind==='floor'||y0>J.to.y+2)).sort((a,b)=>a.y-b.y);
+    const drop=J.drop||J.to.state==='gone';
+    const hits=this.plats.filter(p=>p.state!=='gone'&&p.y>=y0-.01&&p.y<=cat.y&&cat.x>=p.x-2&&cat.x<=p.x+p.w+2&&(drop||p===J.to||p.kind==='floor'||y0>J.to.y+2)).sort((a,b)=>a.y-b.y);
     const p=hits[0]??(cat.y>0?this.floor:null);
     if(!p)return;
     cat.air=false;cat.plat=p;cat.y=p.y;cat.hit=cat.vy;cat.land=.18;cat.vx=clamp(cat.vx*.25,-25,25);cat.vy=0;cat.jump=null;
-    events.push({type:'land',x:cat.x,y:p.y,vy:cat.hit});
+    events.push({type:'land',x:cat.x,y:p.y,vy:cat.hit,kind:p.kind});
+    if(p.kind==='cushion')p.hitT=this.time;
+    if(p.kind==='box'&&p.state==='rest'){p.state='shake';p.timer=BOX.shake;p.changed=this.time;events.push({type:'creak',x:cat.x,y:p.y});}
     if(!p.visited){p.visited=true;this.stats.shelves++;this.reward(events,'shelf',cat.x,p.y-12);}
   }
 

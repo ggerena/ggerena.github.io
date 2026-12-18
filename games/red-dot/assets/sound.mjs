@@ -82,6 +82,22 @@ export const sfx={
   pounce(){meow(700,.18,{volume:.07,bend:1.4,end:1.1});},
   catch(mult){tone(rung(2+mult),.1,{type:'triangle',volume:.13});tone(rung(4+mult),.12,{type:'triangle',volume:.1,delay:.06});},
   shelf(mult){[0,2,4].forEach((n,i)=>tone(rung(n+mult),.12,{type:'triangle',volume:.12,delay:i*.06}));},
+  boing(){
+    if(!live())return;
+    const start=audio.currentTime,osc=audio.createOscillator(),wob=audio.createOscillator(),depth=audio.createGain();
+    osc.type='triangle';
+    osc.frequency.setValueAtTime(180,start);
+    osc.frequency.exponentialRampToValueAtTime(520,start+.12);
+    osc.frequency.exponentialRampToValueAtTime(300,start+.38);
+    wob.frequency.setValueAtTime(18,start);wob.frequency.exponentialRampToValueAtTime(7,start+.38);
+    depth.gain.setValueAtTime(60,start);depth.gain.exponentialRampToValueAtTime(8,start+.38);
+    wob.connect(depth);depth.connect(osc.frequency);
+    osc.connect(envelope(start,.4,.16,.01));
+    osc.start(start);wob.start(start);osc.stop(start+.45);wob.stop(start+.45);
+  },
+  creak(){noise(.12,{volume:.08,freq:700});tone(220,.18,{to:160,type:'square',volume:.025,delay:.04});noise(.1,{volume:.06,freq:900,delay:.2});},
+  collapse(){noise(.22,{volume:.18,freq:500});tone(160,.22,{to:70,type:'triangle',volume:.12,delay:.02});},
+  respawn(){tone(rung(4),.08,{type:'triangle',volume:.06});tone(rung(7),.1,{type:'triangle',volume:.05,delay:.05});},
   tip(){tone(900,.12,{to:300,type:'square',volume:.05});},
   crash(){noise(.25,{volume:.26,freq:2600});noise(.18,{volume:.14,freq:5200,delay:.05});tone(1500,.18,{to:600,type:'triangle',volume:.05,delay:.02});},
   treat(){[4,7,9,11].forEach((n,i)=>tone(rung(n),.14,{type:'triangle',volume:.12,delay:i*.07}));meow(820,.22,{volume:.06,delay:.2,bend:1.2,end:1.05});},
