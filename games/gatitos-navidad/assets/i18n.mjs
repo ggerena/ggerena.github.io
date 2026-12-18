@@ -1,7 +1,7 @@
 export const STR={
 es:{
   htmlLang:'es-CL',title:'Gatitos de Navidad',titleA:'Gatitos ',titleB:'de Navidad',
-  tagline:'15 minijuegos · 3 vidas',howTouch:'Toca o desliza para jugar.',howKeys:'Mouse, flechas o Espacio.',
+  tagline:'12 minijuegos · 3 vidas',howTouch:'Toca o desliza para jugar.',howKeys:'Mouse, flechas o Espacio.',
   play:'Jugar',loading:'Cargando…',retry:'Reintentar',greet:'¡Feliz Navidad!',langGroup:'Idioma',
   points:'puntos',bestLabel:'Récord: ',newRec:'¡Nuevo récord!',again:'Jugar otra vez',share:'Compartir',
   imageSaved:'Imagen lista',imageSavedCopied:'Imagen lista y enlace copiado',cardInvite:['15 microjuegos','navideños'],imageError:'No se pudo crear la imagen',
@@ -48,7 +48,7 @@ es:{
 },
 en:{
   htmlLang:'en',title:'Christmas Kittens',titleA:'Christmas ',titleB:'Kittens',
-  tagline:'15 minigames · 3 lives',howTouch:'Tap or swipe to play.',howKeys:'Mouse, arrows or Space.',
+  tagline:'12 minigames · 3 lives',howTouch:'Tap or swipe to play.',howKeys:'Mouse, arrows or Space.',
   play:'Play',loading:'Loading…',retry:'Try again',greet:'Merry Christmas!',langGroup:'Language',
   points:'points',bestLabel:'Best: ',newRec:'New record!',again:'Play again',share:'Share',
   imageSaved:'Image ready!',imageSavedCopied:'Image ready and link copied',cardInvite:['15 Christmas','microgames'],imageError:'Couldn’t create the image',
@@ -95,7 +95,7 @@ en:{
 },
 ja:{
   htmlLang:'ja',title:'クリスマス ねこ',titleA:'クリスマス ',titleB:'ねこ',
-  tagline:'ミニゲーム 15こ・ライフ 3こ',howTouch:'タッチ や スライドで あそぼう。',howKeys:'マウス・やじるし・スペース',
+  tagline:'ミニゲーム 12こ・ライフ 3こ',howTouch:'タッチ や スライドで あそぼう。',howKeys:'マウス・やじるし・スペース',
   play:'あそぶ',loading:'よみこみちゅう…',retry:'もう いちど',greet:'メリークリスマス！',langGroup:'ことば',
   points:'てん',bestLabel:'さいこう：',newRec:'しんきろく！',again:'もう いちど',share:'シェア',
   imageSaved:'がぞうが できたよ！',imageSavedCopied:'がぞうが できて リンクも コピーしたよ！',cardInvite:['15この','ミニゲーム'],imageError:'がぞうを つくれなかったよ',

@@ -72,7 +72,7 @@ button:disabled{cursor:default}
 button:active:not(:disabled){transform:translateY(4px)}
 button:focus-visible{outline:4px solid var(--red);outline-offset:6px}
 #mute:focus-visible{outline:4px solid var(--goldL);outline-offset:-4px}
-#msg{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;font-size:1.35rem;padding:10px 14px 12px;color:var(--cream);background:var(--redD);box-shadow:var(--frame);overflow-wrap:anywhere}
+#msg{position:fixed;left:50%;transform:translateX(-50%);z-index:9996;width:max-content;max-width:86%;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;font-size:1.35rem;padding:10px 14px 12px;color:var(--cream);background:var(--redD);box-shadow:var(--frame);overflow-wrap:anywhere}
 @media (min-aspect-ratio:6/5) and (min-width:760px),(max-height:540px) and (min-width:500px){
 .screen{justify-content:flex-start;align-items:center;padding:0 0 0 clamp(16px,9vw,calc(50vw - 195px))}
 .panel{width:min(42vw,400px)}
@@ -199,9 +199,8 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <section id="start" class="screen">
 <div class="panel"><div class="inner">
 <h1><b data-i18n="titleA">Gatitos </b><span data-i18n="titleB">de Navidad</span></h1>
-<p data-i18n="tagline">15 minijuegos · 3 vidas</p>
+<p data-i18n="tagline">12 minijuegos · 3 vidas</p>
 <p id="how">Toca o desliza para jugar.</p>
-<div class="sens" id="sens" role="group" aria-label="Sensores"><button id="motion" type="button" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill-rule="evenodd" d="M3 0h4v10H3zM4 1v7h2V1zM0 2h2v1H0zM8 2h2v1H8zM0 6h2v1H0zM8 6h2v1H8z"/></svg><span data-i18n="motion">Movimiento</span></button><button id="mic" type="button" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 0h4v5H3zM1 3h1v3H1zM8 3h1v3H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM4 8h2v1H4zM2 9h6v1H2z"/></svg><span data-i18n="mic">Micrófono</span></button></div>
 <div class="actions">
 <div class="btns"><button id="play" type="button" disabled>Cargando…</button></div>
 <div class="btns sub">
@@ -226,7 +225,6 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 </div></div>
 </section>
-<div id="msg" role="status">Cargando…</div>
 </div>
 </div>
 <section id="picker" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
@@ -235,10 +233,12 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <h2 id="pickTitle" data-i18n="pickTitle">Práctica</h2>
 <div id="lvls" role="group"><span data-i18n="pickLevel">Nivel</span><button type="button" data-lv="0">0</button><button type="button" data-lv="1">1</button><button type="button" data-lv="2">2</button><button type="button" data-lv="3">3</button><button type="button" data-lv="4">4</button></div>
 </div>
+<div class="sens" id="sens" role="group" aria-label="Sensores"><button id="motion" type="button" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill-rule="evenodd" d="M3 0h4v10H3zM4 1v7h2V1zM0 2h2v1H0zM8 2h2v1H8zM0 6h2v1H0zM8 6h2v1H8z"/></svg><span data-i18n="motion">Movimiento</span></button><button id="mic" type="button" aria-pressed="false"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 0h4v5H3zM1 3h1v3H1zM8 3h1v3H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM4 8h2v1H4zM2 9h6v1H2z"/></svg><span data-i18n="mic">Micrófono</span></button></div>
 <div id="games"></div>
 <button id="pickClose" type="button" data-i18n="pickClose">Volver al menú</button>
 </div>
 </section>
+<div id="msg" role="status">Cargando…</div>
 <script>
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
 if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='ja')window.__lang=/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':'en';
@@ -252,13 +252,13 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=6';
-import {STR} from './assets/i18n.mjs?v=13';
+import {STR} from './assets/i18n.mjs?v=14';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=8';
 import {createSensors} from './assets/sensors.mjs?v=1';
 import {storyFile} from './assets/story.mjs?v=6';
 import {createTracker} from './assets/telemetry.mjs?v=2';
 import {mountFeedback} from './assets/feedback.mjs?v=6';
-const APP_VERSION='0.3.1';
+const APP_VERSION='0.3.2';
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION});
 mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:()=>tel.track('feedback_open'),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:()=>({phase:S.phase,micro:S.lastMicro||null,lv:level(),score:S.score})});
 
@@ -2112,7 +2112,7 @@ function hideFb(){S.fb=null;el.fb.textContent='';}
 
 function nextIdx(){
   if(!S.bag.length){
-    const b=shuffle(FACT.map((_,i)=>i));
+    const b=shuffle(Array.from({length:12},(_,i)=>i));
     if(b[0]===S.last){
       const j=1+Math.floor(rnd(b.length-1));
       [b[0],b[j]]=[b[j],b[0]];
@@ -2174,7 +2174,7 @@ function gameOver(){
   el.newRec.hidden=!rec;
   S.rec=rec;
   S.conf=rec?4:0;S.confT=0;
-  el.hud.classList.add('idle');el.over.hidden=false;el.over.querySelector('.btns').before(el.sens);menu.visible=true;resize();
+  el.hud.classList.add('idle');el.over.hidden=false;menu.visible=true;resize();
   swap(menuCat,S.score>3?'catHatHappy':'catHat');
   layoutMenu();
   if(!touch.matches)el.again.focus();
@@ -2187,7 +2187,7 @@ function toMenu(){
   S.practice=null;S.phase='menu';S.jolt=0;S.cue=false;
   removeMg();hideFb();hideOrder();clearParts();releaseControls();
   Object.assign(S,{lives:3,score:0,lastMicro:''});
-  el.over.hidden=true;el.start.querySelector('.actions').before(el.sens);
+  el.over.hidden=true;
   el.start.hidden=false;el.hud.classList.add('idle');menu.visible=true;resize();renderHud();layoutMenu();
 }
 function openPicker(){
