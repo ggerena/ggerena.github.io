@@ -419,7 +419,7 @@ export class Scene{
   }
   moja(g,m,t,world){
     const fade=m.dead?1-m.dead/.5:1,turn=m.high===undefined?m.x/m.r:Math.sin(t*1.4)*.5;
-    const roll=Math.round((turn%TAU)/TAU*24)/24*TAU,tall=m.dead?.3:1;
+    const roll=Math.round(Math.sin(turn)*3)/24*TAU/2,tall=m.dead?.3:1;
     g.globalAlpha=fade;
     const y=m.y+(m.dead?9:0);
     blit(g,m.dead?this.get('moja',{tall,wide:1.25}):this.get('moja',{roll}),m.x,y,{center:true});

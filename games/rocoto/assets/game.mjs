@@ -7,7 +7,7 @@ import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=5';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
 import {createTracker} from './telemetry.mjs?v=1';
 import {mountFeedback} from './feedback.mjs?v=4';
-const APP_VERSION='0.2.3';
+const APP_VERSION='0.2.4';
 const tel=createTracker('rocoto');
 mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notes??null})});
 
