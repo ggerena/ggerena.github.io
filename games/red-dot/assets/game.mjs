@@ -8,7 +8,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.3.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.3.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -196,13 +196,23 @@ const installState=()=>{$('installBtn').hidden=standalone||!(installPrompt||isIO
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installState();});
 window.addEventListener('appinstalled',()=>{installPrompt=null;installState();});
 
-function storyCanvas(){
-  const c=document.createElement('canvas');c.width=540;c.height=960;
-  const g=c.getContext('2d');
-  g.imageSmoothingEnabled=false;g.scale(2,2);
-  wallStrip(g,0,0,270,330);
-  rect(g,0,308,270,18,'#ecd7b8');rect(g,0,326,270,4,'#d9b48a');
-  floorStrip(g,0,330,270,150);
+let shareArt=null;
+function loadShareArt(){
+  const img=new Image();
+  img.decoding='async';
+  img.src='./assets/share-cat.jpg';
+  img.decode().then(()=>{shareArt=img;}).catch(()=>{});
+}
+function drawShareArt(g){
+  g.save();
+  g.shadowColor='#2b1d2e73';g.shadowBlur=24;g.shadowOffsetY=8;
+  rect(g,16,112,238,238,C.ink);
+  g.restore();
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(shareArt,19,115,232,232);
+  g.imageSmoothingEnabled=false;
+}
+function drawSharePixels(g){
   g.save();g.translate(0,330);g.scale(2,2);
   drawPlat(g,{kind:'sofa',x:12,w:52,y:-22},0);
   drawShelf(g,80,-48,44);
@@ -215,13 +225,22 @@ function storyCanvas(){
   g.globalAlpha=1;
   drawDot(g,dx,dy,0,3);
   g.save();g.translate(104,240);g.rotate(-.35);g.scale(4,4);drawCat(g,0,0,1,'jump',0);g.restore();
+}
+function storyCanvas(){
+  const c=document.createElement('canvas');c.width=540;c.height=960;
+  const g=c.getContext('2d');
+  g.imageSmoothingEnabled=false;g.scale(2,2);
+  wallStrip(g,0,0,270,330);
+  rect(g,0,308,270,18,'#ecd7b8');rect(g,0,326,270,4,'#d9b48a');
+  floorStrip(g,0,330,270,150);
+  if(shareArt)drawShareArt(g);else drawSharePixels(g);
   paintLogo(g,135,100,46,0,true);
-  box(g,14,340,242,96,SKIN.cream,{r:4,line:1,drop:3,lip:3});
+  box(g,14,362,242,96,SKIN.cream,{r:4,line:1,drop:3,lip:3});
   const lines=wrap(g,t('shareText'),11,218),done=save.done.filter(Boolean).length,best=Math.max(...save.best),stats=done>0||best>0;
-  let y=359+(3-lines.length)*5+(stats?0:7);
+  let y=381+(3-lines.length)*5+(stats?0:7);
   for(const line of lines){label(g,line,135,y,11,C.ink,{max:222});y+=15;}
   if(stats)label(g,t('shareStats',{done,total:LEVELS.length,best}),135,y+1,9,C.inkL,{max:222});
-  label(g,URL_HOME.replace('https://',''),135,424,15,C.red,{max:222});
+  label(g,URL_HOME.replace('https://',''),135,446,15,C.red,{max:222});
   return c;
 }
 function storyFile(){
@@ -554,6 +573,7 @@ function frame(now){
 
 async function boot(){
   setLang(document.documentElement.lang);
+  loadShareArt();
   try{
     $('pauseBtn').replaceChildren(iconCanvas('pause',3));
     $('pauseBtn').setAttribute('aria-label',t('pause'));
