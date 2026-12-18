@@ -1,4 +1,4 @@
-const CACHE='rocoto-v2';
+const CACHE='rocoto-v3';
 const FILES=[
   './',
   './index.html',
@@ -38,6 +38,7 @@ const FILES=[
   './assets/scene.mjs',
   './assets/sound.mjs',
   './assets/sprites.json',
+  './assets/telemetry.mjs',
   './assets/tree0.png',
   './assets/tree1.png',
   './assets/voxel.mjs',

@@ -209,6 +209,8 @@ import {loadSprites} from './assets/stack.mjs?v=5';
 import {STR} from './assets/i18n.mjs?v=11';
 import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=7';
 import {storyFile} from './assets/story.mjs?v=5';
+import {createTracker} from './assets/telemetry.mjs?v=1';
+const tel=createTracker('gatitos-navidad');
 
 let lang=window.__lang,T=STR[lang];
 setFontLang(lang);
@@ -1792,7 +1794,8 @@ function startRound(){
 function startGame(){
   audioInit();
   clearParts();removeMg();hideFb();
-  Object.assign(S,{lives:3,score:0,bag:[],last:-1,lvShown:0,conf:0});
+  Object.assign(S,{lives:3,score:0,bag:[],last:-1,lvShown:0,conf:0,lastMicro:''});
+  tel.start();
   hideNotice();
   el.start.hidden=true;el.over.hidden=true;el.hud.classList.remove('idle');
   menu.visible=false;resize();
@@ -1801,9 +1804,11 @@ function startGame(){
 function finish(r,late){
   S.left=S.t;
   const m=S.mg;m.result=r;m.end(r);
+  S.lastMicro=m.order||'';
   S.phase='result';S.res=r==='win'?0.9:1.1;
   if(r==='win'){S.score++;S.seen.add(m.order);if(m._idx!=null)S.won.add(m._idx);sfx.win();showFb(T.nice,true,m.yay);}
   else{S.lives--;sfx.lose();showFb(T.oops,false,m.why||(late?T.timeUp:''));}
+  tel.track(r==='win'?'micro_win':'micro_fail',{level:S.lastMicro,score:S.score,meta:{idx:m._idx,lv:level(),lives:S.lives,late:!!late}});
   renderHud();
 }
 function nick(n){return T.nicks[n<=3?0:n<=7?1:n<=12?2:3];}
@@ -1812,6 +1817,7 @@ function gameOver(){
   removeMg();hideFb();hideOrder();
   const rec=S.score>S.best&&S.score>0;
   if(rec){S.best=S.score;try{localStorage.setItem('gatitosRecord',String(S.best));}catch(_){}}
+  tel.track('game_over',{level:S.lastMicro||'',score:S.score,duration_s:tel.elapsed(),meta:{best:S.best,lv:level()}});
   el.nick.textContent=nick(S.score);
   el.finalScore.textContent=String(S.score);
   el.best.textContent=String(S.best);
@@ -1851,6 +1857,7 @@ const iosSafari=(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platfor
 el.install.hidden=standalone||window.__installed||!(window.__install||iosSafari);
 async function installGame(){
   const prompt=window.__install;
+  tel.track('install_click',{meta:{ios:!prompt}});
   if(!prompt){showNotice(T.installIOS);return;}
   window.__install=null;
   prompt.prompt();
@@ -1864,6 +1871,7 @@ async function nativeShare(data){
 async function shareCard(cover){
   if(shareBusy)return;
   shareBusy=true;
+  tel.track('share_click',{score:S.score,meta:{cover:!!cover}});
   const copied=copyGameLink();
   try{
     const n=cover?'':nick(S.score);

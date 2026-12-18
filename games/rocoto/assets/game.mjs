@@ -5,6 +5,8 @@ import {Input} from './input.mjs?v=5';
 import {t,lang,setLang,pick} from './i18n.mjs?v=6';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=5';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
+import {createTracker} from './telemetry.mjs?v=1';
+const tel=createTracker('rocoto');
 
 const VERSION=5, STORE='rocoto:v2', LANG='rocotoLang', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
 const $=id=>document.getElementById(id);
@@ -106,7 +108,7 @@ window.addEventListener('appinstalled',()=>{installPrompt=null;if(S.screen==='me
 
 const actions={
   play(){startLevel(nextLevel());},
-  go(){sfx.start();input.center();setScreen('play');},
+  go(){sfx.start();input.center();tel.start({level:S.world.level.code});setScreen('play');},
   pause(){if(S.screen==='play')setScreen('pause');},
   resume(){input.center();setScreen('play');},
   again(){startLevel(S.level);},
@@ -125,6 +127,7 @@ const actions={
     refresh();
   },
   async install(){
+    tel.track('install_click',{meta:{ios:!installPrompt}});
     if(installPrompt){
       installPrompt.prompt();
       await installPrompt.userChoice;
@@ -313,10 +316,13 @@ function finish(win){
   if(win){
     S.result=world.result();S.screen='ending';S.says=[];
     save.stars[S.level]=Math.max(save.stars[S.level],S.result.stars);persist();
+    tel.track('level_complete',{level:world.level.code,score:world.notes,duration_s:tel.elapsed(),meta:{stars:S.result.stars}});
     scene.moodAll(world,'sing',1,S.t);sfx.win();
     say(t('wonSay',{goals:S.result.goals.map(goal=>t(goal.key,goal.vars)).join('. '),stars:S.result.stars}));
   }else{
-    S.screen='down';sfx.lose();say(t('downSay',{reason:t(world.reason)}));
+    S.screen='down';sfx.lose();
+    tel.track('level_fail',{level:world.level.code,score:world.notes,duration_s:tel.elapsed(),meta:{reason:world.reason}});
+    say(t('downSay',{reason:t(world.reason)}));
   }
   refresh();
 }

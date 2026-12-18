@@ -1,4 +1,4 @@
-const CACHE='gatitos-v6';
+const CACHE='gatitos-v7';
 const FILES=[
   './',
   './index.html',
@@ -32,6 +32,7 @@ const FILES=[
   './assets/stack.mjs',
   './assets/story.mjs',
   './assets/tag.png',
+  './assets/telemetry.mjs',
   './assets/yarn.png',
 ];
 

@@ -221,6 +221,8 @@ canvas#lcd{
 <script type="module">
 import { STR } from './assets/i18n.mjs?v=1';
 import { LANES, ROWS, createGame } from './assets/engine.mjs?v=1';
+import { createTracker } from './assets/telemetry.mjs?v=1';
+const tel = createTracker('turbo-81');
 
 const $ = id => document.getElementById(id);
 const canvas = $('lcd');
@@ -290,17 +292,23 @@ try {
 
 function handleEvents(events) {
   for (const ev of events) {
-    if (ev.type === 'start') sfx.start();
-    else if (ev.type === 'move') sfx.move(ev.dir);
+    if (ev.type === 'start') {
+      sfx.start();
+      tel.start({ mode: game.state.mode });
+    } else if (ev.type === 'move') sfx.move(ev.dir);
     else if (ev.type === 'bump') sfx.bump();
     else if (ev.type === 'tick') sfx.tick(ev.level);
-    else if (ev.type === 'levelup') sfx.levelup();
-    else if (ev.type === 'crash') {
+    else if (ev.type === 'levelup') {
+      sfx.levelup();
+      tel.track('level_up', { mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score });
+    } else if (ev.type === 'crash') {
       sfx.crash();
       try { localStorage.setItem('turbo81Best', String(game.state.best)); } catch (_) {}
+      tel.track('crash', { mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score, meta: { lives: game.state.lives } });
     } else if (ev.type === 'gameover') {
       sfx.gameover();
       try { localStorage.setItem('turbo81Best', String(game.state.best)); } catch (_) {}
+      tel.track('game_over', { mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score, duration_s: tel.elapsed(), meta: { best: game.state.best } });
     }
   }
 }
@@ -425,6 +433,7 @@ window.addEventListener('beforeinstallprompt', e => {
 });
 if (isIOS && !standalone) $('btnInstall').hidden = false;
 $('btnInstall').addEventListener('click', async () => {
+  tel.track('install_click', { meta: { ios: !deferredPrompt } });
   if (deferredPrompt) {
     deferredPrompt.prompt();
     await deferredPrompt.userChoice;
