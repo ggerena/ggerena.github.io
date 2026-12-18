@@ -1,4 +1,4 @@
-const CACHE = 'turbo81-v6';
+const CACHE = 'turbo81-v7';
 const FILES = [
   './',
   './index.html',

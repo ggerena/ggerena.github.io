@@ -5,12 +5,12 @@ import {Input} from './input.mjs?v=6';
 import {t,lang,setLang,pick} from './i18n.mjs?v=7';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=5';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
-import {createTracker} from './telemetry.mjs?v=1';
-import {mountFeedback} from './feedback.mjs?v=4';
+import {createTracker} from './telemetry.mjs?v=2';
+import {mountFeedback} from './feedback.mjs?v=5';
 import * as intro from './intro.mjs?v=2';
-const APP_VERSION='0.3.2';
-const tel=createTracker('rocoto');
-mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notes??null})});
+const APP_VERSION='0.3.3';
+const tel=createTracker('rocoto',{version:APP_VERSION});
+mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:()=>tel.track('feedback_open'),getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notes??null})});
 
 const VERSION=5, STORE='rocoto:v2', LANG='rocotoLang', SEEN='rocotoIntroSeen', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
 const $=id=>document.getElementById(id);
@@ -33,7 +33,7 @@ let introSeen=false;
 try{introSeen=localStorage.getItem(SEEN)==='1';}catch{}
 const calmScreen=name=>name==='menu'||name==='intro';
 
-const S={screen:'menu',then:'menu',level:0,world:null,t:0,since:0,buttons:[],pressed:'',freeze:0,says:[],note:'',busy:false,result:null,run:0,ran:-9,combo:0,rang:0,squashed:-9,hint:null,moved:false};
+const S={screen:'menu',then:'menu',level:0,world:null,t:0,since:0,buttons:[],pressed:'',freeze:0,says:[],note:'',busy:false,result:null,run:0,ran:-9,combo:0,rang:0,squashed:-9,hint:null,moved:false,via:'play'};
 const view={};
 let scene,input;
 
@@ -109,6 +109,7 @@ function say(text){status.textContent=text;}
 function openIntro(then){
   Object.assign(S,{then,note:''});
   setScreen('intro');
+  tel.track('intro_open',{meta:{from:then}});
   say(t('introSay'));
 }
 function tapIntro(){
@@ -118,6 +119,7 @@ function tapIntro(){
 }
 function closeIntro(skipped){
   if(S.screen!=='intro')return;
+  tel.track('intro_done',{meta:{from:S.then,skipped}});
   introSeen=true;
   try{localStorage.setItem(SEEN,'1');}catch{}
   if(S.then==='play')startLevel(nextLevel());
@@ -132,14 +134,14 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 window.addEventListener('appinstalled',()=>{installPrompt=null;if(S.screen==='menu')refresh();});
 
 const actions={
-  play(){if(introSeen||hasProgress())startLevel(nextLevel());else openIntro('play');},
+  play(){S.via='play';if(introSeen||hasProgress())startLevel(nextLevel());else openIntro('play');},
   story(){openIntro('menu');},
   'intro-next'(){closeIntro(false);},
-  go(){sfx.start();input.center();tel.start({level:S.world.level.code});setScreen('play');},
+  go(){sfx.start();input.center();tel.start({level:S.world.level.code,meta:{via:S.via}});setScreen('play');},
   pause(){if(S.screen==='play')setScreen('pause');},
   resume(){input.center();setScreen('play');},
-  again(){startLevel(S.level);},
-  next(){startLevel(S.level+1);},
+  again(){S.via='again';startLevel(S.level);},
+  next(){S.via='next';startLevel(S.level+1);},
   menu(){showMenu();},
   'lang-es'(){useLang('es');},
   'lang-en'(){useLang('en');},
@@ -265,7 +267,7 @@ controls.addEventListener('click',event=>{
   if(!id)return;
   wake();
   if(id!=='mute'||save.muted)sfx.tap();
-  if(id.startsWith('level')){if(unlocked(+id.slice(5)))startLevel(+id.slice(5));}
+  if(id.startsWith('level')){if(unlocked(+id.slice(5))){S.via='level_pick';startLevel(+id.slice(5));}}
   else actions[id]?.();
 });
 window.addEventListener('keydown',event=>{

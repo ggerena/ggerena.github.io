@@ -224,11 +224,11 @@ canvas#lcd{
 <script type="module">
 import { STR } from './assets/i18n.mjs?v=1';
 import { LANES, ROWS, createGame } from './assets/engine.mjs?v=1';
-import { createTracker } from './assets/telemetry.mjs?v=1';
-import { mountFeedback } from './assets/feedback.mjs?v=4';
-const APP_VERSION = '0.2.3';
-const tel = createTracker('turbo-81');
-mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', getContext: () => ({ phase: game.state.phase, mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score }) });
+import { createTracker } from './assets/telemetry.mjs?v=2';
+import { mountFeedback } from './assets/feedback.mjs?v=5';
+const APP_VERSION = '0.2.4';
+const tel = createTracker('turbo-81', { version: APP_VERSION });
+mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: () => tel.track('feedback_open'), getContext: () => ({ phase: game.state.phase, mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score }) });
 
 const $ = id => document.getElementById(id);
 const canvas = $('lcd');

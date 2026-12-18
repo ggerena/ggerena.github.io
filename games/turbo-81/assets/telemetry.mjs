@@ -11,7 +11,7 @@ const isMobile = () => typeof matchMedia === 'function' && matchMedia('(pointer:
 const isPwa = () => (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const curLang = () => (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
 
-export function createTracker(game) {
+export function createTracker(game, opts = {}) {
   let startedAt = 0;
   function send(event, data = {}) {
     if (!ENDPOINT) return;
@@ -32,6 +32,7 @@ export function createTracker(game) {
       }
     } catch (_) {}
   }
+  send('page_view', opts.version ? { meta: { v: opts.version } } : {});
   return {
     start(data = {}) {
       startedAt = performance.now();

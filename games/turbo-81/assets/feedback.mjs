@@ -78,7 +78,7 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', getContext } = {}) {
+export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', getContext, onOpen } = {}) {
   if (document.getElementById('gg-fb-pill')) return;
 
   const style = document.createElement('style');
@@ -169,6 +169,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
   }
 
   function openModal() {
+    try { onOpen?.(); } catch (_) {}
     syncCopy();
     statusEl.textContent = '';
     statusEl.className = '';
