@@ -1,7 +1,10 @@
 <!DOCTYPE html>
+<!-- © Gery Gerena — https://ggerena.cl -->
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
+<link rel="canonical" href="https://ggerena.cl/games/gatitos-navidad/">
+<meta property="og:url" content="https://ggerena.cl/games/gatitos-navidad/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Gatitos de Navidad</title>
@@ -210,8 +213,8 @@ import {STR} from './assets/i18n.mjs?v=11';
 import {ART,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=7';
 import {storyFile} from './assets/story.mjs?v=5';
 import {createTracker} from './assets/telemetry.mjs?v=1';
-import {mountFeedback} from './assets/feedback.mjs?v=3';
-const APP_VERSION='0.2.2';
+import {mountFeedback} from './assets/feedback.mjs?v=4';
+const APP_VERSION='0.2.3';
 const tel=createTracker('gatitos-navidad');
 mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',getContext:()=>({phase:S.phase,micro:S.lastMicro||null,lv:level(),score:S.score})});
 

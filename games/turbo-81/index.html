@@ -1,7 +1,10 @@
 <!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
+<link rel="canonical" href="https://ggerena.cl/games/turbo-81/">
+<meta property="og:url" content="https://ggerena.cl/games/turbo-81/">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#202326">
@@ -222,8 +225,8 @@ canvas#lcd{
 import { STR } from './assets/i18n.mjs?v=1';
 import { LANES, ROWS, createGame } from './assets/engine.mjs?v=1';
 import { createTracker } from './assets/telemetry.mjs?v=1';
-import { mountFeedback } from './assets/feedback.mjs?v=3';
-const APP_VERSION = '0.2.2';
+import { mountFeedback } from './assets/feedback.mjs?v=4';
+const APP_VERSION = '0.2.3';
 const tel = createTracker('turbo-81');
 mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', getContext: () => ({ phase: game.state.phase, mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score }) });
 

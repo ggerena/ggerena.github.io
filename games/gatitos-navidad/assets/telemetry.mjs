@@ -1,3 +1,4 @@
+// © Gery Gerena — https://ggerena.cl
 // Lightweight cookieless beacon telemetry for ggerena.cl games.
 // Set ENDPOINT after deploying Cloudflare Worker (mine/game-telemetry).
 const ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';

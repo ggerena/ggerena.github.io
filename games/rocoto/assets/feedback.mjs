@@ -1,3 +1,4 @@
+// © Gery Gerena — https://ggerena.cl
 // Lightweight anonymous feedback modal + SemVer badge for ggerena.cl games.
 const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 
@@ -77,7 +78,7 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-export function mountFeedback({ game, version = '0.2.2', pos = 'bottom-left', getContext } = {}) {
+export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', getContext } = {}) {
   if (document.getElementById('gg-fb-pill')) return;
 
   const style = document.createElement('style');
@@ -97,6 +98,7 @@ export function mountFeedback({ game, version = '0.2.2', pos = 'bottom-left', ge
     #gg-fb-text{width:100%;box-sizing:border-box;min-height:76px;max-height:160px;resize:vertical;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#11141c;color:#fff;font:inherit}
     #gg-fb-text:focus{outline:2px solid #f7c948;border-color:transparent}
     #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px;font-size:12px;color:#a8b2c8}
+    #gg-fb-home{color:#a8b2c8;text-decoration:none}#gg-fb-home:hover,#gg-fb-home:focus-visible{color:#f7c948;text-decoration:underline}
     #gg-fb-priv{margin:0 0 8px;font-size:12px;line-height:1.35;color:#aeb7cc}
     #gg-fb-status{min-height:16px;margin:0 0 8px;font-size:13px;font-weight:600}
     #gg-fb-status.ok{color:#6ee7b7}
@@ -130,7 +132,7 @@ export function mountFeedback({ game, version = '0.2.2', pos = 'bottom-left', ge
       </div>
       <textarea id="gg-fb-text" maxlength="500" rows="4"></textarea>
       <input id="gg-fb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div id="gg-fb-meta"><span></span><span id="gg-fb-count">0/500</span></div>
+      <div id="gg-fb-meta"><a id="gg-fb-home" href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a><span id="gg-fb-count">0/500</span></div>
       <p id="gg-fb-priv"></p>
       <p id="gg-fb-status" role="status" aria-live="polite"></p>
       <div id="gg-fb-actions">
