@@ -538,12 +538,16 @@
     document.querySelector('.lang').hidden = false;
     var carts = document.querySelectorAll('.cart');
     var slides = document.querySelectorAll('.slide');
+    var deck = document.querySelector('.deck');
     function pick(index) {
       carts.forEach(function(cart, i) { cart.classList.toggle('on', i === index); });
       slides.forEach(function(slide, i) { slide.classList.toggle('on', i === index); });
     }
     carts.forEach(function(cart, i) {
-      cart.addEventListener('pointerenter', function() { pick(i); });
+      cart.addEventListener('pointerenter', function() {
+        if (deck && deck.contains(document.activeElement)) return;
+        pick(i);
+      });
       cart.addEventListener('focusin', function() { pick(i); });
     });
   </script>

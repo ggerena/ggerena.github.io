@@ -207,6 +207,7 @@
 
   function setupGame(card) {
     const canvas = card.querySelector('canvas');
+    if (!canvas) return;
     const { src, w, h, count, cols, squash, turn } = canvas.dataset;
     const width = Number(w), height = Number(h);
     const stack = new Stack(canvas, {
