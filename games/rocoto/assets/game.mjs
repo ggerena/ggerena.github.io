@@ -8,7 +8,7 @@ import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mj
 import {createTracker} from './telemetry.mjs?v=1';
 import {mountFeedback} from './feedback.mjs?v=4';
 import * as intro from './intro.mjs?v=2';
-const APP_VERSION='0.3.0';
+const APP_VERSION='0.3.1';
 const tel=createTracker('rocoto');
 mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notes??null})});
 
@@ -193,7 +193,9 @@ function compose(){
   const gyro=gyroButton(),inst=screen==='menu'?installButton():null,note=noteText(inner);
   const extra=[...(gyro?[gap(view.side?4:6),gyro]:[]),...(inst?[gap(view.side?4:6),inst]:[]),...(note?[gap(3),note]:[])];
   if(screen==='menu'){
-    rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},gap(view.side?4:6),button('story',t('story'),'cream',22,{size:12}),...extra];
+    const story=inst?{kind:'pair',h:inst.h,pair:[['story',t('story'),'lilac',12],['install',inst.title,inst.skin,12]]}:button('story',t('story'),'lilac',22,{size:12});
+    rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},gap(view.side?4:6),story,...(gyro?[gap(view.side?4:6),gyro]:[]),...(note?[gap(3),note]:[])];
+    if(view.side&&column(0,0,0,rows).bottom+21>view.h-view.bottom-39)rows.shift();
   }else if(screen==='card'){
     const {level}=S.world;
     title=t('level',{code:level.code});tint=['leaf','red','lilac'][level.theme];
@@ -498,8 +500,9 @@ function drawTitle(){
 }
 function drawButton(item){
   const down=S.pressed===item.id&&!item.off,y=item.y+(down?2:0);
-  box(ctx,item.x,y,item.w,item.h-(down?2:0),SKIN[item.skin],{r:3,line:2,lip:down?1:3});
-  const cx=item.x+item.w/2,light=item.skin==='leaf'||item.skin==='red'||item.skin==='lilac';
+  const k=S.t%3.2,x=item.x+(item.id==='story'&&!down&&!still.matches&&k<.35?Math.round(Math.sin(k*38)*2*(1-k/.35)):0);
+  box(ctx,x,y,item.w,item.h-(down?2:0),SKIN[item.skin],{r:3,line:2,lip:down?1:3});
+  const cx=x+item.w/2,light=item.skin==='leaf'||item.skin==='red'||item.skin==='lilac';
   if(item.icon)blit(ctx,item.icon,cx,y+item.h/2-1,{center:true});
   else if('level' in item){
     if(item.off){blit(ctx,'lock',cx,y+item.h/2-1,{center:true});return;}
