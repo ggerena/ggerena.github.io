@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://ggerena.cl/games/red-dot/">
+<meta property="og:url" content="https://ggerena.cl/games/red-dot/">
+<meta property="og:title" content="Red Dot · La Caza del Punto Rojo">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ggerena.cl/games/red-dot/assets/icon-512.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#f7ead5">
+<meta name="description" content="Mueve el punto láser y guía al gato por las repisas del living. Sé un buen humano.">
+<title>Red Dot · La Caza del Punto Rojo</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:"Jersey 10";src:url("./assets/jersey10.ttf") format("truetype");font-display:block}
+@font-face{font-family:"DotGothic16";src:url("./assets/dotgothic16-ja.ttf") format("truetype");font-display:swap}
+:root{color-scheme:only light;--ink:#2b1d2e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;font:400 1.4rem/1.15 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink)}
+:lang(ja) #app{font-family:"DotGothic16","Jersey 10",sans-serif;font-size:1.05rem}
+:lang(ja) .row .btn{font-size:.95rem}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#safe{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#ui{position:absolute;inset:0;pointer-events:none}
+#ui button{pointer-events:auto;font:inherit;color:inherit;margin:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#ui button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#topbar{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 8px);display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+#topbar .grow{flex:1}
+[hidden]{display:none!important}
+.btn{--f:#fff6e2;--l:#ffffff;--d:#e9c99a;position:relative;border:3px solid var(--ink);border-radius:4px;background:var(--f);box-shadow:inset 0 -4px 0 var(--d),inset 0 3px 0 var(--l),0 3px 0 #2b1d2e55;min-height:44px;padding:4px 12px 6px;cursor:pointer;font-size:1.45rem;line-height:1;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 var(--d),inset 0 2px 0 var(--l)}
+.btn:disabled{cursor:default}
+.sun{--f:#ffc63f;--l:#fff09a;--d:#d2801f}
+.leaf{--f:#4fb56a;--l:#9be084;--d:#2c7a50;color:#fff!important}
+.red{--f:#ee3b48;--l:#ff8f8a;--d:#a3203a;color:#fff!important}
+.lilac{--f:#a77be6;--l:#dcc2ff;--d:#6b45ad;color:#fff!important}
+.sky{--f:#5cc4e6;--l:#bdeaf7;--d:#2f86a8;color:#fff!important}
+.off{--f:#d9c6bd;--l:#eadcd2;--d:#b79d9a;color:#8a7380!important}
+.leaf,.red,.lilac,.sky{text-shadow:-1px 0 var(--ink),1px 0 var(--ink),0 -1px var(--ink),0 2px var(--ink)}
+.icon{width:44px;height:44px;padding:0;display:grid;place-items:center}
+.icon canvas{display:block;image-rendering:pixelated}
+#langs{display:flex;pointer-events:auto}
+#langs button{font-family:"Jersey 10",sans-serif;min-height:40px;min-width:42px;padding:2px 8px 4px;font-size:1.3rem;border-radius:0;margin-left:-3px}
+#langs button:first-child{margin-left:0;border-radius:4px 0 0 4px}
+#langs button:last-child{border-radius:0 4px 4px 0}
+#langs button.on{--f:#4fb56a;--l:#9be084;--d:#2c7a50;color:#fff;text-shadow:-1px 0 var(--ink),1px 0 var(--ink),0 -1px var(--ink),0 2px var(--ink);z-index:1}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 60px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 54px) calc(env(safe-area-inset-left) + 12px)}
+.screen.on{display:flex}
+.panel{pointer-events:auto;position:relative;background:#fff6e2;border:3px solid var(--ink);border-radius:6px;box-shadow:inset 0 -5px 0 #e9c99a,inset 0 3px 0 #fff,0 5px 0 #2b1d2e55;padding:16px 14px 16px;width:min(100%,340px);margin:auto;text-align:center;display:flex;flex-direction:column;gap:10px}
+.panel p{margin:0}
+.ribbon{margin:-30px auto 0;padding:4px 18px 7px;font-size:1.8rem;font-weight:400;border:3px solid var(--ink);border-radius:4px;background:var(--f);box-shadow:inset 0 -4px 0 var(--d),inset 0 3px 0 var(--l);color:#fff;text-shadow:-1px 0 var(--ink),1px 0 var(--ink),0 -1px var(--ink),0 2px var(--ink);max-width:100%}
+#card,#pausePanel,#result{padding-top:calc(env(safe-area-inset-top) + 104px)}
+.big{font-size:2rem;min-height:54px}
+.row{display:flex;gap:8px}
+.row .btn{flex:1 1 0;min-width:0;font-size:1.15rem;padding:4px 4px 6px;overflow:hidden;text-overflow:ellipsis}
+#menu{align-items:flex-end}
+#menu .panel{margin:auto auto 0}
+#menu .panel{padding-top:12px}
+.tag{font-size:1.35rem;color:#6f5a6c}
+.levels{display:flex;gap:8px}
+.lvl{flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:1.9rem;padding:2px 6px 6px}
+.lvl .badge{image-rendering:pixelated}
+.note{min-height:0;font-size:1.15rem;color:#a3203a}
+.note:empty{display:none}
+.wiggle{animation:wiggle 3.2s ease-in-out infinite}
+@keyframes wiggle{0%,82%,100%{transform:none}85%{transform:translateX(-3px) rotate(-3deg)}88%{transform:translateX(3px) rotate(3deg)}91%{transform:translateX(-2px) rotate(-2deg)}94%{transform:translateX(1px) rotate(1deg)}}
+.name{font-size:2rem;color:#a3203a}
+#cardGoal{font-size:1.35rem}
+.reason{font-size:1.65rem;line-height:1.1}
+.reason.good{color:#2c7a50}
+.reason.bad{color:#a3203a}
+#resStats,#resBest{font-size:1.2rem;color:#6f5a6c}
+#intro{flex-direction:column;gap:10px;background:#2b1d2ed0;pointer-events:auto;align-items:center;justify-content:center;--kw:min(92vw,calc((100dvh - 200px)/4*1.6))}
+#strip{display:grid;grid-template-columns:1fr;gap:8px}
+.kwrap{position:relative;width:var(--kw);transition:none}
+.koma{display:block;width:100%;height:auto;aspect-ratio:112/70;image-rendering:pixelated;border:3px solid var(--ink);border-radius:3px;background:#fff6e2;box-shadow:0 4px 0 #0005}
+.kwrap span{position:absolute;left:-7px;top:-7px;width:24px;height:24px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:3px;background:#ffc63f;font-size:1.1rem;line-height:1}
+#introGo{min-width:150px}
+#skipBtn{pointer-events:auto}
+@media (orientation:landscape) and (min-aspect-ratio:6/5){
+  #intro{--kw:min(42vw,calc((100dvh - 150px)/2*1.6))}
+  #strip{grid-template-columns:1fr 1fr}
+  #menu{align-items:center;justify-content:flex-end;padding-right:calc(env(safe-area-inset-right) + 5vw)}
+  #menu .panel{width:min(46vw,340px);margin:auto 0 auto auto}
+}
+@media (max-height:620px){
+  .screen{padding-top:calc(env(safe-area-inset-top) + 52px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+  #menu{padding-top:calc(env(safe-area-inset-top) + 58px)}
+  #card,#pausePanel,#result{padding-top:calc(env(safe-area-inset-top) + 98px)}
+  .panel{gap:7px;padding:10px 12px 12px}
+  .big{min-height:46px;font-size:1.75rem}
+  .lvl{min-height:42px}
+  .btn{min-height:40px}
+  .tag{font-size:1.2rem}
+  #intro{gap:6px}
+}
+@media (orientation:portrait) and (max-height:620px){.screen{padding-bottom:calc(env(safe-area-inset-bottom) + 48px)}}
+@media (prefers-reduced-motion:reduce){.wiggle{animation:none}.btn:active{transform:none}}
+#load{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#f7ead5}
+#load[hidden]{display:none}
+#load p{margin:0;max-width:22em}
+#load .dot{width:18px;height:18px;border-radius:50%;background:#ff1f3a;box-shadow:0 0 0 6px #ff1f3a44;animation:ping 1.2s infinite}
+@keyframes ping{50%{box-shadow:0 0 0 12px #ff1f3a11}}
+#retry{font:inherit;min-height:48px;padding:6px 22px;border:3px solid var(--ink);border-radius:4px;background:#ffc63f;color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app" data-screen="load">
+<canvas id="view" aria-hidden="true"></canvas>
+<h1 class="sr">Red Dot</h1>
+<p id="keysHelp" class="sr">Mueve el láser con el mouse, arrastrando el dedo o con flechas y WASD. El gato lo sigue. P pausa y M silencia.</p>
+<div id="ui">
+  <div id="topbar">
+    <div id="langs" role="group" aria-label="Idioma">
+      <button type="button" class="btn" data-act="lang" data-lang="es" lang="es" aria-label="Español">ES</button><button type="button" class="btn" data-act="lang" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" class="btn" data-act="lang" data-lang="ja" lang="ja" aria-label="日本語">JA</button>
+    </div>
+    <button type="button" id="pauseBtn" class="btn sun icon" data-act="pause" hidden></button>
+    <button type="button" id="skipBtn" class="btn sun" data-act="skip" data-t="skip" hidden>Saltar</button>
+    <span class="grow"></span>
+    <button type="button" id="muteBtn" class="btn sun icon" data-act="mute"></button>
+  </div>
+  <section id="menu" class="screen">
+    <div class="panel">
+      <p class="tag" data-t="tagline"></p>
+      <button type="button" class="btn sun big" data-act="play" data-t="play"></button>
+      <div class="levels" id="levels"></div>
+      <div class="row">
+        <button type="button" class="btn lilac wiggle" data-act="story" data-t="story"></button>
+        <button type="button" class="btn leaf" id="installBtn" data-act="install" data-t="install" hidden></button>
+        <button type="button" class="btn sky" data-act="share" data-t="share"></button>
+      </div>
+      <p class="note" id="menuNote" role="status"></p>
+    </div>
+  </section>
+  <section id="card" class="screen">
+    <div class="panel">
+      <h2 class="ribbon red" id="cardTitle"></h2>
+      <p class="name" id="cardName"></p>
+      <p id="cardGoal"></p>
+      <button type="button" class="btn sun big" data-act="go" data-t="go"></button>
+    </div>
+  </section>
+  <section id="pausePanel" class="screen">
+    <div class="panel">
+      <h2 class="ribbon lilac" data-t="pauseTitle"></h2>
+      <button type="button" class="btn sun big" data-act="resume" data-t="resume"></button>
+      <div class="row">
+        <button type="button" class="btn" data-act="again" data-t="again"></button>
+        <button type="button" class="btn" data-act="menu" data-t="menu"></button>
+      </div>
+    </div>
+  </section>
+  <section id="result" class="screen">
+    <div class="panel">
+      <h2 class="ribbon leaf" id="resTitle"></h2>
+      <p class="reason" id="resReason"></p>
+      <p id="resStats"></p>
+      <p id="resBest"></p>
+      <button type="button" class="btn sun big" id="resMain"></button>
+      <div class="row">
+        <button type="button" class="btn" id="resAgain" data-act="again" data-t="again"></button>
+        <button type="button" class="btn" id="resMenu" data-act="menu" data-t="menu"></button>
+      </div>
+    </div>
+  </section>
+  <section id="intro" class="screen" role="group">
+    <div id="strip"></div>
+    <button type="button" class="btn sun big" id="introGo" data-act="intro-go" data-t="introEnd" hidden></button>
+  </section>
+</div>
+<div id="status" class="sr" role="status" aria-live="polite"></div>
+<div id="safe"></div>
+<div id="load"><span class="dot" aria-hidden="true"></span><p id="loadText" role="status">Cargando…</p><button id="retry" type="button" hidden>Reintentar</button></div>
+</div>
+<script>
+(function(){
+var saved=null;try{saved=localStorage.getItem('redDotLang');}catch(e){}
+var lang=saved==='es'||saved==='en'||saved==='ja'?saved:/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':'en';
+document.documentElement.lang=lang;
+var boot={en:['The Hunt for the Red Dot','Loading…','Retry'],ja:['レッド・ドットを追え！','よみこみちゅう…','もう いちど']}[lang];
+if(boot){document.title=boot[0];document.getElementById('loadText').textContent=boot[1];document.getElementById('retry').textContent=boot[2];}
+})();
+window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
+document.getElementById('retry').addEventListener('click',function(){location.reload();});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
+</script>
+<script type="module" src="./assets/game.mjs"></script>
+</body>
+</html>
