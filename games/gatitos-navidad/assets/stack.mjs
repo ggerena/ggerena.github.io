@@ -40,6 +40,41 @@ export function project({w,h,count,cols=count,squash,pixels}, turn) {
   return {width,height,rgba:new Uint8ClampedArray(outlined.buffer)};
 }
 
+export function frames(spec){
+  const cache=new Map();
+  const render=turn=>{
+    const angle=Math.round(turn*180/Math.PI)%360;
+    if(!cache.has(angle)){
+      const {width,height,rgba}=project(spec,angle*Math.PI/180);
+      const frame=document.createElement('canvas');
+      frame.width=width;
+      frame.height=height;
+      frame.getContext('2d').putImageData(new ImageData(rgba,width,height),0,0);
+      if(cache.size>=90)cache.delete(cache.keys().next().value);
+      cache.set(angle,frame);
+    }
+    return cache.get(angle);
+  };
+  render.width=spec.w;
+  return render;
+}
+
+const abgr=hex=>{
+  const n=parseInt(hex.slice(1,7),16);
+  return (0xff000000|(n&0xff)<<16|n&0xff00|n>>16)>>>0;
+};
+
+export function voxels({w,h,count,squash,paint}){
+  const pixels=new Uint32Array(w*h*count),inks=new Map();
+  for(let z=0;z<count;z++)for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const color=paint(x-(w-1)/2,y-(h-1)/2,z,x,y);
+    if(!color)continue;
+    if(!inks.has(color))inks.set(color,abgr(color));
+    pixels[z*w*h+y*w+x]=inks.get(color);
+  }
+  return frames({w,h,count,cols:1,squash,pixels});
+}
+
 const fail=(...i18n)=>Object.assign(new Error(i18n.join(' ')),{i18n});
 
 async function loadImage(url,key){
@@ -81,21 +116,7 @@ export async function loadSprites(){
     }
     spec.cols=packed;
     spec.pixels=new Uint32Array(ctx.getImageData(0,0,sheet.width,sheet.height).data.buffer);
-    const frames=new Map();
-    const render=turn=>{
-      const angle=Math.round(turn*180/Math.PI)%360;
-      if(!frames.has(angle)){
-        const {width,height,rgba}=project(spec,angle*Math.PI/180);
-        const frame=document.createElement('canvas');
-        frame.width=width;
-        frame.height=height;
-        frame.getContext('2d').putImageData(new ImageData(rgba,width,height),0,0);
-        if(frames.size>=90)frames.delete(frames.keys().next().value);
-        frames.set(angle,frame);
-      }
-      return frames.get(angle);
-    };
-    render.width=spec.w;
+    const render=frames(spec);
     sprites.set(key,render);
   }));
   return sprites;
