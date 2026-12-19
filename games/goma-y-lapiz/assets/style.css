@@ -262,6 +262,14 @@ body {
   color: var(--paper);
 }
 
+.install-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+}
+
 .title-head {
   text-align: center;
   margin-top: 8px;

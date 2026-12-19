@@ -113,7 +113,7 @@ function applyLangTexts(lang) {
   document.title = t(lang, 'title');
   const pairs = [
     ['ui-title', 'title'], ['ui-tagline', 'tagline'], ['btn-play', 'play'], ['btn-levels', 'levels'],
-    ['btn-story', 'story'], ['btn-skip-intro', 'skip'], ['btn-levels-back', 'back'], ['levels-heading', 'levels'],
+    ['btn-story', 'story'], ['btn-install', 'install'], ['btn-skip-intro', 'skip'], ['btn-levels-back', 'back'], ['levels-heading', 'levels'],
     ['pause-heading', 'pause'], ['btn-resume', 'resume'], ['btn-pause-retry', 'retry'], ['btn-pause-menu', 'menu'],
     ['btn-retry-label', 'retry'], ['hud-eraser-label', 'eraserLabel'], ['btn-win-retry', 'retry'],
     ['btn-win-next', 'next'], ['btn-loss-retry', 'retry'], ['btn-loss-menu', 'menu'],
@@ -362,6 +362,31 @@ function resizeCanvas(c) {
   c.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
+function setupInstall(c) {
+  const btn = qs('btn-install');
+  const note = qs('install-note');
+  if (!btn) return;
+  const standalone = (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || Boolean(navigator.standalone);
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  let promptEv = null;
+  const sync = () => { btn.hidden = standalone || !(promptEv || isIOS); };
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptEv = e; sync(); });
+  window.addEventListener('appinstalled', () => { promptEv = null; if (note) note.hidden = true; sync(); });
+  btn.addEventListener('click', async () => {
+    c.tracker.track('install_click', { ios: !promptEv });
+    if (promptEv) {
+      promptEv.prompt();
+      try { await promptEv.userChoice; } catch {}
+      promptEv = null;
+      sync();
+    } else if (isIOS && note) {
+      note.textContent = t(c.save.lang, 'installIOS');
+      note.hidden = false;
+    }
+  });
+  sync();
+}
+
 function bindEvents(c) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) return;
@@ -500,6 +525,7 @@ function boot() {
   });
 
   bindEvents(c);
+  setupInstall(c);
   resizeCanvas(c);
   applyLang(c);
   setMode(c, 'title');
