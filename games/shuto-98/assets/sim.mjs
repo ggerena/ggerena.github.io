@@ -46,7 +46,7 @@ function makeCar(tr, spec, opts) {
     id: opts.id, name: opts.name, spec, isPlayer: !!opts.isPlayer, ai: opts.ai || null,
     color: opts.color || spec.color, trim: opts.trim || spec.trim,
     x, z, y: tr.y[i], h, phi: h, v: 0, omega: 0, steer: 0,
-    drift: false, driftDir: 0, driftT: 0, slip: 0, vslip: 0, prevThr: 0, prevBrk: 0, liftT: 0, brkBuf: 0,
+    drift: false, driftDir: 0, driftT: 0, slip: 0, vslip: 0, prevThr: 0, prevBrk: 0, liftT: 0, brkBuf: 0, brkT: 0,
     wallT: 0, onWall: false, lapInput: 0, lapWall: 0, lapValid: [],
     si: i, s: (s0 % tr.length + tr.length) % tr.length, d: opts.d0, sPrev: (s0 % tr.length + tr.length) % tr.length,
     progress: s0 > tr.length / 2 ? s0 - tr.length : s0,
@@ -160,9 +160,13 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
     let a = 0;
     if (thr > 0 && v > -0.5) a += thr * sp.accel * Math.max(0, 1 - (v / sp.top) ** 2) * Math.cos(slip);
     else if (thr > 0) a += thr * 14;
+    if (brk > 0.1) c.brkT = Math.min(0.6, c.brkT + dt);
+    else c.brkT = 0;
     if (brk > 0) {
-      if (v > 0.5) a -= brk * (c.drift ? 9 : 24);
-      else if (!c.ai && thr < 0.1) a -= brk * 7;
+      if (v > 0.5) {
+        const ramp = Math.min(1, Math.max(0, (c.brkT - 0.14) / 0.32));
+        a -= brk * (c.drift ? 6 + 3 * ramp : 8 + 14 * ramp);
+      } else if (!c.ai && thr < 0.1) a -= brk * 7;
     }
     if (thr < 0.05 && brk < 0.05) a -= Math.sign(v) * (1.4 + 0.0005 * v * v);
     else a -= 0.0012 * v * Math.abs(v);
