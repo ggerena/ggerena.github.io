@@ -49,6 +49,14 @@
         ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
         : Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
       const mobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+      let ref = 'direct';
+      try { if (document.referrer) ref = new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 48) || 'direct'; } catch {}
+      let utm = '';
+      try { utm = (new URLSearchParams(location.search).get('utm_source') || '').trim().slice(0, 24); } catch {}
+      let ret = 0;
+      try { ret = localStorage.getItem('ggSeen_site') ? 1 : 0; localStorage.setItem('ggSeen_site', '1'); } catch {}
+      const meta = { ref, host: location.hostname.slice(0, 48), ret };
+      if (utm) meta.utm = utm;
       const payload = JSON.stringify({
         game: 'site',
         event: 'page_view',
@@ -57,6 +65,7 @@
         lang: (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(),
         pwa: false,
         level: location.pathname.slice(0, 48) || '/',
+        meta,
       });
       const url = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
       if (navigator.sendBeacon) {
