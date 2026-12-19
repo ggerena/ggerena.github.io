@@ -52,7 +52,7 @@
       let ref = 'direct';
       try { if (document.referrer) ref = new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 48) || 'direct'; } catch {}
       let utm = '';
-      try { utm = (new URLSearchParams(location.search).get('utm_source') || '').trim().slice(0, 24); } catch {}
+      try { const p = new URLSearchParams(location.search); utm = (p.get('utm_source') || p.get('r') || '').trim().slice(0, 24); } catch {}
       let ret = 0;
       try { ret = localStorage.getItem('ggSeen_site') ? 1 : 0; localStorage.setItem('ggSeen_site', '1'); } catch {}
       const meta = { ref, host: location.hostname.slice(0, 48), ret };

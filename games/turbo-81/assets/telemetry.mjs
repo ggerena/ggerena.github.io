@@ -20,7 +20,7 @@ const getHost = () => {
   catch (_) { return 'local'; }
 };
 const getUtm = () => {
-  try { return (new URLSearchParams(location.search).get('utm_source') || '').trim().slice(0, 24); }
+  try { const p = new URLSearchParams(location.search); return (p.get('utm_source') || p.get('r') || '').trim().slice(0, 24); }
   catch (_) { return ''; }
 };
 const getReturning = (game) => {
