@@ -19,8 +19,8 @@ const getHost = () => {
   try { return (location.hostname || '').slice(0, 48) || 'local'; }
   catch (_) { return 'local'; }
 };
-const getUtm = () => {
-  try { const p = new URLSearchParams(location.search); return (p.get('utm_source') || p.get('r') || '').trim().slice(0, 24); }
+const getParam = (a, b) => {
+  try { const p = new URLSearchParams(location.search); return (p.get(a) || p.get(b) || '').trim().slice(0, 24); }
   catch (_) { return ''; }
 };
 const getReturning = (game) => {
@@ -55,8 +55,10 @@ export function createTracker(game, opts = {}) {
   }
   const pageMeta = { ref: getRef(), host: getHost(), ret: getReturning(game) };
   if (opts.version) pageMeta.v = opts.version;
-  const utm = getUtm();
+  const utm = getParam('utm_source', 'r');
   if (utm) pageMeta.utm = utm;
+  const camp = getParam('utm_campaign', 'c');
+  if (camp) pageMeta.camp = camp;
   send('page_view', { meta: pageMeta });
   return {
     start(data = {}) {

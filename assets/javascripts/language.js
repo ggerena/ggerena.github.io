@@ -51,12 +51,17 @@
       const mobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
       let ref = 'direct';
       try { if (document.referrer) ref = new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 48) || 'direct'; } catch {}
-      let utm = '';
-      try { const p = new URLSearchParams(location.search); utm = (p.get('utm_source') || p.get('r') || '').trim().slice(0, 24); } catch {}
+      let utm = '', camp = '';
+      try {
+        const p = new URLSearchParams(location.search);
+        utm = (p.get('utm_source') || p.get('r') || '').trim().slice(0, 24);
+        camp = (p.get('utm_campaign') || p.get('c') || '').trim().slice(0, 24);
+      } catch {}
       let ret = 0;
       try { ret = localStorage.getItem('ggSeen_site') ? 1 : 0; localStorage.setItem('ggSeen_site', '1'); } catch {}
       const meta = { ref, host: location.hostname.slice(0, 48), ret };
       if (utm) meta.utm = utm;
+      if (camp) meta.camp = camp;
       const payload = JSON.stringify({
         game: 'site',
         event: 'page_view',
