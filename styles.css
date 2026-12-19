@@ -374,7 +374,32 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
   border-left: 4px solid var(--accent);
   background: var(--bg-bar);
 }
-.slide:not(.on) { visibility: hidden; }
+.specs {
+  grid-column: 1 / -1;
+  padding-top: 0.75rem;
+  border-top: 2px dashed var(--border);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.specs h2 {
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+.spec-game { color: var(--text); }
+.spec-pages, .spec-page { display: grid; }
+.spec-page {
+  grid-area: 1 / 1;
+  gap: 0.5rem;
+  align-content: start;
+}
+.stack { color: var(--text); }
+.stack span { display: block; color: var(--muted); }
+@media (min-width: 768px) {
+  .spec-page { grid-template-columns: 2fr 3fr; gap: 2rem; }
+}
+.spec-page:not(.on), .slide:not(.on) { visibility: hidden; }
 .slide {
   grid-area: 1 / 1;
   display: grid;

@@ -1,4 +1,4 @@
-const CACHE = 'turbo81-v10';
+const CACHE = 'turbo81-v11';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const FILES = [
   './assets/telemetry.mjs',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/share-turbo81.jpg',
 ];
 
 const key = url => url.split(/[?#]/)[0];

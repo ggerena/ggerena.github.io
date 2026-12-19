@@ -199,6 +199,27 @@
         <a class="btn primary" href="/games/red-dot/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Red Dot</span></a>
       </div>
     </section>
+    <section class="specs" aria-labelledby="spec-title" hidden>
+      <h2 id="spec-title"><span data-i18n="specs">Tech specs</span><span class="spec-game"></span><span data-i18n="preview" hidden>Preview</span></h2>
+      <div class="spec-pages">
+        <div class="spec-page">
+          <p class="stack">Canvas 2D · Sprite Stacking · Web Audio · PWA <span data-i18n="native">No game engine or CDN</span></p>
+          <p data-i18n="detail-0">Draw 12 WarioWare-style microgames from a shuffled bag. Stacked sprites create 2.5D depth. Synthesized audio and a shareable 9:16 postcard.</p>
+        </div>
+        <div class="spec-page">
+          <p class="stack">Canvas 2D · SDF · Web Audio · PWA <span data-i18n="native">No game engine or CDN</span></p>
+          <p data-i18n="detail-1">A soft body splits and rejoins on a signed distance field (SDF). Physics runs at a fixed 120 Hz. Gyro tilt projects gravity. Web Audio synthesizes a choir.</p>
+        </div>
+        <div class="spec-page">
+          <p class="stack">Canvas 2D · LCD · Web Audio · PWA <span data-i18n="native">No game engine or CDN</span></p>
+          <p data-i18n="detail-2">A handheld LCD with fixed segments and ghosting. Three gears, close passes and square-wave piezo tones. The DOM-free simulation is testable in Node.js.</p>
+        </div>
+        <div class="spec-page">
+          <p class="stack">Canvas 2D · Pose Blending · Web Audio · PWA <span data-i18n="native">No game engine or CDN</span></p>
+          <p data-i18n="detail-3">You steer the laser. The cat chooses when to jump. Knock ornaments down for combos or sneak past. Physics drives the falls, procedural pose blending animates the cat and simulated players test the game.</p>
+        </div>
+      </div>
+    </section>
   </main>
   <footer class="foot">
     <span>Gery Gerena © 2026 · <span data-i18n="footer">Built with AI</span></span>
@@ -221,7 +242,14 @@
         "game-0": "Beat 12 tiny Christmas challenges.",
         "game-1": "Tilt the hills and roll through three levels.",
         "game-2": "Dodge traffic across three LCD lanes.",
-        "game-3": "Lead the cat up the shelves with a laser."
+        "game-3": "Lead the cat up the shelves with a laser.",
+        "specs": "Tech specs",
+        "preview": "Preview",
+        "native": "No game engine or CDN",
+        "detail-0": "Draw 12 WarioWare-style microgames from a shuffled bag. Stacked sprites create 2.5D depth. Synthesized audio and a shareable 9:16 postcard.",
+        "detail-1": "A soft body splits and rejoins on a signed distance field (SDF). Physics runs at a fixed 120 Hz. Gyro tilt projects gravity. Web Audio synthesizes a choir.",
+        "detail-2": "A handheld LCD with fixed segments and ghosting. Three gears, close passes and square-wave piezo tones. The DOM-free simulation is testable in Node.js.",
+        "detail-3": "You steer the laser. The cat chooses when to jump. Knock ornaments down for combos or sneak past. Physics drives the falls, procedural pose blending animates the cat and simulated players test the game."
       },
       "es": {
         "ui-lang": "Idioma",
@@ -238,7 +266,14 @@
         "game-0": "Supera 12 microjuegos navideños.",
         "game-1": "Inclina el terreno y rueda por tres niveles.",
         "game-2": "Esquiva autos en tres pistas de una pantalla LCD.",
-        "game-3": "Guía al gato por las repisas con el láser."
+        "game-3": "Guía al gato por las repisas con el láser.",
+        "specs": "Ficha técnica",
+        "preview": "Vista previa",
+        "native": "Sin motor de juego ni CDN",
+        "detail-0": "Saca al azar de una bolsa 12 microjuegos al estilo WarioWare. Sprites apilados en 2,5D, audio sintetizado y una postal 9:16 para compartir.",
+        "detail-1": "El cuerpo blando se divide y reúne sobre un campo de distancias con signo (SDF). Física de paso fijo a 120 Hz, gravedad proyectada con el giroscopio y coro sintetizado en Web Audio.",
+        "detail-2": "Consola portátil LCD con segmentos fijos y efecto fantasma. Tres marchas, adelantamientos al límite y sonido piezoeléctrico de onda cuadrada. Simulación sin DOM que se prueba en Node.js.",
+        "detail-3": "Tú mueves el láser y el gato decide cuándo saltar. Bota adornos para encadenar combos o avanza con sigilo. Caídas con física, animación procedural por mezcla de poses y pruebas automáticas con jugadores simulados."
       },
       "ja": {
         "ui-lang": "言語の選択",
@@ -255,7 +290,14 @@
         "game-0": "クリスマスのミニゲーム12本に挑戦。",
         "game-1": "地面を傾けて3つのステージを転がろう。",
         "game-2": "液晶画面の3車線で車をよけよう。",
-        "game-3": "レーザーで猫を棚の上へ導こう。"
+        "game-3": "レーザーで猫を棚の上へ導こう。",
+        "specs": "技術仕様",
+        "preview": "プレビュー",
+        "native": "ゲームエンジン・CDN不使用",
+        "detail-0": "シャッフルした袋からメイド イン ワリオ風のミニゲームを12本引く。スプライトを重ねた2.5D表現、合成音、共有できる9:16の絵はがき。",
+        "detail-1": "符号付き距離場（SDF）で柔らかい体が分裂・合体。物理演算は120Hzの固定ステップ。ジャイロで重力を投影し、Web Audioで合唱を合成。",
+        "detail-2": "固定セグメントと残像を再現した携帯型液晶ゲーム。3段変速、ぎりぎりの追い越し、矩形波の圧電ブザー音。DOMに依存しないシミュレーションをNode.jsでテスト。",
+        "detail-3": "レーザーを動かすのはあなた。跳ぶタイミングは猫が決める。飾りを落としてコンボを狙うか、静かに進むか。落下は物理演算、動きはポーズの自動合成。模擬プレイヤーで自動テスト。"
       }
     };
   </script>

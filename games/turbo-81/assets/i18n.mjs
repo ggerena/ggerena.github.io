@@ -33,6 +33,10 @@ export const STR = {
     resume: 'SEGUIR',
     restart: 'REINICIAR',
     nearMiss: 'AL LÍMITE',
+    share: 'COMPARTIR',
+    shareText: '¿Superas mi récord en TURBO 81?',
+    copied: 'Enlace copiado',
+    shareFailed: 'No se pudo compartir',
   },
   en: {
     htmlLang: 'en',
@@ -68,6 +72,10 @@ export const STR = {
     resume: 'RESUME',
     restart: 'RESTART',
     nearMiss: 'NEAR MISS',
+    share: 'SHARE',
+    shareText: 'Can you beat my TURBO 81 record?',
+    copied: 'Link copied',
+    shareFailed: 'Could not share',
   },
   ja: {
     htmlLang: 'ja',
@@ -103,5 +111,9 @@ export const STR = {
     resume: 'さいかい',
     restart: 'リスタート',
     nearMiss: 'ギリギリ',
+    share: 'シェア',
+    shareText: 'TURBO 81 のハイスコア、超えられる？',
+    copied: 'リンクをコピーしました',
+    shareFailed: 'シェアできませんでした',
   },
 };

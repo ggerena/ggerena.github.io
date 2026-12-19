@@ -199,6 +199,7 @@ canvas#lcd{
       </div>
       <div class="util-group">
         <button id="btnSound" class="micro-btn" type="button" aria-pressed="false">♪ SONIDO</button>
+        <button id="btnShare" class="micro-btn" type="button">COMPARTIR</button>
         <button id="btnInstall" class="micro-btn install" type="button" hidden>INSTALAR</button>
       </div>
     </div>
@@ -225,11 +226,11 @@ canvas#lcd{
 <div id="toast" class="toast" hidden></div>
 
 <script type="module">
-import { STR } from './assets/i18n.mjs?v=4';
+import { STR } from './assets/i18n.mjs?v=5';
 import { LANES, ROWS, NEAR_MISS, createGame } from './assets/engine.mjs?v=3';
 import { createTracker } from './assets/telemetry.mjs?v=2';
 import { mountFeedback } from './assets/feedback.mjs?v=5';
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.5.0';
 const tel = createTracker('turbo-81', { version: APP_VERSION });
 mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: () => tel.track('feedback_open'), getContext: () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score }) });
 
@@ -374,6 +375,8 @@ function paintUi() {
   $('btnSound').textContent = (muted ? '✕ ' : '♪ ') + T.sound;
   $('btnSound').setAttribute('aria-pressed', String(muted));
   $('btnSound').setAttribute('aria-label', muted ? T.muteOn : T.muteOff);
+  $('btnShare').textContent = '↗ ' + T.share;
+  $('btnShare').setAttribute('aria-label', T.share);
   $('lblLeft').textContent = T.left;
   $('lblRight').textContent = T.right;
   $('footNote').textContent = T.controlsNote;
@@ -495,6 +498,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); triggerDir(-1, $('btnLeft')); }
   else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); triggerDir(1, $('btnRight')); }
   else if (e.code === 'Space' || e.code === 'Enter') {
+    if (e.target && e.target.tagName === 'BUTTON') return;
     if (game.state.phase === 'attract' || game.state.phase === 'over') {
       e.preventDefault();
       startGame();
@@ -534,6 +538,277 @@ $('btnInstall').addEventListener('click', async () => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+const URL_HOME = 'https://ggerena.cl/games/turbo-81/';
+const URL_LABEL = 'ggerena.cl/games/turbo-81/';
+let shareArt = null;
+{
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = './assets/share-turbo81.jpg';
+  img.decode().then(() => { shareArt = img; }).catch(() => {});
+}
+
+function drawRoundedRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+function drawShareFallback(g, x, y, w, h) {
+  const lcd = g.createLinearGradient(0, y, 0, y + h);
+  lcd.addColorStop(0, '#bcc7a6');
+  lcd.addColorStop(1, '#9eac86');
+  g.fillStyle = lcd;
+  g.fillRect(x, y, w, h);
+
+  const cx = x + w / 2;
+  const hy = y + h * 0.24;
+  const by = y + h * 0.9;
+  g.strokeStyle = 'rgba(34,46,28,0.28)';
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(x + 18, hy);
+  g.lineTo(x + w - 18, hy);
+  g.moveTo(cx - 56, hy);
+  g.lineTo(cx - 190, by);
+  g.moveTo(cx + 56, hy);
+  g.lineTo(cx + 190, by);
+  g.stroke();
+
+  g.save();
+  g.setLineDash([10, 12]);
+  g.strokeStyle = 'rgba(34,46,28,0.2)';
+  g.beginPath();
+  g.moveTo(cx - 18, hy);
+  g.lineTo(cx - 64, by);
+  g.moveTo(cx + 18, hy);
+  g.lineTo(cx + 64, by);
+  g.stroke();
+  g.restore();
+
+  g.fillStyle = '#171d14';
+  const drawMiniRival = (rx, ry, sc) => {
+    const rw = 64 * sc, rh = 42 * sc;
+    g.fillRect(rx - rw * 0.48, ry + rh * 0.14, rw * 0.16, rh * 0.34);
+    g.fillRect(rx + rw * 0.32, ry + rh * 0.14, rw * 0.16, rh * 0.34);
+    g.fillRect(rx - rw * 0.5, ry - rh * 0.08, rw, rh * 0.32);
+    g.beginPath();
+    g.moveTo(rx - rw * 0.34, ry - rh * 0.08);
+    g.lineTo(rx - rw * 0.24, ry - rh * 0.46);
+    g.lineTo(rx + rw * 0.24, ry - rh * 0.46);
+    g.lineTo(rx + rw * 0.34, ry - rh * 0.08);
+    g.closePath();
+    g.fill();
+  };
+  drawMiniRival(cx - 86, y + h * 0.46, 0.72);
+  drawMiniRival(cx + 96, y + h * 0.62, 0.92);
+
+  const px = cx, py = y + h * 0.78, pw = 86, ph = 54;
+  g.fillRect(px - pw * 0.52, py + ph * 0.02, pw * 0.18, ph * 0.42);
+  g.fillRect(px + pw * 0.34, py + ph * 0.02, pw * 0.18, ph * 0.42);
+  g.fillRect(px - pw * 0.42, py - ph * 0.34, pw * 0.13, ph * 0.22);
+  g.fillRect(px + pw * 0.29, py - ph * 0.34, pw * 0.13, ph * 0.22);
+  g.fillRect(px - pw * 0.46, py + ph * 0.28, pw * 0.92, ph * 0.12);
+  g.beginPath();
+  g.moveTo(px - pw * 0.36, py + ph * 0.28);
+  g.lineTo(px - pw * 0.24, py - ph * 0.44);
+  g.lineTo(px + pw * 0.24, py - ph * 0.44);
+  g.lineTo(px + pw * 0.36, py + ph * 0.28);
+  g.closePath();
+  g.fill();
+  g.fillRect(px - pw * 0.12, py - ph * 0.54, pw * 0.24, ph * 0.12);
+}
+
+function storyCanvas() {
+  const cw = 540, ch = 960;
+  const c = document.createElement('canvas');
+  c.width = cw;
+  c.height = ch;
+  const g = c.getContext('2d');
+  const st = game.state;
+
+  const bg = g.createLinearGradient(0, 0, 0, ch);
+  bg.addColorStop(0, '#2a2e33');
+  bg.addColorStop(0.5, '#191c1f');
+  bg.addColorStop(1, '#111315');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, cw, ch);
+
+  g.fillStyle = '#c9332b';
+  g.fillRect(0, 0, cw, 12);
+  g.fillRect(0, ch - 12, cw, 12);
+  g.fillStyle = 'rgba(201,51,43,0.18)';
+  g.fillRect(0, 12, cw, 4);
+
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#aeb4ad';
+  g.font = '700 18px ui-monospace, monospace';
+  g.fillText(T.subtitle, cw / 2, 74, cw - 64);
+
+  g.fillStyle = '#f2f4f0';
+  g.font = '900 72px ui-monospace, monospace';
+  g.shadowColor = 'rgba(201,51,43,0.55)';
+  g.shadowBlur = 18;
+  g.fillText('TURBO 81', cw / 2, 138, cw - 52);
+  g.shadowBlur = 0;
+
+  g.fillStyle = '#c9332b';
+  g.fillRect(cw / 2 - 140, 180, 280, 6);
+
+  const artSize = 440;
+  const artX = (cw - artSize) / 2;
+  const artY = 216;
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,0.65)';
+  g.shadowBlur = 28;
+  g.shadowOffsetY = 12;
+  drawRoundedRect(g, artX - 6, artY - 6, artSize + 12, artSize + 12, 24);
+  g.fillStyle = '#2d3238';
+  g.fill();
+  g.lineWidth = 3;
+  g.strokeStyle = '#c9332b';
+  g.stroke();
+  g.restore();
+
+  g.save();
+  drawRoundedRect(g, artX, artY, artSize, artSize, 18);
+  g.clip();
+  if (shareArt) {
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(shareArt, artX, artY, artSize, artSize);
+  } else {
+    drawShareFallback(g, artX, artY, artSize, artSize);
+  }
+  g.restore();
+
+  const cardX = 48, cardY = 692, cardW = cw - 96, cardH = 148;
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,0.55)';
+  g.shadowBlur = 18;
+  g.shadowOffsetY = 8;
+  drawRoundedRect(g, cardX, cardY, cardW, cardH, 16);
+  const lcdGrad = g.createLinearGradient(0, cardY, 0, cardY + cardH);
+  lcdGrad.addColorStop(0, '#c0cbb0');
+  lcdGrad.addColorStop(1, '#a6b48e');
+  g.fillStyle = lcdGrad;
+  g.fill();
+  g.lineWidth = 4;
+  g.strokeStyle = '#171d14';
+  g.stroke();
+  g.restore();
+
+  g.strokeStyle = 'rgba(23,29,20,0.22)';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(cw / 2, cardY + 24);
+  g.lineTo(cw / 2, cardY + cardH - 54);
+  g.stroke();
+
+  g.fillStyle = 'rgba(23,29,20,0.68)';
+  g.font = '700 18px ui-monospace, monospace';
+  g.fillText(T.hi, cardX + cardW * 0.25, cardY + 34, cardW * 0.44);
+  g.fillText(T.diff, cardX + cardW * 0.75, cardY + 34, cardW * 0.44);
+
+  g.fillStyle = '#171d14';
+  g.font = '900 44px ui-monospace, monospace';
+  g.fillText(String(Math.min(9999, Math.max(0, st.best))).padStart(4, '0'), cardX + cardW * 0.25, cardY + 74, cardW * 0.44);
+  g.font = '900 32px ui-monospace, monospace';
+  g.fillText(T.diffNames[st.difficulty - 1], cardX + cardW * 0.75, cardY + 74, cardW * 0.44);
+
+  g.fillStyle = 'rgba(23,29,20,0.85)';
+  g.font = '700 18px ui-monospace, monospace';
+  g.fillText(T.shareText, cw / 2, cardY + cardH - 26, cardW - 36);
+
+  drawRoundedRect(g, 56, 868, cw - 112, 54, 999);
+  g.fillStyle = '#c9332b';
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.font = '900 24px ui-monospace, monospace';
+  g.fillText(URL_LABEL, cw / 2, 895, cw - 140);
+
+  return c;
+}
+
+function storyFile() {
+  return new Promise((resolve, reject) => {
+    storyCanvas().toBlob(blob => {
+      try {
+        if (blob) resolve(new File([blob], 'turbo-81-story.png', { type: 'image/png' }));
+        else reject(new Error('toBlob'));
+      } catch (err) {
+        reject(err);
+      }
+    }, 'image/png');
+  });
+}
+
+async function copyShareLink() {
+  try {
+    await navigator.clipboard.writeText(URL_HOME);
+    showToast(T.copied);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function downloadStory(file) {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let sharing = false;
+async function doShare() {
+  if (sharing) return;
+  sharing = true;
+  const native = !!navigator.share;
+  let file = null, sharedImage = false;
+  try {
+    file = await storyFile();
+    sharedImage = !!(native && navigator.canShare?.({ files: [file] }));
+  } catch (_) {}
+  const st = game.state;
+  const text = `${T.shareText} ${URL_HOME}`;
+  tel.track('share_click', {
+    mode: st.mode,
+    level: 'LV ' + st.level,
+    score: st.score,
+    meta: { native, image: sharedImage, best: st.best, difficulty: st.difficulty },
+  });
+  try {
+    if (native && sharedImage) {
+      await navigator.share({ files: [file], title: 'TURBO 81', text });
+    } else if (native) {
+      await navigator.share({ title: 'TURBO 81', text: T.shareText, url: URL_HOME });
+    } else {
+      if (file) downloadStory(file);
+      const copied = await copyShareLink();
+      if (!copied && !file) showToast(T.shareFailed);
+    }
+  } catch (err) {
+    if (err?.name !== 'AbortError') {
+      if (file) downloadStory(file);
+      const copied = await copyShareLink();
+      if (!copied && !file) showToast(T.shareFailed);
+    }
+  } finally {
+    sharing = false;
+  }
+}
+$('btnShare').addEventListener('click', doShare);
 
 // ============================================================
 // AUTHENTIC 1981 FIXED-SEGMENT LCD RENDERER

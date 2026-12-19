@@ -2,13 +2,13 @@ import {loadSprites} from './voxel.mjs?v=5';
 import {World,LEVELS,MOST} from './world.mjs?v=6';
 import {Scene} from './scene.mjs?v=6';
 import {Input} from './input.mjs?v=7';
-import {t,lang,setLang,pick} from './i18n.mjs?v=7';
+import {t,lang,setLang,pick} from './i18n.mjs?v=8';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=6';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
 import {createTracker} from './telemetry.mjs?v=2';
 import {mountFeedback} from './feedback.mjs?v=5';
 import * as intro from './intro.mjs?v=2';
-const APP_VERSION='0.4.0';
+const APP_VERSION='0.5.0',URL_HOME='https://ggerena.cl/games/rocoto/';
 const tel=createTracker('rocoto',{version:APP_VERSION});
 mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:()=>tel.track('feedback_open'),getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null})});
 
@@ -181,7 +181,130 @@ const actions={
   mute(){save.muted=!save.muted;setMuted(save.muted);persist();refresh();},
   gyro:toggleGyro,
   install:promptInstall,
+  share:doShare,
 };
+
+let shareArt=null,sharing=false;
+function loadShareArt(){
+  const img=new Image();
+  img.decoding='async';
+  img.src='./assets/share-rocoto.jpg';
+  img.decode().then(()=>{shareArt=img;}).catch(()=>{});
+}
+function paintTitle(g,cx,y,size,time,calm){
+  const colors=['#ff6b6b','#5cc4e6','#8fdc7a','#ffc845','#b48cf0','#ff9d5c'];
+  const widths=[...'ROCOTO'].map(letter=>measure(g,letter,size)+1),total=widths.reduce((a,b)=>a+b);
+  let x=cx-total/2;
+  [...'ROCOTO'].forEach((letter,i)=>{
+    const hop=calm?0:Math.round(Math.max(0,Math.sin(time*2.4-i*.55))*5);
+    label(g,letter,x+widths[i]/2,y-hop,size,colors[i],{edge:C.ink,line:7,drop:3});
+    x+=widths[i];
+  });
+}
+function drawShareBackdrop(g){
+  [['#9fd8f4',0,95],['#b9e5f7',95,85],['#d3f0f8',180,80],['#eaf8f0',260,80]].forEach(([color,y,h])=>{g.fillStyle=color;g.fillRect(0,y,270,h);});
+  g.fillStyle='#fff3c488';g.beginPath();g.arc(216,58,28,0,Math.PI*2);g.fill();
+  g.fillStyle='#fff0b0';g.beginPath();g.arc(216,58,19,0,Math.PI*2);g.fill();
+  g.save();g.lineWidth=6;
+  ['#ff6b6b','#ff9d5c','#ffc845','#8fdc7a','#5cc4e6','#b48cf0'].forEach((color,i)=>{
+    g.strokeStyle=color;g.globalAlpha=.42;g.beginPath();g.arc(135,342,154-i*6,Math.PI,0);g.stroke();
+  });
+  g.restore();
+  g.fillStyle='#c3e8dc';g.beginPath();g.arc(54,368,94,Math.PI,0);g.arc(218,376,104,Math.PI,0);g.fill();
+  g.fillStyle='#83d46c';g.fillRect(0,334,270,18);
+  g.fillStyle='#b5ec85';g.fillRect(0,334,270,5);
+  g.fillStyle='#f4dcab';g.fillRect(0,352,270,128);
+  g.fillStyle='#eccf98';g.fillRect(0,382,270,98);
+  g.fillStyle='#e5c389';g.fillRect(0,432,270,48);
+}
+function drawShareFallback(g){
+  g.save();
+  g.beginPath();g.rect(19,107,232,232);g.clip();
+  g.fillStyle='#b9e5f7';g.fillRect(19,107,232,232);
+  g.lineWidth=8;
+  ['#ff6b6b','#ffc845','#8fdc7a','#5cc4e6','#b48cf0'].forEach((color,i)=>{
+    g.strokeStyle=color;g.beginPath();g.arc(135,304,116-i*8,Math.PI,0);g.stroke();
+  });
+  g.fillStyle='#83d46c';g.fillRect(19,276,232,63);
+  g.fillStyle='#b5ec85';g.fillRect(19,276,232,8);
+  g.fillStyle='#4fb56a';g.beginPath();g.ellipse(135,174,18,9,-.45,0,Math.PI*2);g.fill();
+  g.strokeStyle=C.ink;g.lineWidth=3;g.stroke();
+  g.fillStyle=C.red;g.beginPath();g.arc(135,236,54,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle=C.redL;g.beginPath();g.ellipse(116,214,18,11,-.5,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffffff';
+  for(const ex of [118,152]){g.beginPath();g.arc(ex,228,11,0,Math.PI*2);g.fill();g.stroke();}
+  g.fillStyle=C.ink;
+  for(const ex of [120,154]){g.beginPath();g.arc(ex,229,5,0,Math.PI*2);g.fill();}
+  g.strokeStyle=C.ink;g.lineWidth=3.5;g.beginPath();g.arc(135,243,12,.15,Math.PI-.15);g.stroke();
+  blit(g,'ball',64,264,{scale:3,center:true});
+  blit(g,'ball',206,264,{scale:3,flip:true,center:true});
+  g.restore();
+}
+function drawShareFrame(g){
+  g.save();
+  g.shadowColor='#43213f66';g.shadowBlur=18;g.shadowOffsetY=6;
+  g.fillStyle=C.ink;g.fillRect(16,104,238,238);
+  g.restore();
+  if(shareArt){
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(shareArt,19,107,232,232);
+    g.imageSmoothingEnabled=false;
+  }else drawShareFallback(g);
+}
+function shareProgressText(){
+  if(S.screen==='result'&&S.result)return t('shareLevel',{code:S.world.level.code,stars:S.result.stars});
+  const done=save.stars.filter(s=>s>0).length,stars=save.stars.reduce((a,b)=>a+b,0);
+  return done>0||stars>0?t('shareStats',{done,total:LEVELS.length,stars,maxStars:LEVELS.length*3}):'';
+}
+function storyCanvas(){
+  const c=document.createElement('canvas');c.width=540;c.height=960;
+  const g=c.getContext('2d');
+  g.imageSmoothingEnabled=false;g.scale(2,2);
+  drawShareBackdrop(g);
+  drawShareFrame(g);
+  paintTitle(g,135,84,48,0,true);
+  box(g,14,358,242,102,SKIN.cream,{r:4,line:1,drop:3,lip:3});
+  const lines=wrap(g,t('shareText'),11,218),stats=shareProgressText();
+  let y=379+(3-lines.length)*5+(stats?0:7);
+  for(const line of lines){label(g,line,135,y,11,C.ink,{max:222});y+=15;}
+  if(stats)label(g,stats,135,y+2,9.5,C.inkL,{max:222});
+  label(g,URL_HOME.replace('https://',''),135,446,15,C.red,{max:222});
+  return c;
+}
+function storyBlob(){
+  return new Promise((resolve,reject)=>storyCanvas().toBlob(blob=>{if(blob)resolve(blob);else reject(new Error('toBlob'));},'image/png'));
+}
+function saveBlob(blob){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='rocoto-story.png';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function fallbackShare(blob){
+  let copied=false,saved=false;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(URL_HOME);copied=true;}}catch{}
+  if(blob)try{saveBlob(blob);saved=true;}catch{}
+  const note=copied?'copied':saved?'shareSaved':'';
+  if(note){S.note=note;say(t(note));refresh();}
+}
+async function doShare(){
+  if(sharing)return;
+  sharing=true;
+  const native=!!navigator.share;
+  let blob=null,file=null,sharedImage=false;
+  try{
+    blob=await storyBlob();
+    file=new File([blob],'rocoto-story.png',{type:'image/png'});
+    if(native)sharedImage=!!navigator.canShare?.({files:[file]});
+  }catch{}
+  tel.track('share_click',{level:S.screen==='result'?S.world?.level?.code||null:null,meta:{native,image:sharedImage,from:S.screen}});
+  try{
+    if(!native)await fallbackShare(blob);
+    else await navigator.share(sharedImage?{files:[file],title:'Rocoto',text:`${t('shareText')} ${URL_HOME}`}:{title:'Rocoto',text:t('shareText'),url:URL_HOME});
+  }catch(error){
+    if(error?.name!=='AbortError')await fallbackShare(blob);
+  }finally{sharing=false;}
+}
 
 function column(x,y,w,rows){
   const parts=[];
@@ -208,8 +331,9 @@ function panelExtras(gyro,inst,note){
   ];
 }
 function composeMenu(inner,gyro,inst,note){
-  const story=inst?{kind:'pair',h:inst.h,pair:[['story',t('story'),'lilac',12],['install',inst.title,inst.skin,12]]}:button('story',t('story'),'lilac',22,{size:12});
-  const rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},gap(view.side?4:6),story,...panelExtras(gyro,null,note)];
+  const story=inst?{kind:'pair',h:inst.h,pair:[['story',t('story'),'lilac',12],['install',inst.title,inst.skin,12]]}:{kind:'pair',h:22,pair:[['story',t('story'),'lilac',12],['share',t('share'),'cream',12]]};
+  const shareRow=inst?button('share',t('share'),'cream',22,{size:12}):null;
+  const rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},gap(view.side?4:6),story,...(shareRow?[gap(view.side?4:6),shareRow]:[]),...panelExtras(gyro,null,note)];
   if(view.side&&column(0,0,0,rows).bottom+21>view.h-view.bottom-39)rows.shift();
   return {rows,title:'',tint:'red'};
 }
@@ -222,11 +346,12 @@ function composeCard(inner,gyro,extra){
 function composePause(extra){
   return {rows:[button('resume',t('resume'),'sun',32),gap(6),{kind:'pair',h:26,pair:[['again',t('again')],['menu',t('menu')]]},...extra],title:t('pauseTitle'),tint:'red'};
 }
-function composeResult(inner){
+function composeResult(inner,note){
   const last=S.level===LEVELS.length-1,{goals}=S.result;
+  const pair=last?[['again',t('again')],['share',t('share'),'lilac',12]]:view.side?[['again',t('again')],['menu',t('menu')],['share',t('share'),'lilac',12]]:[['again',t('again')],['menu',t('menu')]];
   const rows=[{kind:'stars',h:32},...goals.map(goal=>text(t(goal.key,goal.vars),10.5,goal.ok?C.ink:C.inkL,inner-14,3,{goal,left:true})),gap(3),
     last?button('menu',t('backToMenu'),'sun',30,{size:15}):button('next',t('next'),'sun',30),gap(5),
-    {kind:'pair',h:26,pair:last?[['again',t('again')]]:[['again',t('again')],['menu',t('menu')]]}];
+    {kind:'pair',h:26,pair},...(!last&&!view.side?[gap(5),button('share',t('share'),'lilac',24,{size:13})]:[]),...(note?[gap(3),note]:[])];
   return {rows,title:t(last?'worldDone':'won'),tint:'leaf'};
 }
 function compose(){
@@ -234,7 +359,7 @@ function compose(){
   if(screen==='play'||screen==='ending'||screen==='down'||screen==='intro')return null;
   const w=view.side?screen==='menu'?170:226:Math.min(view.w-14,186),inner=w-20;
   const gyro=gyroButton(),inst=screen==='menu'?installButton():null,note=noteText(inner),extra=panelExtras(gyro,inst,note);
-  const spec=screen==='menu'?composeMenu(inner,gyro,inst,note):screen==='card'?composeCard(inner,gyro,extra):screen==='pause'?composePause(extra):composeResult(inner);
+  const spec=screen==='menu'?composeMenu(inner,gyro,inst,note):screen==='card'?composeCard(inner,gyro,extra):screen==='pause'?composePause(extra):composeResult(inner,note);
   const {rows,title,tint}=spec,top=title?24:10,probe=column(0,0,0,rows),h=top+probe.bottom+11;
   const mid=view.left+(view.w-view.left-view.right)/2,x=view.side&&screen==='menu'?view.w-view.right-w-10:mid-w/2;
   const floor=view.h-view.bottom-h-8,low=view.side?view.top+18:view.hud.y+view.hud.h+18;
@@ -580,15 +705,7 @@ function drawDown(){
 }
 function drawTitle(){
   const side=view.side,cx=side?view.left+(view.w-190)/2:view.w/2,y=view.top+(side?58:Math.min(92,view.h*.2));
-  const size=side?40:Math.min(50,view.w*.23);
-  const colors=['#ff6b6b','#5cc4e6','#8fdc7a','#ffc845','#b48cf0','#ff9d5c'];
-  const widths=[...'ROCOTO'].map(letter=>measure(ctx,letter,size)+1),total=widths.reduce((a,b)=>a+b);
-  let x=cx-total/2;
-  [...'ROCOTO'].forEach((letter,i)=>{
-    const hop=still.matches?0:Math.round(Math.max(0,Math.sin(S.t*2.4-i*.55))*5);
-    label(ctx,letter,x+widths[i]/2,y-hop,size,colors[i],{edge:C.ink,line:7,drop:3});
-    x+=widths[i];
-  });
+  paintTitle(ctx,cx,y,side?40:Math.min(50,view.w*.23),S.t,still.matches);
 }
 function drawLevelButton(item,cx,y,light){
   if(item.off){blit(ctx,'lock',cx,y+item.h/2-1,{center:true});return;}
@@ -656,6 +773,7 @@ function frame(now){
 async function boot(){
   setLang(document.documentElement.lang);
   localize();
+  loadShareArt();
   try{
     const [sprites]=await Promise.all([loadSprites(VERSION),document.fonts.load('32px "Jersey 10"').catch(()=>{}),document.fonts.load('32px "DotGothic16"','あ').catch(()=>{})]);
     scene=new Scene(sprites);

@@ -6,6 +6,10 @@
   const cards = Array.from(document.querySelectorAll('.cart'));
   const slides = document.querySelectorAll('.slide');
   const viewer = document.querySelector('.viewer');
+  const specs = document.querySelector('.specs');
+  const pages = specs.querySelectorAll('.spec-page');
+  const specGame = specs.querySelector('.spec-game');
+  const previewLabel = specs.querySelector('[data-i18n="preview"]');
   const layers = document.querySelector('.layers');
   const plate = document.querySelector('.plate');
   const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860'];
@@ -236,6 +240,11 @@
   }
 
   function animate() {
+    const game = preview ?? selected;
+    const card = cards[game];
+    specGame.textContent = card.querySelector('.serial').textContent + ' \u00b7 ' + card.querySelector('.cart-name').textContent;
+    previewLabel.hidden = game === selected;
+    pages.forEach((page, i) => page.classList.toggle('on', i === game));
     cancelAnimationFrame(frame);
     const started = performance.now();
     const from = gap;
@@ -296,5 +305,5 @@
   reduced.addEventListener('change', animate);
   printLabels();
   select(0);
-  stage.hidden = layers.hidden = viewer.hidden = false;
+  stage.hidden = layers.hidden = viewer.hidden = specs.hidden = false;
 })();
