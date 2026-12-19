@@ -1,6 +1,6 @@
 # GG System | Gery Gerena
 
-> Software and digital toys from Santiago, Chile. Five browser games by Gery Gerena (ggerena), Technical Lead.
+> Software and digital toys from Santiago, Chile. Four browser games by Gery Gerena (ggerena), Technical Lead.
 
 ## [GG System](https://ggerena.cl/)
 
@@ -8,7 +8,6 @@
 - [GG-02 · Rocoto](/games/rocoto/) — mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge
 - [GG-03 · TURBO 81](/games/turbo-81/) — 1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes
 - [GG-04 · Red Dot](/games/red-dot/) — The Hunt for the Red Dot: move the red laser dot to guide a chubby cat up living room shelves without losing Human Points
-- [GG-05 · Follow the Light!](/games/follow-the-light/) — six-room first-person maze toward the light, a real Game Boy ROM playable in the browser and offline
 
 ## How I build my games
 
