@@ -3,8 +3,8 @@ import { HALF_W, project, speedProfile, wrapAngle, idx } from './track.mjs';
 export const CARS = {
   terraz: {
     id: 'terraz', name: 'TERRAZ-7', handling: 'drift', shape: 'terraz',
-    top: 73, accel: 13.5, aGrip: 17, aDrift: 27, followGrip: 10, followDrift: 2.6,
-    yaw: 1.8, driftYaw: 1.65, driftLoss: 0.05, scrub: 0.9, liftDrift: true,
+    top: 73, accel: 13.5, aGrip: 17.5, aDrift: 27, followGrip: 13, followDrift: 2.6,
+    yaw: 2.0, driftYaw: 1.6, driftLoss: 0.05, scrub: 0.9, liftDrift: true,
     color: [1.0, 0.8, 0.2], trim: [0.94, 0.93, 0.88],
     stats: { speed: 4, accel: 5, grip: 3, drift: 5 },
   },
@@ -151,7 +151,7 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
     const vr = Math.min(1, av / 9);
     let yawMax = sp.yaw * vr * (1 - 0.4 * Math.min(1, av / sp.top));
     if (c.drift) yawMax = Math.min(yawMax * sp.driftYaw, (sp.aDrift * 1.7) / Math.max(av, 1));
-    else if (av > 4) yawMax = Math.min(yawMax, (sp.aGrip * 1.2) / av);
+    else if (av > 4) yawMax = Math.min(yawMax, (sp.aGrip * (sp.liftDrift ? 1.4 : 1.2)) / av);
     const target = -st * yawMax * (v < 0 ? -1 : 1);
     c.omega += (target - c.omega) * Math.min(1, dt * (c.drift ? 6 : 10));
     h = wrapAngle(h + c.omega * dt);

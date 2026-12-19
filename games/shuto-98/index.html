@@ -266,7 +266,7 @@ import { createAudio } from './assets/audio.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 import { mountFeedback } from './assets/feedback.mjs';
 
-const APP_VERSION = '0.2.3';
+const APP_VERSION = '0.2.4';
 const $ = id => document.getElementById(id);
 const tel = createTracker('shuto-98', { version: APP_VERSION });
 const audio = createAudio();
@@ -485,7 +485,7 @@ function readInput(dt) {
   const target = analog !== null ? analog : (right ? 1 : 0) - (left ? 1 : 0);
   if (analog !== null) steerVal = target;
   else {
-    const rate = target === 0 ? 9 : (Math.sign(target) !== Math.sign(steerVal) && steerVal !== 0 ? 10 : 5.5);
+    const rate = target === 0 ? 12 : (Math.sign(target) !== Math.sign(steerVal) && steerVal !== 0 ? 15 : 9);
     steerVal += Math.max(-rate * dt, Math.min(rate * dt, target - steerVal));
   }
   return { throttle: thr, brake: brk, steer: steerVal };
