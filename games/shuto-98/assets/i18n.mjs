@@ -1,7 +1,7 @@
 export const STR = {
   es: {
     htmlLang: 'es-CL',
-    tagline: 'Tokio 1998 · Autopista metropolitana de noche',
+    tagline: 'Tokio 1998 · Autopista metropolitana al atardecer',
     trackName: 'SHUTO C1 LOOP · 3 vueltas · 4 autos',
     chooseCar: 'Elige tu auto',
     handlingDrift: 'DRIFT',
@@ -57,7 +57,7 @@ export const STR = {
   },
   en: {
     htmlLang: 'en',
-    tagline: 'Tokyo 1998 · Metropolitan expressway at night',
+    tagline: 'Tokyo 1998 · Metropolitan expressway at sunset',
     trackName: 'SHUTO C1 LOOP · 3 laps · 4 cars',
     chooseCar: 'Choose your car',
     handlingDrift: 'DRIFT',
@@ -113,7 +113,7 @@ export const STR = {
   },
   ja: {
     htmlLang: 'ja',
-    tagline: '東京 1998 · 夜の首都高',
+    tagline: '東京 1998 · 夕暮れの首都高',
     trackName: '首都高 C1 ループ · 3周 · 4台',
     chooseCar: '車を選ぶ',
     handlingDrift: 'ドリフト',

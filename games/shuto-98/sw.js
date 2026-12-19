@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE = 'shuto98-v2';
+const CACHE = 'shuto98-v3';
 const FILES = [
   './',
   './index.html',
@@ -39,8 +39,9 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const fresh = e.request.mode === 'navigate' || /\.(html|mjs|js)$/.test(key(e.request.url));
   e.respondWith(
-    fetch(e.request).then(res => {
+    fetch(fresh ? new Request(e.request, { cache: 'no-cache' }) : e.request).then(res => {
       if (res.status === 200 && new URL(e.request.url).origin === self.location.origin) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(key(e.request.url), copy));

@@ -6,13 +6,13 @@ export const AFFINE = 0.62;
 
 export const U = {
   uSnap: { value: new THREE.Vector2(90, 60) },
-  uFogColor: { value: new THREE.Color(0.47, 0.25, 0.4) },
-  uFogNear: { value: 60 },
-  uFogFar: { value: 470 },
-  uLightDir: { value: new THREE.Vector3(-0.62, 0.32, -0.72).normalize() },
-  uLightCol: { value: new THREE.Color(1.0, 0.6, 0.34) },
-  uSky: { value: new THREE.Color(0.34, 0.27, 0.58) },
-  uGround: { value: new THREE.Color(0.2, 0.11, 0.15) },
+  uFogColor: { value: new THREE.Color(0.86, 0.56, 0.40) },
+  uFogNear: { value: 80 },
+  uFogFar: { value: 560 },
+  uLightDir: { value: new THREE.Vector3(-0.62, 0.42, -0.68).normalize() },
+  uLightCol: { value: new THREE.Color(1.18, 0.84, 0.52) },
+  uSky: { value: new THREE.Color(0.62, 0.52, 0.72) },
+  uGround: { value: new THREE.Color(0.44, 0.28, 0.22) },
   uTime: { value: 0 },
 };
 

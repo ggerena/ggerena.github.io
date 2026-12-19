@@ -15,7 +15,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-192.png">
-<title>SHUTO 98 — Tokyo C1 Night Racer</title>
+<title>SHUTO 98 — Tokyo C1 Sunset Racer</title>
 <style>
 @font-face{font-family:'Jersey 10';src:url('./assets/jersey10.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'DotGothic16';src:url('./assets/dotgothic16-ja.ttf') format('truetype');font-display:swap}
@@ -265,7 +265,7 @@ import { createAudio } from './assets/audio.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 import { mountFeedback } from './assets/feedback.mjs';
 
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.2.1';
 const $ = id => document.getElementById(id);
 const tel = createTracker('shuto-98', { version: APP_VERSION });
 const audio = createAudio();
@@ -337,7 +337,7 @@ try {
 }
 renderer.setPixelRatio(1);
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-renderer.setClearColor(0x07050d, 1);
+renderer.setClearColor(0x523446, 1);
 canvas.addEventListener('webglcontextlost', e => {
   e.preventDefault();
   $('fail').classList.add('on');
@@ -353,8 +353,8 @@ const post = createPost();
 let IW = 426, IH = 240;
 function resize() {
   const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), asp = w / h;
-  if (asp >= 1) { IH = 240; IW = Math.min(560, Math.round(240 * asp)); }
-  else { IW = 240; IH = Math.min(560, Math.round(240 / asp)); }
+  if (asp >= 1) { IH = 240; IW = Math.min(384, Math.round(240 * asp)); }
+  else { IW = 180; IH = Math.min(360, Math.round(180 / asp)); }
   renderer.setSize(IW, IH, false);
   post.setSize(IW, IH);
   camera.aspect = IW / IH;
@@ -367,7 +367,7 @@ resize();
 
 const track = buildTrack();
 if (document.fonts && document.fonts.load) {
-  try { await Promise.race([document.fonts.load('24px "DotGothic16"', '東京首都高'), new Promise(r => setTimeout(r, 2500))]); } catch (_) {}
+  try { await Promise.race([document.fonts.load('24px "DotGothic16"', '東京首都高'), new Promise(r => setTimeout(r, 600))]); } catch (_) {}
 }
 const TEX = makeTextures();
 const world = buildWorld(scene, track, TEX);
@@ -758,7 +758,14 @@ mountFeedback({
   getContext: () => ({ screen: mode, car: carId, lap: race ? race.state.player.lapsDone + 1 : 0, pos: race ? race.state.player.pos : 0, time: race ? Math.round(race.state.raceTime) : 0 }),
 });
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadCtrl && !reloaded && mode === 'menu') { reloaded = true; location.reload(); }
+  });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
 
 selectCar(carId);
 setMode('menu');

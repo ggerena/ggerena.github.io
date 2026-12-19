@@ -468,11 +468,11 @@ export function buildWorld(scene, tr, T) {
   const sc = [];
   const stops = (e, glow) => {
     const pts = [
-      [-1, [0.08, 0.05, 0.13]], [-0.04, [0.12, 0.07, 0.18]],
-      [0, mix([0.66, 0.32, 0.44], [1.0, 0.6, 0.28], glow)],
-      [0.07, mix([0.46, 0.2, 0.44], [0.9, 0.38, 0.36], glow * 0.8)],
-      [0.2, mix([0.24, 0.12, 0.38], [0.36, 0.16, 0.4], glow)],
-      [0.5, [0.09, 0.06, 0.24]], [1, [0.04, 0.03, 0.14]],
+      [-1, [0.24, 0.16, 0.24]], [-0.04, [0.46, 0.30, 0.32]],
+      [0, mix([0.92, 0.58, 0.44], [1.0, 0.80, 0.44], glow)],
+      [0.09, mix([0.82, 0.50, 0.48], [1.0, 0.66, 0.38], glow * 0.85)],
+      [0.24, mix([0.48, 0.40, 0.62], [0.76, 0.48, 0.52], glow * 0.7)],
+      [0.55, [0.24, 0.32, 0.62]], [1, [0.14, 0.20, 0.46]],
     ];
     for (let k = 0; k < pts.length - 1; k++) {
       if (e <= pts[k + 1][0]) return mix(pts[k][1], pts[k + 1][1], (e - pts[k][0]) / (pts[k + 1][0] - pts[k][0]));
@@ -492,17 +492,17 @@ export function buildWorld(scene, tr, T) {
   skyMesh.renderOrder = -10;
   skyMesh.frustumCulled = false;
   sky.add(skyMesh);
-  const sunMesh = new THREE.Mesh(new THREE.CircleGeometry(95, 20), ps1Material({ color: [1.0, 0.74, 0.4], fog: false, snap: false, depthWrite: false }));
-  const sd = new THREE.Vector3(SUN[0], 0.035, SUN[1]).normalize().multiplyScalar(2250);
+  const sunMesh = new THREE.Mesh(new THREE.CircleGeometry(125, 24), ps1Material({ color: [1.0, 0.9, 0.65], fog: false, snap: false, depthWrite: false }));
+  const sd = new THREE.Vector3(SUN[0], 0.08, SUN[1]).normalize().multiplyScalar(2250);
   sunMesh.position.copy(sd);
   sunMesh.lookAt(0, 0, 0);
   sunMesh.renderOrder = -9;
   sky.add(sunMesh);
   const stars = [];
   const SR = rng(7);
-  for (let k = 0; k < 260; k++) {
-    const th = SR() * Math.PI * 2, el = 0.18 + SR() * 1.2;
-    const v = 0.35 + SR() * 0.5;
+  for (let k = 0; k < 120; k++) {
+    const th = SR() * Math.PI * 2, el = 0.48 + SR() * 0.9;
+    const v = 0.14 + SR() * 0.16;
     stars.push([Math.cos(th) * Math.cos(el) * 2300, Math.sin(el) * 2300, Math.sin(th) * Math.cos(el) * 2300, v, v, v * 1.1]);
   }
   const starPts = pointsObj(stars, 1.6, null, { atten: false });
