@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE = 'shuto98-v4';
+const CACHE = 'shuto98-v5';
 const FILES = [
   './',
   './index.html',

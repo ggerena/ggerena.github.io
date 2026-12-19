@@ -53,6 +53,7 @@ export const STR = {
     auto: 'AUTO',
     camera: 'Cámara',
     loading: 'Cargando Tokio…',
+    update: '↻ Actualizar',
     webglFail: 'Tu navegador no pudo iniciar WebGL 2. Prueba con Chrome o Safari actualizados.',
   },
   en: {
@@ -109,6 +110,7 @@ export const STR = {
     auto: 'AUTO',
     camera: 'Camera',
     loading: 'Loading Tokyo…',
+    update: '↻ Update',
     webglFail: 'Your browser could not start WebGL 2. Try an up-to-date Chrome or Safari.',
   },
   ja: {
@@ -165,6 +167,7 @@ export const STR = {
     auto: 'オート',
     camera: 'カメラ',
     loading: '東京を読み込み中…',
+    update: '↻ 更新',
     webglFail: 'WebGL 2 を起動できませんでした。最新の Chrome か Safari でお試しください。',
   },
 };

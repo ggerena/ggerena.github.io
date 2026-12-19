@@ -201,6 +201,7 @@ body.touchmode .hud-br{bottom:calc(var(--sb) + 140px)}
         <button class="pill" type="button" data-lang="es">ES</button>
         <button class="pill" type="button" data-lang="en">EN</button>
         <button class="pill" type="button" data-lang="ja">日本語</button>
+        <button id="bReload" class="pill" type="button" data-i18n="update">↻ Actualizar</button>
       </div>
       <div class="panel">
         <div class="lbl" data-i18n="trackName">SHUTO C1 LOOP</div>
@@ -265,7 +266,7 @@ import { createAudio } from './assets/audio.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 import { mountFeedback } from './assets/feedback.mjs';
 
-const APP_VERSION = '0.2.2';
+const APP_VERSION = '0.2.3';
 const $ = id => document.getElementById(id);
 const tel = createTracker('shuto-98', { version: APP_VERSION });
 const audio = createAudio();
@@ -710,6 +711,21 @@ $('tA').classList.toggle('auto', autoAccel);
 $('optSound').checked = !audio.muted;
 $('optSound').addEventListener('change', () => { audio.init(); audio.setMuted(!$('optSound').checked); syncMuteBtn(); });
 $('bStart').addEventListener('click', startRace);
+$('bReload').addEventListener('click', async () => {
+  const b = $('bReload');
+  b.disabled = true; b.textContent = '…';
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if ('caches' in window) {
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k => caches.delete(k)));
+    }
+  } catch (_) {}
+  location.replace(location.pathname + '?v=' + Date.now());
+});
 $('bRetry').addEventListener('click', startRace);
 $('bRestart').addEventListener('click', () => { paused = false; startRace(); });
 $('bResume').addEventListener('click', () => setPaused(false));
