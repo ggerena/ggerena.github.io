@@ -97,7 +97,7 @@ function koma4(g,t,calm){
   room(g);
   drawShelf(g,56,22,50);
   drawShelf(g,8,46,48);
-  drawItem(g,{kind:'goal',look:'cookie',state:'rest',x:94,y:22},calm?0:t);
+  drawItem(g,{kind:'goal',look:'bird',state:'rest',x:94,y:22},calm?0:t);
   drawDot(g,calm?76:76+Math.round(Math.sin(t*3)*3),16,calm?0:t,1.3);
   drawCat(g,40,46,1,'crouch',calm?0:t);
   if(calm||Math.sin(t*4)>0)for(const [sx,sy] of [[66,8],[86,6],[104,12]])rect(g,sx,sy,1,1,'#ffffff');

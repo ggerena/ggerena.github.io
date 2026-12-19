@@ -67,21 +67,29 @@ const ITEM_DRAW={
     if(Math.sin(t*5)>.6)rect(g,4,-11,1,1,'#ffffff');
   },
   goal(g,it,t){
-    const glow=.25+.15*Math.sin(t*4);
-    g.globalAlpha=glow;
+    g.save();
+    if(it.flyDir<0)g.scale(-1,1);
+    g.globalAlpha=.35+.12*Math.sin(t*4);
+    oval(g,0,-8,13,12,'#fff3a0');
+    g.globalAlpha=1;
+    rect(g,-11,-10,6,5,INK);rect(g,-10,-9,5,3,'#ffb126');
+    oval(g,-1,-7,8,7,INK);oval(g,3,-11,6,6,INK);
+    oval(g,-1,-7,7,6,'#ffca30');oval(g,3,-11,5,5,'#ffe04c');
+    oval(g,1,-5,5,4,'#fff5cb');
+    rect(g,7,-11,5,4,INK);rect(g,7,-10,4,2,'#ff852b');
+    rect(g,4,-14,3,4,INK);rect(g,4,-14,1,1,'#fff');
+    rect(g,3,-9,3,1,'#ff9850');
+    const lift=it.state==='fly'&&t?Math.round(4*Math.sin(it.flyT*48)):0;
+    oval(g,-5,-7-lift,5,4,INK);oval(g,-5,-7-lift,4,3,'#ed9520');
+    rect(g,-8,-9-lift,5,2,'#ffdd52');
     if(it.look==='trophy'){
-      oval(g,0,-8,11,10,'#fff3a0');g.globalAlpha=1;
-      rect(g,-7,-16,14,8,INK);rect(g,-9,-15,3,4,INK);rect(g,6,-15,3,4,INK);rect(g,-2,-9,4,5,INK);rect(g,-5,-5,10,5,INK);
-      rect(g,-6,-15,12,6,'#ffc63f');rect(g,-6,-15,12,1,'#fff09a');rect(g,-8,-14,1,2,'#ffc63f');rect(g,7,-14,1,2,'#ffc63f');
-      rect(g,-1,-9,2,4,'#d2801f');rect(g,-4,-4,8,3,'#ffc63f');rect(g,-4,-2,8,1,'#d2801f');
-      oval(g,0,-12,2,2,'#ff1f3a');rect(g,-1,-13,1,1,'#ffe3e6');
-      if(Math.sin(t*3)>.3)rect(g,5,-18,1,3,'#ffffff'),rect(g,4,-17,3,1,'#ffffff');
-      return;
+      rect(g,-2,-20,10,5,INK);rect(g,-1,-19,8,3,'#ffc63f');
+      for(const x of [-2,2,6]){
+        rect(g,x,-22,2,3,INK);rect(g,x,-21,1,2,'#fff09a');
+      }
+      rect(g,2,-18,2,2,'#ed3854');
     }
-    oval(g,0,-7,10,9,'#fff3a0');g.globalAlpha=1;
-    oval(g,0,-6,6,6,INK);oval(g,0,-6,5,5,'#ffc63f');oval(g,-1,-7,3,3,'#fff09a');
-    for(const [dx,dy] of [[-2,-4],[2,-8],[2,-3],[-3,-8]])rect(g,dx,dy,1,1,'#b0601a');
-    if(Math.sin(t*3)>.3)rect(g,6,-14,1,3,'#ffffff'),rect(g,5,-13,3,1,'#ffffff');
+    g.restore();
   },
 };
 

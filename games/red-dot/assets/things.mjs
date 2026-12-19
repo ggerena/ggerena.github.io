@@ -33,7 +33,9 @@ export const things={
   },
 
   win(it,events){
-    it.state='gone';
+    it.state='fly';it.flyT=0;
+    it.flyDir=Math.sign(it.x-this.cat.x)||this.cat.face;
+    it.flyX=it.x;it.flyY=it.y;
     this.reward(events,'goal',it.x,it.y-12);
     this.score+=Math.round(this.hp)*5;
     if(this.ornaments.length>0&&this.stats.knocks===0){

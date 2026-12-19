@@ -4,6 +4,11 @@ import {surface,oval,rect} from './pixel.mjs';
 import {WOOD,LIVE,drawPlat,rail} from './props.mjs';
 
 export const THEMES={
+  hall:{wall:'#e9eef7',stripe:'#dfe6f2',low:'#d5deee',panel:'#b2c2de',side:'#dce3ee',ceil:'#f7faff'},
+  pantry:{wall:'#fbefd9',stripe:'#f5e6ca',low:'#efdbb7',panel:'#d8bd96',side:'#f0dec1',ceil:'#fff8eb'},
+  attic:{wall:'#f2e5e0',stripe:'#ebdcd6',low:'#e2cdc5',panel:'#cdaea2',side:'#e7d5ce',ceil:'#fbf3ef'},
+  sunroom:{wall:'#e6f5e8',stripe:'#ddefdf',low:'#cde6d2',panel:'#a9cfb4',side:'#d6ebd9',ceil:'#f6fff8'},
+  rooftop:{wall:'#e6e6fa',stripe:'#e2e2f8',low:'#cfcfea',panel:'#b2b5d7',side:'#d8d9ef',ceil:'#fff2e3'},
   living:{wall:'#f7ead5',stripe:'#f2e2c8',low:'#ecd7b8',panel:'#e0c7a1',side:'#e8d5b8',ceil:'#fbf4e6'},
   books:{wall:'#eef0df',stripe:'#e6e9d3',low:'#dfe3c8',panel:'#cdd3b3',side:'#dcdcc4',ceil:'#f6f7ec'},
   night:{wall:'#e8e6f3',stripe:'#e0ddef',low:'#d9d5ea',panel:'#c6c1dc',side:'#d6d2e6',ceil:'#f2f0f8'},
@@ -70,6 +75,54 @@ function drawBaseboard(g,T,ext,w){
 }
 
 const THEME_ART={
+  hall({g,T,frame}){
+    for(let y=-100;y>-500;y-=150){
+      for(const x of [10,152]){
+        frame(x,y,38,76,T.low);
+        rect(g,x+6,y+6,26,42,T.wall);oval(g,x+30,y+52,2,2,T.panel);
+      }
+    }
+  },
+  pantry({g,T}){
+    for(let y=-84;y>-510;y-=128){
+      for(const x of [8,144]){
+        rect(g,x,y,48,3,T.panel);
+        for(let i=0;i<3;i++){
+          const a=x+3+15*i,h=16+i%2*6;
+          rect(g,a,y-h,12,h,['#eed6bd','#e1dfb7','#efd0c0'][i]);
+          rect(g,a+1,y-h-2,10,3,T.panel);rect(g,a+2,y-11,8,6,T.ceil);
+        }
+      }
+    }
+  },
+  attic({g,T,level}){
+    for(let y=-120;y>level.top;y-=160){
+      for(let i=0;i<100;i+=4)for(const x of [i,196-i])rect(g,x,y-i/2,4,7,T.low);
+      oval(g,100,y-16,19,19,T.panel);oval(g,100,y-16,17,17,'#e5edf2');
+      rect(g,99,y-33,2,34,T.low);rect(g,83,y-17,34,2,T.low);
+    }
+  },
+  sunroom({g,T,level}){
+    for(const x of [16,180]){
+      rect(g,x,level.top,2,-level.top,T.panel);
+      for(let y=-36;y>level.top;y-=28){
+        oval(g,x-5,y,6,3,'#bcdfbd');oval(g,x+6,y-9,6,4,'#c8e4b8');
+        oval(g,x+1,y-16,3,3,'#f8cfbd');
+      }
+    }
+  },
+  rooftop({g,T,level}){
+    oval(g,48,level.top+54,25,25,'#fff1d8');
+    for(let y=-90;y>level.top;y-=124){
+      const x=y%8===-2?46:154;
+      oval(g,x,y,30,6,T.ceil);oval(g,x-6,y-5,14,9,T.ceil);
+    }
+    for(let x=0;x<W;x+=26){
+      const h=46+(x*3)%76;
+      rect(g,x,-h,24,h,T.low);
+      for(let y=8;y<h;y+=12)for(const dx of [4,14])rect(g,x+dx,y-h,5,6,T.wall);
+    }
+  },
   living({g,frame}){
     frame(14,-112,44,40,'#d4e8ee');rect(g,35,-110,2,36,'#f9f1e2');rect(g,16,-93,40,2,'#f9f1e2');
     oval(g,24,-102,4,2,'#f4f8f8');oval(g,46,-84,5,2,'#f4f8f8');

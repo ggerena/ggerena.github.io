@@ -263,6 +263,20 @@ export class Scene{
     this.pops=this.pops.filter(p=>p.life>0);
     this.stepTrail(dt,world.laser);
     this.stepFrameSparks(dt,world.items);
+    const bird=world.goal;
+    if(bird.state==='fly'){
+      const prev=bird.flyT;
+      bird.flyT+=dt;
+      if(this.calm){
+        if(bird.flyT>.3)bird.state='gone';
+      }else{
+        const t=bird.flyT;
+        bird.x=bird.flyX+bird.flyDir*36*(1-Math.exp(-3*t));
+        bird.y=bird.flyY-40*t-Math.max(64,bird.flyY-this.camY)*t*t;
+        if(Math.floor(t*16)>Math.floor(prev*16))this.spark(bird.x,bird.y-5,['#ffce39','#ffffff'],2,.35);
+        if(bird.y<this.camY-4)bird.state='gone';
+      }
+    }
     this.animate(dt,world);
   }
   rigPose(world,idle){
