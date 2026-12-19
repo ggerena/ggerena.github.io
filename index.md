@@ -1,17 +1,25 @@
-# Gery Gerena
+# GG System | Gery Gerena
 
-![Gery Gerena](/assets/images/avatar/gery-gerena.jpg)
+> Software and digital toys from Santiago, Chile. Four browser games by Gery Gerena (ggerena), Technical Lead.
+
+## [GG System](https://ggerena.cl/)
+
+- [GG-01 · Gatitos de Navidad](/games/gatitos-navidad/) — 12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio
+- [GG-02 · Rocoto](/games/rocoto/) — mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge
+- [GG-03 · TURBO 81](/games/turbo-81/) — 1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes
+- [GG-04 · Red Dot](/games/red-dot/) — The Hunt for the Red Dot: move the red laser dot to guide a chubby cat up living room shelves without losing Human Points
+
+## How I build my games
+
+I build each game around one gesture. In Gatitos de Navidad you react in seconds. In Rocoto you tilt the ground. Both use layers of flat sprites to give the characters volume. TURBO 81 turns a lane change into a handful of LCD segments. In Red Dot you move the light and the cat decides how to follow.
+
+## [Creator’s Manual](https://ggerena.cl/about/)
 
 Human | AI-Powered Technical Lead
 
-Technical Lead based in Santiago, Chile, with 15+ years building software: healthcare integrations, high-traffic platforms and AI-assisted development.
+Technical Lead based in Santiago, Chile, with 15+ years building software: healthcare integrations, high-traffic platforms and AI-assisted development. I work with Google Cloud, Azure and Cloudflare.
 
-## Games
-
-- [Gatitos de Navidad](/games/gatitos-navidad/) — 12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio
-- [Rocoto](/games/rocoto/) — mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge
-- [TURBO 81](/games/turbo-81/) — 1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes
-- [Red Dot](/games/red-dot/) — The Hunt for the Red Dot: move the red laser dot to guide a chubby cat up living room shelves without losing Human Points
+[Official profile photo](/assets/images/avatar/gery-gerena.jpg)
 
 ## Skills
 

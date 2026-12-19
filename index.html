@@ -3,32 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gery Gerena | Technical Lead | AI-Powered Software Engineering</title>
-  <meta name="description" content="Gery Gerena, Technical Lead in Santiago, Chile. 15+ years in software, healthcare integrations, React, Node.js, Google Cloud and AI-assisted development.">
-  <meta name="keywords" content="Gery Gerena, ggerena, Technical Lead, Tech Lead, Senior Software Engineer, AI-assisted development, Claude Code, React, Node.js, Google Cloud, Santiago, Chile">
+  <title data-i18n="title">GG System | Games by Gery Gerena</title>
+  <meta name="description" content="Play Gatitos de Navidad, Rocoto, TURBO 81 and Red Dot in your browser. Four games made by Gery Gerena in Santiago, Chile.">
   <meta name="author" content="Gery Gerena">
   <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="Gery Gerena">
-  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="GG System | Gery Gerena">
+  <meta property="og:type" content="website">
   <meta property="og:url" content="https://ggerena.cl/">
-  <meta property="og:description" content="Gery Gerena, Technical Lead in Santiago, Chile. 15+ years in software, healthcare integrations, React, Node.js, Google Cloud and AI-assisted development.">
-  <meta property="og:title" content="Gery Gerena | Technical Lead | AI-Powered Software Engineering">
+  <meta property="og:description" content="Play Gatitos de Navidad, Rocoto, TURBO 81 and Red Dot in your browser. Four games made by Gery Gerena in Santiago, Chile.">
+  <meta property="og:title" content="GG System | Games by Gery Gerena">
   <meta property="og:image" content="https://ggerena.cl/assets/images/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Gery Gerena, Technical Lead">
-  <meta property="profile:first_name" content="Gery">
-  <meta property="profile:last_name" content="Gerena">
-  <meta property="profile:username" content="ggerena">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@ggerena">
-  <meta name="twitter:title" content="Gery Gerena | Technical Lead | AI-Powered Software Engineering">
-  <meta name="twitter:description" content="Gery Gerena, Technical Lead in Santiago, Chile. 15+ years in software, healthcare integrations, React, Node.js, Google Cloud and AI-assisted development.">
+  <meta name="twitter:title" content="GG System | Games by Gery Gerena">
+  <meta name="twitter:description" content="Play Gatitos de Navidad, Rocoto, TURBO 81 and Red Dot in your browser. Four games made by Gery Gerena in Santiago, Chile.">
   <meta name="twitter:image" content="https://ggerena.cl/assets/images/og.png">
   <meta name="twitter:image:alt" content="Gery Gerena, Technical Lead">
   <link rel="canonical" href="https://ggerena.cl/">
   <link rel="alternate" type="text/markdown" href="/index.md">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%230d1117'/><text x='4' y='24' font-family='monospace' font-size='22' fill='%2358a6ff'>%3E_</text></svg>">
+  <script>
+    function openProfile() {
+      if (/^#(about|skills|experience|education|languages|contact)$/.test(location.hash)) {
+        location.replace('/about/' + location.search + location.hash);
+      }
+    }
+    openProfile();
+    window.addEventListener('hashchange', openProfile);
+  </script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -37,140 +42,78 @@
       "@type": "WebSite",
       "@id": "https://ggerena.cl/#website",
       "url": "https://ggerena.cl/",
-      "name": "Gery Gerena",
-      "inLanguage": "en",
+      "name": "GG System | Gery Gerena",
+      "inLanguage": [
+        "en",
+        "es",
+        "ja"
+      ],
       "publisher": {
         "@id": "https://ggerena.cl/#person"
       }
     },
     {
-      "@type": "ProfilePage",
-      "@id": "https://ggerena.cl/#profile",
+      "@type": "CollectionPage",
       "url": "https://ggerena.cl/",
-      "name": "Gery Gerena | Technical Lead | AI-Powered Software Engineering",
-      "inLanguage": "en",
-      "dateModified": "2026-11-21",
+      "name": "GG System | Games by Gery Gerena",
+      "inLanguage": [
+        "en",
+        "es",
+        "ja"
+      ],
       "isPartOf": {
         "@id": "https://ggerena.cl/#website"
       },
-      "mainEntity": {
-        "@id": "https://ggerena.cl/#person"
-      }
+      "hasPart": [
+        {
+          "@type": "VideoGame",
+          "name": "Gatitos de Navidad",
+          "url": "https://ggerena.cl/games/gatitos-navidad/"
+        },
+        {
+          "@type": "VideoGame",
+          "name": "Rocoto",
+          "url": "https://ggerena.cl/games/rocoto/"
+        },
+        {
+          "@type": "VideoGame",
+          "name": "TURBO 81",
+          "url": "https://ggerena.cl/games/turbo-81/"
+        },
+        {
+          "@type": "VideoGame",
+          "name": "Red Dot",
+          "url": "https://ggerena.cl/games/red-dot/"
+        }
+      ]
     },
     {
-      "@type": "Person",
       "@id": "https://ggerena.cl/#person",
-      "name": "Gery Gerena",
-      "givenName": "Gery",
-      "familyName": "Gerena",
-      "alternateName": "ggerena",
-      "url": "https://ggerena.cl/",
-      "jobTitle": "Technical Lead",
-      "description": "Technical Lead based in Santiago, Chile, with 15+ years building software: healthcare integrations, high-traffic platforms and AI-assisted development.",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Santiago",
-        "addressCountry": "CL"
-      },
-      "worksFor": {
-        "@type": "Organization",
-        "name": "Gear3"
-      },
-      "alumniOf": [
-        {
-          "@type": "CollegeOrUniversity",
-          "name": "Universidad de Santiago de Chile"
-        },
-        {
-          "@type": "CollegeOrUniversity",
-          "name": "Pontificia Universidad Católica de Chile"
-        }
-      ],
-      "knowsAbout": [
-        "Technical leadership",
-        "Software engineering",
-        "AI-assisted development",
-        "Claude Code",
-        "Application security",
-        "OWASP",
-        "React",
-        "React Native",
-        "Node.js",
-        "Strapi",
-        "Go",
-        "Python",
-        "MQTT",
-        "MySQL",
-        "Google Cloud Platform",
-        "Microsoft Azure",
-        "Cloudflare",
-        "Healthcare integration",
-        "Scrum",
-        "Kanban",
-        "SQL Server",
-        "EMQX",
-        "Chilean data protection law (Ley 21.719)"
-      ],
-      "knowsLanguage": [
-        {
-          "@type": "Language",
-          "name": "Spanish",
-          "alternateName": "es"
-        },
-        {
-          "@type": "Language",
-          "name": "English",
-          "alternateName": "en"
-        },
-        {
-          "@type": "Language",
-          "name": "Japanese",
-          "alternateName": "ja"
-        }
-      ],
-      "sameAs": [
-        "https://www.linkedin.com/in/ggerena/",
-        "https://github.com/ggerena",
-        "https://medium.com/@ggerena",
-        "https://x.com/ggerena"
-      ],
-      "image": "https://ggerena.cl/assets/images/avatar/gery-gerena.jpg"
+      "@type": "Person",
+      "url": "https://ggerena.cl/about/",
+      "name": "Gery Gerena"
     }
   ]
 }
   </script>
-  <link rel="preload" href="assets/fonts/jersey10.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="assets/fonts/dotgothic16-ja.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="/assets/fonts/jersey10.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/fonts/dotgothic16-ja.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" hidden>
-    <symbol id="i-prompt" viewBox="0 0 12 12"><path d="M1 1h2v1h-2zM2 2h2v1h-2zM3 3h2v1h-2zM4 4h2v1h-2zM5 5h2v1h-2zM4 6h2v1h-2zM3 7h2v1h-2zM2 8h2v1h-2zM1 9h2v1h-2zM6 9h5v1h-5zM6 10h5v1h-5z"/></symbol>
-    <symbol id="i-smile" viewBox="0 0 12 12"><path d="M2 2h2v1h-2zM8 2h2v1h-2zM2 3h2v1h-2zM8 3h2v1h-2zM2 4h2v1h-2zM8 4h2v1h-2zM1 6h2v1h-2zM9 6h2v1h-2zM1 7h2v1h-2zM9 7h2v1h-2zM2 8h2v1h-2zM8 8h2v1h-2zM3 9h6v1h-6zM4 10h4v1h-4z"/></symbol>
-    <symbol id="i-bag" viewBox="0 0 12 12"><path d="M4 0h4v1h-4zM3 1h2v1h-2zM7 1h2v1h-2zM3 2h1v1h-1zM8 2h1v1h-1zM1 3h10v1h-10zM0 4h12v1h-12zM0 5h12v1h-12zM0 6h2v1h-2zM10 6h2v1h-2zM0 7h2v1h-2zM3 7h6v1h-6zM10 7h2v1h-2zM0 8h2v1h-2zM3 8h6v1h-6zM10 8h2v1h-2zM0 9h2v1h-2zM3 9h2v1h-2zM7 9h2v1h-2zM10 9h2v1h-2zM0 10h12v1h-12zM1 11h10v1h-10z"/></symbol>
-    <symbol id="i-hourglass" viewBox="0 0 12 12"><path d="M0 0h12v1h-12zM1 1h10v1h-10zM2 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM4 3h4v1h-4zM9 3h1v1h-1zM3 4h1v1h-1zM5 4h2v1h-2zM8 4h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM3 7h1v1h-1zM5 7h2v1h-2zM8 7h1v1h-1zM2 8h1v1h-1zM4 8h4v1h-4zM9 8h1v1h-1zM2 9h8v1h-8zM1 10h10v1h-10zM0 11h12v1h-12z"/></symbol>
-    <symbol id="i-cap" viewBox="0 0 12 12"><path d="M5 1h2v1h-2zM3 2h6v1h-6zM1 3h10v1h-10zM0 4h12v1h-12zM1 5h10v1h-10zM3 6h6v1h-6zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h4v1h-4zM10 7h1v1h-1zM2 8h2v1h-2zM8 8h1v1h-1zM10 8h1v1h-1zM2 9h7v1h-7zM10 9h1v1h-1zM3 10h5v1h-5zM10 10h1v1h-1zM9 11h3v1h-3z"/></symbol>
-    <symbol id="i-speech" viewBox="0 0 12 12"><path d="M1 0h10v1h-10zM0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM0 3h12v1h-12zM0 4h2v1h-2zM7 4h5v1h-5zM0 5h12v1h-12zM0 6h12v1h-12zM1 7h10v1h-10zM2 8h3v1h-3zM2 9h2v1h-2zM2 10h1v1h-1z"/></symbol>
     <symbol id="i-pad" viewBox="0 0 12 12"><path d="M2 2h8v1h-8zM1 3h10v1h-10zM0 4h2v1h-2zM3 4h4v1h-4zM9 4h3v1h-3zM0 5h1v1h-1zM4 5h3v1h-3zM9 5h3v1h-3zM0 6h2v1h-2zM3 6h5v1h-5zM10 6h2v1h-2zM0 7h8v1h-8zM10 7h2v1h-2zM0 8h12v1h-12zM0 9h4v1h-4zM8 9h4v1h-4zM0 10h3v1h-3zM9 10h3v1h-3zM1 11h1v1h-1zM10 11h1v1h-1z"/></symbol>
-    <symbol id="i-mail" viewBox="0 0 12 12"><path d="M0 1h12v1h-12zM0 2h1v1h-1zM2 2h8v1h-8zM11 2h1v1h-1zM0 3h2v1h-2zM3 3h6v1h-6zM10 3h2v1h-2zM0 4h3v1h-3zM4 4h4v1h-4zM9 4h3v1h-3zM0 5h4v1h-4zM5 5h2v1h-2zM8 5h4v1h-4zM0 6h5v1h-5zM7 6h5v1h-5zM0 7h12v1h-12zM0 8h12v1h-12zM0 9h12v1h-12zM0 10h12v1h-12z"/></symbol>
-    <symbol id="i-flag" viewBox="0 0 12 12"><path d="M1 0h2v1h-2zM1 1h8v1h-8zM1 2h10v1h-10zM1 3h11v1h-11zM1 4h10v1h-10zM1 5h8v1h-8zM1 6h2v1h-2zM1 7h2v1h-2zM1 8h2v1h-2zM1 9h2v1h-2zM1 10h2v1h-2zM0 11h4v1h-4z"/></symbol>
-    <symbol id="i-chip" viewBox="0 0 12 12"><path d="M3 0h1v1h-1zM5 0h2v1h-2zM8 0h1v1h-1zM3 1h1v1h-1zM5 1h2v1h-2zM8 1h1v1h-1zM2 2h8v1h-8zM0 3h3v1h-3zM9 3h3v1h-3zM2 4h1v1h-1zM4 4h4v1h-4zM9 4h1v1h-1zM0 5h3v1h-3zM4 5h4v1h-4zM9 5h3v1h-3zM0 6h3v1h-3zM4 6h4v1h-4zM9 6h3v1h-3zM2 7h1v1h-1zM4 7h4v1h-4zM9 7h1v1h-1zM0 8h3v1h-3zM9 8h3v1h-3zM2 9h8v1h-8zM3 10h1v1h-1zM5 10h2v1h-2zM8 10h1v1h-1zM3 11h1v1h-1zM5 11h2v1h-2zM8 11h1v1h-1z"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 12 12"><path d="M5 0h2v1h-2zM2 1h8v1h-8zM0 2h12v1h-12zM0 3h8v1h-8zM10 3h2v1h-2zM0 4h7v1h-7zM9 4h3v1h-3zM0 5h2v1h-2zM4 5h2v1h-2zM8 5h4v1h-4zM0 6h3v1h-3zM7 6h5v1h-5zM0 7h4v1h-4zM6 7h6v1h-6zM1 8h10v1h-10zM2 9h8v1h-8zM3 10h6v1h-6zM5 11h2v1h-2z"/></symbol>
-    <symbol id="i-code" viewBox="0 0 12 12"><path d="M7 1h2v1h-2zM2 2h2v1h-2zM7 2h2v1h-2zM1 3h2v1h-2zM6 3h2v1h-2zM9 3h2v1h-2zM0 4h2v1h-2zM6 4h2v1h-2zM10 4h2v1h-2zM0 5h1v1h-1zM6 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h2v1h-2zM5 7h2v1h-2zM10 7h2v1h-2zM1 8h2v1h-2zM5 8h2v1h-2zM9 8h2v1h-2zM4 9h2v1h-2zM8 9h2v1h-2zM4 10h2v1h-2z"/></symbol>
-    <symbol id="i-data" viewBox="0 0 12 12"><path d="M2 0h8v1h-8zM0 1h12v1h-12zM0 2h12v1h-12zM2 3h8v1h-8zM0 4h2v1h-2zM10 4h2v1h-2zM0 5h12v1h-12zM0 6h12v1h-12zM2 7h8v1h-8zM0 8h2v1h-2zM10 8h2v1h-2zM0 9h12v1h-12zM0 10h12v1h-12zM2 11h8v1h-8z"/></symbol>
-    <symbol id="i-cloud" viewBox="0 0 12 12"><path d="M5 2h3v1h-3zM4 3h5v1h-5zM1 4h2v1h-2zM4 4h6v1h-6zM0 5h10v1h-10zM0 6h11v1h-11zM0 7h12v1h-12zM0 8h12v1h-12zM1 9h10v1h-10z"/></symbol>
-    <symbol id="i-medal" viewBox="0 0 12 12"><path d="M0 0h2v1h-2zM10 0h2v1h-2zM0 1h3v1h-3zM9 1h3v1h-3zM1 2h3v1h-3zM8 2h3v1h-3zM2 3h3v1h-3zM7 3h3v1h-3zM3 4h6v1h-6zM3 5h6v1h-6zM2 6h8v1h-8zM2 7h3v1h-3zM7 7h3v1h-3zM2 8h2v1h-2zM8 8h2v1h-2zM2 9h3v1h-3zM7 9h3v1h-3zM2 10h8v1h-8zM4 11h4v1h-4z"/></symbol>
-    <symbol id="i-photo" viewBox="0 0 12 12"><path d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM4 2h4v1h-4zM11 2h1v1h-1zM0 3h1v1h-1zM3 3h6v1h-6zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h6v1h-6zM11 4h1v1h-1zM0 5h1v1h-1zM4 5h4v1h-4zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM3 7h6v1h-6zM11 7h1v1h-1zM0 8h1v1h-1zM2 8h8v1h-8zM11 8h1v1h-1zM0 9h1v1h-1zM2 9h8v1h-8zM11 9h1v1h-1zM0 10h12v1h-12z"/></symbol>
-    <symbol id="i-left" viewBox="0 0 12 12"><path d="M7 1h2v1h-2zM6 2h3v1h-3zM5 3h4v1h-4zM4 4h5v1h-5zM3 5h6v1h-6zM3 6h6v1h-6zM4 7h5v1h-5zM5 8h4v1h-4zM6 9h3v1h-3zM7 10h2v1h-2z"/></symbol>
-    <symbol id="i-right" viewBox="0 0 12 12"><path d="M3 1h2v1h-2zM3 2h3v1h-3zM3 3h4v1h-4zM3 4h5v1h-5zM3 5h6v1h-6zM3 6h6v1h-6zM3 7h5v1h-5zM3 8h4v1h-4zM3 9h3v1h-3zM3 10h2v1h-2z"/></symbol>
     <symbol id="i-layers" viewBox="0 0 12 12"><path d="M3 0h6v1h-6zM1 1h10v1h-10zM0 2h12v1h-12zM1 3h10v1h-10zM3 4h6v1h-6zM0 5h2v1h-2zM10 5h2v1h-2zM1 6h4v1h-4zM7 6h4v1h-4zM3 7h6v1h-6zM0 8h2v1h-2zM10 8h2v1h-2zM1 9h4v1h-4zM7 9h4v1h-4zM3 10h6v1h-6z"/></symbol>
     <symbol id="i-play" viewBox="0 0 12 12"><path d="M2 0h2v1h-2zM2 1h4v1h-4zM2 2h6v1h-6zM2 3h8v1h-8zM2 4h10v1h-10zM2 5h10v1h-10zM2 6h10v1h-10zM2 7h8v1h-8zM2 8h6v1h-6zM2 9h4v1h-4zM2 10h2v1h-2z"/></symbol>
   </svg>
   <header class="hud">
-    <nav class="files" aria-label="Files" data-i18n-label="ui-files">
-      <span class="tab active" aria-current="page">README.md</span>
-      <a class="tab" href="/index.md">index.md</a>
-      <a class="tab" href="/llms.txt">llms.txt</a>
+    <div class="brand">
+      <strong>Gery Gerena</strong>
+      <p data-i18n="tagline">Software and digital toys from Santiago, Chile</p>
+    </div>
+    <nav>
+      <a href="#games" aria-current="page" data-i18n="games">Games</a>
+      <a href="/about/" data-i18n="about">About me</a>
     </nav>
     <div class="lang" role="group" aria-label="Language" data-i18n-label="ui-lang" hidden>
       <button type="button" data-lang="en" lang="en" aria-label="EN, English" aria-pressed="true">EN</button>
@@ -178,379 +121,145 @@
       <button type="button" data-lang="ja" lang="ja" aria-label="日本語" aria-pressed="false">日本語</button>
     </div>
   </header>
-  <main>
-    <div class="intro">
-      <h1>Gery Gerena</h1>
-      <p class="subtitle" data-i18n="subtitle">Human | AI-Powered Technical Lead</p>
-      <div class="dialog frame">
-        <p data-i18n="summary">Technical Lead based in Santiago, Chile, with 15+ years building software: healthcare integrations, high-traffic platforms and AI-assisted development.</p>
-        <a class="photo" href="/assets/images/avatar/gery-gerena.jpg" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg><span data-i18n="photo">Profile photo</span></a>
-      </div>
-    </div>
-    <div class="console">
+  <main id="games">
+    <div class="machine">
+      <h1><span>GG</span> System</h1>
+      <button class="layers" hidden type="button" aria-expanded="false" aria-controls="plate">
+        <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+        <span data-i18n="layers">Separate layers</span><span data-i18n="close" hidden>Reassemble</span>
+      </button>
       <div class="stage" hidden>
-        <div class="screen frame">
-          <canvas width="60" height="60" role="img" aria-label="Retro computer drawn by stacking sprite layers" data-i18n-label="ui-stage"></canvas>
-        </div>
-        <div class="pads">
-          <button type="button" class="btn" data-turn="1" aria-label="Turn left" data-i18n-label="ui-left"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
-          <button type="button" class="btn" data-layers aria-pressed="false" aria-label="Separate the layers" data-i18n-label="ui-layers"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></button>
-          <button type="button" class="btn" data-turn="-1" aria-label="Turn right" data-i18n-label="ui-right"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
-        </div>
+        <canvas width="200" height="120" aria-hidden="true"></canvas>
+        <a class="plate" id="plate" href="/about/" hidden>
+          <span>GERY GERENA · SANTIAGO, CL</span>
+          <span data-i18n="manual">Creator’s Manual</span>
+        </a>
       </div>
-      <nav class="menu" aria-label="Sections" data-i18n-label="ui-menu">
-        <ul role="list">
-          <li><a href="#games"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="games-h">Games</span></a></li>
-          <li><a href="#skills"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="skills-h">Skills</span></a></li>
-          <li><a href="#experience"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="exp-h">Experience</span></a></li>
-          <li><a href="#education"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="edu-nav">Education</span></a></li>
-          <li><a href="#languages"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="lang-h">Languages</span></a></li>
-          <li><a href="#contact"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="contact-h">Contact</span></a></li>
-        </ul>
-      </nav>
     </div>
-    <div class="sections">
-      <section id="games" data-icon="pad" aria-labelledby="games-h">
-        <h2 id="games-h"><svg class="icon" aria-hidden="true"><use href="#i-pad"/></svg><span data-i18n="games-h">Games</span></h2>
-        <ul class="games" role="list">
-          <li class="game cart cart-xmas frame">
-            <span class="cart-top" aria-hidden="true"><span class="serial">GG-01</span></span>
-            <span class="label" aria-hidden="true"><canvas width="92" height="92" data-src="games/gatitos-navidad/assets/catHatHappy.png" data-w="73" data-h="51" data-count="71" data-cols="7" data-squash="0.26" data-turn="-0.17"></canvas></span>
-            <h3><a href="/games/gatitos-navidad/" aria-describedby="game-0-desc">Gatitos de Navidad</a></h3>
-            <span class="cart-foot" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
-          </li>
-          <li class="game cart cart-rocoto frame">
-            <span class="cart-top" aria-hidden="true"><span class="serial">GG-02</span></span>
-            <span class="label" aria-hidden="true"><canvas width="62" height="62" data-src="games/rocoto/assets/rocoto18.png" data-w="49" data-h="49" data-count="53" data-cols="7" data-squash="0.3" data-turn="3.14"></canvas></span>
-            <h3><a href="/games/rocoto/" aria-describedby="game-1-desc">Rocoto</a></h3>
-            <span class="cart-foot" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
-          </li>
-          <li class="game cart cart-turbo frame">
-            <span class="cart-top" aria-hidden="true"><span class="serial">GG-03</span></span>
-            <span class="label" aria-hidden="true"><img src="games/turbo-81/assets/icon-192.png" width="64" height="64" alt=""></span>
-            <h3><a href="/games/turbo-81/" aria-describedby="game-2-desc">TURBO 81</a></h3>
-            <span class="cart-foot" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
-          </li>
-          <li class="game cart cart-dot frame on">
-            <span class="cart-top" aria-hidden="true"><span class="serial">GG-04</span></span>
-            <span class="label" aria-hidden="true"><img src="games/red-dot/assets/icon-192.png" width="64" height="64" alt=""><span class="tag" data-i18n="new">NEW</span></span>
-            <h3><a href="/games/red-dot/" aria-describedby="game-3-desc">Red Dot</a></h3>
-            <span class="cart-foot" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
-          </li>
-        </ul>
-        <div class="viewer frame">
-          <div class="slide">
-            <p class="slide-head"><span class="serial">GG-01</span></p>
-            <p class="slide-title">Gatitos de Navidad</p>
-            <p class="note" id="game-0-desc" data-i18n="game-0">12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio</p>
-            <a class="btn primary" href="/games/gatitos-navidad/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Gatitos de Navidad</span></a>
-          </div>
-          <div class="slide">
-            <p class="slide-head"><span class="serial">GG-02</span></p>
-            <p class="slide-title">Rocoto</p>
-            <p class="note" id="game-1-desc" data-i18n="game-1">mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge</p>
-            <a class="btn primary" href="/games/rocoto/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Rocoto</span></a>
-          </div>
-          <div class="slide">
-            <p class="slide-head"><span class="serial">GG-03</span></p>
-            <p class="slide-title">TURBO 81</p>
-            <p class="note" id="game-2-desc" data-i18n="game-2">1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes</p>
-            <a class="btn primary" href="/games/turbo-81/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> TURBO 81</span></a>
-          </div>
-          <div class="slide on">
-            <p class="slide-head"><span class="serial">GG-04</span><span class="tag" data-i18n="new">NEW</span></p>
-            <p class="slide-title">Red Dot</p>
-            <p class="note" id="game-3-desc" data-i18n="game-3">The Hunt for the Red Dot: move the red laser dot to guide a chubby cat up living room shelves without losing Human Points</p>
-            <a class="btn primary" href="/games/red-dot/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Red Dot</span></a>
-          </div>
+    <section class="library" aria-labelledby="library">
+      <h2 id="library"><svg class="icon" aria-hidden="true"><use href="#i-pad"/></svg><span data-i18n="library">Cartridges</span></h2>
+      <ul class="games" role="list">
+        <li>
+          <a class="cart" href="/games/gatitos-navidad/" data-game="gatitos-navidad" aria-describedby="game-0">
+            <span class="serial">GG-01</span>
+            <canvas width="96" height="48" aria-hidden="true"></canvas>
+            <span class="cart-name">Gatitos de Navidad</span>
+          </a>
+        </li>
+        <li>
+          <a class="cart" href="/games/rocoto/" data-game="rocoto" aria-describedby="game-1">
+            <span class="serial">GG-02</span>
+            <canvas width="96" height="48" aria-hidden="true"></canvas>
+            <span class="cart-name">Rocoto</span>
+          </a>
+        </li>
+        <li>
+          <a class="cart" href="/games/turbo-81/" data-game="turbo-81" aria-describedby="game-2">
+            <span class="serial">GG-03</span>
+            <canvas width="96" height="48" aria-hidden="true"></canvas>
+            <span class="cart-name">TURBO 81</span>
+          </a>
+        </li>
+        <li>
+          <a class="cart" href="/games/red-dot/" data-game="red-dot" aria-describedby="game-3">
+            <span class="serial">GG-04</span>
+            <canvas width="96" height="48" aria-hidden="true"></canvas>
+            <span class="cart-name">Red Dot</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    <section class="viewer" aria-live="polite" aria-atomic="true" hidden>
+      <div class="slide on">
+        <div>
+          <h3>Gatitos de Navidad</h3>
+          <p id="game-0" data-i18n="game-0">Beat 12 tiny Christmas challenges.</p>
         </div>
-      </section>
-      <section id="skills" data-icon="bag" aria-labelledby="skills-h">
-        <h2 id="skills-h"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span data-i18n="skills-h">Skills</span></h2>
-        <ul class="inventory" role="list">
-          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span><span data-i18n="skill-0">Technical leadership, code review, Scrum and Kanban</span></li>
-          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg></span><span data-i18n="skill-1">AI-assisted development with Claude Code and other models</span></li>
-          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span data-i18n="skill-2">Application security (OWASP) and Chilean data protection law (Ley 21.719)</span></li>
-          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></span><span data-i18n="skill-3">React, React Native, Node.js, Strapi, Go, Python</span></li>
-          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-data"/></svg></span><span data-i18n="skill-4">MySQL, SQL Server, MQTT (EMQX)</span></li>
-          <li><span class="slot frame"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span data-i18n="skill-5">Google Cloud, Azure, Cloudflare</span></li>
-        </ul>
-      </section>
-      <section id="experience" data-icon="hourglass" aria-labelledby="experience-h">
-        <h2 id="experience-h"><svg class="icon" aria-hidden="true"><use href="#i-hourglass"/></svg><span data-i18n="exp-h">Experience</span></h2>
-        <ol class="quests" role="list">
-          <li>
-            <p class="when" data-i18n="exp-0-when">2024 – present</p>
-            <h3 data-i18n="exp-0-role">Technical Lead, Gear3</h3>
-          </li>
-          <li>
-            <p class="when" data-i18n="exp-1-when">2023 – 2024</p>
-            <h3 data-i18n="exp-1-role">Co-Founder and Solutions Architect</h3>
-          </li>
-          <li>
-            <p class="when" data-i18n="exp-2-when">2022 – 2025</p>
-            <h3 data-i18n="exp-2-role">Part-time lecturer, Universidad de Santiago de Chile</h3>
-          </li>
-          <li>
-            <p class="when" data-i18n="exp-3-when">2020 – 2023</p>
-            <h3 data-i18n="exp-3-role">Senior Software Engineer, Mercado Libre</h3>
-          </li>
-          <li>
-            <p class="when" data-i18n="exp-4-when">2018 – 2020</p>
-            <h3 data-i18n="exp-4-role">Full Stack Developer and Tech Lead, Lagash</h3>
-          </li>
-          <li>
-            <p class="when" data-i18n="exp-5-when">2017 – 2018</p>
-            <h3 data-i18n="exp-5-role">Full Stack Developer and Team Lead, Karibu</h3>
-          </li>
-          <li>
-            <p class="when" data-i18n="exp-6-when">2010 – 2016</p>
-            <h3 data-i18n="exp-6-role">Technical Leader, InterSystems Chile</h3>
-          </li>
-        </ol>
-      </section>
-      <section id="education" data-icon="cap" aria-labelledby="education-h">
-        <h2 id="education-h"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><span data-i18n="edu-h">Education and certifications</span></h2>
-        <ul class="trophies" role="list">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><span data-i18n="edu-0">B.Sc. in Computer Science, Universidad de Santiago de Chile</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><span data-i18n="edu-1">Diploma in Strategic IT Management, Pontificia Universidad Católica de Chile</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg><span data-i18n="edu-2">Claude Code in Action, Anthropic (2026)</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg><span data-i18n="edu-3">Microsoft Azure Fundamentals (2024)</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg><span data-i18n="edu-4">EF SET English Certificate, C2 Proficient (2024)</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg><span data-i18n="edu-5">Scrum Master and Scrum Product Owner Professional Certificates (2019)</span></li>
-        </ul>
-      </section>
-      <section id="languages" data-icon="speech" aria-labelledby="languages-h">
-        <h2 id="languages-h"><svg class="icon" aria-hidden="true"><use href="#i-speech"/></svg><span data-i18n="lang-h">Languages</span></h2>
-        <p data-i18n="langs">Spanish (native), English (C2), Japanese (N5)</p>
-      </section>
-      <section id="contact" data-icon="mail" aria-labelledby="contact-h">
-        <h2 id="contact-h"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span data-i18n="contact-h">Contact</span></h2>
-        <p><span data-i18n="contact">The best way to reach me is</span> <a href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a><span data-i18n="contact-after">.</span></p>
-        <ul class="links" role="list">
-          <li><a class="btn primary" href="https://www.linkedin.com/in/ggerena/" target="_blank" rel="me noopener">LinkedIn</a></li>
-          <li><a class="btn" href="https://github.com/ggerena" target="_blank" rel="me noopener">GitHub</a></li>
-          <li><a class="btn" href="https://medium.com/@ggerena" target="_blank" rel="me noopener">Medium</a></li>
-          <li><a class="btn" href="https://x.com/ggerena" target="_blank" rel="me noopener">X</a></li>
-          <li><a class="btn" href="https://www.instagram.com/gery.gerena" target="_blank" rel="noopener">Instagram</a></li>
-          <li><a class="btn" href="https://facebook.com/ggerena/" target="_blank" rel="noopener">Facebook</a></li>
-        </ul>
-      </section>
-    </div>
-    <footer class="foot">Gery Gerena &copy; 2026 &mdash; <span data-i18n="footer">Built with AI</span><span class="cursor" aria-hidden="true"></span></footer>
+        <a class="btn primary" href="/games/gatitos-navidad/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Gatitos de Navidad</span></a>
+      </div>
+      <div class="slide">
+        <div>
+          <h3>Rocoto</h3>
+          <p id="game-1" data-i18n="game-1">Tilt the hills and roll through three levels.</p>
+        </div>
+        <a class="btn primary" href="/games/rocoto/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Rocoto</span></a>
+      </div>
+      <div class="slide">
+        <div>
+          <h3>TURBO 81</h3>
+          <p id="game-2" data-i18n="game-2">Dodge traffic across three LCD lanes.</p>
+        </div>
+        <a class="btn primary" href="/games/turbo-81/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> TURBO 81</span></a>
+      </div>
+      <div class="slide">
+        <div>
+          <h3>Red Dot</h3>
+          <p id="game-3" data-i18n="game-3">Lead the cat up the shelves with a laser.</p>
+        </div>
+        <a class="btn primary" href="/games/red-dot/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Red Dot</span></a>
+      </div>
+    </section>
   </main>
+  <footer class="foot">
+    <span>Gery Gerena © 2026 · <span data-i18n="footer">Built with AI</span></span>
+    <a href="/index.md">index.md</a><a href="/llms.txt">llms.txt</a>
+  </footer>
   <script>
-    var i18n = {
-      en: {
-        "photo": "Profile photo",
-        "subtitle": "Human | AI-Powered Technical Lead",
-        "summary": "Technical Lead based in Santiago, Chile, with 15+ years building software: healthcare integrations, high-traffic platforms and AI-assisted development.",
-        "skills-h": "Skills",
-        "skill-0": "Technical leadership, code review, Scrum and Kanban",
-        "skill-1": "AI-assisted development with Claude Code and other models",
-        "skill-2": "Application security (OWASP) and Chilean data protection law (Ley 21.719)",
-        "skill-3": "React, React Native, Node.js, Strapi, Go, Python",
-        "skill-4": "MySQL, SQL Server, MQTT (EMQX)",
-        "skill-5": "Google Cloud, Azure, Cloudflare",
-        "exp-h": "Experience",
-        "exp-0-when": "2024 – present",
-        "exp-0-role": "Technical Lead, Gear3",
-        "exp-1-when": "2023 – 2024",
-        "exp-1-role": "Co-Founder and Solutions Architect",
-        "exp-2-when": "2022 – 2025",
-        "exp-2-role": "Part-time lecturer, Universidad de Santiago de Chile",
-        "exp-3-when": "2020 – 2023",
-        "exp-3-role": "Senior Software Engineer, Mercado Libre",
-        "exp-4-when": "2018 – 2020",
-        "exp-4-role": "Full Stack Developer and Tech Lead, Lagash",
-        "exp-5-when": "2017 – 2018",
-        "exp-5-role": "Full Stack Developer and Team Lead, Karibu",
-        "exp-6-when": "2010 – 2016",
-        "exp-6-role": "Technical Leader, InterSystems Chile",
-        "edu-h": "Education and certifications",
-        "edu-0": "B.Sc. in Computer Science, Universidad de Santiago de Chile",
-        "edu-1": "Diploma in Strategic IT Management, Pontificia Universidad Católica de Chile",
-        "edu-2": "Claude Code in Action, Anthropic (2026)",
-        "edu-3": "Microsoft Azure Fundamentals (2024)",
-        "edu-4": "EF SET English Certificate, C2 Proficient (2024)",
-        "edu-5": "Scrum Master and Scrum Product Owner Professional Certificates (2019)",
-        "lang-h": "Languages",
-        "langs": "Spanish (native), English (C2), Japanese (N5)",
-        "contact-h": "Contact",
-        "contact": "The best way to reach me is",
-        "footer": "Built with AI",
-        "title": "Gery Gerena | Technical Lead | AI-Powered Software Engineering",
-        "ui-files": "Files",
+    const i18n = {
+      "en": {
         "ui-lang": "Language",
-        "games-h": "Games",
-        "game-0": "12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio",
-        "game-1": "mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge",
-        "game-2": "1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes",
-        "game-3": "The Hunt for the Red Dot: move the red laser dot to guide a chubby cat up living room shelves without losing Human Points",
-        "new": "NEW",
-        "contact-after": ".",
-        "edu-nav": "Education",
-        "ui-menu": "Sections",
-        "ui-stage": "Retro computer drawn by stacking sprite layers",
-        "ui-left": "Turn left",
-        "ui-right": "Turn right",
-        "ui-layers": "Separate the layers",
-        "play": "Play"
+        "footer": "Built with AI",
+        "manual": "Creator’s Manual",
+        "title": "GG System | Games by Gery Gerena",
+        "tagline": "Software and digital toys from Santiago, Chile",
+        "games": "Games",
+        "about": "About me",
+        "library": "Cartridges",
+        "layers": "Separate layers",
+        "close": "Reassemble",
+        "play": "Play",
+        "game-0": "Beat 12 tiny Christmas challenges.",
+        "game-1": "Tilt the hills and roll through three levels.",
+        "game-2": "Dodge traffic across three LCD lanes.",
+        "game-3": "Lead the cat up the shelves with a laser."
       },
-      es: {
-        "photo": "Foto de perfil",
-        "subtitle": "Humano | Líder Técnico Potenciado por IA",
-        "summary": "Líder técnico en Santiago, Chile, con más de 15 años construyendo software: integraciones en salud, plataformas de alto tráfico y desarrollo asistido por IA.",
-        "skills-h": "Habilidades",
-        "skill-0": "Liderazgo técnico, revisión de código, Scrum y Kanban",
-        "skill-1": "Desarrollo asistido por IA con Claude Code y otros modelos",
-        "skill-2": "Seguridad de aplicaciones (OWASP) y ley chilena de protección de datos (Ley 21.719)",
-        "skill-3": "React, React Native, Node.js, Strapi, Go, Python",
-        "skill-4": "MySQL, SQL Server, MQTT (EMQX)",
-        "skill-5": "Google Cloud, Azure, Cloudflare",
-        "exp-h": "Experiencia",
-        "exp-0-when": "2024 – hoy",
-        "exp-0-role": "Líder técnico, Gear3",
-        "exp-1-when": "2023 – 2024",
-        "exp-1-role": "Cofundador y arquitecto de soluciones",
-        "exp-2-when": "2022 – 2025",
-        "exp-2-role": "Profesor por horas, Universidad de Santiago de Chile",
-        "exp-3-when": "2020 – 2023",
-        "exp-3-role": "Ingeniero de software senior, Mercado Libre",
-        "exp-4-when": "2018 – 2020",
-        "exp-4-role": "Desarrollador full stack y líder técnico, Lagash",
-        "exp-5-when": "2017 – 2018",
-        "exp-5-role": "Desarrollador full stack y líder de equipo, Karibu",
-        "exp-6-when": "2010 – 2016",
-        "exp-6-role": "Líder técnico, InterSystems Chile",
-        "edu-h": "Formación y certificaciones",
-        "edu-0": "Licenciado en Ciencia de la Computación, Universidad de Santiago de Chile",
-        "edu-1": "Diplomado en Gestión Estratégica de TI, Pontificia Universidad Católica de Chile",
-        "edu-2": "Claude Code in Action, Anthropic (2026)",
-        "edu-3": "Microsoft Azure Fundamentals (2024)",
-        "edu-4": "EF SET English Certificate, C2 Proficient (2024)",
-        "edu-5": "Certificados Scrum Master y Scrum Product Owner Professional (2019)",
-        "lang-h": "Idiomas",
-        "langs": "Español (nativo), inglés (C2), japonés (N5)",
-        "contact-h": "Contacto",
-        "contact": "La mejor forma de contactarme es",
-        "footer": "Hecho con IA",
-        "title": "Gery Gerena | Líder Técnico | Ingeniería de Software con IA",
-        "ui-files": "Archivos",
+      "es": {
         "ui-lang": "Idioma",
-        "games-h": "Juegos",
-        "game-0": "12 microjuegos navideños tipo WarioWare, con sprite stacking en Canvas 2D y audio sintetizado",
-        "game-1": "juego móvil/web inspirado en LocoRoco: sprite stacking, 3 niveles laterales, inclinación y Dividir/Juntar",
-        "game-2": "juego de carreras estilo consola LCD de segmentos fijos de los 80, con audio piezoeléctrico, 5 niveles y modos Juego A / Juego B",
-        "game-3": "La Caza del Punto Rojo: mueve el puntero láser para guiar a un gato por las repisas del living sin perder Puntos Humanos",
-        "new": "NUEVO",
-        "contact-after": ".",
-        "edu-nav": "Formación",
-        "ui-menu": "Secciones",
-        "ui-stage": "Computador retro dibujado apilando capas de sprites",
-        "ui-left": "Girar a la izquierda",
-        "ui-right": "Girar a la derecha",
-        "ui-layers": "Separar las capas",
-        "play": "Jugar"
+        "footer": "Hecho con IA",
+        "manual": "Manual del Creador",
+        "title": "GG System | Juegos de Gery Gerena",
+        "tagline": "Software y juguetes digitales desde Santiago de Chile",
+        "games": "Juegos",
+        "about": "Sobre mí",
+        "library": "Cartuchos",
+        "layers": "Separar capas",
+        "close": "Ensamblar",
+        "play": "Jugar",
+        "game-0": "Supera 12 microjuegos navideños.",
+        "game-1": "Inclina el terreno y rueda por tres niveles.",
+        "game-2": "Esquiva autos en tres pistas de una pantalla LCD.",
+        "game-3": "Guía al gato por las repisas con el láser."
       },
-      ja: {
-        "photo": "プロフィール写真",
-        "subtitle": "人間 | AIを活用するテクニカルリード",
-        "summary": "チリ・サンティアゴを拠点とするテクニカルリード。15年以上にわたり、医療システム連携、大規模トラフィックのプラットフォーム、AI支援開発などのソフトウェア開発に携わっています。",
-        "skills-h": "スキル",
-        "skill-0": "技術リーダーシップ、コードレビュー、スクラム、カンバン",
-        "skill-1": "Claude Codeなどの各種AIモデルを活用した開発",
-        "skill-2": "アプリケーションセキュリティ（OWASP）、チリの個人データ保護法（法律第21.719号）",
-        "skill-3": "React、React Native、Node.js、Strapi、Go、Python",
-        "skill-4": "MySQL、SQL Server、MQTT（EMQX）",
-        "skill-5": "Google Cloud、Azure、Cloudflare",
-        "exp-h": "職務経歴",
-        "exp-0-when": "2024年～現在",
-        "exp-0-role": "Gear3 テクニカルリード",
-        "exp-1-when": "2023～2024年",
-        "exp-1-role": "共同創業者 兼 ソリューションアーキテクト",
-        "exp-2-when": "2022～2025年",
-        "exp-2-role": "サンティアゴ・デ・チレ大学 非常勤講師",
-        "exp-3-when": "2020～2023年",
-        "exp-3-role": "Mercado Libre シニアソフトウェアエンジニア",
-        "exp-4-when": "2018～2020年",
-        "exp-4-role": "Lagash フルスタック開発者 兼 テックリード",
-        "exp-5-when": "2017～2018年",
-        "exp-5-role": "Karibu フルスタック開発者 兼 チームリード",
-        "exp-6-when": "2010～2016年",
-        "exp-6-role": "InterSystems Chile テクニカルリーダー",
-        "edu-h": "学歴・資格",
-        "edu-0": "サンティアゴ・デ・チレ大学 コンピュータサイエンス学士",
-        "edu-1": "チリ・カトリック大学 IT戦略マネジメント ディプロマ",
-        "edu-2": "Claude Code in Action、Anthropic（2026年）",
-        "edu-3": "Microsoft Azure Fundamentals（2024年）",
-        "edu-4": "EF SET英語認定 C2 Proficient（2024年）",
-        "edu-5": "Scrum Master・Scrum Product Owner Professional認定（2019年）",
-        "lang-h": "言語",
-        "langs": "スペイン語（母語）、英語（C2）、日本語（N5）",
-        "contact-h": "連絡先",
-        "contact": "ご連絡は",
-        "footer": "AIを活用して制作",
-        "title": "Gery Gerena | テクニカルリード | AIを活用したソフトウェア開発",
-        "ui-files": "ファイル",
+      "ja": {
         "ui-lang": "言語の選択",
-        "games-h": "ゲーム",
-        "game-0": "WarioWare風のクリスマス・マイクロゲーム12本。Canvas 2Dのスプライトスタッキングと合成音によるサウンド",
-        "game-1": "LocoRocoに着想を得たモバイル／Web向けゲーム。スプライトスタッキング、横スクロール3ステージ、傾き操作、分裂・合体",
-        "game-2": "1980年代の携帯型LCDゲーム機風レーシング。固定セグメント表示、電子音、5段階の難易度とGAME A／Bを搭載",
-        "game-3": "レッド・ドットを追え！：赤いレーザーでねこをリビングの棚の上へ導くアクションゲーム",
-        "new": "NEW",
-        "contact-after": "からお願いいたします。",
-        "edu-nav": "学歴・資格",
-        "ui-menu": "セクション",
-        "ui-stage": "スプライトの層を重ねて描いたレトロなコンピューター",
-        "ui-left": "左に回す",
-        "ui-right": "右に回す",
-        "ui-layers": "層を分ける",
-        "play": "プレイ"
+        "footer": "AIを活用して制作",
+        "manual": "作者の手引き",
+        "title": "GG System | Gery Gerenaのゲーム",
+        "tagline": "チリのサンティアゴから、ソフトウェアとデジタルのおもちゃをお届けします",
+        "games": "ゲーム",
+        "about": "自己紹介",
+        "library": "カートリッジ",
+        "layers": "層を分ける",
+        "close": "元に戻す",
+        "play": "プレイ",
+        "game-0": "クリスマスのミニゲーム12本に挑戦。",
+        "game-1": "地面を傾けて3つのステージを転がろう。",
+        "game-2": "液晶画面の3車線で車をよけよう。",
+        "game-3": "レーザーで猫を棚の上へ導こう。"
       }
     };
-    var buttons = document.querySelectorAll('.lang button');
-    function setLang(lang) {
-      var text = i18n[lang];
-      document.documentElement.lang = lang;
-      document.title = text.title;
-      document.querySelectorAll('[data-i18n]').forEach(function(el) {
-        el.textContent = text[el.getAttribute('data-i18n')];
-      });
-      document.querySelectorAll('[data-i18n-label]').forEach(function(el) {
-        el.setAttribute('aria-label', text[el.getAttribute('data-i18n-label')]);
-      });
-      buttons.forEach(function(button) {
-        button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
-      });
-    }
-    buttons.forEach(function(button) {
-      button.addEventListener('click', function() {
-        setLang(button.dataset.lang);
-        try { localStorage.setItem('siteLang', button.dataset.lang); } catch (e) {}
-      });
-    });
-    var saved = null;
-    try { saved = localStorage.getItem('siteLang'); } catch (e) {}
-    var browser = (navigator.language || '').toLowerCase().slice(0, 2);
-    setLang(i18n.hasOwnProperty(saved) ? saved : i18n.hasOwnProperty(browser) ? browser : 'en');
-    document.querySelector('.lang').hidden = false;
-    var carts = document.querySelectorAll('.cart');
-    var slides = document.querySelectorAll('.slide');
-    var deck = document.querySelector('.deck');
-    function pick(index) {
-      carts.forEach(function(cart, i) { cart.classList.toggle('on', i === index); });
-      slides.forEach(function(slide, i) { slide.classList.toggle('on', i === index); });
-    }
-    carts.forEach(function(cart, i) {
-      cart.addEventListener('pointerenter', function() {
-        if (deck && deck.contains(document.activeElement)) return;
-        pick(i);
-      });
-      cart.addEventListener('focusin', function() { pick(i); });
-    });
   </script>
-  <script src="assets/javascripts/stack.js"></script>
+  <script src="/assets/javascripts/language.js"></script>
+  <script src="/assets/javascripts/stack.js"></script>
 </body>
 </html>
