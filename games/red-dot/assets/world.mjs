@@ -83,6 +83,7 @@ export class World{
     this.think(dt,events);
     this.move(dt,events);
     this.touch(events);
+    if(this.status!=='play')return events;
     this.bump(events);
     this.fall(dt,events);
     this.humans(dt,events);

@@ -264,6 +264,19 @@ export class Scene{
     this.stepTrail(dt,world.laser);
     this.stepFrameSparks(dt,world.items);
     const bird=world.goal;
+    if(world.status==='won'&&typeof bird.endT==='number'){
+      const prevEnd=bird.endT;
+      bird.endT=Math.min(1.3,bird.endT+dt);
+      if(prevEnd<.22&&bird.endT>=.22){
+        bird.state='fly';
+        bird.flyT=0;
+        if(!this.calm){
+          this.spark(bird.x,bird.y-5,['#6fb0f2','#d9eefc','#ffffff'],6,.55);
+          this.spark(world.cat.x,world.cat.y-20,['#ffc63f','#fff09a','#ff3b4e','#ffffff'],8,1.2);
+          if(world.level.code===8||world.level.code===16)this.spark(bird.x+(bird.flyDir<0?-4:4),bird.y-21,['#ffc63f','#fff09a','#ffffff'],3,.6);
+        }
+      }
+    }
     if(bird.state==='fly'){
       const prev=bird.flyT;
       bird.flyT+=dt;
@@ -290,9 +303,16 @@ export class Scene{
       sx:1,sy:1,vsx:0,vsy:0,tilt:0,lx:.6,ly:0,air:c.air,face:c.face,land:0,vy:0,ang:null,P:null,emote:'',pop:1,vpop:0};
     return this.rig;
   }
-  aimEyes(r,c,L,P,dt){
+  aimEyes(r,c,L,P,dt,world){
     let lx=r.pose==='sleep'?0:.5,ly=0;
-    if(L.on){
+    if(world?.status==='won'&&typeof world.goal?.endT==='number'){
+      const b=world.goal;
+      if(b.state==='gone'){lx=.7;ly=-1;}
+      else{
+        const dx=(b.x-(c.x+c.face*P.hx))*c.face,dy=(b.y-8)-(c.y+P.hy);
+        lx=clamp(dx/22,-1,1);ly=clamp(dy/22,-1,1);
+      }
+    }else if(L.on){
       const dx=(L.x-(c.x+c.face*P.hx))*c.face,dy=L.y-(c.y+P.hy);
       lx=clamp(dx/22,-1,1);ly=clamp(dy/22,-1,1);
     }
@@ -324,10 +344,11 @@ export class Scene{
     r.gait+=(clamp(speed/50,0,1)-r.gait)*ease(10,dt);
     if(c.air){r.rise=clamp(-c.vy/260,-1,1);r.vy=c.vy;}
     const P=r.P=blend(r.w,{t:r.clock,br:calm?0:Math.sin(r.clock*1.8),hop:calm?0:Math.abs(Math.sin(r.clock*8)),gait:r.gait,ph:r.ph,rise:r.rise,wig:calm?0:Math.sin(r.wph),vib:calm?0:Math.sin(r.vph)*.6});
-    if(!calm)r.tph+=P.tf*dt;
-    const aim=tailAim(calm?{...P,tamp:0}:P,r.tph);
+    const endSeq=world.status==='won'&&typeof world.goal?.endT==='number';
+    if(!calm)r.tph+=(endSeq?Math.max(P.tf,5):P.tf)*dt;
+    const aim=tailAim(calm?{...P,tamp:0}:endSeq?{...P,tamp:Math.max(P.tamp,.24)}:P,r.tph);
     r.ang=r.ang?r.ang.map((a,i)=>a+(aim[i]-a)*ease(20-i*2.4,dt)):aim;
-    this.aimEyes(r,c,world.laser,P,dt);
+    this.aimEyes(r,c,world.laser,P,dt,world);
     const tilt=calm?0:c.air?clamp(c.vy/560,-.42,.42):.04*r.gait;
     r.tilt+=(tilt-r.tilt)*ease(c.air?9:12,dt);
     const st=c.air?clamp(Math.abs(c.vy)/420,0,1)*.14:0;
@@ -347,6 +368,12 @@ export class Scene{
   }
   catPose(world,t,{mood}={}){
     const c=world.cat;
+    if(world.status==='won'&&typeof world.goal?.endT==='number'){
+      const et=world.goal.endT;
+      if(et<.18)return 'crouch';
+      if(et<.38)return 'swipe';
+      return 'look';
+    }
     if(c.air)return c.vy<0?'jump':'fall';
     if(c.crouch>0)return 'crouch';
     if(c.swipe>0)return 'swipe';
@@ -360,6 +387,7 @@ export class Scene{
     return 'stand';
   }
   emoteOf(world){
+    if(world.status==='won'&&typeof world.goal?.endT==='number')return '';
     const name=this.catPose(world,0,{mood:this.mood}),c=world.cat;
     if(world.status==='won'||c.happy>0)return 'heart';
     if(name==='angry')return 'anger';
@@ -416,8 +444,14 @@ export class Scene{
     g.clearRect(0,0,this.catBuf.width,this.catBuf.height);
     g.translate(OX*R,OY*R);
     paint(g,catShapes(r.P,{eyes,lx:r.lx,ly:r.ly,blink:!this.calm&&r.clock%3.6<.11,angles:r.ang,claw:r.w.swipe>.5}),R);
+    let dx=0,dy=0;
+    if(!this.calm&&world.status==='won'&&typeof world.goal?.endT==='number'){
+      const u=clamp((world.goal.endT-.18)/.20,0,1),arc=Math.sin(PI*u);
+      dy=-4*arc;
+      dx=clamp(c.x+c.face*3*arc,c.plat.x+1,c.plat.x+c.plat.w-1)-c.x;
+    }
     ctx.save();
-    ctx.translate(c.x,c.y-6);
+    ctx.translate(c.x+dx,c.y+dy-6);
     ctx.rotate(c.face*r.tilt);
     ctx.translate(0,6);
     ctx.scale(c.face*r.sx,r.sy);
@@ -488,13 +522,16 @@ export class Scene{
     if(world.roomba)drawRoomba(ctx,world.roomba,ft,calm,world.time);
     if(world.dog)drawDog(ctx,world.dog,ft,calm,world.time);
     if(hints&&!cat.air&&world.status==='play')this.drawHints(ctx,world,t,calm);
-    for(const it of world.items)if(it.state!=='gone')
+    const endSeq=world.status==='won'&&typeof world.goal?.endT==='number';
+    for(const it of world.items)if(it.state!=='gone'&&!(endSeq&&it.kind==='goal'))
       this.stamp(ctx,g=>itemArt(g,it,ft),it.x,it.y+itemBob(it,ft),{w:32,h:34,ox:16,oy:26,rot:it.state==='fall'||it.state==='roll'?it.angle:0,pivot:-5});
     for(const p of this.puffs){
       const q=p.life/p.max,rad=p.r*(1.8-q*.8);
       this.stamp(ctx,g=>oval(g,0,0,rad*R,rad*R*.75,'#fff4e2'),p.x,p.y,{w:12,h:10,ox:6,oy:5,k:R,alpha:Math.min(1,q*1.6)*.7});
     }
     this.drawCatRig(ctx,world);
+    if(endSeq&&world.goal.state!=='gone')
+      this.stamp(ctx,g=>itemArt(g,world.goal,ft),world.goal.x,world.goal.y+itemBob(world.goal,ft),{w:32,h:34,ox:16,oy:26,pivot:-5});
     this.drawEmote(ctx,cat,t,calm);
     for(const b of this.bits){ctx.globalAlpha=Math.min(1,b.life*2);ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,2,2);}
     ctx.globalAlpha=1;

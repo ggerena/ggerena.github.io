@@ -8,7 +8,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.6.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.7.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -213,7 +213,6 @@ function finish(win){
     save.done[S.level]=true;save.best[S.level]=Math.max(save.best[S.level],world.score);persist();
     tel.track('level_complete',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{via:S.via,shelves:world.stats.shelves,knocks:world.stats.knocks,treats:world.stats.treats,combo:world.stats.maxCombo,stealth:world.stats.stealth}});
     sfx.win();
-    scene.spark(world.cat.x,world.cat.y-20,['#ffc63f','#fff09a','#ff3b4e','#ffffff'],24,1.4);
   }else{
     S.best=false;
     tel.track('game_over',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{reason:world.reason,via:S.via}});
@@ -531,7 +530,7 @@ function update(dt){
   if(screen==='menu'||screen==='intro')world.step(dt,demoLaser(world));
   else if(screen==='play'){
     if(!S.ended)react(world.step(dt,laserInput(dt)));
-    if(S.ended&&S.since>1.3)showResult();
+    if(S.ended&&(world.status==='won'?(world.goal?.endT??0)>=1.3:S.since>1.3))showResult();
   }
   if(screen!=='pause'){scene.update(dt,world);scene.follow(world,dt);}
   if(screen==='intro'&&intro)stepIntro();

@@ -6,6 +6,7 @@ import {clamp} from './util.mjs';
 export const things={
   overlaps(it){
     const cat=this.cat;
+    if(it.kind==='goal'&&(cat.air||cat.plat!==it.plat))return false;
     return !(it.state!=='rest'||Math.abs(cat.x-it.x)>(it.kind==='goal'?8:7)||cat.y-it.y<-16||cat.y-it.y>2);
   },
 
@@ -33,10 +34,15 @@ export const things={
   },
 
   win(it,events){
-    it.state='fly';it.flyT=0;
-    it.flyDir=Math.sign(it.x-this.cat.x)||this.cat.face;
+    const cat=this.cat;
+    it.state='rest';it.endT=0;it.flyT=0;
+    it.flyDir=Math.sign(it.x-cat.x)||cat.face||1;
     it.flyX=it.x;it.flyY=it.y;
+    cat.face=it.flyDir;
+    cat.vx=0;cat.vy=0;cat.run=false;cat.crouch=0;cat.swipe=0;cat.plan=null;cat.goal=null;cat.jump=null;cat.slip=0;cat.slipT=0;
+    this.laser.on=false;
     this.reward(events,'goal',it.x,it.y-12);
+    cat.happy=0;
     this.score+=Math.round(this.hp)*5;
     if(this.ornaments.length>0&&this.stats.knocks===0){
       this.stats.stealth=true;

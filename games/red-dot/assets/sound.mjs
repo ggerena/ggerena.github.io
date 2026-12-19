@@ -136,9 +136,9 @@ export const sfx={
   angry(){meow(480,.5,{volume:.16,bend:1.1,end:.6});noise(.3,{volume:.06,freq:3200,delay:.05});},
   bored(){meow(380,.6,{volume:.08,bend:.95,end:.75});},
   win(){
-    for(const [delay,hz,to] of [[0,1550,2600],[.09,2200,1650],[.18,1750,2900]])tone(hz,.09,{to,volume:.055,delay});
+    for(const [delay,hz,to] of [[.22,1550,2600],[.31,2200,1650],[.40,1750,2900]])tone(hz,.09,{to,volume:.055,delay});
     [[0,.14],[2,.14],[4,.14],[7,.22],[4,.14],[7,.5]].reduce((at,[n,long])=>{tone(rung(n),long+.04,{type:'triangle',volume:.14,delay:at});return at+long;},.05);
-    meow(900,.35,{volume:.08,delay:.9,bend:1.3,end:1.1});
+    meow(650,.30,{volume:.07,delay:.72,bend:1.18,end:.72});
   },
   lose(){[4,2,1,0].forEach((n,i)=>tone(rung(n)/2,i===3?.45:.16,{type:'triangle',volume:.14,delay:i*.16}));meow(420,.6,{volume:.1,delay:.4,bend:1,end:.6});},
 };
