@@ -112,6 +112,9 @@ body.touchmode .hud-br{bottom:calc(var(--sb) + 140px)}
   .menu-grid{grid-template-columns:1fr}
   .brand h1{font-size:64px}
 }
+@media (max-width:560px) and (orientation:portrait){
+  .hint{top:calc(var(--st) + 150px);max-width:92vw;font-size:15px}
+}
 @media (max-width:430px){
   .cards{grid-template-columns:1fr}
   .card .nm{font-size:24px}
@@ -128,9 +131,11 @@ body.touchmode .hud-br{bottom:calc(var(--sb) + 140px)}
   .brand h1{font-size:56px}
   .brand p{font-size:15px}
   .menu-grid{grid-template-columns:minmax(240px,1fr) minmax(300px,1.3fr);gap:10px}
-  .card .ds{display:none}
+  .card{padding:8px 10px;gap:4px}
+  .card .nm{font-size:24px}
+  .card .ds{font-size:13px;line-height:1.2}
   .go{font-size:28px;padding:8px}
-  .ctrl{display:none}
+  .ctrl{font-size:13px;line-height:1.25;margin-top:6px}
   .pos{font-size:42px}
   #map{width:100px;height:72px}
   .spd{font-size:38px}
@@ -252,7 +257,7 @@ body.touchmode .hud-br{bottom:calc(var(--sb) + 140px)}
 import * as THREE from './assets/vendor/three.module.min.js';
 import { STR } from './assets/i18n.mjs';
 import { buildTrack, sampleAt, wrapAngle, project, HALF_W } from './assets/track.mjs';
-import { createRace, CARS, RIVALS } from './assets/sim.mjs';
+import { createRace, CARS, RIVALS, isNewRecord } from './assets/sim.mjs';
 import { U, makeTextures, createPost } from './assets/ps1.mjs';
 import { buildWorld } from './assets/world.mjs';
 import { buildCar, createEffects } from './assets/cars.mjs';
@@ -260,11 +265,13 @@ import { createAudio } from './assets/audio.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 import { mountFeedback } from './assets/feedback.mjs';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 const $ = id => document.getElementById(id);
 const tel = createTracker('shuto-98', { version: APP_VERSION });
 const audio = createAudio();
 const touchDevice = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const motionQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+let reduceMotion = !!motionQuery?.matches;
 if (touchDevice) document.body.classList.add('touchmode');
 
 const store = {
@@ -352,9 +359,10 @@ function resize() {
   post.setSize(IW, IH);
   camera.aspect = IW / IH;
   camera.updateProjectionMatrix();
-  U.uSnap.value.set(IW * 0.425 / 2, IH * 0.5 / 2);
+  U.uSnap.value.set(IW * 0.425 / 2, IH * 0.5 / 2).multiplyScalar(reduceMotion ? 3 : 1);
 }
 addEventListener('resize', resize);
+motionQuery?.addEventListener?.('change', e => { reduceMotion = e.matches; resize(); });
 resize();
 
 const track = buildTrack();
@@ -386,8 +394,9 @@ let mapTf = null;
 
 let race = null, visuals = [], mode = 'menu', paused = false, camMode = 0, finishTimer = 0, msgTimer = 0, hintTimer = 0;
 let menuCar = null;
-const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
-let camInit = false, tunnelF = 0, lastHitT = 0, wrongShown = false, t = 0, firstInput = false;
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV = new THREE.Vector3();
+let camInit = false, tunnelF = 0, exitF = 0, lastHitT = 0, wrongShown = false, t = 0, hintDone = false;
+const CAM_BACK = 4.9, CAM_UP = 1.95, CURVE_K = 1 / 75;
 
 const cssCol = c => `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})`;
 
@@ -408,7 +417,7 @@ function newRace() {
   camInit = false;
   finishTimer = 0;
   wrongShown = false;
-  firstInput = false;
+  hintDone = false;
 }
 
 function placeCar(v, dt) {
@@ -418,15 +427,18 @@ function placeCar(v, dt) {
   const g = v.mesh.group;
   g.position.set(c.x, y, c.z);
   g.rotation.order = 'YXZ';
-  g.rotation.y = c.h;
+  g.rotation.y = c.h + c.vslip;
   g.rotation.x = -Math.atan(sm.grade);
   g.rotation.z = -sm.bank;
   const lean = Math.max(-0.08, Math.min(0.08, c.omega * Math.max(0, c.v) * 0.0016));
   v.mesh.chassis.rotation.z += (lean - v.mesh.chassis.rotation.z) * Math.min(1, dt * 8);
   const pitch = (c.brake > 0.2 ? 0.025 : 0) - (c.throttle > 0.5 && c.v < 30 ? 0.012 : 0);
   v.mesh.chassis.rotation.x += (pitch - v.mesh.chassis.rotation.x) * Math.min(1, dt * 6);
-  v.mesh.update(dt, c);
-  const sliding = Math.abs(c.slip) > 0.14 && c.v > 12;
+  v.mesh.update(dt, c, world.glint, c.si * 3);
+  const sliding = Math.abs(c.slip + c.vslip) > 0.14 && c.v > 12;
+  const trailOn = sliding || (c.brake > 0.2 && c.v > 8);
+  g.updateMatrixWorld(true);
+  v.mesh.tails.forEach((sp, k) => { sp.getWorldPosition(tmpV); fx.trail(c.id + 't' + k, tmpV.x, tmpV.y, tmpV.z, trailOn); });
   const rr = v.mesh.rear;
   for (const sx of [-1, 1]) {
     const key = c.id + sx;
@@ -475,7 +487,6 @@ function readInput(dt) {
     const rate = target === 0 ? 9 : (Math.sign(target) !== Math.sign(steerVal) && steerVal !== 0 ? 10 : 5.5);
     steerVal += Math.max(-rate * dt, Math.min(rate * dt, target - steerVal));
   }
-  if (!firstInput && (thr || brk || target)) { firstInput = true; }
   return { throttle: thr, brake: brk, steer: steerVal };
 }
 
@@ -503,10 +514,8 @@ function startRace() {
   newRace();
   setMode('race');
   syncMuteBtn();
-  const h = $('hint');
-  h.textContent = touchDevice ? T.hintTouch : T.hintPc;
-  h.classList.add('on');
-  hintTimer = 6;
+  $('hint').classList.remove('on');
+  hintTimer = 0;
   tel.start({ mode: 'race', level: 'C1', meta: { car: carId, auto: touchDevice ? autoAccel : null } });
 }
 
@@ -522,7 +531,8 @@ function showResult() {
   const ord = T['ord' + r.pos];
   $('rPos').textContent = r.dnf ? 'DNF' : ord;
   const gap = r.gap.toFixed(2);
-  $('rWhy').textContent = r.dnf ? T.resultDnf : r.pos === 1 ? T.resultWin.replace('{gap}', gap) : T.resultPos.replace('{pos}', ord).replace('{gap}', gap);
+  const winTxt = r.gapM > 0 ? T.resultWinM.replace('{gap}', String(Math.round(r.gapM))) : T.resultWin.replace('{gap}', gap);
+  $('rWhy').textContent = r.dnf ? T.resultDnf : r.pos === 1 ? winTxt : T.resultPos.replace('{pos}', ord).replace('{gap}', gap);
   const tbl = $('rTbl');
   tbl.innerHTML = '';
   const row = (a, b) => { const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; tbl.append(x, y); };
@@ -530,8 +540,8 @@ function showResult() {
   r.laps.forEach((lt, k) => row(T.lapN.replace('{n}', k + 1), fmt(lt)));
   row(T.bestLap, fmt(r.best));
   const prev = parseFloat(store.get('Best_' + carId, '0'));
-  if (r.best > 0 && (prev <= 0 || r.best < prev)) {
-    store.set('Best_' + carId, String(r.best));
+  if (isNewRecord(r, prev)) {
+    store.set('Best_' + carId, String(r.record));
     const x = document.createElement('span'); x.textContent = T.newRecord; x.style.gridColumn = '1/-1'; x.style.color = '#ffb23e'; tbl.append(x);
   }
   setMode('result');
@@ -571,14 +581,19 @@ function updateCamera(dt) {
   const yaw = v > 3 ? h + wrapAngle(phi - h) * 0.5 : h;
   if (camMode === 0) {
     const dx = Math.sin(yaw), dz = Math.cos(yaw);
-    const want = new THREE.Vector3(c.x - dx * 6.6, cy + 2.35 + yLift, c.z - dz * 6.6);
-    const pr = project(track, want.x, want.z, c.si, 20);
-    const lim = HALF_W - 1.8;
-    if (Math.abs(pr.d) > lim) { const k = pr.d - Math.sign(pr.d) * lim; want.x -= pr.rx * k; want.z -= pr.rz * k; }
-    const look = new THREE.Vector3(c.x + Math.sin(h) * 4.5, cy + 1.0, c.z + Math.cos(h) * 4.5);
+    const portrait = Math.max(0, 1 - camera.aspect);
+    const back = CAM_BACK + portrait * 5.2;
+    const up = CAM_UP + portrait * 0.75;
+    const want = new THREE.Vector3(c.x - dx * back, cy + up + yLift, c.z - dz * back);
+    const look = new THREE.Vector3(c.x + Math.sin(h) * 6, cy + 1.05, c.z + Math.cos(h) * 6);
     if (!camInit) { camPos.copy(want); camLook.copy(look); camInit = true; }
-    const k = 1 - Math.exp(-dt * 9);
-    camPos.lerp(want, k);
+    const fx0 = Math.sin(phi), fz0 = Math.cos(phi);
+    const ex = camPos.x - want.x, ez = camPos.z - want.z;
+    const lat = Math.max(-1.6, Math.min(1.6, (ex * fz0 - ez * fx0) * Math.exp(-dt * (reduceMotion ? 14 : 7))));
+    camPos.set(want.x + fz0 * lat, camPos.y + (want.y - camPos.y) * (1 - Math.exp(-dt * 10)), want.z - fx0 * lat);
+    const pr = project(track, camPos.x, camPos.z, c.si, 20);
+    const lim = HALF_W - 1.8;
+    if (Math.abs(pr.d) > lim) { const k = pr.d - Math.sign(pr.d) * lim; camPos.x -= pr.rx * k; camPos.z -= pr.rz * k; }
     camLook.lerp(look, 1 - Math.exp(-dt * 14));
     camera.position.copy(camPos);
     camera.up.set(0, 1, 0);
@@ -586,11 +601,12 @@ function updateCamera(dt) {
   } else {
     const dx = Math.sin(h), dz = Math.cos(h);
     camera.position.set(c.x + dx * 0.9, cy + 1.2, c.z + dz * 0.9);
-    camera.up.set(-Math.cos(h) * Math.sin(-sm.bank) * 0.6, 1, Math.sin(h) * Math.sin(-sm.bank) * 0.6);
+    const tilt = reduceMotion ? 0 : Math.sin(-sm.bank) * 0.6;
+    camera.up.set(-Math.cos(h) * tilt, 1, Math.sin(h) * tilt);
     camera.lookAt(c.x + dx * 20, cy + 0.9 + sm.grade * 20, c.z + dz * 20);
     camInit = false;
   }
-  const fov = (camMode ? 66 : 60) + Math.min(1, v / c.spec.top) * 14;
+  const fov = (camMode ? 66 : 58) + (reduceMotion ? 0 : Math.min(1, v / c.spec.top) * (camMode ? 8 : 6));
   camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
   camera.updateProjectionMatrix();
 }
@@ -601,12 +617,18 @@ const BASE = {
 const TUN = {
   light: new THREE.Color(1.0, 0.55, 0.2), sky: new THREE.Color(0.62, 0.4, 0.22), ground: new THREE.Color(0.4, 0.22, 0.1), fog: new THREE.Color(0.3, 0.17, 0.1), far: 260,
 };
-function applyTunnel(f) {
+const EXIT_FOG = new THREE.Color(0.95, 0.58, 0.32);
+function applyTunnel(f, e) {
   U.uLightCol.value.copy(BASE.light).lerp(TUN.light, f);
   U.uSky.value.copy(BASE.sky).lerp(TUN.sky, f);
   U.uGround.value.copy(BASE.ground).lerp(TUN.ground, f);
-  U.uFogColor.value.copy(BASE.fog).lerp(TUN.fog, f);
-  U.uFogFar.value = BASE.far + (TUN.far - BASE.far) * f;
+  U.uFogColor.value.copy(BASE.fog).lerp(TUN.fog, f).lerp(EXIT_FOG, e * 0.7);
+  U.uFogFar.value = BASE.far + (TUN.far - BASE.far) * f + e * 260;
+}
+
+function curveAhead(si) {
+  for (let k = 0; k < 60; k++) if (Math.abs(track.ks[(si + k) % track.N]) > CURVE_K) return true;
+  return false;
 }
 
 let lastHud = 0;
@@ -644,14 +666,22 @@ function frame(now) {
     if (p.wrongT > 1.2 && !p.finished) { if (!wrongShown) { showMsg(T.wrongWay, 1.5, true); wrongShown = true; } msgTimer = Math.max(msgTimer, 0.3); }
     else wrongShown = false;
     if (finishTimer > 0) { finishTimer -= dt; if (finishTimer <= 0) showResult(); }
-    if (hintTimer > 0) { hintTimer -= (firstInput ? dt * 2 : dt); if (hintTimer <= 0) $('hint').classList.remove('on'); }
+    if (!hintDone && race.state.phase === 'race' && p.v > 20 && curveAhead(p.si)) {
+      hintDone = true;
+      $('hint').textContent = touchDevice ? T.hintTouch : carId === 'akasaka' ? T.hintPcGrip : T.hintPcDrift;
+      $('hint').classList.add('on');
+      hintTimer = 4.5;
+    }
+    if (hintTimer > 0) { hintTimer -= dt; if (hintTimer <= 0) $('hint').classList.remove('on'); }
   }
   if (msgTimer > 0) { msgTimer -= dt; if (msgTimer <= 0) $('msg').classList.remove('on'); }
-  if (race) for (const v of visuals) placeCar(v, dt);
-  fx.update(dt);
+  const live = !(mode === 'race' && paused);
+  if (race && live) for (const v of visuals) placeCar(v, dt);
+  if (live) fx.update(dt);
   const inTun = race && mode !== 'menu' ? (track.flags[race.state.player.si] & 1) : 0;
   tunnelF += ((inTun ? 1 : 0) - tunnelF) * Math.min(1, dt * 3);
-  applyTunnel(tunnelF);
+  exitF += ((inTun ? world.exitF[race.state.player.si] : 0) - exitF) * Math.min(1, dt * 3);
+  applyTunnel(tunnelF, exitF);
   updateCamera(dt);
   world.update(t, camera);
   if (race && mode === 'race' && now - lastHud > 50) { updateHud(); lastHud = now; }

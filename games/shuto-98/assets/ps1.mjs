@@ -19,7 +19,7 @@ export const U = {
 const VS = `
 uniform vec2 uSnap;
 uniform float uFogNear, uFogFar, uFogMul, uTime, uEmit;
-uniform vec3 uLightDir, uLightCol, uSky, uGround, uTint;
+uniform vec3 uLightDir, uLightCol, uSky, uGround, uTint, uFlash;
 uniform vec2 uSpec, uScroll;
 varying vec2 vUv;
 varying vec3 vAff;
@@ -43,6 +43,7 @@ void main() {
   float sp = pow(max(dot(n, hv), 0.0), uSpec.y) * uSpec.x;
   float fr = pow(1.0 - max(dot(n, vd), 0.0), 3.0);
   col += uLightCol * sp + uSky * fr * 0.7 * uSpec.x;
+  col += uFlash * (max(n.y, 0.0) * 0.7 + fr * 0.8);
 #endif
 #endif
   vCol = col;
@@ -107,6 +108,7 @@ export function ps1Material(o = {}) {
     uScroll: { value: new THREE.Vector2(...(o.scroll || [0, 0])) },
     uFogMul: { value: o.fogMul ?? 1 },
     uEmit: { value: o.emit ?? 0 },
+    uFlash: { value: new THREE.Color(0, 0, 0) },
     uOpacity: { value: o.opacity ?? 1 },
   };
   const m = new THREE.ShaderMaterial({

@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.min.js';
 import { HALF_W, WALL_H, SHORE_Z, idx } from './track.mjs';
 import { ps1Material, AFFINE, rng, U } from './ps1.mjs';
 
-class GB {
+export class GB {
   constructor() { this.p = []; this.n = []; this.c = []; this.uv = []; this.ix = []; }
   v(x, y, z, u, v, c, n) {
     this.p.push(x, y, z); this.uv.push(u, v); this.c.push(c[0], c[1], c[2]);
@@ -26,7 +26,7 @@ const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const SUN = [-0.62, -0.72];
 
-function obox(gb, cx, cz, y0, y1, ax, az, a, b, col, us = 16, top = true) {
+export function obox(gb, cx, cz, y0, y1, ax, az, a, b, col, us = 16, top = true) {
   const bx = -az, bz = ax;
   const faces = [
     [ax, az, bx, bz, a, b], [-ax, -az, -bx, -bz, a, b], [bx, bz, -ax, -az, b, a], [-bx, -bz, ax, az, b, a],
@@ -42,12 +42,12 @@ function obox(gb, cx, cz, y0, y1, ax, az, a, b, col, us = 16, top = true) {
     const p1 = gb.v(ox + tx * dt, y0, oz + tz * dt, w / us, 0, c, n);
     const p2 = gb.v(ox + tx * dt, y1, oz + tz * dt, w / us, h / us, c, n);
     const p3 = gb.v(ox - tx * dt, y1, oz - tz * dt, 0, h / us, c, n);
-    gb.q(p0, p1, p2, p3);
+    gb.q(p0, p3, p2, p1);
   }
   if (top) {
     const c = mul(col, 0.3);
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => gb.v(cx + ax * a * i + bx * b * j, y1, cz + az * a * i + bz * b * j, 0.01, 0.01, c));
-    gb.q(corners[0], corners[1], corners[2], corners[3]);
+    gb.q(corners[0], corners[3], corners[2], corners[1]);
   }
 }
 
@@ -96,6 +96,11 @@ export function buildWorld(scene, tr, T) {
   };
   const isTun = i => (tr.flags[idx(tr, i)] & 1) !== 0;
   const isBridge = i => (tr.flags[idx(tr, i)] & 2) !== 0;
+  let tStart = -1, tEnd = -1;
+  for (let i = 0; i < N; i++) { if (isTun(i) && !isTun(i - 1)) tStart = i; if (isTun(i) && !isTun(i + 1)) tEnd = i; }
+  const exitF = new Float32Array(N);
+  for (let i = 0; i < N; i++) if (isTun(i) && tEnd >= 0) exitF[i] = Math.max(0, 1 - (((tEnd - i) % N + N) % N) * ds / 45);
+  const stripe = (s, h) => { const d = Math.abs((((s + h * 1.4) % 6) + 6) % 6 - 3); return (1 - d / 3) ** 2; };
 
   const lampS = [];
   for (let s = 13; s < L - 6; s += 26) {
@@ -107,13 +112,9 @@ export function buildWorld(scene, tr, T) {
     for (const l of lampS) { const d = Math.min(Math.abs(s - l), L - Math.abs(s - l)); if (d < m) m = d; }
     return m;
   };
-  const rowCol = (i) => {
+  const rowCol = (i, h = 0) => {
     const s = i * ds;
-    if (isTun(i)) {
-      const d = Math.abs(((s % 6) + 6) % 6 - 3);
-      const p = 1 - d / 3;
-      return mul([1.0, 0.64, 0.34], 0.72 + 0.4 * p);
-    }
+    if (isTun(i)) return mul([1.0, 0.6, 0.3], (0.62 + 0.62 * stripe(s, h)) * (1 + 0.7 * exitF[idx(tr, i)]));
     const p = Math.max(0, 1 - nearLamp(s) / 12);
     return mix([0.6, 0.53, 0.68], [1.05, 0.88, 0.72], p);
   };
@@ -139,12 +140,12 @@ export function buildWorld(scene, tr, T) {
         const a = P(i, sg * HALF_W, 0), b = P(i, sg * HALF_W, WALL_H), c = P(i, sg * (HALF_W + 0.5), WALL_H), d = P(i, sg * (HALF_W + 0.5), sk);
         const u = s / 8;
         return [
-          wall.v(...a, u, 0.02, col), wall.v(...b, u, 1, col), wall.v(...c, u, 1, col),
+          wall.v(...a, u, 0.02, col), wall.v(...b, u, 1, tunnel ? rowCol(i, WALL_H) : col), wall.v(...c, u, 1, tunnel ? rowCol(i, WALL_H) : col),
           deck.v(...c, u, 0, mul(col, 0.8)), deck.v(...d, u, (WALL_H - sk) / 8, mul(col, 0.55)),
         ];
       }),
       under: [-1, 1].map(sg => { const p = P(i, sg * (HALF_W + 0.5), -1.8); return deck.v(...p, sg * 1.1, s / 8, mul(col, 0.4)); }),
-      tun: tunnel ? TUN_PTS.map(([d, h, u], k) => tun.v(...P(i, d, h), u, s / 4, mul(col, h > 6.5 ? 0.85 : 1))) : null,
+      tun: tunnel ? TUN_PTS.map(([d, h, u]) => tun.v(...P(i, d, h), u, s / 4, mul(rowCol(i, h + Math.abs(d) * 0.3), h > 6.5 ? 0.85 : 1))) : null,
     };
     if (prev) {
       for (let k = 0; k < lanes.length - 1; k++) road.q(prev.road[k], prev.road[k + 1], cur.road[k + 1], cur.road[k]);
@@ -198,8 +199,6 @@ export function buildWorld(scene, tr, T) {
       tunGlow.push([p[0], p[1] - 0.3, p[2], 1.0, 0.55, 0.18]);
     }
   }
-  let tStart = -1, tEnd = -1;
-  for (let i = 0; i < N; i++) { if (isTun(i) && !isTun(i - 1)) tStart = i; if (isTun(i) && !isTun(i + 1)) tEnd = i; }
   const facade = new GB();
   const signGroups = [];
   for (const pi of [tStart, tEnd]) {
@@ -512,8 +511,21 @@ export function buildWorld(scene, tr, T) {
   sky.renderOrder = -10;
   scene.add(sky);
 
+  const glint = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const s = i * ds;
+    let c = [0, 0, 0];
+    if (isTun(i)) c = mul([1.0, 0.55, 0.2], 0.55 * stripe(s, 6.7) + 0.35 * exitF[i]);
+    else c = mul([1.0, 0.82, 0.55], 0.8 * Math.max(0, 1 - nearLamp(s) / 6) ** 2);
+    for (const g of neonGlow) {
+      const dd = Math.hypot(g[0] - tr.x[i], g[2] - tr.z[i]);
+      if (dd < 38) c = mix(c, [c[0] + g[3] * 2.4, c[1] + g[4] * 2.4, c[2] + g[5] * 2.4], 1 - dd / 38);
+    }
+    glint.set(c, i * 3);
+  }
+
   return {
-    root,
+    root, glint, exitF,
     update(t, cam) {
       sky.position.copy(cam.position);
       wheel.rotation.z = t * 0.05;

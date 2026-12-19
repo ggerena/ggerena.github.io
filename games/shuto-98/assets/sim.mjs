@@ -25,6 +25,14 @@ export const RIVALS = [
 
 export const LAPS = 3;
 const H = 1 / 120;
+const DRIFT_BUF = 0.14;
+const WALL_GRACE = 0.2;
+const WALL_RAMP = 0.4;
+const WALL_DRAG = 4;
+const WALL_DECAY = 0.2;
+const WALL_ALIGN = 0.9;
+const MIN_INPUT = 3;
+const MAX_WALL = 8;
 const GEAR_TOP = [0.2, 0.34, 0.47, 0.6, 0.73, 1.02];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -38,7 +46,8 @@ function makeCar(tr, spec, opts) {
     id: opts.id, name: opts.name, spec, isPlayer: !!opts.isPlayer, ai: opts.ai || null,
     color: opts.color || spec.color, trim: opts.trim || spec.trim,
     x, z, y: tr.y[i], h, phi: h, v: 0, omega: 0, steer: 0,
-    drift: false, driftDir: 0, driftT: 0, slip: 0, prevThr: 0, prevBrk: 0, liftT: 0,
+    drift: false, driftDir: 0, driftT: 0, slip: 0, vslip: 0, prevThr: 0, prevBrk: 0, liftT: 0, brkBuf: 0,
+    wallT: 0, onWall: false, lapInput: 0, lapWall: 0, lapValid: [],
     si: i, s: (s0 % tr.length + tr.length) % tr.length, d: opts.d0, sPrev: (s0 % tr.length + tr.length) % tr.length,
     progress: s0 > tr.length / 2 ? s0 - tr.length : s0,
     lapsDone: 0, lapStart: 0, lapTimes: [], finished: false, finishTime: 0, finishOrder: 0,
@@ -118,15 +127,17 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
     if (thr < 0.2 && c.prevThr >= 0.2) c.liftT = 0.0001;
     if (c.liftT > 0) c.liftT += dt;
     if (thr >= 0.2) { if (c.liftT > 0.5) c.liftT = 0; }
+    if (brk > 0.5 && c.prevBrk <= 0.5) c.brkBuf = DRIFT_BUF;
+    else if (c.brkBuf > 0) c.brkBuf = Math.max(0, c.brkBuf - dt);
     if (!c.drift) {
       if (!c.ai && steering && v > 20) {
-        let trig = brk > 0.5;
-        if (sp.liftDrift && thr < 0.2 && c.prevThr >= 0.2) trig = true;
+        let trig = brk > 0.5 || c.brkBuf > 0;
+        if (sp.liftDrift && c.liftT > 0 && c.liftT <= DRIFT_BUF + dt) trig = true;
         if (sp.liftDrift && thr >= 0.2 && c.prevThr < 0.2 && c.liftT > 0 && c.liftT < 0.45) trig = true;
         if (trig) {
           c.drift = true; c.driftDir = Math.sign(st); c.driftT = 0;
           c.omega += -c.driftDir * 1.3;
-          c.liftT = 0;
+          c.liftT = 0; c.brkBuf = 0;
         }
       }
     } else {
@@ -176,6 +187,11 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
       phi = h; slip = 0;
     }
     c.slip = slip;
+    if (c.ai) {
+      const k = Math.abs(tr.ks[c.si]);
+      const want = v > 20 && k > 1 / 90 ? Math.sign(c.omega) * Math.min(0.34, (k * 90 - 1) * 0.3 + 0.1) * Math.min(1, (v - 20) / 8) : 0;
+      c.vslip += (want - c.vslip) * Math.min(1, dt * 5);
+    }
     c.v = v; c.h = h; c.phi = phi;
     c.x += Math.sin(phi) * v * dt;
     c.z += Math.cos(phi) * v * dt;
@@ -195,6 +211,7 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
     c.si = pr.i;
     const lim = HALF_W - 1.0;
     if (Math.abs(pr.d) > lim) {
+      c.onWall = true;
       const sg = Math.sign(pr.d);
       const pen = pr.d - sg * lim;
       c.x -= pr.rx * pen; c.z -= pr.rz * pen;
@@ -209,11 +226,13 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
         let k = 1;
         if (impact > 3) k = 1 - Math.min(0.4, 0.03 + (impact / Math.max(Math.abs(c.v), 1)) * 0.6);
         else k = Math.max(0, 1 - (11 * H) / Math.max(sp, 1));
+        const g = clamp((c.wallT - WALL_GRACE) / WALL_RAMP, 0, 1);
+        k *= 1 - H * WALL_DRAG * g;
         setVel(c, vx * k, vz * k);
         const th = Math.atan2(pr.tx, pr.tz);
         const fwd = Math.cos(c.h - th) >= 0 ? th : wrapAngle(th + Math.PI);
-        c.h = wrapAngle(c.h + wrapAngle(fwd - c.h) * 0.3);
-        if (c.v > 0) c.phi = wrapAngle(c.phi + wrapAngle(fwd - c.phi) * 0.2);
+        c.h = wrapAngle(c.h + wrapAngle(fwd - c.h) * 0.3 * (1 - WALL_ALIGN * g));
+        if (c.v > 0) c.phi = wrapAngle(c.phi + wrapAngle(fwd - c.phi) * 0.2 * (1 - WALL_ALIGN * g));
         c.omega *= 0.5;
         if (impact > 3) c.drift = false;
         if (impact > 2) c.wallHit = Math.max(c.wallHit, impact);
@@ -261,6 +280,8 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
   }
 
   function trackProgress(c) {
+    if (c.onWall) { c.wallT += H; c.lapWall += H; } else c.wallT = Math.max(0, c.wallT - H * WALL_DECAY);
+    c.onWall = false;
     let ds = c.s - c.sPrev;
     if (ds < -L / 2) ds += L; else if (ds > L / 2) ds -= L;
     c.progress += ds;
@@ -271,6 +292,8 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
       c.lapsDone = done;
       const lt = state.raceTime - c.lapStart;
       c.lapTimes.push(lt);
+      c.lapValid.push(c.lapInput >= MIN_INPUT && c.lapWall <= MAX_WALL);
+      c.lapInput = 0; c.lapWall = 0;
       c.lapStart = state.raceTime;
       if (done >= laps) {
         c.finished = true;
@@ -315,7 +338,10 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
       let ci;
       if (c.finished) ci = finishedInput(c);
       else if (c.ai) ci = aiInput(c);
-      else ci = inp;
+      else {
+        ci = inp;
+        if (Math.abs(inp.steer || 0) > 0.3 || (inp.brake || 0) > 0.5) c.lapInput += H;
+      }
       stepCar(c, ci, H);
     }
     collideCars();
@@ -344,13 +370,18 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
     const p = player;
     const pos = dnf ? cars.length : p.finishOrder;
     const best = p.lapTimes.length ? Math.min(...p.lapTimes) : 0;
+    const valid = p.lapTimes.filter((_, k) => p.lapValid[k]);
+    const record = !dnf && valid.length ? Math.min(...valid) : 0;
     const winner = cars.find(c => c.finishOrder === 1);
     const next = cars.find(c => c.finishOrder === 2);
-    let gap = 0;
+    let gap = 0, gapM = 0;
     if (!dnf && pos === 1 && next) gap = next.finishTime - p.finishTime;
-    else if (!dnf && pos === 1) gap = Math.max(0, ...cars.filter(c => !c.isPlayer).map(c => (p.progress - c.progress) / Math.max(20, c.v)));
-    else if (!dnf && winner) gap = p.finishTime - winner.finishTime;
-    return { dnf, pos, time: dnf ? 0 : p.finishTime, best, gap, laps: p.lapTimes.slice() };
+    else if (!dnf && pos === 1) {
+      const second = cars.filter(c => !c.isPlayer).reduce((a, b) => (b.progress > a.progress ? b : a));
+      gapM = Math.max(0, p.progress - second.progress);
+      gap = gapM / Math.max(20, second.progress / Math.max(1, state.raceTime));
+    } else if (!dnf && winner) gap = p.finishTime - winner.finishTime;
+    return { dnf, pos, time: dnf ? 0 : p.finishTime, best, record, gap, gapM, laps: p.lapTimes.slice(), valid: p.lapValid.slice() };
   }
 
   return {
@@ -365,6 +396,10 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
     },
     respawnPlayer() { respawn(player); },
   };
+}
+
+export function isNewRecord(result, prev) {
+  return !!result && !result.dnf && result.record > 0 && (!(prev > 0) || result.record < prev);
 }
 
 export function lineInput(tr, c, prof, skill = 1, offset = 0) {

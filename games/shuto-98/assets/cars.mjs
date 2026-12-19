@@ -4,21 +4,23 @@ import { ps1Material } from './ps1.mjs';
 const SHAPES = {
   terraz: {
     body: [
-      [-2.2, 0.8, 0.3, 0.78, 0.02], [-2.05, 0.86, 0.24, 0.86, 0.03], [-1.55, 0.94, 0.22, 0.88, 0.04],
-      [-0.9, 0.88, 0.2, 0.84, 0.05], [-0.1, 0.86, 0.2, 0.82, 0.06], [0.8, 0.88, 0.2, 0.76, 0.06],
-      [1.45, 0.93, 0.22, 0.71, 0.05], [1.95, 0.84, 0.26, 0.58, 0.03], [2.2, 0.66, 0.3, 0.46, 0.01],
+      [-2.02, 0.6, 0.36, 0.7, 0.02], [-1.93, 0.77, 0.28, 0.84, 0.03], [-1.62, 0.85, 0.23, 0.9, 0.04],
+      [-0.9, 0.85, 0.2, 0.86, 0.05], [-0.1, 0.83, 0.2, 0.82, 0.06], [0.75, 0.85, 0.2, 0.76, 0.06],
+      [1.4, 0.87, 0.22, 0.7, 0.05], [1.88, 0.79, 0.26, 0.57, 0.03], [2.1, 0.58, 0.3, 0.46, 0.01],
     ],
-    cabin: [[-1.75, 0.7, 0.86, 0.87], [-0.95, 0.66, 0.85, 1.2], [-0.15, 0.64, 0.83, 1.25], [0.45, 0.66, 0.8, 1.19], [1.05, 0.72, 0.75, 0.77]],
-    wz: [1.42, -1.42], wx: 0.8, tailY: 0.68, headY: 0.42, rearZ: -2.2, frontZ: 2.2, wing: [0.98, 1.5, 0.28, -1.95],
+    cabin: [[-1.55, 0.66, 0.86, 0.9], [-0.9, 0.64, 0.85, 1.18], [-0.2, 0.62, 0.83, 1.23], [0.35, 0.64, 0.8, 1.17], [0.95, 0.7, 0.76, 0.78]],
+    wz: [1.3, -1.3], wx: 0.78, tailY: 0.66, headY: 0.42, rearZ: -1.96, frontZ: 2.1,
+    wing: [0.93, 1.2, 0.22, -1.86, 0], tail: 'round', tailX: [0.24, 0.5], head: [0.26, 0.07, 0.42], shadow: [1.95, 4.3],
   },
   akasaka: {
     body: [
-      [-2.25, 0.84, 0.32, 0.84, 0.01], [-2.1, 0.9, 0.26, 0.91, 0.02], [-1.5, 0.96, 0.24, 0.92, 0.03],
-      [-0.8, 0.93, 0.22, 0.88, 0.03], [0.0, 0.92, 0.22, 0.82, 0.04], [0.9, 0.93, 0.22, 0.74, 0.05],
-      [1.5, 0.95, 0.24, 0.67, 0.04], [2.0, 0.86, 0.27, 0.55, 0.02], [2.25, 0.72, 0.3, 0.45, 0.01],
+      [-2.36, 0.95, 0.3, 0.84, 0.01], [-2.26, 0.98, 0.26, 0.9, 0.02], [-1.6, 0.99, 0.24, 0.92, 0.02],
+      [-0.8, 0.97, 0.22, 0.88, 0.03], [0.0, 0.95, 0.22, 0.8, 0.04], [0.9, 0.96, 0.22, 0.72, 0.04],
+      [1.55, 0.98, 0.24, 0.65, 0.03], [2.08, 0.9, 0.27, 0.54, 0.02], [2.36, 0.78, 0.3, 0.45, 0.01],
     ],
-    cabin: [[-1.6, 0.72, 0.9, 0.91], [-0.9, 0.68, 0.89, 1.2], [0.1, 0.66, 0.85, 1.22], [0.75, 0.7, 0.78, 1.06], [1.25, 0.76, 0.71, 0.73]],
-    wz: [1.45, -1.48], wx: 0.82, tailY: 0.72, headY: 0.4, rearZ: -2.25, frontZ: 2.25, wing: [1.1, 1.7, 0.36, -1.98],
+    cabin: [[-1.35, 0.72, 0.9, 0.92], [-0.75, 0.7, 0.88, 1.13], [0.15, 0.68, 0.84, 1.15], [0.75, 0.72, 0.78, 1.0], [1.3, 0.8, 0.72, 0.73]],
+    wz: [1.52, -1.56], wx: 0.88, tailY: 0.72, headY: 0.4, rearZ: -2.36, frontZ: 2.36,
+    wing: [1.24, 1.92, 0.42, -2.12, 0.34], tail: 'rect', tailX: [0.66], head: [0.52, 0.1, 0.56], shadow: [2.25, 4.9],
   },
 };
 
@@ -75,6 +77,7 @@ export function buildCar(shapeId, color, trim, T) {
   const chassis = new THREE.Group();
   group.add(chassis);
   const bodyMat = ps1Material({ lit: true, spec: [0.9, 22], vertexColors: true, emit: 0.14 });
+  const flashMats = [bodyMat];
   chassis.add(new THREE.Mesh(loftBody(S.body, color, trim), bodyMat));
   const glassMat = ps1Material({ lit: true, spec: [1.2, 36], color: [0.05, 0.07, 0.14] });
   chassis.add(new THREE.Mesh(loftCabin(S.cabin), glassMat));
@@ -86,25 +89,42 @@ export function buildCar(shapeId, color, trim, T) {
   ], 3));
   roofG.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
   roofG.setIndex([0, 1, 2, 0, 2, 3]);
-  chassis.add(new THREE.Mesh(roofG, ps1Material({ lit: true, spec: [0.9, 22], color, side: THREE.DoubleSide, emit: 0.14 })));
-  const [wy, ww, wd, wz] = S.wing;
+  const roofMat = ps1Material({ lit: true, spec: [0.9, 22], color, side: THREE.DoubleSide, emit: 0.14 });
+  chassis.add(new THREE.Mesh(roofG, roofMat));
+  const [wy, ww, wd, wz, ph] = S.wing;
   const wingMat = ps1Material({ lit: true, spec: [0.7, 18], color, emit: 0.1 });
+  flashMats.push(roofMat, wingMat);
   const wing = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.05, wd), wingMat);
   wing.position.set(0, wy, wz);
   chassis.add(wing);
-  for (const sx of [-1, 1]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.12), wingMat);
-    post.position.set(sx * ww * 0.36, wy - 0.08, wz);
+  if (ph > 0) for (const sx of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, ph, 0.14), wingMat);
+    post.position.set(sx * ww * 0.34, wy - ph / 2, wz + 0.04);
     chassis.add(post);
   }
   const tailMat = ps1Material({ color: [0.75, 0.05, 0.05], fogMul: 0.5 });
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.11, 0.05), tailMat);
-  tail.position.set(0, S.tailY, S.rearZ - 0.01);
-  chassis.add(tail);
+  if (S.tail === 'round') {
+    const lampG = new THREE.CircleGeometry(0.09, 8).rotateY(Math.PI);
+    for (const x of S.tailX) for (const sx of [-1, 1]) {
+      const l = new THREE.Mesh(lampG, tailMat);
+      l.position.set(sx * x, S.tailY, S.rearZ - 0.06 - 0.05 * x);
+      chassis.add(l);
+    }
+  } else {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.05), tailMat);
+    bar.position.set(0, S.tailY, S.rearZ - 0.01);
+    chassis.add(bar);
+    for (const sx of [-1, 1]) {
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.15, 0.05), tailMat);
+      blk.position.set(sx * S.tailX[0], S.tailY, S.rearZ - 0.02);
+      chassis.add(blk);
+    }
+  }
   const headMat = ps1Material({ color: [1.0, 0.95, 0.75], fogMul: 0.5 });
+  const [hw, hh, hx] = S.head;
   for (const sx of [-1, 1]) {
-    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.05), headMat);
-    hl.position.set(sx * 0.45, S.headY, S.frontZ - 0.02);
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(hw, hh, 0.05), headMat);
+    hl.position.set(sx * hx, S.headY, S.frontZ - 0.02);
     chassis.add(hl);
   }
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), ps1Material({ map: T.plate, color: [0.95, 0.95, 0.95] }));
@@ -114,7 +134,7 @@ export function buildCar(shapeId, color, trim, T) {
   const glows = [];
   for (const sx of [-1, 1]) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow, color: new THREE.Color(1, 0.12, 0.08), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-    sp.position.set(sx * 0.56, S.tailY, S.rearZ - 0.12);
+    sp.position.set(sx * S.tailX[S.tailX.length - 1], S.tailY, S.rearZ - 0.12);
     sp.scale.setScalar(0.8);
     chassis.add(sp);
     glows.push(sp);
@@ -135,13 +155,14 @@ export function buildCar(shapeId, color, trim, T) {
     wheels.push(w);
     if (z > 0) pivots.push(pivot);
   }
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 4.7).rotateX(-Math.PI / 2), ps1Material({ color: [0, 0, 0], transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true }));
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(S.shadow[0], S.shadow[1]).rotateX(-Math.PI / 2), ps1Material({ color: [0, 0, 0], transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true }));
   shadow.position.y = 0.03;
   group.add(shadow);
   let spin = 0;
   return {
-    group, chassis, rear: Math.abs(S.wz[1]), wx: S.wx,
-    update(dt, car) {
+    group, chassis, tails: glows, rear: Math.abs(S.wz[1]), wx: S.wx,
+    update(dt, car, flash, fi = 0) {
+      if (flash) for (const m of flashMats) m.uniforms.uFlash.value.setRGB(flash[fi], flash[fi + 1], flash[fi + 2]);
       spin += (car.v * dt) / 0.33;
       for (const w of wheels) w.rotation.x = spin;
       for (const p of pivots) p.rotation.y = -car.steer * 0.42;
@@ -179,6 +200,19 @@ export function createEffects(scene, T) {
   scene.add(skidMesh);
   let qi = 0;
   const last = new Map();
+  const TR_LIFE = 0.42, TR_MAX = 360;
+  const tPos = new Float32Array(TR_MAX * 6), tCol = new Float32Array(TR_MAX * 6);
+  const tg = new THREE.BufferGeometry();
+  const tpa = new THREE.BufferAttribute(tPos, 3).setUsage(THREE.DynamicDrawUsage);
+  const tca = new THREE.BufferAttribute(tCol, 3).setUsage(THREE.DynamicDrawUsage);
+  tg.setAttribute('position', tpa);
+  tg.setAttribute('color', tca);
+  tg.setDrawRange(0, 0);
+  const trailMesh = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  trailMesh.frustumCulled = false;
+  trailMesh.renderOrder = 2;
+  scene.add(trailMesh);
+  const trails = new Map();
   return {
     puff(x, y, z, vx, vz) {
       const p = smoke[si]; si = (si + 1) % smoke.length;
@@ -188,6 +222,7 @@ export function createEffects(scene, T) {
     },
     skid(key, x, y, z, rx, rz) {
       const l = last.get(key);
+      if (l && (l[0] - x) ** 2 + (l[2] - z) ** 2 < 0.01) return;
       last.set(key, [x, y, z]);
       if (!l || (l[0] - x) ** 2 + (l[2] - z) ** 2 > 9) return;
       const w = 0.14, b = qi * 12;
@@ -196,11 +231,34 @@ export function createEffects(scene, T) {
       pa.needsUpdate = true;
     },
     endSkid(key) { last.delete(key); },
+    trail(key, x, y, z, on) {
+      let a = trails.get(key);
+      if (!a) { a = { pts: [], on: false }; trails.set(key, a); }
+      const l = a.pts[a.pts.length - 1];
+      if (on && (!a.on || !l || (l.x - x) ** 2 + (l.z - z) ** 2 > 0.25)) a.pts.push({ x, y, z, age: 0, link: a.on && !!l });
+      a.on = on;
+    },
     clear() {
       pos.fill(0); pa.needsUpdate = true; last.clear();
+      trails.clear(); tg.setDrawRange(0, 0);
       for (const p of smoke) { p.life = 1; p.sp.visible = false; }
     },
     update(dt) {
+      let n = 0;
+      for (const { pts } of trails.values()) {
+        for (const p of pts) p.age += dt;
+        while (pts.length && pts[0].age > TR_LIFE) pts.shift();
+        for (let k = 1; k < pts.length && n < TR_MAX; k++) {
+          const p0 = pts[k - 1], p1 = pts[k];
+          if (!p1.link || (p1.x - p0.x) ** 2 + (p1.z - p0.z) ** 2 > 64) continue;
+          const f0 = 1 - p0.age / TR_LIFE, f1 = 1 - p1.age / TR_LIFE;
+          tPos.set([p0.x, p0.y, p0.z, p1.x, p1.y, p1.z], n * 6);
+          tCol.set([f0, f0 * 0.08, f0 * 0.05, f1, f1 * 0.08, f1 * 0.05], n * 6);
+          n++;
+        }
+      }
+      tg.setDrawRange(0, n * 2);
+      tpa.needsUpdate = true; tca.needsUpdate = true;
       for (const p of smoke) {
         if (p.life >= 1) continue;
         p.life += dt / 0.95;
