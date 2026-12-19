@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#D8C5A6">
+  <meta name="description" content="Cada vez que salvas el mundo, queda un poquito menos de ti.">
+  <title>Goma y Lápiz</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header id="hud-top" class="hud-top" hidden>
+      <div class="hud-row">
+        <span id="hud-level" class="hud-level">1/6</span>
+        <div class="hud-eraser-wrap">
+          <span id="hud-eraser-label" class="hud-eraser-label">Goma</span>
+          <div class="hud-eraser-bar" aria-hidden="true">
+            <div id="hud-bar-pink" class="bar-pink"></div>
+            <div id="hud-bar-blue" class="bar-blue"></div>
+          </div>
+          <span id="hud-pct" class="hud-pct">100%</span>
+        </div>
+        <button id="btn-pause" type="button" class="icon-btn" aria-label="Pausa">Ⅱ</button>
+      </div>
+      <div class="hud-time-row">
+        <div class="hud-time-bar" aria-hidden="true">
+          <div id="hud-time-fill" class="hud-time-fill"></div>
+        </div>
+        <span id="hud-time-text" class="hud-time-text">1:00</span>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div id="board-hit" class="board-hit">
+        <div class="board-frame">
+          <canvas id="game-canvas" width="390" height="600" aria-label="Goma y Lápiz"></canvas>
+          <div id="prep-banner" class="prep-banner" hidden>Borra el camino</div>
+
+          <section id="screen-title" class="overlay title-overlay">
+            <div class="title-top">
+              <div class="lang-switch" role="group" aria-label="Language">
+                <button type="button" data-lang="es" aria-pressed="true">ES</button>
+                <button type="button" data-lang="en" aria-pressed="false">EN</button>
+                <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+              </div>
+              <button id="btn-title-mute" type="button" class="icon-btn" aria-label="Sonido">🔊</button>
+            </div>
+            <div class="title-head">
+              <h1 id="ui-title">Goma y Lápiz</h1>
+              <p id="ui-tagline" class="tagline">Cada vez que salvas el mundo, queda un poquito menos de ti.</p>
+            </div>
+            <div class="title-actions">
+              <button id="btn-play" type="button" class="btn-primary">Jugar</button>
+              <div class="btn-pair">
+                <button id="btn-levels" type="button" class="btn-secondary">Niveles</button>
+                <button id="btn-story" type="button" class="btn-secondary">Historia</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-intro" class="overlay intro-overlay" hidden>
+            <button id="btn-skip-intro" type="button" class="btn-secondary skip-btn">Saltar</button>
+          </section>
+
+          <section id="screen-levels" class="overlay card-overlay" hidden>
+            <div class="paper-card levels-card">
+              <h2 id="levels-heading">Niveles</h2>
+              <div id="levels-grid" class="levels-grid"></div>
+              <button id="btn-levels-back" type="button" class="btn-secondary">Volver</button>
+            </div>
+          </section>
+
+          <section id="screen-pause" class="overlay card-overlay" hidden>
+            <div class="paper-card">
+              <h2 id="pause-heading">Pausa</h2>
+              <button id="btn-resume" type="button" class="btn-primary">Seguir</button>
+              <button id="btn-pause-retry" type="button" class="btn-secondary">Reintentar</button>
+              <button id="btn-pause-menu" type="button" class="btn-secondary">Portada</button>
+            </div>
+          </section>
+
+          <section id="screen-win" class="overlay card-overlay" hidden>
+            <div class="paper-card">
+              <p id="win-level-name" class="card-kicker"></p>
+              <h2 id="win-heading">¡Tinta llegó a casa!</h2>
+              <canvas id="win-goma-canvas" width="96" height="60" class="win-goma"></canvas>
+              <p id="win-stars" class="stars-big" aria-label="Estrellas">★★★</p>
+              <p id="win-pct" class="card-stat"></p>
+              <p id="win-best" class="card-sub"></p>
+              <p id="win-nudge" class="card-nudge"></p>
+              <div class="btn-pair">
+                <button id="btn-win-retry" type="button" class="btn-secondary">Reintentar</button>
+                <button id="btn-win-next" type="button" class="btn-primary">Siguiente</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-loss" class="overlay card-overlay" hidden>
+            <div class="paper-card">
+              <p id="loss-level-name" class="card-kicker"></p>
+              <h2 id="loss-heading">¡Se acabó la goma!</h2>
+              <button id="btn-loss-retry" type="button" class="btn-primary">Reintentar</button>
+              <button id="btn-loss-menu" type="button" class="btn-secondary">Portada</button>
+            </div>
+          </section>
+
+          <section id="screen-ending" class="overlay card-overlay ending-overlay" hidden>
+            <div class="paper-card ending-card">
+              <h2 id="ending-heading">¡Final de la libreta!</h2>
+              <p id="ending-sub" class="card-sub"></p>
+              <p id="ending-stars" class="stars-big">18 / 18 ★</p>
+              <div class="btn-pair">
+                <button id="btn-ending-levels" type="button" class="btn-secondary">Niveles</button>
+                <button id="btn-ending-replay" type="button" class="btn-primary">Volver a intentar</button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="touch-strip" aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <footer id="hud-bottom" class="hud-bottom" hidden>
+      <button id="btn-retry" type="button" class="ctrl-btn">↻ <span id="btn-retry-label">Reintentar</span></button>
+      <button id="btn-ff" type="button" class="ctrl-btn ff-btn" aria-label="Avance rápido">≫</button>
+      <button id="btn-mute" type="button" class="icon-btn" aria-label="Sonido">🔊</button>
+    </footer>
+
+    <div id="boot-error" class="boot-error" hidden>
+      <p id="boot-error-msg">No se pudo cargar un recurso. Revisa la conexión.</p>
+      <button id="boot-error-btn" type="button" onclick="location.reload()">Reintentar</button>
+    </div>
+  </div>
+  <script>
+    window.__showBootError = function () {
+      var el = document.getElementById('boot-error');
+      var msg = document.getElementById('boot-error-msg');
+      var btn = document.getElementById('boot-error-btn');
+      var lang = (navigator.language || 'es').slice(0, 2);
+      if (msg && lang === 'en') msg.textContent = 'Could not load a resource. Check your connection.';
+      else if (msg && lang === 'ja') msg.textContent = 'リソースを読み込めませんでした。接続を確認してください。';
+      if (btn && lang === 'en') btn.textContent = 'Retry';
+      else if (btn && lang === 'ja') btn.textContent = 'やり直す';
+      if (el) el.hidden = false;
+    };
+  </script>
+  <script type="module" src="./assets/game.mjs" onerror="window.__showBootError()"></script>
+</body>
+</html>
