@@ -5,6 +5,7 @@ import {surface,oval,rect,tri,ICON} from './pixel.mjs';
 import {THEMES,backdrop,wallStrip,floorStrip} from './backdrop.mjs';
 import {itemBob,itemArt,drawItem} from './items.mjs';
 import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCushion,drawBox} from './props.mjs';
+import {NIGHT_KINDS,drawNightPlat,drawNightFront} from './night-art.mjs';
 
 export {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,drawTray,drawCushion,drawBox,itemBob,drawItem,wallStrip,floorStrip};
 
@@ -41,13 +42,15 @@ const POSE={
     trx:-7,try:-8,ta:PI+1.1,tc:.2,tamp:.3,tf:8,...LEGS([[-5,-4,-5,-1],[4,-4,4,-1],[-2,-4,-2,-1],[7,-6,13.5,-9.5]])}),
   angry:c=>({...BASE,bx:c.vib,by:-10,brx:7,bry:5,hx:8,hy:-11,huy:-8,cx:5,cy:-9,
     trx:-8,try:-12,ta:PI+1.4,tc:.03,tamp:.06,tf:32,fluff:1,ear:1,hump:1,spike:1,...LEGS([[-5,-7,-5,-1],[7,-7,7,-1],[-2,-7,-2,-1],[4,-7,4,-1]])}),
+  knead:c=>{const a=Math.sin(c.t*9),l=Math.max(0,a)*3,r=Math.max(0,-a)*3;return {...BASE,bx:-1,by:-6,brx:6.5,bry:4.8,hx:5,hy:-12+Math.abs(a),huy:-4,hurx:4,hury:3,cx:3,cy:-6,crx:2,cry:2,
+    trx:-7,try:-7,ta:PI+1.3,tc:.18,tamp:.2,tf:4,...LEGS([[-5,-3,-4,-1],[4,-5,5,-1-l],[-3,-3,-2,-1],[6,-5,9,-1-r]])};},
   sleep:c=>({...BASE,bx:0,by:-4.4-c.br*.15,brx:8,bry:4.4+c.br*.3,hx:7,hy:-6.6,hux:-1,huy:-1,hurx:6.5,hury:1,cx:4,cy:-3,
     trx:-7,try:-2,ta:PI-.25,tc:.2,tamp:.05,tf:1,...LEGS([[-4,-2,-4,-1],[4,-2,4,-1],[-2,-2,-2,-1],[2,-2,2,-1]])}),
 };
 const POSES=Object.keys(POSE);
 const KEYS=Object.keys(POSE.run({gait:0,ph:0}));
-const RATE={sit:7,happy:9,run:16,crouch:24,air:20,swipe:28,angry:12,sleep:3.5};
-const EYES={sit:'open',happy:'happy',run:'open',crouch:'wide',air:'wide',swipe:'wide',angry:'mad',sleep:'closed'};
+const RATE={sit:7,happy:9,run:16,crouch:24,air:20,swipe:28,angry:12,knead:14,sleep:3.5};
+const EYES={sit:'open',happy:'happy',run:'open',crouch:'wide',air:'wide',swipe:'wide',angry:'mad',knead:'happy',sleep:'closed'};
 const ALIAS={stand:'sit',look:'sit',jump:'air',fall:'air'};
 
 function blend(w,c){
@@ -378,6 +381,7 @@ export class Scene{
     if(c.crouch>0)return 'crouch';
     if(c.swipe>0)return 'swipe';
     if(c.run)return 'run';
+    if(c.kneading)return 'knead';
     if(world.status==='won'||c.happy>0||mood==='happy')return 'happy';
     const m=world.mood;
     if(world.status==='lost'||m==='far'||m==='angry')return 'angry';
@@ -389,7 +393,7 @@ export class Scene{
   emoteOf(world){
     if(world.status==='won'&&typeof world.goal?.endT==='number')return '';
     const name=this.catPose(world,0,{mood:this.mood}),c=world.cat;
-    if(world.status==='won'||c.happy>0)return 'heart';
+    if(world.status==='won'||c.happy>0||c.kneading)return 'heart';
     if(name==='angry')return 'anger';
     if(name==='sleep'&&(world.touched||world.mood==='bored'))return 'zz';
     if(name==='look'&&world.mood==='confused')return 'ask';
@@ -460,7 +464,8 @@ export class Scene{
   }
   drawWorldPlats(ctx,world,ft,calm,top){
     for(const p of world.plats){
-      if(p.kind==='lamp')this.lamp(ctx,p,top);
+      if(NIGHT_KINDS.has(p.kind))drawNightPlat(ctx,p,world,ft,calm);
+      else if(p.kind==='lamp')this.lamp(ctx,p,top);
       else if(p.kind==='slide')drawTray(ctx,p.x,p.y,p.w);
       else if(p.kind==='cushion')drawCushion(ctx,p.x,p.y,p.w,ft,calm?9:world.time-p.hitT);
       else if(p.kind==='box'||p.kind==='slip'||quakes(world.level,p))this.box(ctx,p,world.time,calm,ft);
@@ -530,6 +535,7 @@ export class Scene{
       this.stamp(ctx,g=>oval(g,0,0,rad*R,rad*R*.75,'#fff4e2'),p.x,p.y,{w:12,h:10,ox:6,oy:5,k:R,alpha:Math.min(1,q*1.6)*.7});
     }
     this.drawCatRig(ctx,world);
+    drawNightFront(ctx,world,ft,calm);
     if(endSeq&&world.goal.state!=='gone')
       this.stamp(ctx,g=>itemArt(g,world.goal,ft),world.goal.x,world.goal.y+itemBob(world.goal,ft),{w:32,h:34,ox:16,oy:26,pivot:-5});
     this.drawEmote(ctx,cat,t,calm);

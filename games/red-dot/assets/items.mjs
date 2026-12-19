@@ -62,6 +62,16 @@ const ITEM_DRAW={
     rect(g,-2,-12,4,4,INK);rect(g,-1,-12,2,4,'#9fe0c8');
     rect(g,-4,-9,8,9,INK);rect(g,-3,-8,6,7,'#7fd4b8');rect(g,-3,-5,6,2,'#fff6e2');rect(g,-2,-8,1,2,'#e8fff6');
   },
+  roll(g,it,t){
+    const used=it.state==='used';
+    if(!used){
+      oval(g,0,-20+Math.sin(t*4),1,1,'#fff09a');
+      rect(g,-1,-19+Math.round(Math.sin(t*4)),2,3,'#fff09a');
+    }
+    oval(g,0,-6,used?4:7,used?4:7,INK);oval(g,0,-6,used?3:6,used?3:6,'#ffffff');
+    oval(g,0,-6,2,2,'#a8743a');oval(g,0,-6,1,1,INK);
+    rect(g,4,-6,4,7,INK);rect(g,5,-6,2,6,'#ffffff');
+  },
   treat(g,_it,t){
     blit(g,'cookie',-4,-9);
     if(Math.sin(t*5)>.6)rect(g,4,-11,1,1,'#ffffff');

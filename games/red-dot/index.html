@@ -118,6 +118,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
   .tag{font-size:1.2rem}
   #intro{gap:6px}
 }
+@media (orientation:landscape) and (max-height:620px){
+  #dev .panel{width:min(100%,460px)}
+  #dev .levels{grid-template-columns:repeat(8,1fr)}
+}
 @media (orientation:portrait) and (max-height:620px){.screen{padding-bottom:calc(env(safe-area-inset-bottom) + 48px)}}
 @media (prefers-reduced-motion:reduce){.wiggle{animation:none}.btn:active{transform:none}}
 #load{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#f7ead5}
@@ -192,6 +196,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
     <div class="panel">
       <h2 class="ribbon lilac" id="devTitle" data-t="devTitle"></h2>
       <div class="levels" id="devLevels"></div>
+      <p class="tag" id="nightTitle"></p>
+      <div class="levels" id="nightLevels"></div>
       <button type="button" class="btn red" data-act="dev-reset" data-t="devReset"></button>
       <p class="note" id="devNote" role="status"></p>
       <button type="button" class="btn" data-act="dev-close" data-t="devClose"></button>

@@ -2,6 +2,7 @@
 import {W} from './levels.mjs';
 import {G,BAND,REACH_X,JUMP_X,MAX_HP} from './rules.mjs';
 import {clamp} from './util.mjs';
+import {AMBUSH} from './night.mjs';
 
 export const brain={
   lookAtLaser(){
@@ -26,6 +27,8 @@ export const brain={
   checkReach(){
     const P=this.cat.plat,T=this.target,on=this.laser.on;
     this.reach=!!(on&&T&&this.canReach(P,T));
+    this.need=!this.reach&&this.needsZoom()?'zoom':'';
+    if(this.need)this.reach=true;
     if(!this.reach&&on&&this.level.risky&&this.nearMiss(P,T))this.reach=this.short=true;
   },
 
@@ -35,6 +38,8 @@ export const brain={
     this.coolDown(dt);
     cat.goal=null;
     if(cat.air)return;
+    if(cat.plat.kind==='ambush')cat.ambushT+=dt;
+    if(this.distracted(dt,events))return;
     this.checkReach();
     if(cat.crouch>0){
       cat.crouch-=dt;
@@ -43,7 +48,12 @@ export const brain={
     }
     if(!this.reach)return;
     if(this.target===cat.plat)this.stalk(events);
-    else this.lineUp();
+    else if(this.need==='zoom')this.runUp();
+    else if(!this.hiding())this.lineUp();
+  },
+
+  hiding(){
+    return this.cat.plat.kind==='ambush'&&this.cat.ambushT<AMBUSH.wait;
   },
 
   stalk(events){
@@ -84,6 +94,10 @@ export const brain={
       return {vy0,flight:2*vy0/G};
     }
     const rise=from.y-plan.to.y;
+    if(from.kind==='zoom'){
+      const h=Math.max(rise,0)+26,vy0=Math.sqrt(2*G*h);
+      return {vy0,flight:vy0/G+Math.sqrt(2*(h-rise)/G)};
+    }
     if(rise>0){
       const h=rise+(from.kind==='cushion'?16:12),vy0=Math.sqrt(2*G*h);
       return {vy0,flight:vy0/G+Math.sqrt(2*12/G)};
@@ -107,12 +121,14 @@ export const brain={
     cat.plan=null;
     if(!plan||!this.canLaunch(plan,from))return;
     const {vy0,flight}=this.arc(plan,from),landX=this.landingX(plan,flight);
-    cat.vx=clamp((landX-cat.x)/flight,-170,170);cat.vy=-vy0;
+    const top=from.kind==='zoom'?260:170;
+    cat.vx=clamp((landX-cat.x)/flight,-top,top);cat.vy=-vy0;
     if(Math.abs(cat.vx)>5)cat.face=cat.vx>0?1:-1;
     cat.air=true;cat.jump={to:plan.to,from,pounce:plan.pounce!==undefined,short:!!plan.short};cat.plat=null;
     const boing=from.kind==='cushion'&&!cat.jump.pounce;
     if(boing)from.hitT=this.time;
     events.push({type:'jump',x:cat.x,y:cat.y,pounce:cat.jump.pounce,boing});
+    if(from.kind==='ambush'&&!cat.jump.pounce)events.push({type:'ambush',x:cat.x,y:cat.y-24});
   },
 
   tryCatch(events){

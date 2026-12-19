@@ -1,7 +1,8 @@
 import {W} from './levels.mjs';
 import {quakes} from './world.mjs';
 import {surface,oval,rect} from './pixel.mjs';
-import {WOOD,LIVE,drawPlat,rail} from './props.mjs';
+import {WOOD,LIVE,drawPlat,drawShelf,rail} from './props.mjs';
+import {NIGHT_KINDS} from './night-art.mjs';
 
 export const THEMES={
   hall:{wall:'#e9eef7',stripe:'#dfe6f2',low:'#d5deee',panel:'#b2c2de',side:'#dce3ee',ceil:'#f7faff'},
@@ -19,6 +20,7 @@ export const THEMES={
   final:{wall:'#e3e1f1',stripe:'#d9d6ec',low:'#d0cce6',panel:'#b3acd6',side:'#d2cee6',ceil:'#efedf8'},
   moving:{wall:'#f4ecdf',stripe:'#ede2d0',low:'#e6d6bd',panel:'#cdb48e',side:'#e8dcc6',ceil:'#fbf6ee'},
   wax:{wall:'#e8f3f0',stripe:'#ddece8',low:'#d2e5e0',panel:'#a7c9c0',side:'#d7e8e4',ceil:'#f4faf8'},
+  threeam:{wall:'#8d93bd',stripe:'#868cb6',low:'#777dab',panel:'#5d628f',side:'#7f85b0',ceil:'#4a4e78'},
   alert:{wall:'#f8ead9',stripe:'#f2dfc8',low:'#ebd2b4',panel:'#d4ad83',side:'#eedcc4',ceil:'#fdf5ea'},
 };
 
@@ -180,6 +182,13 @@ const THEME_ART={
     frame(150,-140,36,30,'#d4ecf2');rect(g,167,-138,2,26,'#f9f1e2');
     frame(10,-210,28,22,'#e3f1ee');oval(g,24,-199,5,5,'#cfe6e0');
   },
+  threeam({g,T,level,frame}){
+    frame(14,-120,44,40,'#2a2f57');oval(g,44,-106,7,7,'#fff3b0');oval(g,48,-109,6,6,'#2a2f57');
+    for(const [sx,sy] of [[22,-110],[30,-92],[50,-88]])rect(g,sx,sy,1,1,'#ffffff');
+    frame(150,-190,32,30,'#fff6e2');rect(g,165,-184,2,10,'#2b1d2e');rect(g,166,-176,8,2,'#2b1d2e');
+    for(const [cx,cy] of [[166,-186],[173,-175],[166,-165],[156,-175]])rect(g,cx,cy,1,2,'#5d628f');
+    for(let y=-260;y>level.top;y-=120){rect(g,20,y,2,2,'#fff3b0');rect(g,178,y-50,2,2,'#fff3b0');oval(g,100,y-30,14,8,T.stripe);}
+  },
   alert({g,T,frame}){
     frame(150,-150,34,28,'#f3e3cc');
     for(const [px,py] of [[160,-140],[170,-134],[164,-130]])oval(g,px,py,2,2,T.panel);
@@ -207,8 +216,9 @@ function drawFloorAccents(g,T,theme,ext){
 
 function drawStaticPlats(g,level){
   for(const p of level.plats){
-    if(!LIVE.has(p.kind)&&!quakes(level,p))drawPlat(g,p,0);
+    if(!LIVE.has(p.kind)&&!NIGHT_KINDS.has(p.kind)&&!quakes(level,p))drawPlat(g,p,0);
     if(p.kind==='slide')rail(g,p);
+    if(p.kind==='robot'&&p.y<-20)drawShelf(g,p.x-p.slide-2,p.y+9,p.w+p.slide*2+4);
     if(p.kind==='box')for(const bx of [p.x+5,p.x+p.w-8]){rect(g,bx-1,p.y+11,5,3,WOOD.o);rect(g,bx,p.y+11,3,2,WOOD.low);}
   }
 }

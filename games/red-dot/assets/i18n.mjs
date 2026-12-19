@@ -27,6 +27,10 @@ const TEXT={
     combo:'Combo x{n}',chaos:'¡CAOS TOTAL!',stealth:'¡SIGILO PERFECTO!',stealthBonus:'¡Sigilo perfecto! +{pts}',
     loadFailed:'No se pudo cargar el juego. {error}.',
     devTitle:'Desarrollador',devReset:'Borrar todo el avance',devResetDone:'Avance borrado',devClose:'Cerrar',
+    devNight:'Capítulo {code} · {name} (experimental)',levelOpenNight:'Nivel experimental {code}, {name}',devNoSave:'Nivel experimental: no guarda avance ni récord',
+    noise:'RUIDO',noisePop:'¡CRASH! Shh…',nightDone:'¡El humano sigue durmiendo!',wokeTitle:'¡Despertaste al humano!',reasonNoise:'Demasiado ruido a las tres de la mañana.',
+    ambush:'¡SORPRESA!',zoomies:'¡ZOOMIES!',knead:'¡A amasar!',unroll:'¡Se desenrolla!',flyBuzz:'¡Una mosca!',flyShoo:'¡Fuera!',
+    tipFly:'¡Toca la mosca con el láser!',tipNoise:'¡Shh! Espera que baje el ruido',tipZoom:'Corre de lado a lado: ¡zoomies!',tipKnead:'Deja el láser aquí para amasar',tipKneading:'Amasando… recuperas puntos',
   },
   en:{
     title:'The Hunt for the Red Dot',
@@ -55,6 +59,10 @@ const TEXT={
     combo:'Combo x{n}',chaos:'TOTAL CHAOS!',stealth:'PERFECT STEALTH!',stealthBonus:'Perfect stealth! +{pts}',
     loadFailed:'The game could not load. {error}.',
     devTitle:'Developer',devReset:'Reset all progress',devResetDone:'Progress cleared',devClose:'Close',
+    devNight:'Chapter {code} · {name} (experimental)',levelOpenNight:'Experimental level {code}, {name}',devNoSave:'Experimental level: no progress or records saved',
+    noise:'NOISE',noisePop:'CRASH! Shh…',nightDone:'The human is still asleep!',wokeTitle:'You woke the human!',reasonNoise:'Too much noise at three in the morning.',
+    ambush:'SURPRISE!',zoomies:'ZOOMIES!',knead:'Biscuit time!',unroll:'It unrolls!',flyBuzz:'A fly!',flyShoo:'Shoo!',
+    tipFly:'Touch the fly with the laser!',tipNoise:'Shh! Wait for the noise to drop',tipZoom:'Run back and forth for zoomies!',tipKnead:'Rest the laser here to knead',tipKneading:'Kneading… points restored',
   },
   ja:{
     title:'レッド・ドットを追え！ · Red Dot',
@@ -83,6 +91,10 @@ const TEXT={
     combo:'コンボ x{n}',chaos:'だいこんらん！',stealth:'パーフェクト・ステルス！',stealthBonus:'ステルスせいこう！ +{pts}',
     loadFailed:'ゲームを よみこめませんでした。{error}。',
     devTitle:'デバッグ',devReset:'データを けす',devResetDone:'データを けしました',devClose:'とじる',
+    devNight:'チャプター{code} · {name}（じっけん）',levelOpenNight:'じっけん ステージ {code}、{name}',devNoSave:'じっけん ステージ。きろくは のこらないよ',
+    noise:'おと',noisePop:'ガシャン！ しーっ…',nightDone:'にんげんは まだ ねてる！',wokeTitle:'にんげんが おきた！',reasonNoise:'まよなかに うるさすぎ。',
+    ambush:'とびだした！',zoomies:'ダッシュ！',knead:'ふみふみ！',unroll:'ころころ！',flyBuzz:'ハエだ！',flyShoo:'あっちいけ！',
+    tipFly:'レーザーで ハエに タッチ！',tipNoise:'しーっ！ おとが さがるのを まとう',tipZoom:'いったりきたり はしって ダッシュ！',tipKnead:'ここに レーザーを おくと ふみふみ',tipKneading:'ふみふみ… かいふくちゅう',
   },
 };
 

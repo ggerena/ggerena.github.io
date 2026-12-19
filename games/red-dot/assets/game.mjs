@@ -1,5 +1,6 @@
 // © Gery Gerena — https://ggerena.cl
 import {World,LEVELS,CHAPTERS,W,POINTS,quakes} from './world.mjs';
+import {NIGHT_LEVELS,NIGHT_CHAPTER} from './night-levels.mjs';
 import {Scene,drawCat,drawDot,drawShelf,drawItem,drawPlat,wallStrip,floorStrip} from './scene.mjs';
 import {Intro,REVEAL} from './intro.mjs';
 import {t,lang,setLang,pick} from './i18n.mjs';
@@ -8,7 +9,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.8.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.9.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -18,7 +19,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TOUCH_LIFT=92;
 
 const tel=createTracker(GAME,{version:APP_VERSION});
-const S={screen:'menu',then:'menu',level:0,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
+const S={screen:'menu',then:'menu',level:0,night:null,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
   pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:()=>{if(S.screen==='play')show('pause');tel.track('feedback_open');},
   onVersionSecret:()=>{openDev();return true;},
@@ -144,6 +145,18 @@ function devLevelButton(i){
 }
 function devLevelButtons(){
   $('devLevels').replaceChildren(...LEVELS.map((_,i)=>devLevelButton(i)));
+  $('nightTitle').textContent=t('devNight',{code:NIGHT_CHAPTER.code,name:pick(NIGHT_CHAPTER.name)});
+  $('nightLevels').replaceChildren(...NIGHT_LEVELS.map(nightButton));
+}
+function nightButton(level,i){
+  const b=document.createElement('button');
+  b.type='button';b.className='btn lvl lilac';
+  b.dataset.act='night-level';b.dataset.i=String(i);
+  const num=document.createElement('span');num.className='num';num.textContent=String(level.code);
+  b.append(num);
+  b.setAttribute('aria-label',t('levelOpenNight',{code:level.code,name:pick(level.name)}));
+  b.title=pick(level.name);
+  return b;
 }
 function openDev(){
   S.ended=false;S.pointer.on=false;S.keys.clear();sleep();
@@ -190,7 +203,8 @@ function resetSceneFX(){
   scene.follow(S.world,0,true);
 }
 function showMenu(){
-  S.chapter=chapterAt(S.world&&!S.world.demo?S.level:nextLevel());
+  S.chapter=chapterAt(S.world&&!S.world.demo&&S.night===null?S.level:nextLevel());
+  S.night=null;
   S.world=new World(0,{demo:true});
   S.demoNext=0;
   resetSceneFX();
@@ -204,12 +218,23 @@ function fillCard(){
   $('cardName').textContent=pick(level.name);
   $('cardGoal').textContent=pick(level.goal);
 }
+function trackStart(){
+  if(S.night===null)tel.start({level:S.world.level.code,meta:{via:S.via}});
+}
 function startLevel(index,skipCard=false){
-  S.level=index;S.world=new World(index);S.ended=false;S.kl.on=false;
+  S.level=index;S.night=null;
+  begin(new World(index),skipCard);
+}
+function startNight(index,skipCard=false){
+  S.night=index;
+  begin(new World(NIGHT_LEVELS[index]),skipCard);
+}
+function begin(world,skipCard){
+  S.world=world;S.ended=false;S.kl.on=false;
   resetSceneFX();
   if(skipCard){
     sfx.start();
-    tel.start({level:S.world.level.code,meta:{via:S.via}});
+    trackStart();
     S.pointer.on=false;
     show('play');
     return;
@@ -239,6 +264,11 @@ function closeIntro(skipped){
 function finish(win){
   const world=S.world;
   S.ended=true;S.since=0;
+  if(S.night!==null){
+    S.best=false;
+    (win?sfx.win:sfx.lose)();
+    return;
+  }
   if(win){
     S.best=world.score>save.best[S.level];
     save.done[S.level]=true;save.best[S.level]=Math.max(save.best[S.level],world.score);persist();
@@ -250,8 +280,24 @@ function finish(win){
     sfx.lose();
   }
 }
-function reasonText(world){return world.status==='won'?pick(world.level.win):t(world.reason==='far'?'reasonFar':'reasonBored');}
+const REASONS={far:'reasonFar',noise:'reasonNoise'};
+function reasonText(world){return world.status==='won'?pick(world.level.win):t(REASONS[world.reason]??'reasonBored');}
+function fillNightResult(){
+  const world=S.world,won=world.status==='won',last=S.night===NIGHT_LEVELS.length-1;
+  $('resTitle').textContent=won?last?t('nightDone'):t('wonTitle'):t(world.reason==='noise'?'wokeTitle':'lostTitle');
+  $('resTitle').className='ribbon '+(won?'leaf':'red');
+  $('resReason').textContent=reasonText(world);
+  $('resReason').className='reason '+(won?'good':'bad');
+  $('resStats').textContent=t('stats',{score:world.score,...world.stats});
+  $('resBest').textContent=t('devNoSave');
+  const main=$('resMain');
+  main.textContent=won?last?t('menu'):t('next'):t('again');
+  main.dataset.act=won?last?'menu':'next':'again';
+  $('resAgain').hidden=!won;
+  $('resMenu').hidden=won&&last;
+}
 function fillResult(){
+  if(S.night!==null)return fillNightResult();
   const world=S.world,won=world.status==='won',last=S.level===LEVELS.length-1,ch=CHAPTERS[chapterAt(S.level)];
   const end=ch.levels[ch.levels.length-1]===S.level;
   $('resTitle').textContent=won?last?t('allDone'):end?t('chapterDone',{code:ch.code}):t('wonTitle'):t('lostTitle');
@@ -375,20 +421,29 @@ const actions={
   go(){
     if(S.screen!=='card')return;
     sfx.start();
-    tel.start({level:S.world.level.code,meta:{via:S.via}});
+    trackStart();
     S.pointer.on=false;
     show('play');
   },
   pause(){if(S.screen==='play'){show('pause');sleep();}},
   resume(){if(S.screen!=='pause')return;wake();show('play');},
-  again(){const lost=S.screen==='result'&&S.world?.status==='lost';S.via='again';startLevel(S.level,lost);},
-  next(){S.via='next';startLevel(Math.min(LEVELS.length-1,S.level+1));},
+  again(){
+    const lost=S.screen==='result'&&S.world?.status==='lost';S.via='again';
+    if(S.night!==null)startNight(S.night,lost);
+    else startLevel(S.level,lost);
+  },
+  next(){
+    S.via='next';
+    if(S.night!==null)startNight(Math.min(NIGHT_LEVELS.length-1,S.night+1));
+    else startLevel(Math.min(LEVELS.length-1,S.level+1));
+  },
   menu(){showMenu();},
   lang(node){useLang(node.dataset.lang);},
   mute(){save.muted=!save.muted;setMuted(save.muted);persist();muteButton();},
   install:doInstall,
   share:doShare,
   'dev-level'(node){S.via='dev';startLevel(+node.dataset.i);},
+  'night-level'(node){S.via='dev';startNight(+node.dataset.i);},
   'dev-reset':resetProgress,
   'dev-close'(){showMenu();},
 };
@@ -543,6 +598,14 @@ const REACTORS={
   bounce:e=>{sfx.bounce(e.n);scene.spark(e.x,e.y-2,['#b79cf0','#e4d8ff'],3,.4);},
   crash:e=>{(CRASH[e.kind]??sfx.crash)();if(e.kind!=='yarn')scene.spark(e.x,e.y-3,CRASH_COLORS[e.kind]??['#f6f1e7','#ee3b48','#c96a3f','#5b9bd5'],10,.8);},
   chaos:(e,w)=>{if(w.demo)return;sfx.chaos();scene.pop(W/2,w.cat.y-34,t('chaos'),'#ff6f95');scene.pop(W/2,w.cat.y-22,`+${e.pts}`,'#ffc63f');scene.spark(W/2,w.cat.y-30,['#ff6f95','#ffc63f','#9be084','#5cc4e6','#ffffff'],28,1.5);},
+  ambush:e=>{sfx.boing();scene.pop(e.x,e.y,t('ambush'),'#ffc63f');scene.spark(e.x,e.y+20,['#d9a560','#f1c98a','#ffffff'],12,.9);},
+  zoomies:e=>{sfx.pounce();scene.pop(e.x,e.y,t('zoomies'),'#ffc63f');},
+  knead:e=>{sfx.confused();scene.pop(e.x,e.y,t('knead'),'#ff6f95');},
+  unroll:e=>{sfx.plop();scene.pop(e.x,e.y,t('unroll'),'#ffffff');},
+  fly_buzz:e=>{sfx.slip();scene.pop(e.x,e.y-6,t('flyBuzz'),'#fff09a');},
+  fly_shoo:e=>{sfx.laser();scene.pop(e.x,e.y-6,t('flyShoo'),'#9be084');},
+  swat:reactPoints,
+  noise:(e,w)=>{if(w.level.noise==='lose')scene.pop(W/2,e.y,t('noisePop'),'#ff6f95');},
   stealth:(e,w)=>{if(w.demo)return;scene.pop(W/2,w.cat.y-34,t('stealth'),'#9be084');scene.pop(W/2,w.cat.y-22,`+${e.pts}`,'#ffc63f');},
   catch:reactPoints,
   shelf:reactPoints,
@@ -594,12 +657,31 @@ function drawHud(){
     box(ctx,x+w-cw,y+h+3,cw,14,SKIN.sun,{r:2,line:1,lip:2});
     label(ctx,text,x+w-cw/2,y+h+13,9,C.ink);
   }
+  let below=world.comboLive()?20:4;
+  if(world.level.noise){drawNoise(world,x,y+h+below-1,w);below+=16;}
   const tip=tipKey(world);
   if(tip){
     const text=t(tip),tw=Math.min(view.uw-16,measure(ctx,text,9)+14),wob=still.matches?0:Math.round(Math.sin(S.t*8));
-    box(ctx,(view.uw-tw)/2+wob,y+h+(world.comboLive()?20:4),tw,15,tip==='tipFar'||tip==='tipDog'?SKIN.red:SKIN.sky,{r:2,line:1,lip:2});
-    label(ctx,text,view.uw/2+wob,y+h+(world.comboLive()?20:4)+11,9,C.white,{edge:C.ink,line:2.5,max:tw-8});
+    box(ctx,(view.uw-tw)/2+wob,y+h+below,tw,15,tip==='tipFar'||tip==='tipDog'||tip==='tipNoise'?SKIN.red:SKIN.sky,{r:2,line:1,lip:2});
+    label(ctx,text,view.uw/2+wob,y+h+below+11,9,C.white,{edge:C.ink,line:2.5,max:tw-8});
   }
+}
+function drawNoise(world,x,y,w){
+  const level=world.noise/100;
+  box(ctx,x,y,w,14,SKIN.cream,{r:2,line:1,lip:2});
+  label(ctx,t('noise'),x+5,y+9.5,7,C.inkL,{align:'left',max:44});
+  const bx=x+52,bw=w-57;
+  rect(ctx,bx,y+3,bw,7,C.ink);
+  rect(ctx,bx+1,y+4,(bw-2)*level,5,level>.65?C.red:level>.3?C.sun:C.sky);
+}
+function nightTip(world){
+  const cat=world.cat;
+  if(cat.distract>0)return 'tipFly';
+  if(world.level.noise==='lose'&&world.noise>=60)return 'tipNoise';
+  if(world.need==='zoom')return 'tipZoom';
+  if(cat.kneading)return 'tipKneading';
+  if(!cat.air&&cat.plat.kind==='blanket'&&cat.plat.reserve>0&&world.hp<70)return 'tipKnead';
+  return '';
 }
 function dogDanger(world){
   return world.dog?.state==='warn'&&!world.cat.air&&quakes(world.level,world.cat.plat);
@@ -607,6 +689,8 @@ function dogDanger(world){
 function tipKey(world){
   if(S.ended||!world.touched)return '';
   if(dogDanger(world))return 'tipDog';
+  const extra=world.level.night?nightTip(world):'';
+  if(extra)return extra;
   if(world.mood==='far')return 'tipFar';
   if(world.mood==='confused'&&world.farT>.35)return 'tipFar';
   if(world.mood==='angry'||world.mood==='bored')return world.laser.on?'tipBored':'tipOff';

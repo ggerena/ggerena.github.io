@@ -1,6 +1,7 @@
 // © Gery Gerena — https://ggerena.cl
 import {RUN,ACCEL,SLIP,BOX} from './rules.mjs';
 import {clamp} from './util.mjs';
+import {ZOOM} from './night.mjs';
 
 export const feet={
   ground(dt,events){
@@ -14,8 +15,9 @@ export const feet={
   },
 
   walk(dt){
-    const cat=this.cat,d=cat.goal-cat.x,want=Math.sign(d)*Math.min(RUN,Math.sqrt(2*ACCEL*Math.abs(d))+4);
-    cat.vx+=clamp(want-cat.vx,-ACCEL*dt,ACCEL*dt);
+    const cat=this.cat,d=cat.goal-cat.x,fast=cat.zoomT>0,accel=fast?ACCEL*2:ACCEL;
+    const want=Math.sign(d)*Math.min(fast?ZOOM.speed:RUN,Math.sqrt(2*accel*Math.abs(d))+4);
+    cat.vx+=clamp(want-cat.vx,-accel*dt,accel*dt);
     cat.face=d>0?1:-1;
     const step=cat.vx*dt;
     cat.x=step*d>0&&Math.abs(step)>=Math.abs(d)?cat.goal:cat.x+step;
@@ -49,14 +51,14 @@ export const feet={
   landOn(p,events){
     const cat=this.cat;
     cat.air=false;cat.plat=p;cat.y=p.y;cat.hit=cat.vy;cat.land=.18;cat.vx=clamp(cat.vx*.25,-25,25);cat.vy=0;cat.jump=null;
-    cat.slip=0;cat.slipT=0;cat.slid=false;
+    cat.slip=0;cat.slipT=0;cat.slid=false;cat.ambushT=0;
     events.push({type:'land',x:cat.x,y:p.y,vy:cat.hit,kind:p.kind});
     this.press(p,events);
     if(!p.visited){p.visited=true;this.catchCount=0;this.stats.shelves++;this.reward(events,'shelf',cat.x,p.y-12);}
   },
 
   press(p,events){
-    if(p.kind==='cushion')p.hitT=this.time;
+    if(p.kind==='cushion'||p.kind==='bed')p.hitT=this.time;
     if(p.kind==='box'&&p.state==='rest'){p.state='shake';p.timer=BOX.shake;p.changed=this.time;events.push({type:'creak',x:this.cat.x,y:p.y});}
   },
 

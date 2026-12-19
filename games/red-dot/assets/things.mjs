@@ -15,6 +15,7 @@ export const things={
       if(!this.overlaps(it))continue;
       if(ORNAMENTS.has(it.kind))this.knock(it,events);
       else if(it.kind==='treat')this.eat(it,events);
+      else if(it.kind==='roll')this.unroll(it,events);
       else if(it.kind==='goal'&&!this.demo)return this.win(it,events);
     }
   },
@@ -98,5 +99,6 @@ export const things={
 
   shatter(it,events){
     it.state='broken';events.push({type:'crash',x:it.x,y:0,kind:it.kind});
+    this.racket(it,events);
   },
 };

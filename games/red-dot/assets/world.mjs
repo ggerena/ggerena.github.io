@@ -6,6 +6,7 @@ import {hazards} from './hazards.mjs';
 import {brain} from './brain.mjs';
 import {feet} from './feet.mjs';
 import {things} from './things.mjs';
+import {night,AMBUSH,BED,ZOOM} from './night.mjs';
 export {LEVELS,CHAPTERS,W};
 export {G,RUN,ACCEL,JUMP_H,JUMP_H_BOOST,JUMP_X,BAND,REACH_X,START_HP,MAX_HP,BOX,SLIP,ROOMBA,DOG,RULES,POINTS,ORNAMENTS,quakes} from './rules.mjs';
 
@@ -14,15 +15,16 @@ const makeItem=(it,plats)=>{
   const plat=plats.find(p=>p.id===it.on);
   return {...it,plat,x0:it.x,x:plat.x+it.x,y:plat.y,state:'rest',vx:0,vy:0,spin:0,angle:0,bounces:0};
 };
-const makeCat=(x,plat)=>({x,y:0,vx:0,vy:0,face:-1,plat,air:false,jump:null,plan:null,goal:null,crouch:0,swipe:0,happy:0,run:false,land:0,hit:0,slip:0,slipT:0,slid:false});
+const makeCat=(x,plat)=>({ambushT:0,dash:0,zoomT:0,kneadT:0,kneading:false,distract:0,x,y:0,vx:0,vy:0,face:-1,plat,air:false,jump:null,plan:null,goal:null,crouch:0,swipe:0,happy:0,run:false,land:0,hit:0,slip:0,slipT:0,slid:false});
 const makeRoomba=R=>R?{x:R.x0,min:R.x0,max:R.x1,speed:R.speed,dir:1,hitT:-9}:null;
 const makeDog=D=>D?{x:D.x0,min:D.x0,max:D.x1,speed:D.speed,dir:1,every:D.every,state:'walk',timer:D.every,changed:0}:null;
 const sway=p=>Math.abs(p.swing??p.slide??0);
-const jumpHeight=from=>from.kind==='cushion'?JUMP_H_BOOST:JUMP_H;
+const BOOSTS={cushion:JUMP_H_BOOST,ambush:AMBUSH.height,bed:BED.height};
+const jumpHeight=from=>BOOSTS[from.kind]??JUMP_H;
 
 export class World{
-  constructor(index,{demo=false}={}){
-    const level=this.level=LEVELS[index];
+  constructor(source,{demo=false}={}){
+    const custom=typeof source==='object',level=this.level=custom?source:LEVELS[source],index=custom?-1:source;
     this.index=index;this.demo=demo;this.time=0;
     this.plats=level.plats.map(makePlat);
     this.floor=this.plats[0];
@@ -38,6 +40,7 @@ export class World{
     this.roomba=makeRoomba(level.roomba);
     this.dog=makeDog(level.dog);
     this.stats={shelves:0,knocks:0,treats:0,catches:0,maxCombo:0,chaos:false,stealth:false,slips:0,scares:0,stuns:0};
+    this.nightInit();
     this.swing(0);
   }
 
@@ -50,13 +53,14 @@ export class World{
     }
   }
 
-  canReach(from,to,{fixed=false}={}){
+  canReach(from,to,{fixed=false,zoom=fixed}={}){
     if(!from||!to)return false;
     if(from===to)return true;
     if(!fixed&&(from.state==='gone'||to.state==='gone'))return false;
     const fx=fixed?from.base:from.x,tx=fixed?to.base:to.x,span=fixed?sway(from)+sway(to):0;
     const rise=from.y-to.y,gap=Math.max(0,tx-(fx+from.w),fx-(tx+to.w))-span;
-    return rise<=0?gap<=JUMP_X+30:rise<=jumpHeight(from)&&gap<=JUMP_X;
+    const reach=from.kind==='zoom'&&(zoom||this.cat.zoomT>0)?ZOOM.x:JUMP_X;
+    return rise<=0?gap<=reach+30:rise<=jumpHeight(from)&&gap<=reach;
   }
 
   surfaceUnder(x,y){
@@ -79,13 +83,17 @@ export class World{
     this.readLaser(input,dt);
     this.boxes(dt,events);
     this.pets(dt,events);
+    this.nightStep(dt);
     this.carry();
     this.think(dt,events);
     this.move(dt,events);
+    this.nightAct(dt,events);
     this.touch(events);
     if(this.status!=='play')return events;
     this.bump(events);
     this.fall(dt,events);
+    this.wakeHuman(events);
+    if(this.status!=='play')return events;
     this.humans(dt,events);
     return events;
   }
@@ -159,4 +167,4 @@ export class World{
     if(this.hp<=0){this.hp=0;this.status='lost';events.push({type:'lose',reason:this.reason});}
   }
 }
-Object.assign(World.prototype,hazards,brain,feet,things);
+Object.assign(World.prototype,hazards,brain,feet,things,night);
