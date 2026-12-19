@@ -1,5 +1,37 @@
-'use strict';
+import { createTracker } from './assets/telemetry.mjs';
+import { mountFeedback } from './assets/feedback.mjs';
 
+const APP_VERSION = '0.1.0';
+const LANG_KEY = 'siteLang';
+const COPY = {
+  es: {
+    description: 'Laberinto de seis salas en primera persona para Game Boy, jugable en el navegador y sin conexión.',
+    language: 'Idioma', palette: 'Paleta', pocket: 'Gris bolsillo', dmg: 'DMG Verde clásico', sound: 'Sonido',
+    swapTitle: 'Intercambiar A y B del control', hide: 'Ocultar botones', show: 'Mostrar botones',
+    rom: 'Descargar la ROM .gb', home: 'Volver a ggerena.cl', screen: 'Pantalla del juego', dpad: 'Cruceta', pad: 'Control',
+    loading: 'Cargando…', loadError: 'No se pudo cargar el juego. Recarga la página.',
+    padDetected: 'Control detectado: botones táctiles ocultos.', padSound: ' Para sonido, toca la pantalla.',
+    swapOn: 'Control: botón 0 = A, botón 1 = B', swapOff: 'Control: botón 1 = A, botón 0 = B', feedback: 'Feedback',
+  },
+  en: {
+    description: 'A six-room first-person maze for Game Boy, playable in the browser and offline.',
+    language: 'Language', palette: 'Palette', pocket: 'Pocket gray', dmg: 'Classic DMG green', sound: 'Sound',
+    swapTitle: 'Swap A and B on the controller', hide: 'Hide buttons', show: 'Show buttons',
+    rom: 'Download the .gb ROM', home: 'Back to ggerena.cl', screen: 'Game screen', dpad: 'D-pad', pad: 'Controller',
+    loading: 'Loading…', loadError: 'The game could not load. Reload the page.',
+    padDetected: 'Controller detected: touch buttons hidden.', padSound: ' Tap the screen for sound.',
+    swapOn: 'Controller: button 0 = A, button 1 = B', swapOff: 'Controller: button 1 = A, button 0 = B', feedback: 'Feedback',
+  },
+  ja: {
+    description: 'ゲームボーイ向けの一人称視点の迷路ゲーム。全6部屋。ブラウザでオフラインでも遊べます。',
+    language: '言語', palette: 'パレット', pocket: 'ポケットグレー', dmg: 'クラシックグリーン', sound: 'サウンド',
+    swapTitle: 'コントローラーのAとBを入れ替える', hide: 'ボタンを隠す', show: 'ボタンを表示',
+    rom: '.gb ROMをダウンロード', home: 'ggerena.clに戻る', screen: 'ゲーム画面', dpad: '十字キー', pad: 'コントローラー',
+    loading: '読み込み中…', loadError: 'ゲームを読み込めませんでした。ページを再読み込みしてください。',
+    padDetected: 'コントローラーを検出しました。タッチボタンを隠します。', padSound: ' 音を出すには画面をタップしてください。',
+    swapOn: 'コントローラー：ボタン0 = A、ボタン1 = B', swapOff: 'コントローラー：ボタン1 = A、ボタン0 = B', feedback: 'ご意見',
+  },
+};
 const ROM_URL = 'rom/follow-the-light-v0.1.0.gb';
 const TICKS_PER_SECOND = 4194304;
 const SAMPLE_RATE = 48000;
@@ -26,6 +58,21 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('screen');
 const context = canvas.getContext('2d', { alpha: false });
 const image = context.createImageData(160, 144);
+
+function initialLang() {
+  let saved = null;
+  try { saved = localStorage.getItem(LANG_KEY); } catch {}
+  const wanted = saved || (navigator.language || '').slice(0, 2).toLowerCase();
+  return Object.hasOwn(COPY, wanted) ? wanted : 'es';
+}
+
+let lang = initialLang();
+document.documentElement.lang = lang;
+const t = (key) => COPY[lang][key];
+const tracker = createTracker('follow-the-light', { version: APP_VERSION });
+let started = false;
+let statusKey = 'loading';
+let toastKeys = [];
 
 const store = {
   get(key, fallback) {
@@ -89,13 +136,18 @@ function playAudio() {
 
 function updateSoundButton() {
   const playing = !muted && audioContext?.state === 'running';
-  $('sound').textContent = playing ? '🔊 Sonido' : '🔇 Sonido';
+  $('sound').textContent = `${playing ? '🔊' : '🔇'} ${t('sound')}`;
   $('sound').setAttribute('aria-pressed', String(playing));
 }
 
-function toast(message) {
+function paintToast() {
+  $('toast').textContent = toastKeys.map(t).join('');
+}
+
+function toast(...keys) {
   const element = $('toast');
-  element.textContent = message;
+  toastKeys = keys;
+  paintToast();
   element.classList.add('show');
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => element.classList.remove('show'), 4000);
@@ -114,7 +166,7 @@ function applyPalette() {
 function setTouchHidden(hidden) {
   touchHidden = hidden;
   document.body.classList.toggle('no-touch', hidden);
-  $('toggle-touch').textContent = hidden ? 'Mostrar botones' : 'Ocultar botones';
+  $('toggle-touch').textContent = t(hidden ? 'show' : 'hide');
   if (hidden) {
     pointers.clear();
     paintTouch();
@@ -136,6 +188,14 @@ function fitScreen() {
 
 function press(name) {
   hold[name] = MIN_HOLD_FRAMES;
+  if (name === 'start' && emulator && !started) {
+    started = true;
+    tracker.start();
+  }
+}
+
+function modalOpen() {
+  return Boolean($('gg-fb-backdrop')?.classList.contains('open'));
 }
 
 function readGamepads() {
@@ -178,8 +238,8 @@ function readGamepads() {
   if (connected && !touchHidden) {
     hiddenByPad = true;
     setTouchHidden(true);
-    const hint = !muted && audioContext?.state !== 'running' ? ' Para sonido, toca la pantalla.' : '';
-    toast('Control detectado: botones táctiles ocultos.' + hint);
+    const needsTap = !muted && audioContext?.state !== 'running';
+    toast('padDetected', ...(needsTap ? ['padSound'] : []));
   } else if (!connected && hiddenByPad) {
     hiddenByPad = false;
     setTouchHidden(false);
@@ -224,7 +284,7 @@ function frame(time) {
   const seconds = lastTime ? Math.min((time - lastTime) / 1000, 0.1) : 0;
   lastTime = time;
   readGamepads();
-  if (emulator && seconds > 0) {
+  if (emulator && seconds > 0 && !modalOpen()) {
     applyInput();
     runEmulator(seconds);
   }
@@ -290,6 +350,7 @@ for (const zone of document.querySelectorAll('.pad')) {
 }
 
 document.addEventListener('keydown', (event) => {
+  if (modalOpen()) return;
   unlockAudio();
   const name = KEYS[event.code];
   if (!name || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -306,7 +367,9 @@ for (const type of ['pointerdown', 'pointerup', 'touchend', 'click']) {
     if (!event.target.closest?.('#sound')) unlockAudio();
   }, true);
 }
-document.addEventListener('contextmenu', (event) => event.preventDefault());
+document.addEventListener('contextmenu', (event) => {
+  if (!event.target.closest?.('#gg-fb-backdrop')) event.preventDefault();
+});
 document.addEventListener('gesturestart', (event) => event.preventDefault());
 document.addEventListener('dblclick', (event) => event.preventDefault());
 window.addEventListener('blur', releaseAll);
@@ -327,7 +390,7 @@ $('swap').addEventListener('click', () => {
   swapped = !swapped;
   store.set('swap', swapped ? '1' : '0');
   $('swap').setAttribute('aria-pressed', String(swapped));
-  toast(swapped ? 'Control: botón 0 = A, botón 1 = B' : 'Control: botón 1 = A, botón 0 = B');
+  toast(swapped ? 'swapOn' : 'swapOff');
 });
 $('toggle-touch').addEventListener('click', () => {
   hiddenByPad = false;
@@ -339,6 +402,45 @@ $('palette').addEventListener('change', (event) => {
   applyPalette();
   event.target.blur();
 });
+function applyLang() {
+  document.documentElement.lang = lang;
+  $('lang').value = lang;
+  document.querySelector('meta[name="description"]').content = t('description');
+  document.querySelectorAll('[data-i18n]').forEach((element) => { element.textContent = t(element.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-title]').forEach((element) => { element.title = t(element.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-label]').forEach((element) => element.setAttribute('aria-label', t(element.dataset.i18nLabel)));
+  $('toggle-touch').textContent = t(touchHidden ? 'show' : 'hide');
+  $('status').textContent = statusKey ? t(statusKey) : '';
+  updateSoundButton();
+  paintToast();
+  const pill = $('gg-fb-pill');
+  pill.title = `${t('feedback')} · v${APP_VERSION}`;
+  pill.setAttribute('aria-label', `${t('feedback')} (v${APP_VERSION})`);
+  fitScreen();
+}
+
+$('lang').addEventListener('change', (event) => {
+  lang = event.target.value;
+  try { localStorage.setItem(LANG_KEY, lang); } catch {}
+  applyLang();
+  event.target.blur();
+});
+
+mountFeedback({
+  game: 'follow-the-light',
+  version: APP_VERSION,
+  onOpen: () => {
+    releaseAll();
+    tracker.track('feedback_open');
+  },
+});
+$('tools').insertBefore($('gg-fb-pill'), $('home'));
+for (const id of ['gg-fb-cancel', 'gg-fb-backdrop']) {
+  $(id).addEventListener('click', (event) => {
+    if (event.detail > 0 && event.target.id === id) document.activeElement?.blur();
+  });
+}
+
 document.querySelectorAll('button, #rom').forEach((element) => {
   element.addEventListener('click', (event) => {
     if (event.detail > 0) element.blur();
@@ -349,6 +451,7 @@ new ResizeObserver(fitScreen).observe($('stage'));
 window.addEventListener('resize', fitScreen);
 $('swap').setAttribute('aria-pressed', String(swapped));
 applyPalette();
+applyLang();
 
 async function start() {
   const [module, response] = await Promise.all([Binjgb(), fetch(ROM_URL)]);
@@ -362,13 +465,15 @@ async function start() {
   wasm = module;
   emulator = instance;
   applyPalette();
+  statusKey = '';
   $('status').textContent = '';
   requestAnimationFrame(frame);
 }
 
 start().catch((error) => {
   console.error(error);
-  $('status').textContent = 'No se pudo cargar el juego. Recarga la página.';
+  statusKey = 'loadError';
+  $('status').textContent = t(statusKey);
 });
 
 if ('serviceWorker' in navigator) {

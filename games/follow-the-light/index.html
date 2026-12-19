@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-CL">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -16,26 +16,32 @@
     <header id="bar">
       <h1>FOLLOW THE LIGHT!</h1>
       <div id="tools">
-        <span id="pad-badge" role="status" hidden>🎮 Control</span>
-        <select id="palette" aria-label="Paleta">
-          <option value="pocket">Gris bolsillo</option>
-          <option value="dmg">DMG Verde clásico</option>
+        <span id="pad-badge" role="status" hidden>🎮 <span data-i18n="pad">Control</span></span>
+        <select id="palette" aria-label="Paleta" title="Paleta" data-i18n-label="palette" data-i18n-title="palette">
+          <option value="pocket" data-i18n="pocket">Gris bolsillo</option>
+          <option value="dmg" data-i18n="dmg">DMG Verde clásico</option>
+        </select>
+        <select id="lang" aria-label="Idioma" title="Idioma" data-i18n-label="language" data-i18n-title="language">
+          <option value="es" lang="es">ES</option>
+          <option value="en" lang="en">EN</option>
+          <option value="ja" lang="ja">JA</option>
         </select>
         <button id="sound" type="button">🔇 Sonido</button>
-        <button id="swap" type="button" aria-pressed="false" title="Intercambiar A y B del control">A⇄B</button>
+        <button id="swap" type="button" aria-pressed="false" title="Intercambiar A y B del control" data-i18n-title="swapTitle">A⇄B</button>
         <button id="toggle-touch" type="button">Ocultar botones</button>
-        <a id="rom" href="rom/follow-the-light-v0.1.0.gb" download title="Descargar la ROM .gb">⬇ .gb</a>
+        <a id="rom" href="rom/follow-the-light-v0.1.0.gb" download title="Descargar la ROM .gb" aria-label="Descargar la ROM .gb" data-i18n-title="rom" data-i18n-label="rom">⬇ .gb</a>
+        <a id="home" href="https://ggerena.cl" title="Volver a ggerena.cl" data-i18n-title="home" data-i18n-label="home">← ggerena.cl</a>
       </div>
     </header>
 
     <section id="stage">
       <div id="bezel">
-        <canvas id="screen" width="160" height="144" aria-label="Pantalla del juego"></canvas>
+        <canvas id="screen" width="160" height="144" aria-label="Pantalla del juego" data-i18n-label="screen"></canvas>
       </div>
-      <p id="status" role="alert">Cargando…</p>
+      <p id="status" role="alert"></p>
     </section>
 
-    <div id="dpad" class="pad" aria-label="Cruceta">
+    <div id="dpad" class="pad" aria-label="Cruceta" data-i18n-label="dpad">
       <div class="cross">
         <i data-dir="up">▲</i>
         <i data-dir="left">◀</i>
@@ -54,6 +60,6 @@
   </main>
   <div id="toast" role="status"></div>
   <script src="vendor/binjgb/binjgb.js" defer></script>
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -80,7 +80,7 @@ h1 {
   gap: 6px;
 }
 
-button, select, #rom, #pad-badge {
+button, select, #rom, #home, #pad-badge {
   height: 30px;
   padding: 0 9px;
   border: 1px solid var(--edge);
@@ -98,9 +98,13 @@ button[aria-pressed="true"] { border-color: var(--light); color: var(--light); }
 
 :focus-visible { outline: 2px solid var(--light); outline-offset: 2px; }
 
-#rom, #pad-badge { display: inline-flex; align-items: center; }
+#rom, #home, #pad-badge { display: inline-flex; align-items: center; }
 
-#rom { background: transparent; color: var(--dim); text-decoration: none; }
+#rom, #home { background: transparent; color: var(--dim); text-decoration: none; }
+
+#tools #gg-fb-pill { position: static; min-height: 0; box-shadow: none; }
+
+#gg-fb-text { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 
 #pad-badge { border-color: #4f7a52; color: #a8e0a0; }
 
@@ -248,7 +252,7 @@ canvas {
 
   h1 { font-size: 12px; }
 
-  button, select, #rom, #pad-badge { height: 26px; }
+  button, select, #rom, #home, #pad-badge { height: 26px; }
 
   #bezel { border-radius: 6px; }
 

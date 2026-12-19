@@ -1,10 +1,12 @@
 const PREFIX = 'ftl-gb-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const FILES = [
   './',
   'index.html',
   'style.css',
   'app.js',
+  'assets/telemetry.mjs',
+  'assets/feedback.mjs',
   'manifest.webmanifest',
   'assets/icon-192.png',
   'assets/icon-512.png',

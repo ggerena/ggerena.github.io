@@ -12,7 +12,7 @@
   const previewLabel = specs.querySelector('[data-i18n="preview"]');
   const layers = document.querySelector('.layers');
   const plate = document.querySelector('.plate');
-  const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860'];
+  const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860', '#88c070'];
   const ink = '#192439';
   const white = '#fff9e7';
   let selected = 0;
@@ -163,7 +163,53 @@
     rect(ctx, ink, x, y - 8, 3, 2);
   }
 
-  const scenes = [christmas, hills, race, laser];
+  function tunnel(ctx, t) {
+    const [black, dim, green, light] = ['#081820', '#346856', '#88c070', '#e0f8d0'];
+    rect(ctx, black, 0, 0, 96, 48);
+    function arch(half, top, color, inside) {
+      for (const [fill, edge] of [[color, 0], [inside, 2]]) {
+        const w = half - edge;
+        for (let y = top + edge; y < 48; y++) {
+          const d = y - top - edge;
+          const span = d < w ? Math.round(w * Math.sqrt(1 - (1 - d / w) ** 2)) : w;
+          rect(ctx, fill, 48 - span, y, span * 2 + 1, 1);
+        }
+      }
+    }
+    arch(45, 1, dim, black);
+    arch(33, 6, dim, black);
+    arch(22, 11, green, black);
+    const pulse = Math.round(Math.sin(t * 3));
+    arch(12 + pulse, 17 - pulse, light, light);
+    for (let y = 8; y < 44; y += 7) {
+      for (const x of [3, 87]) rect(ctx, dim, x, y, 6, 1);
+    }
+    for (let y = 38; y < 48; y += 3) {
+      for (let x = (y % 2) * 3; x < 96; x += 8) rect(ctx, x > 30 && x < 64 ? green : dim, x, y, 3, 1);
+    }
+    for (const [x, y] of [[13, 35], [82, 35]]) {
+      const flame = Math.floor(t * 6 + x) % 2;
+      rect(ctx, green, x - 1, y - 3 - flame, 3, 4 + flame);
+      rect(ctx, light, x, y - 1, 1, 2);
+      rect(ctx, dim, x - 2, y + 1, 5, 2);
+      rect(ctx, dim, x, y + 3, 1, 6);
+    }
+    const y = Math.round(25 + 2 * Math.sin(t * 2.4));
+    function hand(color, grow) {
+      for (const [x, top, height] of [[38, 4, 9], [43, 0, 12], [48, 1, 11], [53, 5, 9]]) {
+        rect(ctx, color, x - grow, y + top - grow, 3 + grow * 2, height + grow * 2);
+      }
+      rect(ctx, color, 38 - grow, y + 11 - grow, 18 + grow * 2, 8 + grow * 2);
+      rect(ctx, color, 33 - grow, y + 10 - grow, 4 + grow * 2, 4 + grow * 2);
+      rect(ctx, color, 35 - grow, y + 13 - grow, 4 + grow * 2, 4 + grow * 2);
+      rect(ctx, color, 42 - grow, y + 18, 11 + grow * 2, 30);
+    }
+    hand(black, 1);
+    hand(dim, 0);
+    for (const x of [39, 44, 49, 54]) rect(ctx, green, x, y + 7, 1, 8);
+  }
+
+  const scenes = [christmas, hills, race, laser, tunnel];
   function printLabels() {
     cards.forEach((card, index) => {
       const ctx = card.querySelector('canvas').getContext('2d');
