@@ -1,6 +1,8 @@
 const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51];
 const VOWEL={a:[820,1250],o:[480,900],i:[330,2200],u:[360,800]};
-const TUNE=[0,null,2,4,4,null,5,4,2,null,4,2,0,1,2,null,3,null,5,3,5,null,6,5,4,3,2,1,0,null,null,1];
+const TUNE_A=[0,null,2,4,4,null,5,4,2,null,4,2,0,1,2,null,3,null,5,3,5,null,6,5,4,3,2,1,0,null,null,1];
+const TUNE_B=[4,null,5,7,6,null,5,4,3,null,2,4,5,null,3,2,4,null,6,7,5,null,4,2,3,4,2,1,0,null,2,null];
+const PHRASES=[TUNE_A,TUNE_B];
 const ROOTS=[130.81,130.81,174.61,196];
 const CHORDS=[[0,2,4],[0,2,4],[3,5,7],[1,4,6]];
 const MOODS=[{key:1,beat:.215},{key:1.3348,beat:.2},{key:.8409,beat:.235}];
@@ -72,9 +74,20 @@ export const sfx={
   tight(){sing(230,.16,{vowel:'u',volume:.18});sing(190,.22,{vowel:'u',volume:.18,delay:.17});},
   fruit(count){tone(rung(count%9),.1,{type:'triangle',volume:.14});sing(rung((count+2)%9),.2,{vowel:'a',volume:.13,delay:.08});},
   note(run){tone(rung(run%12)*2,.12,{type:'triangle',volume:.08});},
-  pal(){[0,4,7,9].forEach((n,i)=>sing(rung(n),.16,{vowel:'i',volume:.12,delay:i*.09}));},
+  pal(count=1){
+    const lift=(count-1)%3;
+    [0,4,7,9].forEach((n,i)=>sing(rung(n+lift),.16,{vowel:'i',volume:.12,delay:i*.09}));
+    [7,9,11].forEach((n,i)=>tone(rung(n+lift)*1.5,.11,{type:'triangle',volume:.07,delay:.18+i*.06}));
+  },
   flag(){[2,4,7].forEach((n,i)=>tone(rung(n),.24,{type:'triangle',volume:.12,delay:i*.08}));},
-  gate(){[0,2,4,5,7].forEach((n,i)=>sing(rung(n),.28,{vowel:i%2?'o':'a',volume:.11,delay:i*.1}));},
+  gate(count=1){
+    const chord=count>=8?[0,2,4,5,7,9,11]:count>=4?[0,2,4,5,7,9]:[0,2,4,5,7];
+    chord.forEach((n,i)=>{
+      sing(rung(n),.28+(count>=8?.1:0),{vowel:i%2?'o':'a',volume:.11,delay:i*.09});
+      if(count>=4&&i%2===0)tone(rung(n+2)*1.5,.18,{type:'triangle',volume:.05,delay:i*.09+.04});
+    });
+    if(count>=8)tone(rung(12),.45,{type:'triangle',volume:.08,delay:.25});
+  },
   wind(){tone(340,.5,{to:900,volume:.05});},
   squash(run){tone(160,.16,{to:60,type:'square',volume:.1});tone(520+run*60,.2,{to:1200+run*80,type:'triangle',volume:.2,delay:.05});sing(rung(4+run%5),.22,{vowel:'a',volume:.14,delay:.1});},
   hurt(){sing(620,.22,{vowel:'u',volume:.2,bend:1.4});tone(280,.2,{to:120,volume:.16});},
@@ -95,12 +108,14 @@ export function music({playing,count=1,apart=false,singing=false,mood=0}){
   const now=audio.currentTime,{key,beat:pace}=MOODS[mood];
   if(next<now-.3)next=now+.08;
   while(next<now+.2){
-    const step=beat%TUNE.length,bar=Math.floor(step/8),note=TUNE[step],many=layers(count),at=next;
+    const total=TUNE_A.length*PHRASES.length,pos=beat%total,phrase=Math.floor(pos/TUNE_A.length),step=pos%TUNE_A.length;
+    const bar=Math.floor(step/8),note=PHRASES[phrase][step],many=layers(count),at=next;
     if(step%4===0)tone(ROOTS[bar]*key*(step%8?1.5:1),.34,{volume:.075,at});
     if(note!==null){
       tone(rung(note)*key/2,.2,{type:'triangle',volume:.045,at});
-      if(many>1)sing(rung(note)*key/2,apart?.1:.24,{vowel:apart?'i':step%8<4?'a':'o',volume:apart?.06:.075,at});
+      if(many>1)sing(rung(note)*key/2,apart?.1:.24,{vowel:apart?'i':(step%8<4)!==Boolean(phrase)?'a':'o',volume:apart?.06:.075,at});
       if(many>2)sing(rung(note+2)*key/2,apart?.08:.22,{vowel:'o',volume:.045,at});
+      if(phrase===1&&many>2&&step%8===0)tone(rung(note)*key,.14,{type:'triangle',volume:.022,at});
     }
     if(many>3&&step%4===2)for(const n of CHORDS[bar])tone(rung(n)*key,.09,{type:'triangle',volume:.028,at});
     if(many>3&&step%2)tone(5200,.025,{type:'square',volume:.006,at});

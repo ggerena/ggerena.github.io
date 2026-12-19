@@ -51,11 +51,10 @@ export function blowMeter({gate=.035,span=.16,ratio=3,rise=.03,fall=8,attack=10,
 
 const close=stream=>{for(const track of stream?.getTracks?.()||[])track.stop();};
 
-export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500}={}){
+function motionSensor(win,wait){
   const gyro={seen:false,roll:0,calm:null};
   const shaker=shakeMeter();
   let motionOn=false,motionSeen=false,shaken=0;
-  let micOn=false,live=null,token=0,pending=0,source=null,analyser=null,buffer=null,bytes=null,meter=null,own=null;
   const onOrientation=event=>{
     if(event.beta==null||event.gamma==null)return;
     gyro.seen=true;
@@ -104,6 +103,14 @@ export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500
     shaken=0;
     return amount;
   }
+  return {
+    get on(){return motionOn;},
+    toggleMotion,tilt,takeShake
+  };
+}
+
+function micSensor(win,nav){
+  let micOn=false,live=null,token=0,pending=0,source=null,analyser=null,buffer=null,bytes=null,meter=null,own=null;
   function release(){
     try{source?.disconnect();}catch(_){}
     source=analyser=buffer=bytes=meter=null;
@@ -161,11 +168,21 @@ export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500
     }else analyser.getFloatTimeDomainData(buffer);
     return meter.feed(buffer,dt);
   }
+  return {
+    get on(){return micOn;},
+    get live(){return !!live;},
+    toggleMic,startBlow,stopBlow,blow
+  };
+}
+
+export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500}={}){
+  const motion=motionSensor(win,wait),mic=micSensor(win,nav);
+  const {toggleMotion,tilt,takeShake}=motion,{toggleMic,startBlow,stopBlow,blow}=mic;
   const api={
     quiet:false,
-    get motion(){return motionOn;},
-    get mic(){return micOn;},
-    get micLive(){return !!live;},
+    get motion(){return motion.on;},
+    get mic(){return mic.on;},
+    get micLive(){return mic.live;},
     toggleMotion,toggleMic,startBlow,stopBlow,tilt,takeShake,blow,
     buzz(pattern){
       if(api.quiet)return false;

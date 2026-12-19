@@ -29,6 +29,10 @@ export const STR = {
     ],
     muteOff: 'Silenciar sonido',
     muteOn: 'Activar sonido',
+    pause: 'PAUSA',
+    resume: 'SEGUIR',
+    restart: 'REINICIAR',
+    nearMiss: 'AL LÍMITE',
   },
   en: {
     htmlLang: 'en',
@@ -60,6 +64,10 @@ export const STR = {
     ],
     muteOff: 'Mute sound',
     muteOn: 'Unmute sound',
+    pause: 'PAUSE',
+    resume: 'RESUME',
+    restart: 'RESTART',
+    nearMiss: 'NEAR MISS',
   },
   ja: {
     htmlLang: 'ja',
@@ -91,5 +99,9 @@ export const STR = {
     ],
     muteOff: 'おとを けす',
     muteOn: 'おとを だす',
+    pause: 'ポーズ',
+    resume: 'さいかい',
+    restart: 'リスタート',
+    nearMiss: 'ギリギリ',
   },
 };

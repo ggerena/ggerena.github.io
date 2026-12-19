@@ -1,25 +1,34 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v7';
+const CACHE='reddot-v8';
 const FILES=[
   './',
   './index.html',
   './manifest.webmanifest',
+  './assets/backdrop.mjs',
+  './assets/brain.mjs',
   './assets/dotgothic16-OFL.txt',
   './assets/dotgothic16-ja.ttf',
   './assets/feedback.mjs',
+  './assets/feet.mjs',
   './assets/game.mjs',
+  './assets/hazards.mjs',
   './assets/i18n.mjs',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/intro.mjs',
+  './assets/items.mjs',
   './assets/jersey10-OFL.txt',
   './assets/jersey10.ttf',
   './assets/levels.mjs',
   './assets/pixel.mjs',
+  './assets/props.mjs',
+  './assets/rules.mjs',
   './assets/scene.mjs',
   './assets/share-cat.jpg',
   './assets/sound.mjs',
   './assets/telemetry.mjs',
+  './assets/things.mjs',
+  './assets/util.mjs',
   './assets/world.mjs',
 ];
 

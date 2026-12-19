@@ -1,5 +1,6 @@
 export const LANES = 3;
 export const ROWS = 5; // 0 (horizon) .. 4 (player row)
+export const NEAR_MISS = { bonus: 2, streak: 3 };
 
 export const DIFFICULTIES = {
   1: {
@@ -73,6 +74,15 @@ export function createGame(rng = Math.random) {
     lastSafeLane: 1,
     blinkPhase: 0,
     clock: 0,
+    cueT: 0,
+    paused: false,
+    nearMissStreak: 0,
+    nearMissT: 0,
+    nearMissBonus: 0,
+    pendingNearMiss: -1,
+    stepLane: 1,
+    stepThreat: false,
+    passed: 0,
   };
 
   function clearGrid() {
@@ -114,25 +124,44 @@ export function createGame(rng = Math.random) {
     state.lastSafeLane = 1;
     state.bannerT = 1.6;
     state.banner = `LV${state.level}`;
+    state.cueT = 0;
+    state.paused = false;
+    state.nearMissStreak = 0;
+    state.nearMissT = 0;
+    state.nearMissBonus = 0;
+    state.pendingNearMiss = -1;
+    state.stepLane = 1;
+    state.stepThreat = false;
+    state.passed = 0;
     clearGrid();
     return [{ type: 'start', mode: state.mode, level: state.level }];
+  }
+
+  function togglePause() {
+    if (state.phase !== 'play' && state.phase !== 'crash') return [];
+    state.paused = !state.paused;
+    return [{ type: 'pause', paused: state.paused }];
   }
 
   function move(dir) {
     if (state.phase === 'attract' || state.phase === 'over') {
       return start();
     }
-    if (state.phase !== 'play') return [];
-    const next = Math.max(0, Math.min(LANES - 1, state.playerLane + dir));
-    if (next === state.playerLane) return [{ type: 'bump' }];
+    if (state.phase !== 'play' || state.paused) return [];
+    const oldLane = state.playerLane;
+    const next = Math.max(0, Math.min(LANES - 1, oldLane + dir));
+    if (next === oldLane) return [{ type: 'bump' }];
     state.playerLane = next;
     state.movedOnce = true;
     state.idleSpawns = 0;
+    state.pendingNearMiss = (state.stepThreat && oldLane === state.stepLane && state.grid[ROWS - 2][oldLane]) ? oldLane : -1;
     const events = [{ type: 'move', dir, lane: next }];
     // Steering into a car already at row 4 causes a crash
     if (state.grid[ROWS - 1][state.playerLane]) {
       events.push(...triggerCrash());
     }
+    state.stepLane = state.playerLane;
+    state.stepThreat = !!state.grid[ROWS - 2][state.playerLane];
     return events;
   }
 
@@ -141,6 +170,9 @@ export function createGame(rng = Math.random) {
     state.crashLane = state.playerLane;
     state.crashT = 1.25;
     state.phase = 'crash';
+    state.nearMissStreak = 0;
+    state.nearMissT = 0;
+    state.pendingNearMiss = -1;
     if (state.score > state.best) {
       state.best = state.score;
       state.newBest = true;
@@ -225,13 +257,28 @@ export function createGame(rng = Math.random) {
       return events;
     }
 
-    if (passed > 0) {
-      state.score += passed;
+    // Near miss: the rival we dodged on the previous move arrived at row 4
+    // in the adjacent lane while the player is still one lane away.
+    const dodgeLane = state.pendingNearMiss;
+    state.pendingNearMiss = -1;
+    let nearMiss = false;
+    if (dodgeLane >= 0 && Math.abs(state.playerLane - dodgeLane) === 1 && state.grid[ROWS - 1][dodgeLane]) {
+      nearMiss = true;
+      state.nearMissStreak++;
+      state.nearMissBonus = NEAR_MISS.bonus;
+      state.nearMissT = 0.9;
+      events.push({ type: 'nearMiss', bonus: NEAR_MISS.bonus, streak: state.nearMissStreak, lit: state.nearMissStreak >= NEAR_MISS.streak });
+    }
+
+    if (passed > 0) state.passed += passed;
+    const gained = passed + (nearMiss ? NEAR_MISS.bonus : 0);
+    if (gained > 0) {
+      state.score += gained;
       if (state.score > state.best) {
         state.best = state.score;
         state.newBest = true;
       }
-      const nextLv = levelFor(state.score, state.difficulty);
+      const nextLv = levelFor(state.passed, state.difficulty);
       if (nextLv > state.level) {
         state.level = nextLv;
         state.banner = `LV${nextLv}`;
@@ -239,13 +286,17 @@ export function createGame(rng = Math.random) {
         events.push({ type: 'levelup', level: nextLv });
       }
     }
+    state.stepLane = state.playerLane;
+    state.stepThreat = !!state.grid[ROWS - 2][state.playerLane];
     return events;
   }
 
   function update(dt) {
+    if (state.paused) return [];
     state.clock += dt;
     state.blinkPhase = Math.floor(state.clock * 5) % 2;
     if (state.bannerT > 0) state.bannerT = Math.max(0, state.bannerT - dt);
+    if (state.nearMissT > 0) state.nearMissT = Math.max(0, state.nearMissT - dt);
 
     if (state.phase === 'attract') {
       state.tickAcc += dt * 1000;
@@ -269,22 +320,27 @@ export function createGame(rng = Math.random) {
         state.grid[ROWS - 2] = [null, null, null];
         state.phase = 'play';
         state.tickAcc = 0;
+        state.stepLane = state.playerLane;
+        state.stepThreat = false;
         return [{ type: 'resume' }];
       }
       return [];
     }
 
     if (state.phase !== 'play') return [];
+    state.cueT += dt;
 
-    const stepMs = tickMsFor(state.score, state.difficulty);
+    const stepMs = tickMsFor(state.passed, state.difficulty);
     state.tickAcc += dt * 1000;
     const events = [];
     if (state.tickAcc >= stepMs) {
       state.tickAcc -= stepMs;
       events.push(...stepPlay());
     }
+    state.stepLane = state.playerLane;
+    state.stepThreat = !!state.grid[ROWS - 2][state.playerLane];
     return events;
   }
 
-  return { state, start, move, update, setDifficulty, cycleDifficulty };
+  return { state, start, move, update, setDifficulty, cycleDifficulty, togglePause };
 }

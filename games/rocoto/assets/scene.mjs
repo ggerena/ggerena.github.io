@@ -128,81 +128,102 @@ export class Scene{
         const y=field.floor(px,from);
         if(y>=field.h-8)break;
         from=y+14;
-        if(y<40||hash(x,k+9)>.72)continue;
-        const key=bag[Math.floor(hash(x,k+5)*bag.length)],half=key.startsWith('tree')?16:12,high=key.startsWith('tree')?96:44;
-        const a=field.floor(px-half,y-30),b=field.floor(px+half,y-30);
-        if(Math.abs(a-y)>9||Math.abs(b-y)>9||field.at(px,y-high*.5)<half||field.at(px,y-high)<6)continue;
-        if(busy.some(b=>Math.abs(b.x-px)<(b===world.goal?90:48)&&Math.abs(b.y-y)<90))continue;
-        out.push({key,x:px,y:Math.max(a,b,y)+2,yaw:Math.round(hash(x,k)*3)*.3-.45});
+        const item=this.pickDecor(field,world,busy,bag,x,px,y,k);
+        if(item)out.push(item);
       }
     }
     return out.sort((a,b)=>b.key.startsWith('tree')-a.key.startsWith('tree'));
   }
+  pickDecor(field,world,busy,bag,x,px,y,k){
+    if(y<40||hash(x,k+9)>.72)return null;
+    const key=bag[Math.floor(hash(x,k+5)*bag.length)],half=key.startsWith('tree')?16:12,high=key.startsWith('tree')?96:44;
+    const a=field.floor(px-half,y-30),b=field.floor(px+half,y-30);
+    if(Math.abs(a-y)>9||Math.abs(b-y)>9||field.at(px,y-high*.5)<half||field.at(px,y-high)<6)return null;
+    if(busy.some(item=>Math.abs(item.x-px)<(item===world.goal?90:48)&&Math.abs(item.y-y)<90))return null;
+    return {key,x:px,y:Math.max(a,b,y)+2,yaw:Math.round(hash(x,k)*3)*.3-.45};
+  }
 
   ground(field,x,y){
-    const {theme}=this,{ink,tones}=theme,d=field.at(x+.5,y+.5);
-    if(d>0){
-      if(d>6)return 0;
-      const high=hash(x,11)>.5?hash(x,17)*5.5:0;
-      return d<high&&field.at(x+.5,y+.5+high+1)<0&&field.at(x+.5,y-3)>d?ink.blade:0;
-    }
+    const {theme}=this,d=field.at(x+.5,y+.5);
+    if(d>0)return this.bladeColor(field,theme.ink,d,x,y);
     const deep=-d;
     if(deep<15){
-      const [,ny]=field.normal(x+.5,y+.5);
-      if(ny<-.42){
-        const wave=8+1.6*Math.sin(x*.21)+1.2*Math.sin(x*.47+y*.02);
-        if(deep<1)return ink.edge;
-        if(deep<3.2)return tones.grass[0];
-        if(deep<wave)return tones.grass[1];
-        if(deep<wave+2)return tones.grass[2];
-      }else if(deep<1)return ink.edge;
-      else if(deep<3.4)return ink.rim;
+      const edge=this.edgeColor(theme,deep,field.normal(x+.5,y+.5)[1],x,y);
+      if(edge)return edge;
     }
+    return this.soilColor(theme,deep,x,y);
+  }
+  bladeColor(field,ink,d,x,y){
+    if(d>6)return 0;
+    const high=hash(x,11)>.5?hash(x,17)*5.5:0;
+    return d<high&&field.at(x+.5,y+.5+high+1)<0&&field.at(x+.5,y-3)>d?ink.blade:0;
+  }
+  edgeColor(theme,deep,ny,x,y){
+    const {ink,tones}=theme;
+    if(ny<-.42){
+      const wave=8+1.6*Math.sin(x*.21)+1.2*Math.sin(x*.47+y*.02);
+      if(deep<1)return ink.edge;
+      if(deep<3.2)return tones.grass[0];
+      if(deep<wave)return tones.grass[1];
+      if(deep<wave+2)return tones.grass[2];
+      return 0;
+    }
+    if(deep<1)return ink.edge;
+    return deep<3.4?ink.rim:0;
+  }
+  soilColor(theme,deep,x,y){
+    const {ink,tones}=theme;
+    if(deep>20&&this.pebbleMark(x,y))return ink.mark;
     const band=(deep+3*Math.sin(x*.045+y*.03)+2*Math.sin(y*.06))/17,i=clamp(Math.floor(band),0,3),part=band-i;
-    if(deep>20){
-      const cx=Math.floor(x/44),cy=Math.floor(y/40),pick=hash(cx,cy);
-      if(pick>.45){
-        const mx=cx*44+12+hash(cx,cy+50)*20,my=cy*40+12+hash(cx+50,cy)*16,r=Math.hypot(x-mx,y-my),size=4+pick*5;
-        if(Math.abs(r-size)<1.1||r<1.6)return ink.mark;
-      }
-    }
     return tones.soil[i<3&&part>.8&&GRID[(x&3)+(y&3)*4]<(part-.8)*5?i+1:i];
+  }
+  pebbleMark(x,y){
+    const cx=Math.floor(x/44),cy=Math.floor(y/40),pick=hash(cx,cy);
+    if(pick<=.45)return false;
+    const mx=cx*44+12+hash(cx,cy+50)*20,my=cy*40+12+hash(cx+50,cy)*16,r=Math.hypot(x-mx,y-my),size=4+pick*5;
+    return Math.abs(r-size)<1.1||r<1.6;
   }
   chunk(cx,cy){
     const id=cx+','+cy;
     let piece=this.chunks.get(id);
     if(piece){piece.used=this.tick;return piece;}
-    const {field,outer}=this.world,x0=cx*CHUNK,y0=cy*CHUNK,mx=x0+CHUNK/2,my=y0+CHUNK/2,reach=CHUNK*.71+8;
+    const {field,outer}=this.world,x0=cx*CHUNK,y0=cy*CHUNK,reach=CHUNK*.71+8;
     piece={used:this.tick,base:null,cover:null};
-    const paint=(source,test)=>{
-      const data=new Uint32Array(CHUNK*CHUNK);
-      let any=false;
-      for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
-        if(test&&!test(x0+x,y0+y))continue;
-        const color=this.ground(source,x0+x,y0+y);
-        if(color){data[y*CHUNK+x]=color;any=true;}
-      }
-      if(!any)return null;
-      const c=surface(CHUNK,CHUNK);
-      c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.buffer),CHUNK,CHUNK),0,0);
-      return c;
-    };
-    let empty=true;
-    for(let y=0;y<=4&&empty;y++)for(let x=0;x<=4&&empty;x++)if(field.at(x0+x*CHUNK/4,y0+y*CHUNK/4)<24)empty=false;
-    if(!empty||field.at(mx,my)<reach-40)piece.base=paint(field);
-    let secret=false;
-    for(let y=0;y<=16&&!secret;y++)for(let x=0;x<=16&&!secret;x++){
-      const px=x0+x*8,py=y0+y*8;
-      if(outer.at(px,py)<-1&&field.at(px,py)>1)secret=true;
-    }
-    if(secret)piece.cover=paint(outer,(x,y)=>field.at(x+.5,y+.5)>-1.4&&outer.at(x+.5,y+.5)<.5);
+    if(!this.chunkEmpty(field,x0,y0)||field.at(x0+CHUNK/2,y0+CHUNK/2)<reach-40)piece.base=this.paintChunk(field,x0,y0);
+    if(this.chunkSecret(outer,field,x0,y0))piece.cover=this.paintChunk(outer,x0,y0,(x,y)=>field.at(x+.5,y+.5)>-1.4&&outer.at(x+.5,y+.5)<.5);
     this.chunks.set(id,piece);
-    if(this.chunks.size>KEEP){
-      let old=null;
-      for(const [key,value] of this.chunks)if(value.used<(old?.[1].used??this.tick))old=[key,value];
-      if(old)this.chunks.delete(old[0]);
-    }
+    this.evictChunk();
     return piece;
+  }
+  paintChunk(source,x0,y0,test){
+    const data=new Uint32Array(CHUNK*CHUNK);
+    let any=false;
+    for(let y=0;y<CHUNK;y++)for(let x=0;x<CHUNK;x++){
+      if(test&&!test(x0+x,y0+y))continue;
+      const color=this.ground(source,x0+x,y0+y);
+      if(color){data[y*CHUNK+x]=color;any=true;}
+    }
+    if(!any)return null;
+    const c=surface(CHUNK,CHUNK);
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.buffer),CHUNK,CHUNK),0,0);
+    return c;
+  }
+  chunkEmpty(field,x0,y0){
+    for(let y=0;y<=4;y++)for(let x=0;x<=4;x++)if(field.at(x0+x*CHUNK/4,y0+y*CHUNK/4)<24)return false;
+    return true;
+  }
+  chunkSecret(outer,field,x0,y0){
+    for(let y=0;y<=16;y++)for(let x=0;x<=16;x++){
+      const px=x0+x*8,py=y0+y*8;
+      if(outer.at(px,py)<-1&&field.at(px,py)>1)return true;
+    }
+    return false;
+  }
+  evictChunk(){
+    if(this.chunks.size<=KEEP)return;
+    let old=null;
+    for(const [key,value] of this.chunks)if(value.used<(old?.[1].used??this.tick))old=[key,value];
+    if(old)this.chunks.delete(old[0]);
   }
 
   aim(world){
@@ -247,27 +268,33 @@ export class Scene{
     const pull=air?Math.min(.17,speed/2400):Math.min(.05,speed/6000),want=new Float64Array(RAYS),most=new Float64Array(RAYS);
     let sum=0;
     for(let i=0;i<RAYS;i++){
-      const a=i/RAYS*TAU,cx=Math.cos(a),cy=Math.sin(a),far=b.r*1.36;
-      let d=0;
-      for(let k=0;k<9&&d<far;k++){
-        const gap=field.at(b.x+cx*d,b.y+cy*d);
-        if(gap<.4)break;
-        d+=gap;
-      }
-      most[i]=b.fly?far:Math.max(b.r*.5,Math.min(far,d+.6));
+      const a=i/RAYS*TAU,far=b.r*1.36;
+      most[i]=b.fly?far:this.rayLimit(field,b,Math.cos(a),Math.sin(a),far);
       const hum=singing?1+.07*Math.sin(t*16+b.id)*Math.cos(a*2):1+.012*Math.sin(t*2.6+b.id);
       want[i]=Math.min(most[i],b.r*(1+pull*Math.cos(2*(a-dir)))*hum);
       sum+=want[i]**2;
     }
-    const bulge=Math.min(1.16,Math.sqrt(b.r**2*RAYS/sum)),steps=2,h=dt/steps;
-    for(let n=0;n<steps;n++)for(let i=0;i<RAYS;i++){
+    this.springRays(s,b,want,most,Math.min(1.16,Math.sqrt(b.r**2*RAYS/sum)),dt);
+    const ease=1-Math.exp(-8*dt);
+    s.look[0]+=(clamp(b.vx/150,-1,1)-s.look[0])*ease;
+    s.look[1]+=(clamp(b.vy/260,-.8,.8)-s.look[1])*ease;
+  }
+  rayLimit(field,b,cx,cy,far){
+    let d=0;
+    for(let k=0;k<9&&d<far;k++){
+      const gap=field.at(b.x+cx*d,b.y+cy*d);
+      if(gap<.4)break;
+      d+=gap;
+    }
+    return Math.max(b.r*.5,Math.min(far,d+.6));
+  }
+  springRays(s,b,want,most,bulge,dt){
+    const h=dt/2;
+    for(let n=0;n<2;n++)for(let i=0;i<RAYS;i++){
       const aim=Math.min(most[i],want[i]*bulge),side=(s.len[(i+1)%RAYS]+s.len[(i+RAYS-1)%RAYS])/2;
       s.vel[i]+=((aim-s.len[i])*430+(side-s.len[i])*160-s.vel[i]*13)*h;
       s.len[i]=clamp(s.len[i]+s.vel[i]*h,b.r*.5,most[i]);
     }
-    const ease=1-Math.exp(-8*dt);
-    s.look[0]+=(clamp(b.vx/150,-1,1)-s.look[0])*ease;
-    s.look[1]+=(clamp(b.vy/260,-.8,.8)-s.look[1])*ease;
   }
   update(dt,world,t,{singing=false,follow=true}={}){
     this.tick=(this.tick??0)+1;
@@ -281,13 +308,17 @@ export class Scene{
     for(const id of this.states.keys())if(!world.bodies.some(b=>b.id===id))this.states.delete(id);
     const inside=world.bodies.some(b=>world.outer.at(b.x,b.y)<-2);
     this.reveal+=((inside?1:0)-this.reveal)*(1-Math.exp(-7*dt));
+    this.stepSparks(dt);
+    this.warm();
+  }
+  stepSparks(dt){
     for(const s of this.sparks){
       s.life-=dt;
-      if(s.kind==='bit'||s.kind==='leaf')s.vy+=260*dt;else{s.vx*=1-2*dt;s.vy=s.vy*(1-2*dt)-30*dt;}
+      if(s.kind==='bit'||s.kind==='leaf')s.vy+=260*dt;
+      else{s.vx*=1-2*dt;s.vy=s.vy*(1-2*dt)-30*dt;}
       s.x+=s.vx*dt;s.y+=s.vy*dt;
     }
     this.sparks=this.sparks.filter(s=>s.life>0);
-    this.warm();
   }
 
   backdrop(g,t){
@@ -304,11 +335,7 @@ export class Scene{
     ctx.imageSmoothingEnabled=false;
     ctx.setTransform(zoom,0,0,zoom,0,0);
     ctx.drawImage(this.sky,0,0);
-    const cloud=this.clouds[THEMES.indexOf(this.theme)];
-    [[.1,.1,5,.10],[.55,.2,3.4,.07],[.85,.05,2.4,.05],[.35,.34,4,.09]].forEach(([x,y,pace,k])=>{
-      const span=w+90,at=((x*span+t*pace-this.x*k)%span+span)%span-80;
-      ctx.drawImage(cloud,Math.round(at),Math.round(h*y+14));
-    });
+    this.drawClouds(ctx,t);
     const left=this.x-side/2,top=this.y-side/2,ox=Math.floor(left),oy=Math.floor(top);
     g.setTransform(1,0,0,1,0,0);
     g.clearRect(0,0,side,side);
@@ -316,31 +343,48 @@ export class Scene{
     g.setTransform(1,0,0,1,-ox,-oy);
     const seen=(x,y,m)=>x>ox-m&&x<ox+side+m&&y>oy-m&&y<oy+side+m;
     this.stand(g,world,t,seen);
-    const c0=Math.floor(ox/CHUNK),c1=Math.floor((ox+side)/CHUNK),r0=Math.floor(oy/CHUNK),r1=Math.floor((oy+side)/CHUNK),covers=[];
+    const covers=this.drawChunks(g,ox,oy,world);
+    this.things(g,world,t,seen);
+    this.drawBodies(g,world,t,show,seen);
+    g.globalAlpha=.88-.66*this.reveal;
+    for(const [image,x,y] of covers)g.drawImage(image,x,y);
+    g.globalAlpha=1;
+    this.drawSparks(g);
+    const jolt=this.calm?0:this.shake*5;
+    ctx.setTransform(zoom,0,0,zoom,(w*this.fx+Math.sin(t*70)*jolt)*zoom,(h*this.fy+Math.cos(t*83)*jolt)*zoom);
+    ctx.rotate(this.angle);
+    ctx.drawImage(stage,-side/2-(left-ox),-side/2-(top-oy));
+    ctx.setTransform(1,0,0,1,0,0);
+  }
+  drawClouds(ctx,t){
+    const {w,h}=this,cloud=this.clouds[THEMES.indexOf(this.theme)];
+    [[.1,.1,5,.10],[.55,.2,3.4,.07],[.85,.05,2.4,.05],[.35,.34,4,.09]].forEach(([x,y,pace,k])=>{
+      const span=w+90,at=((x*span+t*pace-this.x*k)%span+span)%span-80;
+      ctx.drawImage(cloud,Math.round(at),Math.round(h*y+14));
+    });
+  }
+  drawChunks(g,ox,oy,world){
+    const {side}=this,c0=Math.floor(ox/CHUNK),c1=Math.floor((ox+side)/CHUNK),r0=Math.floor(oy/CHUNK),r1=Math.floor((oy+side)/CHUNK),covers=[];
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
       const piece=this.chunk(c,r);
       if(piece.base)g.drawImage(piece.base,c*CHUNK,r*CHUNK);
       if(piece.cover)covers.push([piece.cover,c*CHUNK,r*CHUNK]);
     }
     this.ahead(c0,c1,r0,r1,world);
-    this.things(g,world,t,seen);
-    const bodies=[...world.bodies].sort((a,b)=>a.n-b.n);
-    for(const b of bodies)if(seen(b.x,b.y,60)&&!this.hidden(b,t))this.rocoto(g,b);
-    for(const b of bodies)if(seen(b.x,b.y,60)&&!this.hidden(b,t))this.face(g,b,this.state(b),t,show);
-    g.globalAlpha=.88-.66*this.reveal;
-    for(const [image,x,y] of covers)g.drawImage(image,x,y);
-    g.globalAlpha=1;
+    return covers;
+  }
+  drawBodies(g,world,t,show,seen){
+    const bodies=[...world.bodies].filter(b=>seen(b.x,b.y,60)&&!this.hidden(b,t)).sort((a,b)=>a.n-b.n);
+    for(const b of bodies)this.rocoto(g,b);
+    for(const b of bodies)this.face(g,b,this.state(b),t,show);
+  }
+  drawSparks(g){
     for(const s of this.sparks){
       g.globalAlpha=Math.min(1,s.life*4);
       if(s.kind==='bit'){g.fillStyle=s.color;g.fillRect(Math.round(s.x)-1,Math.round(s.y)-1,s.size,s.size);}
       else blit(g,s.kind,s.x,s.y,{center:true});
     }
     g.globalAlpha=1;
-    const jolt=this.calm?0:this.shake*5;
-    ctx.setTransform(zoom,0,0,zoom,(w*this.fx+Math.sin(t*70)*jolt)*zoom,(h*this.fy+Math.cos(t*83)*jolt)*zoom);
-    ctx.rotate(this.angle);
-    ctx.drawImage(stage,-side/2-(left-ox),-side/2-(top-oy));
-    ctx.setTransform(1,0,0,1,0,0);
   }
   ahead(c0,c1,r0,r1,world){
     const way=Math.sign(world.lead?.vx??1)||1,c=way>0?c1+1:c0-1;
@@ -364,57 +408,69 @@ export class Scene{
   things(g,world,t,seen){
     for(const wind of world.winds)if(seen(wind.x+wind.w/2,wind.y+wind.h/2,wind.h/2+60))this.wind(g,wind,t);
     for(const f of world.flags)if(seen(f.x,f.y,80))blit(g,this.get(f.on?'flagOn':'flagOff',{yaw:f.on?Math.round(Math.sin(t*3)*4)*.07:.5}),f.x,f.y+1,{center:true});
-    for(const p of world.pads)if(seen(p.x,p.y,60)){
-      const k=p.hit/.5,tall=p.hit?1+.5*k*Math.cos((1-k)*14):1+.03*Math.round(Math.sin(t*3+p.x)*2)/2;
-      blit(g,this.get('bouncer',{roll:p.angle,tall:Math.round(tall*20)/20}),p.x,p.y+2,{center:true});
-    }
-    for(const gate of world.gates)if(seen(gate.x,gate.y,120)){
-      const tall=Math.max(.14,1-gate.open*.86),quake=gate.near&&!gate.opening?Math.round(Math.sin(t*9)):0;
-      blit(g,this.get('bud',{tall:Math.round(tall*14)/14,wide:1+Math.round(gate.open*4)*.06}),gate.x+quake,gate.y+2,{center:true});
-      if(gate.open<.6){
-        const y=gate.y-52*tall;
-        for(const side of [-1,1]){
-          if(gate.near){oval(g,gate.x+side*6,y,3.2,4,'#ffffff');oval(g,gate.x+side*6-1,y+1,1.5,2,C.ink);}
-          else{g.fillStyle='#1d5a3a';g.fillRect(gate.x+side*6-3,Math.round(y)+1,6,2);}
-        }
-        oval(g,gate.x,y+9,gate.near?3:2,gate.near?3:1.2,'#1d5a3a');
-        if(!gate.near)for(let i=0;i<2;i++){const k=(t*.5+i*.5)%1;g.globalAlpha=1-k;blit(g,'zed',gate.x-20-k*8,y-10-k*18);g.globalAlpha=1;}
-      }
-    }
+    for(const p of world.pads)if(seen(p.x,p.y,60))this.drawPad(g,p,t);
+    for(const gate of world.gates)if(seen(gate.x,gate.y,120))this.drawGate(g,gate,t);
     world.notes.forEach((n,i)=>{
       if(n.got||!seen(n.x,n.y,16))return;
       blit(g,this.get('note',{yaw:Math.round(((t*1.6+i*.35)%TAU)/TAU*16)/16*TAU}),n.x,n.y+Math.sin(t*3+i*.6)*2,{center:true});
     });
-    for(const f of world.fruits)if(!f.got&&seen(f.x,f.y,24)){
-      const y=f.y+Math.sin(t*2.6+f.id)*2;
-      const glow=13+Math.sin(t*3+f.id);
-      oval(g,f.x,y,glow,glow,'#ffffff4d');
-      blit(g,this.get('fruit'+f.kind,{yaw:Math.round(Math.sin(t*1.5+f.id)*4)*.16}),f.x,y,{center:true});
-    }
-    for(const p of world.pals)if(!p.got&&seen(p.x,p.y,30)){
-      const hop=Math.abs(Math.sin(t*3.4+p.x))*4;
-      blit(g,this.get('pal'+p.kind%3,{yaw:Math.round(Math.sin(t*2)*3)*.1}),p.x,p.y-hop+1,{center:true});
-      for(const side of [-1,1]){g.fillStyle=C.ink;g.fillRect(Math.round(p.x+side*4-1),Math.round(p.y-hop-4),2,4);}
-      oval(g,p.x,p.y-hop+3,1.6,1.6,'#8a3d14');
-    }
+    for(const f of world.fruits)if(!f.got&&seen(f.x,f.y,24))this.drawFruit(g,f,t);
+    for(const p of world.pals)if(!p.got&&seen(p.x,p.y,30))this.drawPal(g,p,t);
     for(const m of world.mojas)if(seen(m.x,m.y,30)&&m.dead<.5)this.moja(g,m,t,world);
+  }
+  drawPad(g,p,t){
+    const k=p.hit/.5,tall=p.hit?1+.5*k*Math.cos((1-k)*14):1+.03*Math.round(Math.sin(t*3+p.x)*2)/2;
+    blit(g,this.get('bouncer',{roll:p.angle,tall:Math.round(tall*20)/20}),p.x,p.y+2,{center:true});
+  }
+  drawGate(g,gate,t){
+    const tall=Math.max(.14,1-gate.open*.86),quake=gate.near&&!gate.opening?Math.round(Math.sin(t*9)):0;
+    const tier=gate.chorus>=8?3:gate.chorus>=4?2:gate.chorus>=2?1:0;
+    if(gate.opening&&tier>0){
+      const fade=Math.max(0,1-gate.open*.9),rad=18+tier*10+gate.open*22;
+      g.globalAlpha=fade*(.22+tier*.08);
+      oval(g,gate.x,gate.y-28*tall,rad,rad*.8,tier>=3?'#ffe27a':tier>=2?'#9be084':'#fff09a');
+      g.globalAlpha=1;
+    }
+    blit(g,this.get('bud',{tall:Math.round(tall*14)/14,wide:1+Math.round(gate.open*4)*.06}),gate.x+quake,gate.y+2,{center:true});
+    if(gate.open<.6)this.drawGateFace(g,gate,tall,t);
+  }
+  drawGateFace(g,gate,tall,t){
+    const y=gate.y-52*tall;
+    for(const side of [-1,1]){
+      if(gate.near){oval(g,gate.x+side*6,y,3.2,4,'#ffffff');oval(g,gate.x+side*6-1,y+1,1.5,2,C.ink);}
+      else{g.fillStyle='#1d5a3a';g.fillRect(gate.x+side*6-3,Math.round(y)+1,6,2);}
+    }
+    oval(g,gate.x,y+9,gate.near?3:2,gate.near?3:1.2,'#1d5a3a');
+    if(!gate.near)for(let i=0;i<2;i++){const k=(t*.5+i*.5)%1;g.globalAlpha=1-k;blit(g,'zed',gate.x-20-k*8,y-10-k*18);g.globalAlpha=1;}
+  }
+  drawFruit(g,f,t){
+    const y=f.y+Math.sin(t*2.6+f.id)*2,glow=13+Math.sin(t*3+f.id);
+    oval(g,f.x,y,glow,glow,'#ffffff4d');
+    blit(g,this.get('fruit'+f.kind,{yaw:Math.round(Math.sin(t*1.5+f.id)*4)*.16}),f.x,y,{center:true});
+  }
+  drawPal(g,p,t){
+    const hop=Math.abs(Math.sin(t*3.4+p.x))*4;
+    blit(g,this.get('pal'+p.kind%3,{yaw:Math.round(Math.sin(t*2)*3)*.1}),p.x,p.y-hop+1,{center:true});
+    for(const side of [-1,1]){g.fillStyle=C.ink;g.fillRect(Math.round(p.x+side*4-1),Math.round(p.y-hop-4),2,4);}
+    oval(g,p.x,p.y-hop+3,1.6,1.6,'#8a3d14');
   }
   wind(g,wind,t){
     g.fillStyle='#8fd3f238';
     g.fillRect(wind.x,wind.y+14,wind.w,wind.h-14);
     g.fillRect(wind.x+10,wind.y+4,wind.w-20,wind.h-4);
-    for(let i=0;i<12;i++){
-      const x=wind.x+10+hash(i,2)*(wind.w-20),pace=150+hash(i,3)*90,long=26+hash(i,4)*34,span=wind.h+long;
-      const y=wind.y+wind.h-((t*pace+hash(i,5)*span)%span);
-      g.fillStyle=i%3?'#ffffff':'#6fc0ea';
-      for(let k=0;k<long;k+=2){
-        const py=y+k;
-        if(py>wind.y&&py<wind.y+wind.h)g.fillRect(Math.round(x+Math.sin((py+i*30)*.05)*5),Math.round(py),k<long*.5?2:1,2);
-      }
-    }
+    for(let i=0;i<12;i++)this.windStreak(g,wind,i,t);
     for(let i=0;i<4;i++){
       const span=wind.h,y=wind.y+wind.h-((t*(110+i*17)+i*span*.27)%span);
       blit(g,'leaf',wind.x+wind.w/2+Math.sin(t*2.4+i*1.9)*wind.w*.36,y,{center:true,scale:2,flip:Math.sin(t*5+i)>0});
+    }
+  }
+  windStreak(g,wind,i,t){
+    const x=wind.x+10+hash(i,2)*(wind.w-20),pace=150+hash(i,3)*90,long=26+hash(i,4)*34,span=wind.h+long;
+    const y=wind.y+wind.h-((t*pace+hash(i,5)*span)%span);
+    g.fillStyle=i%3?'#ffffff':'#6fc0ea';
+    for(let k=0;k<long;k+=2){
+      const py=y+k;
+      if(py>wind.y&&py<wind.y+wind.h)g.fillRect(Math.round(x+Math.sin((py+i*30)*.05)*5),Math.round(py),k<long*.5?2:1,2);
     }
   }
   moja(g,m,t,world){
@@ -442,25 +498,22 @@ export class Scene{
   }
   hidden(b,t){return b.safe>0&&b.safe<1.45&&t*9%1<.4;}
   rocoto(g,b){
-    const s=this.state(b),size=b.r<=13.5?10:b.r<=22?18:30,{field}=this.world;
-    const source=this.ball(size,((Math.round(b.turn/TAU*SPINS)%SPINS)+SPINS)%SPINS),{frame,half:core,size:row}=source;
-    const longest=Math.max(...s.len),half=Math.ceil(longest*1.62)+2,wide=half*2+1,x0=Math.round(b.x),y0=Math.round(b.y);
-    const out=new Uint32Array(wide*wide),edge=this.sprites.rocoto30.edge;
-    for(let y=-half+1;y<half;y++)for(let x=-half+1;x<half;x++){
-      const far=Math.hypot(x,y),spot=(Math.atan2(y,x)/TAU*RAYS+RAYS)%RAYS,i=spot|0,part=spot-i;
-      const len=s.len[i]*(1-part)+s.len[(i+1)%RAYS]*part,k=size/len;
-      if(far*k>size*1.7)continue;
-      const sx=Math.round(x*k)+core,sy=Math.round(y*k)+core;
-      if(sx<0||sy<0||sx>=row||sy>=row)continue;
-      const color=frame[sy*row+sx];
-      if(color&&(far<=len||field.at(x0+x,y0+y)>0))out[(y+half)*wide+x+half]=color;
-    }
-    const lined=out.slice();
-    for(let k=wide;k<out.length-wide;k++)if(!out[k]&&(out[k-1]||out[k+1]||out[k-wide]||out[k+wide]))lined[k]=edge;
+    const s=this.state(b),size=b.r<=13.5?10:b.r<=22?18:30;
+    const source=this.ball(size,((Math.round(b.turn/TAU*SPINS)%SPINS)+SPINS)%SPINS);
+    const half=Math.ceil(Math.max(...s.len)*1.62)+2,wide=half*2+1,x0=Math.round(b.x),y0=Math.round(b.y);
+    const out=this.warpBall(source,s,size,half,x0,y0),lined=outlineFrame(out,wide,this.sprites.rocoto30.edge);
     const {paper}=s;
     if(paper.width!==wide){paper.width=wide;paper.height=wide;}
     paper.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(lined.buffer),wide,wide),0,0);
     g.drawImage(paper,x0-half,y0-half);
+  }
+  warpBall(source,s,size,half,x0,y0){
+    const {frame,half:core,size:row}=source,{field}=this.world,wide=half*2+1,out=new Uint32Array(wide*wide);
+    for(let y=-half+1;y<half;y++)for(let x=-half+1;x<half;x++){
+      const color=sampleBall(frame,row,core,s.len,size,x,y);
+      if(color&&(Math.hypot(x,y)<=rayLen(s.len,x,y)||field.at(x0+x,y0+y)>0))out[(y+half)*wide+x+half]=color;
+    }
+    return out;
   }
   face(g,b,s,t,show){
     const r=b.r,mood=t<s.until?s.mood:show.mood||'',sing=show.singing||mood==='sing';
@@ -468,38 +521,58 @@ export class Scene{
     const cx=b.x+s.look[0]*r*.3,cy=b.y+(low-up)*.4+s.look[1]*r*.2+r*.04;
     const gap=Math.max(3,side*.36),rx=Math.max(1.6,r*.19),ry=Math.max(2.2,r*.25*clamp((low+up)/(2*r),.75,1.15));
     const blink=(t+s.blink)%3.7<.12,ink='#4a1028',thick=Math.max(1,Math.round(r*.07));
-    const bow=(x,y,half,high,color)=>{
-      g.fillStyle=color;
-      for(let k=-half;k<=half;k++)g.fillRect(Math.round(x+k),Math.round(y+high*(1-(k/half)**2)),1,thick);
-    };
+    const ctx={g,r,s,mood,blink,rx,ry,ink,thick};
     for(const way of [-1,1]){
-      const x=cx+way*gap,y=cy-r*.1;
-      if(mood==='happy')bow(x,y+ry*.3,Math.max(2,Math.round(rx*1.15)),-ry*.8,ink);
-      else if(blink)bow(x,y,Math.max(2,Math.round(rx)),ry*.4,ink);
-      else if(mood==='ouch'){
-        g.fillStyle=ink;
-        const n=Math.max(2,Math.round(rx));
-        for(let k=-n;k<=n;k++)g.fillRect(Math.round(x-way*(n-Math.abs(k))*.9),Math.round(y+k*.8),thick+1,thick);
-      }else{
-        oval(g,x,y,rx+(r>14?1:.6),ry+(r>14?1:.6),'#7d1f38');
-        oval(g,x,y,rx,ry,'#ffffff');
-        const px=x+s.look[0]*rx*.42,py=y+s.look[1]*ry*.4+ry*.1,wide=mood==='worry'?.42:.62;
-        oval(g,px,py,Math.max(1,rx*wide),Math.max(1.4,ry*wide),'#2a0f1e');
-        if(r>12){g.fillStyle='#ffffff';const dot=Math.max(1,Math.round(r*.06));g.fillRect(Math.round(px-rx*.4),Math.round(py-ry*.42),dot,dot);}
-      }
+      drawEye(ctx,cx+way*gap,cy-r*.1,way);
       if(r>13)oval(g,cx+way*gap*1.62,cy+r*.24,r*.13,r*.085,'#ff9fae');
     }
-    const my=cy+r*.3;
-    if(sing){
-      const open=.6+.4*Math.abs(Math.sin(t*11+b.id));
-      oval(g,cx,my+r*.06,Math.max(1.5,r*.17),Math.max(1.5,r*.2*open),ink);
-      if(r>13)oval(g,cx,my+r*.13,r*.1,r*.08*open,'#ff8ba0');
-    }else if(mood==='happy'){
-      const wide=Math.max(2,Math.round(r*.24));
-      g.fillStyle=ink;
-      for(let k=-wide;k<=wide;k++)g.fillRect(Math.round(cx+k),Math.round(my-r*.04),1,Math.max(1,Math.round(r*.24*Math.sqrt(1-(k/(wide+.5))**2))));
-      if(r>13)oval(g,cx,my+r*.1,r*.12,r*.06,'#ff8ba0');
-    }else if(mood==='ouch'||mood==='worry')oval(g,cx,my+r*.05,Math.max(1,r*.1),Math.max(1.2,r*.12),ink);
-    else bow(cx,my,Math.max(2,Math.round(r*.2)),r*.1,ink);
+    drawMouth(g,cx,cy+r*.3,b,r,mood,sing,t,ink,thick);
   }
+}
+function rayLen(len,x,y){
+  const spot=(Math.atan2(y,x)/TAU*RAYS+RAYS)%RAYS,i=spot|0,part=spot-i;
+  return len[i]*(1-part)+len[(i+1)%RAYS]*part;
+}
+function sampleBall(frame,row,core,len,size,x,y){
+  const k=size/rayLen(len,x,y);
+  if(Math.hypot(x,y)*k>size*1.7)return 0;
+  const sx=Math.round(x*k)+core,sy=Math.round(y*k)+core;
+  return sx>=0&&sy>=0&&sx<row&&sy<row?frame[sy*row+sx]:0;
+}
+function outlineFrame(out,wide,edge){
+  const lined=out.slice();
+  for(let k=wide;k<out.length-wide;k++)if(!out[k]&&(out[k-1]||out[k+1]||out[k-wide]||out[k+wide]))lined[k]=edge;
+  return lined;
+}
+function drawBow(g,x,y,half,high,color,thick){
+  g.fillStyle=color;
+  for(let k=-half;k<=half;k++)g.fillRect(Math.round(x+k),Math.round(y+high*(1-(k/half)**2)),1,thick);
+}
+function drawEye({g,r,s,mood,blink,rx,ry,ink,thick},x,y,way){
+  if(mood==='happy'){drawBow(g,x,y+ry*.3,Math.max(2,Math.round(rx*1.15)),-ry*.8,ink,thick);return;}
+  if(blink){drawBow(g,x,y,Math.max(2,Math.round(rx)),ry*.4,ink,thick);return;}
+  if(mood==='ouch'){
+    g.fillStyle=ink;
+    const n=Math.max(2,Math.round(rx));
+    for(let k=-n;k<=n;k++)g.fillRect(Math.round(x-way*(n-Math.abs(k))*.9),Math.round(y+k*.8),thick+1,thick);
+    return;
+  }
+  oval(g,x,y,rx+(r>14?1:.6),ry+(r>14?1:.6),'#7d1f38');
+  oval(g,x,y,rx,ry,'#ffffff');
+  const px=x+s.look[0]*rx*.42,py=y+s.look[1]*ry*.4+ry*.1,wide=mood==='worry'?.42:.62;
+  oval(g,px,py,Math.max(1,rx*wide),Math.max(1.4,ry*wide),'#2a0f1e');
+  if(r>12){g.fillStyle='#ffffff';const dot=Math.max(1,Math.round(r*.06));g.fillRect(Math.round(px-rx*.4),Math.round(py-ry*.42),dot,dot);}
+}
+function drawMouth(g,cx,my,b,r,mood,sing,t,ink,thick){
+  if(sing){
+    const open=.6+.4*Math.abs(Math.sin(t*11+b.id));
+    oval(g,cx,my+r*.06,Math.max(1.5,r*.17),Math.max(1.5,r*.2*open),ink);
+    if(r>13)oval(g,cx,my+r*.13,r*.1,r*.08*open,'#ff8ba0');
+  }else if(mood==='happy'){
+    const wide=Math.max(2,Math.round(r*.24));
+    g.fillStyle=ink;
+    for(let k=-wide;k<=wide;k++)g.fillRect(Math.round(cx+k),Math.round(my-r*.04),1,Math.max(1,Math.round(r*.24*Math.sqrt(1-(k/(wide+.5))**2))));
+    if(r>13)oval(g,cx,my+r*.1,r*.12,r*.06,'#ff8ba0');
+  }else if(mood==='ouch'||mood==='worry')oval(g,cx,my+r*.05,Math.max(1,r*.1),Math.max(1.2,r*.12),ink);
+  else drawBow(g,cx,my,Math.max(2,Math.round(r*.2)),r*.1,ink,thick);
 }

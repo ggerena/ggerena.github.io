@@ -8,6 +8,20 @@ const STEP=1/120, JUMP=335, TOP=560;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fields=new Map();
 
+const near=(b,item,r)=>Math.hypot(b.x-item.x,b.y-item.y)<b.r+r;
+
+function buildNotes(level,field){
+  const list=level.notes.flatMap(({x,to,step=26,lift=26,arc=0,from})=>{
+    const count=Math.max(1,Math.round((to-x)/step)),base=k=>field.floor(x+(to-x)*k,from);
+    return Array.from({length:count+1},(_,i)=>{
+      const k=i/count,y=arc?base(0)*(1-k)+base(1)*k-lift-arc*4*k*(1-k):base(k)-lift;
+      return {x:x+(to-x)*k,y,got:false};
+    });
+  });
+  list.push(...(level.sky??[]).map(([x,y])=>({x,y,got:false})));
+  return list;
+}
+
 function land(index){
   if(!fields.has(index)){
     const {size:[w,h],ground,solids=[],roofs=[],tubes=[],secrets=[]}=LEVELS[index],outer=new Field(w,h);
@@ -29,18 +43,11 @@ export class World{
     this.was={jump:false,merge:false};
     const at=([x,lift,from])=>[x,this.field.floor(x,from)-lift];
     this.fruits=level.fruits.map((spot,i)=>{const [x,y]=at(spot);return {id:i,x,y,kind:i%2,got:false};});
-    this.notes=level.notes.flatMap(({x,to,step=26,lift=26,arc=0,from})=>{
-      const count=Math.max(1,Math.round((to-x)/step)),base=k=>this.field.floor(x+(to-x)*k,from);
-      return Array.from({length:count+1},(_,i)=>{
-        const k=i/count,y=arc?base(0)*(1-k)+base(1)*k-lift-arc*4*k*(1-k):base(k)-lift;
-        return {x:x+(to-x)*k,y,got:false};
-      });
-    });
-    this.notes.push(...(level.sky??[]).map(([x,y])=>({x,y,got:false})));
+    this.notes=buildNotes(level,this.field);
     this.pals=level.pals.map(([x,from],i)=>({x,y:this.field.floor(x,from)-12,kind:i+(level.hue??0),got:false}));
     this.mojas=level.mojas.map(m=>({r:12.5,dir:1,dead:0,phase:m.x*.01,...m,home:m.x,y:m.y??this.field.floor(m.x,m.from)-12.5,high:m.y,far:m.far??70}));
     this.pads=level.pads.map(([x,power,angle=0,from])=>({x,y:this.field.floor(x,from),power,angle,hit:0}));
-    this.gates=(level.gates??[]).map(([x,from])=>({x,y:this.field.floor(x,from),tall:92,open:0,opening:false,near:false}));
+    this.gates=(level.gates??[]).map(([x,from])=>({x,y:this.field.floor(x,from),tall:92,open:0,opening:false,near:false,chorus:0}));
     this.flags=level.flags.map(([x,from])=>({x,y:this.field.floor(x,from),on:false}));
     this.winds=level.winds??[];
     this.goal={x:level.goal[0],y:this.field.floor(...level.goal)};
@@ -135,21 +142,26 @@ export class World{
     const g=this.gather,{lead}=g;
     g.time+=dt;g.rest=held?0:g.rest+dt;
     if(!this.bodies.includes(lead)||this.bodies.length<2||g.rest>.7){this.gather=null;return;}
-    const slow=Math.exp(-3*dt);
-    lead.vx*=slow;
+    lead.vx*=Math.exp(-3*dt);
     for(const b of [...this.bodies]){
       if(b===lead)continue;
-      const dx=lead.x-b.x,dy=lead.y-b.y,far=Math.hypot(dx,dy)||1;
-      if(far<lead.r+b.r+7){
-        if(!this.room(lead.x,lead.y,radius(lead.n+b.n)*SOLID)){
-          if(!g.tight)this.say('tight');
-          this.gather=null;
-          return;
-        }
-        this.absorb(lead,b);
-      }else if(held&&g.time>.45&&far<900||far<150&&g.time>.35)b.fly=1;
-      else if(far<150){b.vx+=dx/far*1500*dt;b.vy+=dy/far*1500*dt;}
+      if(!this.pullBody(lead,b,g,dt,held))return;
     }
+  }
+  pullBody(lead,b,g,dt,held){
+    const dx=lead.x-b.x,dy=lead.y-b.y,far=Math.hypot(dx,dy)||1;
+    if(far<lead.r+b.r+7){
+      if(!this.room(lead.x,lead.y,radius(lead.n+b.n)*SOLID)){
+        if(!g.tight)this.say('tight');
+        this.gather=null;
+        return false;
+      }
+      this.absorb(lead,b);
+      return true;
+    }
+    if(held&&g.time>.45&&far<900||far<150&&g.time>.35)b.fly=1;
+    else if(far<150){b.vx+=dx/far*1500*dt;b.vy+=dy/far*1500*dt;}
+    return true;
   }
   eat(b,fruit){
     fruit.got=true;
@@ -186,158 +198,197 @@ export class World{
     if(ny<-.3){b.ground=0;b.nx=nx;b.ny=ny;}
   }
   solids(b){
+    this.pushField(b);
+    for(const gate of this.gates)this.pushGate(b,gate);
+    for(const pad of this.pads)this.pushPad(b,pad);
+  }
+  pushField(b){
     for(let i=0;i<3;i++){
-      const size=b.r*SOLID,gap=size-this.field.at(b.x,b.y);
+      const gap=b.r*SOLID-this.field.at(b.x,b.y);
       if(gap<=0)break;
       const [nx,ny]=this.field.normal(b.x,b.y);
       this.push(b,nx,ny,gap,.16);
     }
-    for(const gate of this.gates){
-      const top=gate.y-gate.tall*(1-gate.open),py=clamp(b.y,Math.min(top+14,gate.y),gate.y),dx=b.x-gate.x,dy=b.y-py,far=Math.hypot(dx,dy)||1;
-      const gap=b.r*SOLID+14-far;
-      if(gate.open<.9&&gap>0)this.push(b,dx/far,dy/far,gap,0);
-    }
-    for(const pad of this.pads){
-      const ux=Math.sin(pad.angle),uy=-Math.cos(pad.angle),cx=pad.x+ux*9,cy=pad.y+uy*9;
-      const along=clamp((b.x-cx)*-uy+(b.y-cy)*ux,-17,17),dx=b.x-(cx-uy*along),dy=b.y-(cy+ux*along),far=Math.hypot(dx,dy)||1,gap=b.r*SOLID+9-far;
-      if(gap<=0)continue;
-      const nx=dx/far,ny=dy/far,rise=b.vx*ux+b.vy*uy;
-      if(nx*ux+ny*uy>0&&rise<60){
-        const side=(b.vx*-uy+b.vy*ux)*.8,power=pad.power*(this.grip>0?1.08:1);
-        b.x+=nx*gap;b.y+=ny*gap;
-        b.vx=ux*power-uy*side;b.vy=uy*power+ux*side;
-        b.ground=9;pad.hit=.5;
-        this.say('boing',{pad,body:b});
-      }else this.push(b,nx,ny,gap,0);
-    }
+  }
+  pushGate(b,gate){
+    if(gate.open>=.9)return;
+    const top=gate.y-gate.tall*(1-gate.open),py=clamp(b.y,Math.min(top+14,gate.y),gate.y);
+    const dx=b.x-gate.x,dy=b.y-py,far=Math.hypot(dx,dy)||1,gap=b.r*SOLID+14-far;
+    if(gap>0)this.push(b,dx/far,dy/far,gap,0);
+  }
+  pushPad(b,pad){
+    const ux=Math.sin(pad.angle),uy=-Math.cos(pad.angle),cx=pad.x+ux*9,cy=pad.y+uy*9;
+    const along=clamp((b.x-cx)*-uy+(b.y-cy)*ux,-17,17),dx=b.x-(cx-uy*along),dy=b.y-(cy+ux*along);
+    const far=Math.hypot(dx,dy)||1,gap=b.r*SOLID+9-far;
+    if(gap<=0)return;
+    const nx=dx/far,ny=dy/far,rise=b.vx*ux+b.vy*uy;
+    if(nx*ux+ny*uy>0&&rise<60){
+      const side=(b.vx*-uy+b.vy*ux)*.8,power=pad.power*(this.grip>0?1.08:1);
+      b.x+=nx*gap;b.y+=ny*gap;
+      b.vx=ux*power-uy*side;b.vy=uy*power+ux*side;
+      b.ground=9;pad.hit=.5;
+      this.say('boing',{pad,body:b});
+    }else this.push(b,nx,ny,gap,0);
   }
   step(dt,tilt,held){
-    const {bodies,field}=this;
     this.time+=dt;
     this.lean+=(tilt-this.lean)*(1-Math.exp(-7*dt));
     const angle=this.lean*LEAN,gx=Math.sin(angle)*GRAVITY,gy=Math.cos(angle)*GRAVITY;
     if(this.gather)this.gathering(dt,held);
-    for(const b of [...this.bodies]){
-      b.safe=Math.max(0,b.safe-dt);
-      const want=radius(b.n);
-      if(b.r!==want){
-        const next=b.r<want?Math.min(want,b.r+26*dt):Math.max(want,b.r-40*dt);
-        if(next<b.r||field.at(b.x,b.y)>next*SOLID-2)b.r=next;
-      }
-      if(b.fly){
-        const dx=this.lead.x-b.x,dy=this.lead.y-this.lead.r-b.y,far=Math.hypot(dx,dy)||1,speed=Math.min(620,320+far);
-        b.vx=dx/far*speed;b.vy=dy/far*speed;b.x+=b.vx*dt;b.y+=b.vy*dt;
-        if(b===this.lead||(far<30&&!this.gather)){b.fly=0;b.vx=this.lead.vx;b.vy=-80;}
-        continue;
-      }
-      b.ground+=dt;
-      b.vx+=gx*dt;b.vy+=gy*dt;
-      for(const wind of this.winds)if(b.x>wind.x&&b.x<wind.x+wind.w&&b.y>wind.y&&b.y<wind.y+wind.h){
-        if(b.vy>-250)b.vy-=1500*dt*Math.min(1,(b.y-wind.y)/50+.2);
-        if(wind.push)b.vx+=wind.push*dt;
-        b.vx*=Math.exp(-1.2*dt);
-        if(!b.windy||this.time-b.windy>1)this.say('wind',{body:b});
-        b.windy=this.time;
-      }
-      if(b.ground<.05){
-        const tx=-b.ny,ty=b.nx,speed=b.vx*tx+b.vy*ty,kept=speed*Math.exp(-(Math.abs(tilt)>.1?1.5:1.9)*dt)+tilt*150*dt;
-        b.vx+=tx*(kept-speed);b.vy+=ty*(kept-speed);
-        b.spin=kept/b.r;
-      }else{
-        b.vx*=Math.exp(-.75*dt);
-        b.spin*=Math.exp(-.8*dt);
-      }
-      b.turn+=b.spin*dt;
-      if(this.grip>0&&b.ground<.11){
-        const nx=b.nx*.45,ny=b.ny*.45-.55,size=Math.hypot(nx,ny),rise=b.vx*nx/size+b.vy*ny/size;
-        const add=Math.max(0,JUMP-Math.max(0,rise)*.6);
-        b.vx+=nx/size*add;b.vy+=ny/size*add;b.ground=9;
-        this.say('jump',{body:b,nx:nx/size,ny:ny/size});
-      }
-      const speed=Math.hypot(b.vx,b.vy);
-      if(speed>TOP){b.vx*=TOP/speed;b.vy*=TOP/speed;}
-      b.x+=b.vx*dt;b.y+=b.vy*dt;
-    }
+    for(const b of [...this.bodies])this.moveBody(b,dt,tilt,gx,gy);
     this.grip=Math.max(0,this.grip-dt);
     this.crowd();
     for(const b of this.bodies)if(!b.fly)this.solids(b);
     this.follow(dt);
     if(this.status==='play')this.things(dt);
   }
+  moveBody(b,dt,tilt,gx,gy){
+    b.safe=Math.max(0,b.safe-dt);
+    const want=radius(b.n);
+    if(b.r!==want){
+      const next=b.r<want?Math.min(want,b.r+26*dt):Math.max(want,b.r-40*dt);
+      if(next<b.r||this.field.at(b.x,b.y)>next*SOLID-2)b.r=next;
+    }
+    if(b.fly){this.flyBody(b,dt);return;}
+    b.ground+=dt;
+    b.vx+=gx*dt;b.vy+=gy*dt;
+    this.applyWinds(b,dt);
+    this.applyRoll(b,dt,tilt);
+    b.turn+=b.spin*dt;
+    this.tryJump(b);
+    const speed=Math.hypot(b.vx,b.vy);
+    if(speed>TOP){b.vx*=TOP/speed;b.vy*=TOP/speed;}
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
+  }
+  flyBody(b,dt){
+    const dx=this.lead.x-b.x,dy=this.lead.y-this.lead.r-b.y,far=Math.hypot(dx,dy)||1,speed=Math.min(620,320+far);
+    b.vx=dx/far*speed;b.vy=dy/far*speed;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b===this.lead||(far<30&&!this.gather)){b.fly=0;b.vx=this.lead.vx;b.vy=-80;}
+  }
+  applyWinds(b,dt){
+    for(const wind of this.winds){
+      if(b.x<=wind.x||b.x>=wind.x+wind.w||b.y<=wind.y||b.y>=wind.y+wind.h)continue;
+      if(b.vy>-250)b.vy-=1500*dt*Math.min(1,(b.y-wind.y)/50+.2);
+      if(wind.push)b.vx+=wind.push*dt;
+      b.vx*=Math.exp(-1.2*dt);
+      if(!b.windy||this.time-b.windy>1)this.say('wind',{body:b});
+      b.windy=this.time;
+    }
+  }
+  applyRoll(b,dt,tilt){
+    if(b.ground<.05){
+      const tx=-b.ny,ty=b.nx,speed=b.vx*tx+b.vy*ty,kept=speed*Math.exp(-(Math.abs(tilt)>.1?1.5:1.9)*dt)+tilt*150*dt;
+      b.vx+=tx*(kept-speed);b.vy+=ty*(kept-speed);
+      b.spin=kept/b.r;
+      return;
+    }
+    b.vx*=Math.exp(-.75*dt);
+    b.spin*=Math.exp(-.8*dt);
+  }
+  tryJump(b){
+    if(this.grip<=0||b.ground>=.11)return;
+    const nx=b.nx*.45,ny=b.ny*.45-.55,size=Math.hypot(nx,ny),rise=b.vx*nx/size+b.vy*ny/size;
+    const add=Math.max(0,JUMP-Math.max(0,rise)*.6);
+    b.vx+=nx/size*add;b.vy+=ny/size*add;b.ground=9;
+    this.say('jump',{body:b,nx:nx/size,ny:ny/size});
+  }
   crowd(){
     const {bodies}=this;
-    for(let i=0;i<bodies.length;i++)for(let k=i+1;k<bodies.length;k++){
-      const a=bodies[i],b=bodies[k];
-      if(a.fly||b.fly)continue;
-      const dx=b.x-a.x,dy=b.y-a.y,far=Math.hypot(dx,dy)||.01,gap=(a.r+b.r)*.9-far;
-      if(gap<=0)continue;
-      const nx=far>.02?dx/far:Math.cos(b.id),ny=far>.02?dy/far:Math.sin(b.id),share=b.n/(a.n+b.n),move=Math.min(gap,1.2);
-      a.x-=nx*move*share;a.y-=ny*move*share;b.x+=nx*move*(1-share);b.y+=ny*move*(1-share);
-      const into=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
-      if(into<0){
-        a.vx+=nx*into*share;a.vy+=ny*into*share;b.vx-=nx*into*(1-share);b.vy-=ny*into*(1-share);
-      }
-      if(ny>.4&&b.ground<.1)a.ground=Math.min(a.ground,.06);
-      if(ny<-.4&&a.ground<.1)b.ground=Math.min(b.ground,.06);
+    for(let i=0;i<bodies.length;i++)for(let k=i+1;k<bodies.length;k++)this.separate(bodies[i],bodies[k]);
+  }
+  separate(a,b){
+    if(a.fly||b.fly)return;
+    const dx=b.x-a.x,dy=b.y-a.y,far=Math.hypot(dx,dy)||.01,gap=(a.r+b.r)*.9-far;
+    if(gap<=0)return;
+    const nx=far>.02?dx/far:Math.cos(b.id),ny=far>.02?dy/far:Math.sin(b.id),share=b.n/(a.n+b.n),move=Math.min(gap,1.2);
+    a.x-=nx*move*share;a.y-=ny*move*share;b.x+=nx*move*(1-share);b.y+=ny*move*(1-share);
+    const into=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+    if(into<0){
+      a.vx+=nx*into*share;a.vy+=ny*into*share;b.vx-=nx*into*(1-share);b.vy-=ny*into*(1-share);
     }
+    if(ny>.4&&b.ground<.1)a.ground=Math.min(a.ground,.06);
+    if(ny<-.4&&a.ground<.1)b.ground=Math.min(b.ground,.06);
   }
   follow(dt){
     const {bodies}=this;
-    if(!this.gather&&bodies.length>1){
-      const mx=bodies.reduce((s,b)=>s+b.x,0)/bodies.length,my=bodies.reduce((s,b)=>s+b.y,0)/bodies.length;
-      const score=b=>Math.hypot(b.x-mx,b.y-my)+(b.fly?1e4:0);
-      const best=bodies.reduce((a,b)=>score(b)<score(a)?b:a);
-      if(this.lead.fly||!bodies.includes(this.lead)||score(best)<score(this.lead)-30)this.lead=best;
-      for(const b of bodies){
-        b.lost=Math.hypot(b.x-this.lead.x,b.y-this.lead.y)>380?b.lost+dt:0;
-        if(b.lost>1.2&&b!==this.lead){b.fly=1;b.lost=0;}
-      }
-    }else if(!bodies.includes(this.lead))this.lead=bodies[0];
-    for(const b of bodies)if(!b.fly&&(b.y>this.level.size[1]+60||buried(this,b)))Object.assign(b,{x:this.lead===b?this.home.x:this.lead.x,y:this.lead===b?this.home.y:this.lead.y-20,vx:0,vy:0});
+    if(!this.gather&&bodies.length>1)this.updateLead(bodies,dt);
+    else if(!bodies.includes(this.lead))this.lead=bodies[0];
+    for(const b of bodies)if(!b.fly&&(b.y>this.level.size[1]+60||buried(this,b)))this.rescue(b);
+  }
+  updateLead(bodies,dt){
+    const mx=bodies.reduce((s,b)=>s+b.x,0)/bodies.length,my=bodies.reduce((s,b)=>s+b.y,0)/bodies.length;
+    const score=b=>Math.hypot(b.x-mx,b.y-my)+(b.fly?1e4:0);
+    const best=bodies.reduce((a,b)=>score(b)<score(a)?b:a);
+    if(this.lead.fly||!bodies.includes(this.lead)||score(best)<score(this.lead)-30)this.lead=best;
+    for(const b of bodies){
+      b.lost=Math.hypot(b.x-this.lead.x,b.y-this.lead.y)>380?b.lost+dt:0;
+      if(b.lost>1.2&&b!==this.lead){b.fly=1;b.lost=0;}
+    }
+  }
+  rescue(b){
+    const home=this.lead===b;
+    Object.assign(b,{x:home?this.home.x:this.lead.x,y:home?this.home.y:this.lead.y-20,vx:0,vy:0});
   }
   things(dt){
-    const near=(b,item,r)=>Math.hypot(b.x-item.x,b.y-item.y)<b.r+r;
+    this.moveMojas(dt);
+    for(const b of [...this.bodies]){
+      this.collectFor(b);
+      if(this.status!=='play')return;
+    }
+    for(const pad of this.pads)pad.hit=Math.max(0,pad.hit-dt);
+    this.updateGates(dt);
+    this.checkGoal();
+  }
+  moveMojas(dt){
     for(const m of this.mojas){
       if(m.dead){m.dead+=dt;continue;}
       if(m.high!==undefined){
         m.phase+=dt;
         m.x=m.home+Math.sin(m.phase*.9)*m.far;m.y=m.high+Math.sin(m.phase*1.7)*16;
-      }else{
-        m.x+=m.dir*30*dt;
-        if(Math.abs(m.x-m.home)>m.far)m.dir=Math.sign(m.home-m.x);
-        for(let i=0;i<3;i++)m.y+=this.field.at(m.x,m.y)-m.r;
+        continue;
       }
+      m.x+=m.dir*30*dt;
+      if(Math.abs(m.x-m.home)>m.far)m.dir=Math.sign(m.home-m.x);
+      for(let i=0;i<3;i++)m.y+=this.field.at(m.x,m.y)-m.r;
     }
-    for(const b of [...this.bodies]){
-      for(const note of this.notes)if(!note.got&&near(b,note,9)){note.got=true;this.say('note',{x:note.x,y:note.y});}
-      if(b.fly)continue;
-      for(const fruit of this.fruits)if(!fruit.got&&near(b,fruit,8))this.eat(b,fruit);
-      for(const pal of this.pals)if(!pal.got&&near(b,pal,10)){pal.got=true;this.say('pal',{x:pal.x,y:pal.y,kind:pal.kind,count:this.palsGot});}
-      for(const flag of this.flags)if(!flag.on&&Math.abs(b.x-flag.x)<16&&Math.abs(b.y-flag.y+20)<70){
-        flag.on=true;
-        this.home={x:flag.x,y:flag.y-14};
-        this.keep();
-        this.say('flag',{flag});
-      }
-      for(const m of this.mojas){
-        if(m.dead||!near(b,m,m.r*.8))continue;
-        const dx=m.x-b.x,dy=m.y-b.y,far=Math.hypot(dx,dy)||1,drive=(b.vx*dx+b.vy*dy)/far;
-        const above=dy>.42*far&&(b.vy>20||b.ground>.12&&b.vy>-40);
-        if(above||drive>185&&b.n>1){
-          m.dead=.001;
-          if(above)b.vy=-Math.max(230,Math.min(330,Math.abs(b.vy)*.8));
-          this.say('squash',{x:m.x,y:m.y,body:b,above});
-        }else if(!b.safe){this.hurt(b,m);break;}
-      }
-      if(this.status!=='play')return;
+  }
+  collectFor(b){
+    for(const note of this.notes)if(!note.got&&near(b,note,9)){note.got=true;this.say('note',{x:note.x,y:note.y});}
+    if(b.fly)return;
+    for(const fruit of this.fruits)if(!fruit.got&&near(b,fruit,8))this.eat(b,fruit);
+    for(const pal of this.pals)if(!pal.got&&near(b,pal,10)){pal.got=true;this.say('pal',{x:pal.x,y:pal.y,kind:pal.kind,count:this.palsGot});}
+    for(const flag of this.flags)this.touchFlag(b,flag);
+    for(const m of this.mojas)if(this.touchMoja(b,m))break;
+  }
+  touchFlag(b,flag){
+    if(flag.on||Math.abs(b.x-flag.x)>=16||Math.abs(b.y-flag.y+20)>=70)return;
+    flag.on=true;
+    this.home={x:flag.x,y:flag.y-14};
+    this.keep();
+    this.say('flag',{flag});
+  }
+  touchMoja(b,m){
+    if(m.dead||!near(b,m,m.r*.8))return false;
+    const dx=m.x-b.x,dy=m.y-b.y,far=Math.hypot(dx,dy)||1,drive=(b.vx*dx+b.vy*dy)/far;
+    const above=dy>.42*far&&(b.vy>20||b.ground>.12&&b.vy>-40);
+    if(above||drive>185&&b.n>1){
+      m.dead=.001;
+      if(above)b.vy=-Math.max(230,Math.min(330,Math.abs(b.vy)*.8));
+      this.say('squash',{x:m.x,y:m.y,body:b,above});
+      return false;
     }
-    for(const pad of this.pads)pad.hit=Math.max(0,pad.hit-dt);
+    if(!b.safe){this.hurt(b,m);return true;}
+    return false;
+  }
+  updateGates(dt){
     for(const gate of this.gates){
       const close=this.bodies.filter(b=>Math.hypot(b.x-gate.x,b.y-gate.y+40)<130);
       gate.near=close.length>0&&!gate.opening;
-      if(gate.near&&this.bodies.length===1){gate.opening=true;this.say('gate',{gate});}
+      if(gate.near&&this.bodies.length===1){gate.opening=true;gate.chorus=this.count;this.say('gate',{gate,count:this.count});}
       if(gate.opening)gate.open=Math.min(1,gate.open+dt*1.6);
     }
+  }
+  checkGoal(){
     if(this.bodies.some(b=>!b.fly&&Math.abs(b.x-this.goal.x)<30&&b.y>this.goal.y-95&&b.y<this.goal.y+10)){
       this.status='won';
       this.say('goal');

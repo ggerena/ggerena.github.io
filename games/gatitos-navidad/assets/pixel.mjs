@@ -73,7 +73,7 @@ X..X.X.X..X
 .....X.....
 ....X.X....
 ...X...X...`;
-const ICON={
+export const ICON={
   heart:bitmap(HEART),
   heartOff:bitmap(HEART,{L:C.pineD,R:C.pineD,D:C.pineD,W:C.pineD,o:'#7fae9c'}),
   star:bitmap(`

@@ -16,7 +16,7 @@ export class Input{
     this.zones=[];
     this.soft=0;
     this.used='';
-    this.gyro={on:false,seen:false,roll:0,calm:null};
+    this.gyro={on:false,seen:false,roll:0,calm:null,zero:0};
     this.onOrientation=event=>{
       if(event.beta==null||event.gamma==null)return;
       Object.assign(this.gyro,{seen:true,roll:roll(event.beta,event.gamma,turned())});
@@ -48,7 +48,7 @@ export class Input{
     });
     window.addEventListener('keyup',event=>this.held.delete(event.code));
     window.addEventListener('blur',()=>this.release());
-    window.addEventListener('orientationchange',()=>this.center());
+    window.addEventListener('orientationchange',()=>{this.gyro.zero=0;this.gyro.calm=null;});
   }
   find(x,y,only=()=>true){
     let best='',least=NEAR;
@@ -60,11 +60,14 @@ export class Input{
     return best;
   }
   release(){this.held.clear();this.touches.clear();this.soft=0;}
-  center(){this.gyro.calm=null;}
+  center(){
+    this.gyro.zero=this.gyro.seen?this.gyro.roll:0;
+    this.gyro.calm=null;
+  }
   async toggleGyro(){
     if(this.gyro.on){
       window.removeEventListener('deviceorientation',this.onOrientation);
-      this.gyro={on:false,seen:false,roll:0,calm:null};
+      this.gyro={on:false,seen:false,roll:0,calm:null,zero:0};
       return '';
     }
     if(!window.isSecureContext)return 'gyroHttps';
@@ -87,7 +90,8 @@ export class Input{
   lean(dt){
     const {gyro}=this;
     if(!gyro.on||!gyro.seen)return 0;
-    gyro.calm=gyro.calm===null?gyro.roll:gyro.calm+(gyro.roll-gyro.calm)*(1-Math.exp(-CALM*dt));
+    const rel=gyro.roll-gyro.zero;
+    gyro.calm=gyro.calm===null?rel:gyro.calm+(rel-gyro.calm)*(1-Math.exp(-CALM*dt));
     return lean(gyro.calm);
   }
   read(dt){

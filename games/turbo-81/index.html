@@ -195,6 +195,7 @@ canvas#lcd{
       <div class="util-group">
         <button id="btnDiff" class="micro-btn" type="button" aria-disabled="false">DIFICULTAD</button>
         <button id="btnStart" class="micro-btn active" type="button">INICIO</button>
+        <button id="btnRestart" class="micro-btn" type="button" hidden>REINICIAR</button>
       </div>
       <div class="util-group">
         <button id="btnSound" class="micro-btn" type="button" aria-pressed="false">♪ SONIDO</button>
@@ -224,11 +225,11 @@ canvas#lcd{
 <div id="toast" class="toast" hidden></div>
 
 <script type="module">
-import { STR } from './assets/i18n.mjs?v=3';
-import { LANES, ROWS, createGame } from './assets/engine.mjs?v=2';
+import { STR } from './assets/i18n.mjs?v=4';
+import { LANES, ROWS, NEAR_MISS, createGame } from './assets/engine.mjs?v=3';
 import { createTracker } from './assets/telemetry.mjs?v=2';
 import { mountFeedback } from './assets/feedback.mjs?v=5';
-const APP_VERSION = '0.3.1';
+const APP_VERSION = '0.4.0';
 const tel = createTracker('turbo-81', { version: APP_VERSION });
 mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: () => tel.track('feedback_open'), getContext: () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score }) });
 
@@ -290,6 +291,8 @@ const sfx = {
   levelup() { beep(1174, 0.06, 0.09, 0); beep(1480, 0.06, 0.09, 0.07); beep(1760, 0.06, 0.09, 0.14); beep(2349, 0.14, 0.09, 0.21); },
   crash() { beep(240, 0.13, 0.12, 0); beep(180, 0.14, 0.12, 0.16); beep(130, 0.22, 0.12, 0.34); },
   gameover() { beep(392, 0.12, 0.09, 0); beep(330, 0.12, 0.09, 0.15); beep(262, 0.28, 0.09, 0.30); },
+  pause(on) { beep(on ? 520 : 780, 0.045, 0.06); },
+  nearMiss() { beep(1760, 0.045, 0.075, 0); beep(2093, 0.075, 0.075, 0.055); },
 };
 
 // Game instance
@@ -335,6 +338,10 @@ function handleEvents(events) {
     } else if (ev.type === 'move') sfx.move(ev.dir);
     else if (ev.type === 'bump') sfx.bump();
     else if (ev.type === 'tick') sfx.tick(ev.level);
+    else if (ev.type === 'pause') sfx.pause(ev.paused);
+    else if (ev.type === 'nearMiss') {
+      sfx.nearMiss();
+    }
     else if (ev.type === 'levelup') {
       sfx.levelup();
       tel.track('level_up', { mode: game.state.mode, level: 'LV ' + game.state.level, score: game.state.score });
@@ -347,7 +354,7 @@ function handleEvents(events) {
     }
   }
   saveBest();
-  if (events.some(ev => ev.type === 'start' || ev.type === 'gameover' || ev.type === 'difficulty')) paintUi();
+  if (events.some(ev => ev.type === 'start' || ev.type === 'gameover' || ev.type === 'difficulty' || ev.type === 'pause')) paintUi();
 }
 
 // UI & Language painting
@@ -356,10 +363,14 @@ function paintUi() {
   document.documentElement.lang = T.htmlLang;
   document.title = T.title;
   $('subtitle').textContent = T.subtitle;
+  const st = game.state;
+  const racing = st.phase === 'play' || st.phase === 'crash';
   $('btnDiff').textContent = T.diff;
-  $('btnStart').textContent = T.start;
-  $('btnDiff').setAttribute('aria-label', `${T.diffAria}: ${T.diffNames[game.state.difficulty - 1]}`);
-  $('btnDiff').setAttribute('aria-disabled', String(game.state.phase === 'play' || game.state.phase === 'crash'));
+  $('btnStart').textContent = st.paused ? T.resume : racing ? T.pause : T.start;
+  $('btnRestart').textContent = T.restart;
+  $('btnRestart').hidden = !st.paused;
+  $('btnDiff').setAttribute('aria-label', `${T.diffAria}: ${T.diffNames[st.difficulty - 1]}`);
+  $('btnDiff').setAttribute('aria-disabled', String(racing));
   $('btnSound').textContent = (muted ? '✕ ' : '♪ ') + T.sound;
   $('btnSound').setAttribute('aria-pressed', String(muted));
   $('btnSound').setAttribute('aria-label', muted ? T.muteOn : T.muteOff);
@@ -388,7 +399,12 @@ function changeDifficulty(d) {
   handleEvents(d === undefined ? game.cycleDifficulty() : game.setDifficulty(d));
 }
 $('btnDiff').addEventListener('click', () => changeDifficulty());
-$('btnStart').addEventListener('click', startGame);
+$('btnStart').addEventListener('click', () => {
+  ensureAudio();
+  if (game.state.phase === 'play' || game.state.phase === 'crash') handleEvents(game.togglePause());
+  else startGame();
+});
+$('btnRestart').addEventListener('click', startGame);
 $('btnSound').addEventListener('click', () => {
   muted = !muted;
   try { localStorage.setItem('turbo81Mute', muted ? '1' : '0'); } catch (_) {}
@@ -410,31 +426,66 @@ function triggerDir(dir, btn) {
 $('btnLeft').addEventListener('pointerdown', e => { e.preventDefault(); triggerDir(-1, $('btnLeft')); });
 $('btnRight').addEventListener('pointerdown', e => { e.preventDefault(); triggerDir(1, $('btnRight')); });
 
-// Tap or swipe directly on the LCD screen
+// Tap or swipe directly on the LCD screen (tap turns on release, swipe turns while dragging)
+const SWIPE_MIN = 34;
+let swipeId = null;
 let swipeStartX = null;
+let swipeStartY = null;
+let swipeStartPhase = null;
+let swipeMoved = false;
+function canvasDirAt(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  return (clientX - rect.left) / rect.width < 0.5 ? -1 : 1;
+}
+function turnFromCanvas(dir) {
+  triggerDir(dir, dir < 0 ? $('btnLeft') : $('btnRight'));
+}
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
   ensureAudio();
-  const rect = canvas.getBoundingClientRect();
+  if (swipeId !== null) return;
+  swipeId = e.pointerId;
   swipeStartX = e.clientX;
-  const relX = (e.clientX - rect.left) / rect.width;
-  if (game.state.phase === 'attract' || game.state.phase === 'over') {
-    startGame();
-    return;
-  }
-  triggerDir(relX < 0.5 ? -1 : 1, relX < 0.5 ? $('btnLeft') : $('btnRight'));
+  swipeStartY = e.clientY;
+  swipeStartPhase = game.state.phase;
+  swipeMoved = false;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
 canvas.addEventListener('pointermove', e => {
-  if (swipeStartX === null) return;
+  if (swipeId !== e.pointerId || swipeStartX === null) return;
   const dx = e.clientX - swipeStartX;
-  if (Math.abs(dx) >= 34) {
+  const dy = e.clientY - swipeStartY;
+  if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) >= Math.abs(dy)) {
+    const dir = dx < 0 ? -1 : 1;
+    swipeMoved = true;
     swipeStartX = e.clientX;
-    triggerDir(dx < 0 ? -1 : 1, dx < 0 ? $('btnLeft') : $('btnRight'));
+    swipeStartY = e.clientY;
+    if (game.state.phase === 'play' || game.state.phase === 'crash') turnFromCanvas(dir);
   }
 });
-const endSwipe = () => { swipeStartX = null; };
-canvas.addEventListener('pointerup', endSwipe);
-canvas.addEventListener('pointercancel', endSwipe);
+function endSwipe(e, cancelled) {
+  if (swipeId !== e.pointerId) return;
+  swipeId = null;
+  const startX = swipeStartX;
+  const startY = swipeStartY;
+  const startPhase = swipeStartPhase;
+  swipeStartX = null;
+  swipeStartY = null;
+  swipeStartPhase = null;
+  if (cancelled || startX === null) return;
+  const phase = game.state.phase;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  const swipedNow = Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) >= Math.abs(dy);
+  if (swipedNow && (phase === 'play' || phase === 'crash')) turnFromCanvas(dx < 0 ? -1 : 1);
+  if ((phase === 'attract' || phase === 'over') && startPhase === phase) {
+    startGame();
+  } else if (!swipeMoved && !swipedNow && (phase === 'play' || phase === 'crash')) {
+    turnFromCanvas(canvasDirAt(startX));
+  }
+}
+canvas.addEventListener('pointerup', e => endSwipe(e, false));
+canvas.addEventListener('pointercancel', e => endSwipe(e, true));
 
 window.addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -580,7 +631,7 @@ function laneX(row, lane) {
 }
 
 // Crisp LCD rival car silhouette (front-facing oncoming 80s car)
-function rivalCarPath(x, y, sc, turbo) {
+function rivalCarPath(x, y, sc) {
   const w = 44 * sc, h = 28 * sc;
   // Tires
   ctx.fillRect(x - w * 0.48, y + h * 0.15, w * 0.16, h * 0.34);
@@ -595,11 +646,14 @@ function rivalCarPath(x, y, sc, turbo) {
   ctx.lineTo(x + w * 0.34, y - h * 0.08);
   ctx.closePath();
   ctx.fill();
-  // Windshield cutout (painted in LCD plate color when ON, skipped for ghost)
-  // Headlight notches on turbo cars: extra spoiler bars
-  if (turbo) {
-    ctx.fillRect(x - w * 0.44, y - h * 0.56, w * 0.88, Math.max(2, h * 0.1));
-  }
+}
+
+// Turbo rival blinking detail: roof spoiler + side headlights (silhouette stays lit)
+function rivalTurboDetail(x, y, sc) {
+  const w = 44 * sc, h = 28 * sc;
+  ctx.fillRect(x - w * 0.44, y - h * 0.58, w * 0.88, Math.max(2, h * 0.12));
+  ctx.fillRect(x - w * 0.58, y + h * 0.04, w * 0.1, Math.max(2, h * 0.12));
+  ctx.fillRect(x + w * 0.48, y + h * 0.04, w * 0.1, Math.max(2, h * 0.12));
 }
 
 // Crisp LCD player car silhouette (rear-view 80s F1 / sports car)
@@ -805,8 +859,12 @@ function render() {
       const cx = laneX(r, l);
       // Skip drawing rival ghost on player's bottom row so player car stays super crisp
       if (r === ROWS - 1 && !cell && !lampTest) continue;
-      const active = !!cell && (!cell.turbo || st.blinkPhase === 0 || r === ROWS - 1);
-      segDraw(active, () => rivalCarPath(cx, y, scale, lampTest || !!(cell && cell.turbo)));
+      const isTurbo = !!(cell && cell.turbo);
+      segDraw(!!cell, () => rivalCarPath(cx, y, scale));
+      if (lampTest || isTurbo) {
+        const detailOn = !isTurbo || r === ROWS - 1 || st.blinkPhase === 0;
+        segDraw(detailOn, () => rivalTurboDetail(cx, y, scale));
+      }
     }
   }
 
@@ -821,7 +879,7 @@ function render() {
   }
 
   // 5. FTUE arrows beside player car before first move
-  const showCue = st.phase === 'play' && !st.movedOnce && st.clock < 3.5 && st.blinkPhase === 0;
+  const showCue = st.phase === 'play' && !st.paused && !st.movedOnce && st.cueT < 3.5 && st.blinkPhase === 0;
   const pcx = laneX(ROWS - 1, st.playerLane);
   segDraw(showCue, () => {
     ctx.font = '900 18px ui-monospace, monospace';
@@ -836,6 +894,21 @@ function render() {
     segDraw(crashingHere, () => crashStarPath(cx, pMetrics.y - 4, 34));
   }
 
+  // 6b. Near-miss streak LCD lamp (bottom strip): 3 pips + special AL LÍMITE segment
+  const nmStreak = st.nearMissStreak || 0;
+  const nmLit = st.phase === 'play' && !st.paused && nmStreak >= NEAR_MISS.streak;
+  segDraw(nmLit, () => crashStarPath(160, 306, 7));
+  for (let i = 0; i < NEAR_MISS.streak; i++) {
+    const pipOn = st.phase === 'play' && nmStreak > i;
+    segDraw(pipOn, () => ctx.fillRect(174 + i * 13, 302, 9, 8));
+  }
+  segDraw(nmLit, () => {
+    ctx.font = '900 10px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(T.nearMiss, 248, 307);
+  });
+
   // 7. LCD status banner (attract / level-up / crash / game over)
   let msg = '';
   if (lampTest) {
@@ -844,12 +917,16 @@ function render() {
     msg = T.diffNames[st.difficulty - 1];
   } else if (st.phase === 'attract') {
     msg = st.blinkPhase === 0 ? T.startHint : '';
-  } else if (st.phase === 'crash') {
-    msg = T.crash;
   } else if (st.phase === 'over') {
     msg = st.newBest ? `${T.gameOver} · ${T.newHi}` : T.gameOver;
+  } else if (st.paused) {
+    msg = T.pause;
+  } else if (st.phase === 'crash') {
+    msg = T.crash;
   } else if (st.bannerT > 0) {
     msg = T.levelNames[Math.min(T.levelNames.length - 1, st.level - 1)];
+  } else if (st.nearMissT > 0) {
+    msg = `${T.nearMiss} +${st.nearMissBonus}`;
   }
 
   if (msg) {
