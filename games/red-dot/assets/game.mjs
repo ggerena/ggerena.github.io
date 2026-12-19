@@ -9,7 +9,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.9.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.9.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');

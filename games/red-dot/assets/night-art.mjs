@@ -63,6 +63,12 @@ function blanket(g,p){
 function zoomRug(g,p,t,calm){
   const {x,y,w}=p;
   drawShelf(g,x,y+2,w);
+  for(let i=x+5;i<x+w;i+=16){
+    rect(g,i,y+3,1,3,'#a8743a');
+    rect(g,i,y+7,2,6,INK);
+    rect(g,i+1,y+7,1,5,'#a8743a');
+  }
+  rect(g,x,y+13,w,2,INK);
   rect(g,x-1,y-1,w+2,4,INK);rect(g,x,y,w,2,'#ee3b48');rect(g,x,y,w,1,'#ff8f8a');
   const shift=calm?0:Math.floor(t*14)%12;
   for(let i=x+4+shift;i<x+w-4;i+=12){rect(g,i,y,2,1,'#ffc63f');rect(g,i+1,y+1,2,1,'#ffc63f');}
@@ -77,6 +83,7 @@ function paper(g,p){
     g.globalAlpha=1;
     return;
   }
+  drawShelf(g,x,y+4,w);
   rect(g,x-1,y-1,w+2,6,INK);rect(g,x,y,w,4,'#ffffff');rect(g,x,y+3,w,1,'#c9ccd8');
   for(let i=x+8;i<x+w-2;i+=8)rect(g,i,y,1,3,'#c9ccd8');
   rect(g,x+w-3,y+5,3,4,INK);rect(g,x+w-2,y+4,1,4,'#ffffff');

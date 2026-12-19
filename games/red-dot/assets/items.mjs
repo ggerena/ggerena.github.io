@@ -64,6 +64,10 @@ const ITEM_DRAW={
   },
   roll(g,it,t){
     const used=it.state==='used';
+    rect(g,-9,-8,18,4,INK);
+    rect(g,-8,-7,16,2,'#b7a3b5');
+    rect(g,5,-5,4,used?7:15,INK);
+    rect(g,6,-5,2,used?6:14,'#fff');
     if(!used){
       oval(g,0,-20+Math.sin(t*4),1,1,'#fff09a');
       rect(g,-1,-19+Math.round(Math.sin(t*4)),2,3,'#fff09a');
