@@ -42,4 +42,28 @@
   });
   syncLanguage();
   selector.hidden = false;
+
+  if (location.hostname === 'ggerena.cl') {
+    try {
+      const sid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+        : Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
+      const mobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+      const payload = JSON.stringify({
+        game: 'site',
+        event: 'page_view',
+        sid,
+        device: mobile ? 'mobile' : 'desktop',
+        lang: (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(),
+        pwa: false,
+        level: location.pathname.slice(0, 48) || '/',
+      });
+      const url = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain' }));
+      } else {
+        fetch(url, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
+      }
+    } catch {}
+  }
 })();
