@@ -78,7 +78,7 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', getContext, onOpen } = {}) {
+export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', getContext, onOpen, onVersionSecret } = {}) {
   if (document.getElementById('gg-fb-pill')) return;
 
   const style = document.createElement('style');
@@ -146,6 +146,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
   document.body.appendChild(backdrop);
 
   const titleEl = backdrop.querySelector('#gg-fb-title');
+  const verEl = backdrop.querySelector('#gg-fb-ver');
   const textEl = backdrop.querySelector('#gg-fb-text');
   const hpEl = backdrop.querySelector('#gg-fb-hp');
   const countEl = backdrop.querySelector('#gg-fb-count');
@@ -157,6 +158,8 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
   let lastSentAt = 0;
   let sending = false;
   let closeTimer = 0;
+  let verTaps = 0;
+  let verTapAt = 0;
 
   function syncCopy() {
     const t = COPY[getLang()];
@@ -171,6 +174,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
 
   function openModal() {
     clearTimeout(closeTimer);
+    verTaps = 0;
     try { onOpen?.(); } catch (_) {}
     syncCopy();
     statusEl.textContent = '';
@@ -181,6 +185,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
 
   function closeModal() {
     clearTimeout(closeTimer);
+    verTaps = 0;
     backdrop.classList.remove('open');
     pill.focus();
   }
@@ -208,6 +213,17 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
   });
 
   cancelBtn.addEventListener('click', closeModal);
+
+  if (onVersionSecret && verEl) {
+    verEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      verTaps = e.timeStamp - verTapAt < 2000 ? verTaps + 1 : 1;
+      verTapAt = e.timeStamp;
+      if (verTaps < 7) return;
+      verTaps = 0;
+      try { if (onVersionSecret() !== false) backdrop.classList.remove('open'); } catch (_) {}
+    });
+  }
 
   textEl.addEventListener('input', () => {
     countEl.textContent = `${textEl.value.length}/500`;

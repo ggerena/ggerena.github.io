@@ -8,7 +8,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.7.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.8.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -21,6 +21,7 @@ const tel=createTracker(GAME,{version:APP_VERSION});
 const S={screen:'menu',then:'menu',level:0,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
   pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:()=>{if(S.screen==='play')show('pause');tel.track('feedback_open');},
+  onVersionSecret:()=>{openDev();return true;},
   getContext:()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null})});
 
 function sanitizeBest(v){
@@ -71,7 +72,7 @@ function localize(){
   $('langs').setAttribute('aria-label',{es:'Idioma',en:'Language',ja:'げんご'}[lang]);
   $('pauseBtn').setAttribute('aria-label',t('pause'));
   $('intro').setAttribute('aria-label',t('introSay'));
-  muteButton();levelButtons();
+  muteButton();levelButtons();devLevelButtons();
   if(S.screen==='menu'&&!unlocked(CHAPTERS[S.chapter].levels[0]))chapterNote();
   if(S.screen==='card')fillCard();
   if(S.screen==='result')fillResult();
@@ -129,6 +130,36 @@ function levelButtons(){
   chapterTabs();
   $('levels').replaceChildren(...CHAPTERS[S.chapter].levels.map(levelButton));
 }
+function devLevelButton(i){
+  const level=LEVELS[i],done=save.done[i];
+  const b=document.createElement('button');
+  b.type='button';b.className='btn lvl '+(done?'leaf':'sun');
+  b.dataset.act='dev-level';b.dataset.i=String(i);
+  const num=document.createElement('span');num.className='num';num.textContent=String(level.code);
+  const badge=iconCanvas(done?'check':'paw',2);badge.className='badge';
+  b.append(num,badge);
+  b.setAttribute('aria-label',t(done?'levelDone':'levelOpen',{code:level.code,name:pick(level.name),best:save.best[i]}));
+  b.title=pick(level.name);
+  return b;
+}
+function devLevelButtons(){
+  $('devLevels').replaceChildren(...LEVELS.map((_,i)=>devLevelButton(i)));
+}
+function openDev(){
+  S.ended=false;S.pointer.on=false;S.keys.clear();sleep();
+  devLevelButtons();
+  $('devNote').textContent='';
+  show('dev');
+}
+function resetProgress(){
+  try{localStorage.removeItem(STORE);localStorage.removeItem(SEEN);}catch{}
+  Object.assign(save,loadSave());
+  introSeen=false;S.level=0;S.chapter=0;
+  setMuted(save.muted);muteButton();
+  levelButtons();devLevelButtons();
+  $('devNote').textContent=t('devResetDone');
+  say(t('devResetDone'));
+}
 
 function layout(){
   const w=Math.max(1,app.clientWidth),h=Math.max(1,app.clientHeight),ratio=Math.min(window.devicePixelRatio||1,3);
@@ -143,14 +174,14 @@ function layout(){
 
 function show(name){
   S.screen=name;S.since=0;
-  for(const id of ['menu','card','pausePanel','result','intro'])$(id).classList.toggle('on',
+  for(const id of ['menu','card','pausePanel','result','dev','intro'])$(id).classList.toggle('on',
     id===name||id==='pausePanel'&&name==='pause');
   app.dataset.screen=name;
   $('langs').hidden=name!=='menu';
   $('pauseBtn').hidden=name!=='play';
   $('skipBtn').hidden=name!=='intro';
   if(name!=='play'){S.pointer.on=false;S.keys.clear();}
-  const focus={menu:'[data-act="play"]',card:'[data-act="go"]',pause:'[data-act="resume"]',result:'#resMain',intro:'#skipBtn'}[name];
+  const focus={menu:'[data-act="play"]',card:'[data-act="go"]',pause:'[data-act="resume"]',result:'#resMain',dev:'[data-act="dev-close"]',intro:'#skipBtn'}[name];
   if(focus)requestAnimationFrame(()=>document.querySelector(focus)?.focus({preventScroll:true}));
 }
 
@@ -357,6 +388,9 @@ const actions={
   mute(){save.muted=!save.muted;setMuted(save.muted);persist();muteButton();},
   install:doInstall,
   share:doShare,
+  'dev-level'(node){S.via='dev';startLevel(+node.dataset.i);},
+  'dev-reset':resetProgress,
+  'dev-close'(){showMenu();},
 };
 
 function pickChapter(n,focus=false){
@@ -393,6 +427,10 @@ function onKeyDown(event){
   if(event.code==='KeyM'&&!event.repeat){wake();actions.mute();return;}
   if(S.screen==='intro'&&!event.repeat){
     if(event.code==='Escape'){event.preventDefault();closeIntro(true);}
+    return;
+  }
+  if(S.screen==='dev'&&!event.repeat){
+    if(event.code==='Escape'){event.preventDefault();showMenu();}
     return;
   }
   if((event.code==='Escape'||event.code==='KeyP')&&!event.repeat){

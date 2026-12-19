@@ -6,8 +6,8 @@ import {clamp} from './util.mjs';
 export const things={
   overlaps(it){
     const cat=this.cat;
-    if(it.kind==='goal'&&(cat.air||cat.plat!==it.plat))return false;
-    return !(it.state!=='rest'||Math.abs(cat.x-it.x)>(it.kind==='goal'?8:7)||cat.y-it.y<-16||cat.y-it.y>2);
+    if(it.kind==='goal')return !cat.air&&cat.plat===it.plat&&it.state==='rest';
+    return !(it.state!=='rest'||Math.abs(cat.x-it.x)>7||cat.y-it.y<-16||cat.y-it.y>2);
   },
 
   touch(events){
