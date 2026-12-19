@@ -70,24 +70,27 @@ const ITEM_DRAW={
     g.save();
     if(it.flyDir<0)g.scale(-1,1);
     g.globalAlpha=.35+.12*Math.sin(t*4);
-    oval(g,0,-8,13,12,'#fff3a0');
+    oval(g,0,-9,13,12,'#bdeaf7');
     g.globalAlpha=1;
-    rect(g,-11,-10,6,5,INK);rect(g,-10,-9,5,3,'#ffb126');
-    oval(g,-1,-7,8,7,INK);oval(g,3,-11,6,6,INK);
-    oval(g,-1,-7,7,6,'#ffca30');oval(g,3,-11,5,5,'#ffe04c');
-    oval(g,1,-5,5,4,'#fff5cb');
-    rect(g,7,-11,5,4,INK);rect(g,7,-10,4,2,'#ff852b');
-    rect(g,4,-14,3,4,INK);rect(g,4,-14,1,1,'#fff');
-    rect(g,3,-9,3,1,'#ff9850');
-    const lift=it.state==='fly'&&t?Math.round(4*Math.sin(it.flyT*48)):0;
-    oval(g,-5,-7-lift,5,4,INK);oval(g,-5,-7-lift,4,3,'#ed9520');
-    rect(g,-8,-9-lift,5,2,'#ffdd52');
+    if(it.state!=='fly'){
+      rect(g,-2,-2,2,2,'#d85c6a');rect(g,2,-2,2,2,'#d85c6a');
+    }
+    rect(g,-13,-9,7,5,INK);rect(g,-12,-8,6,3,'#2d5f9e');rect(g,-12,-8,2,3,'#1e3f6e');rect(g,-10,-8,4,1,'#6fb0f2');
+    oval(g,-1,-7,8,5,INK);rect(g,1,-12,6,5,INK);oval(g,4,-13,5,5,INK);
+    oval(g,-1,-7,7,4,'#4a8bd6');oval(g,2,-6,4,3,'#d9eefc');
+    rect(g,2,-12,4,5,'#4a8bd6');oval(g,4,-13,4,4,'#6fb0f2');
+    rect(g,2,-10,5,1,'#5ad2c4');rect(g,3,-9,4,1,'#8ec5fa');
+    rect(g,8,-14,5,3,INK);rect(g,8,-14,1,1,'#e6f4ff');rect(g,8,-13,1,1,'#d97b29');rect(g,9,-13,3,1,'#f2a649');
+    rect(g,5,-15,2,2,INK);rect(g,5,-15,1,1,'#fff');
+    const lift=it.state==='fly'&&t?Math.round(5*Math.sin(it.flyT*46)):0;
+    oval(g,-3,-7-lift,6,3.5,INK);oval(g,-3,-7-lift,5,2.5,'#2d5f9e');
+    rect(g,-6,-8-lift,6,1,'#8ec5fa');rect(g,-6,-6-lift,5,1,'#1e3f6e');
     if(it.look==='trophy'){
-      rect(g,-2,-20,10,5,INK);rect(g,-1,-19,8,3,'#ffc63f');
-      for(const x of [-2,2,6]){
-        rect(g,x,-22,2,3,INK);rect(g,x,-21,1,2,'#fff09a');
+      rect(g,0,-21,8,4,INK);rect(g,1,-20,6,2,'#ffc63f');
+      for(const x of [0,3,6]){
+        rect(g,x,-23,2,3,INK);rect(g,x,-22,1,2,'#fff09a');
       }
-      rect(g,2,-18,2,2,'#ed3854');
+      rect(g,3,-19,2,1,'#ed3854');
     }
     g.restore();
   },

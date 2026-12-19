@@ -273,7 +273,7 @@ export class Scene{
         const t=bird.flyT;
         bird.x=bird.flyX+bird.flyDir*36*(1-Math.exp(-3*t));
         bird.y=bird.flyY-40*t-Math.max(64,bird.flyY-this.camY)*t*t;
-        if(Math.floor(t*16)>Math.floor(prev*16))this.spark(bird.x,bird.y-5,['#ffce39','#ffffff'],2,.35);
+        if(Math.floor(t*16)>Math.floor(prev*16))this.spark(bird.x,bird.y-5,['#6fb0f2','#d9eefc','#ffffff'],2,.35);
         if(bird.y<this.camY-4)bird.state='gone';
       }
     }
