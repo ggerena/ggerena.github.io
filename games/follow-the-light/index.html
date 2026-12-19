@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Follow the Light!</title>
+  <meta name="description" content="Laberinto de seis salas en primera persona para Game Boy, jugable en el navegador y sin conexión.">
+  <meta name="theme-color" content="#0b0c10">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="shell">
+    <header id="bar">
+      <h1>FOLLOW THE LIGHT!</h1>
+      <div id="tools">
+        <span id="pad-badge" role="status" hidden>🎮 Control</span>
+        <select id="palette" aria-label="Paleta">
+          <option value="pocket">Gris bolsillo</option>
+          <option value="dmg">DMG Verde clásico</option>
+        </select>
+        <button id="sound" type="button">🔇 Sonido</button>
+        <button id="swap" type="button" aria-pressed="false" title="Intercambiar A y B del control">A⇄B</button>
+        <button id="toggle-touch" type="button">Ocultar botones</button>
+        <a id="rom" href="rom/follow-the-light-v0.1.0.gb" download title="Descargar la ROM .gb">⬇ .gb</a>
+      </div>
+    </header>
+
+    <section id="stage">
+      <div id="bezel">
+        <canvas id="screen" width="160" height="144" aria-label="Pantalla del juego"></canvas>
+      </div>
+      <p id="status" role="alert">Cargando…</p>
+    </section>
+
+    <div id="dpad" class="pad" aria-label="Cruceta">
+      <div class="cross">
+        <i data-dir="up">▲</i>
+        <i data-dir="left">◀</i>
+        <i data-dir="right">▶</i>
+        <i data-dir="down">▼</i>
+      </div>
+    </div>
+    <div id="ab" class="pad">
+      <div class="tilt">
+        <span class="round" data-btn="b">B</span>
+        <span class="round" data-btn="a">A</span>
+      </div>
+    </div>
+    <div id="select" class="pad"><span class="pill" data-btn="select">SELECT</span></div>
+    <div id="start" class="pad"><span class="pill" data-btn="start">START</span></div>
+  </main>
+  <div id="toast" role="status"></div>
+  <script src="vendor/binjgb/binjgb.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
