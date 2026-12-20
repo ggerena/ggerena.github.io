@@ -16,9 +16,9 @@ To preview locally, open `index.html` in a browser or use any static file server
 
 ## Architecture
 
-- **index.html** — Single-page landing styled as a retro game menu (profile for recruiters: summary, skills, experience, education, games, languages, contact). No external dependencies. Styles live in `styles.css` (shared with `404.html`). Includes JSON-LD (`WebSite`, `ProfilePage`, `Person` with `image` and `sameAs`) and a small inline script that switches visible text between English, Spanish and Japanese via `data-i18n` keys (EN | ES | 日本語 selector, saved in `localStorage` as `siteLang`). Icons are 12×12 inline SVG symbols (`#i-*`) whose paths only use `M x y h n v1 h-n z` runs, because `stack.js` also reads them to draw the computer screen.
+- **index.html** — Single-page landing styled as a retro game menu (profile for recruiters: summary, skills, experience, education, games, languages, contact). No external dependencies. Styles live in `styles.css` (shared with `404.html`). Includes JSON-LD (`WebSite`, `ProfilePage`, `Person` with `image` and `sameAs`) and a small inline script that switches visible text between English, Spanish, Brazilian Portuguese and Japanese via `data-i18n` keys (custom dropdown selector, saved in `localStorage` as `siteLang`). Icons are 12×12 inline SVG symbols (`#i-*`) whose paths only use `M x y h n v1 h-n z` runs, because `stack.js` also reads them to draw the computer screen.
 - **assets/javascripts/stack.js** — Canvas 2D sprite stacking: the computer is generated in code; the game cards reuse the strips in `games/*/assets`. Each sprite turns once and stops; with `prefers-reduced-motion` nothing moves on its own.
-- **assets/fonts/** — `jersey10.ttf` (headings, menu, buttons) and `dotgothic16-ja.ttf` (body text in all three languages, plus Japanese headings), both OFL with their license files. The second is a subset with Latin-1, common punctuation and every Japanese character present in `index.html`: if Japanese text changes, regenerate it with `fontTools.subset`, or the new characters fall back to the system font.
+- **assets/fonts/** — `jersey10.ttf` (headings, menu, buttons) and `dotgothic16-ja.ttf` (body text in all four languages, plus Japanese headings), both OFL with their license files. The second is a subset with Latin-1, common punctuation and every Japanese character present in `index.html`: if Japanese text changes, regenerate it with `fontTools.subset`, or the new characters fall back to the system font.
 - **index.md** — Pure Markdown version of the site content for AI/crawler consumption. Linked from the HTML via `<link rel="alternate" type="text/markdown">`.
 - **llms.txt** — Profile summary for AI assistants (GEO). Keep its content consistent with `index.html` and `index.md`.
 - **404.html** — Custom error page.
@@ -37,7 +37,7 @@ To preview locally, open `index.html` in a browser or use any static file server
 - Rediseño pixel-art / menú de videojuego con Sprite Stacking aprobado y publicado el 17-12-2026 manteniendo la paleta original (oscuro/claro). La foto personal sigue sin mostrarse: solo hay un enlace.
 - Cada imagen nueva se publica sin metadatos EXIF (la foto original `yo.jpg` exponía coordenadas GPS; se borró del sitio, pero sigue en el historial del repo).
 - Antes de cambiar el diseño, cargar la skill `frontend-ui-engineering` y verificar accesibilidad (contraste 4,5:1, foco visible, lector de pantalla, sin desborde de 320 a 1440 px).
-- Las páginas se regeneraron con un script temporal que no quedó en el repo; editar el HTML a mano manteniendo las claves `data-i18n` iguales en `en`, `es` y `ja`.
+- Las páginas se regeneraron con un script temporal que no quedó en el repo; editar el HTML a mano manteniendo las claves `data-i18n` iguales en `en`, `es`, `pt` y `ja`.
 
 ## Publicación del sitio personal desde Codex
 

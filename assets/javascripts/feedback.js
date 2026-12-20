@@ -1,4 +1,4 @@
-const SITE_VERSION = '3.01';
+const SITE_VERSION = '3.02';
 const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 const COPY = {
   en: {
@@ -26,6 +26,19 @@ const COPY = {
     tooShort: 'Escribe al menos 3 caracteres.',
     wait: 'Espera unos segundos antes de enviar otro.',
     err: 'No se pudo enviar. Intenta de nuevo.',
+  },
+  pt: {
+    btn: 'Feedback',
+    title: 'Enviar feedback',
+    placeholder: 'Achou um bug, tem uma ideia ou quer deixar um comentário sobre o site ou os jogos?',
+    privacy: 'Envio anônimo para melhorar o site e os jogos. Não inclua dados pessoais (nome, e-mail ou telefone). Dados técnicos genéricos (navegador, sistema e tamanho da tela) são anexados.',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    cancel: 'Fechar',
+    ok: 'Obrigado! Seu feedback foi enviado.',
+    tooShort: 'Escreva pelo menos 3 caracteres.',
+    wait: 'Aguarde alguns segundos antes de enviar de novo.',
+    err: 'Não foi possível enviar. Tente novamente.',
   },
   ja: {
     btn: 'ご意見',

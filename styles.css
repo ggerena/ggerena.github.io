@@ -197,14 +197,38 @@ body { overflow-wrap: anywhere; }
 .brand strong { font: 2rem/0.9 var(--pixel); }
 .brand p { font: 0.875rem/1.35 var(--body); color: var(--muted); }
 .hud nav { gap: 0.75rem; }
-.hud [aria-current], .lang [aria-pressed="true"] {
+.hud [aria-current], .lang-btn[aria-expanded="true"] {
   box-shadow: inset 0 -4px var(--accent);
 }
 .hud a:hover, .hud nav button:hover, .lang button:hover, .layers:hover,
-.hud [aria-current], .lang [aria-pressed="true"] { color: var(--accent); }
+.hud [aria-current], .lang-btn[aria-expanded="true"] { color: var(--accent); }
 .hud :focus-visible { outline-offset: -3px; }
-.lang { margin-left: auto; flex: none; white-space: nowrap; }
-.lang button { padding: 0 0.25rem; }
+.lang { position: relative; margin-left: auto; flex: none; white-space: nowrap; }
+.lang-btn { gap: 0.5rem; padding: 0 0.5rem; }
+.lang-caret {
+  width: 10px;
+  height: 6px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 2px, 8px 2px, 8px 4px, 6px 4px, 6px 100%, 4px 100%, 4px 4px, 2px 4px, 2px 2px, 0 2px);
+}
+.lang-btn[aria-expanded="true"] .lang-caret { transform: scaleY(-1); }
+.lang-list {
+  position: absolute;
+  z-index: 100;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  display: grid;
+  min-width: 11rem;
+  padding-block: 0.25rem;
+}
+.lang .lang-opt {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0 0.75rem;
+  text-align: left;
+}
+.lang .lang-opt:hover, .lang .lang-opt:focus-visible { color: var(--accent); background: var(--bg); }
+.lang-opt[aria-selected="true"] { color: var(--accent); box-shadow: inset 4px 0 var(--accent); }
 .lang [lang="ja"] { font: 1rem var(--body); }
 html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
 .return { gap: 0.5rem; }

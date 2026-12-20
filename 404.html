@@ -16,7 +16,6 @@
     <a class="btn primary" href="/" data-i18n="go-home">go back home</a>
   </main>
   <script>
-    var lang = navigator.language.startsWith('es') ? 'es' : 'en';
     var i18n = {
       es: {
         'title-404': '404 \u2014 P\u00e1gina no encontrada',
@@ -27,10 +26,21 @@
         'title-404': '404 \u2014 Page not found',
         'not-found-msg': "The page you're looking for doesn't exist.",
         'go-home': 'go back home'
+      },
+      pt: {
+        'title-404': '404 \u2014 P\u00e1gina n\u00e3o encontrada',
+        'not-found-msg': 'A p\u00e1gina que voc\u00ea procura n\u00e3o existe.',
+        'go-home': 'voltar ao in\u00edcio'
       }
     };
-    document.documentElement.lang = lang;
-    document.title = lang === 'es' ? '404 | Gery Gerena' : document.title;
+    var stored = '';
+    try { stored = localStorage.getItem('siteLang') || ''; } catch (e) {}
+    var lang = [stored, navigator.language || ''].map(function(value) {
+      return value.slice(0, 2).toLowerCase();
+    }).filter(function(code) {
+      return Object.prototype.hasOwnProperty.call(i18n, code);
+    })[0] || 'en';
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
     document.querySelectorAll('[data-i18n]').forEach(function(el) {
       var key = el.getAttribute('data-i18n');
       if (i18n[lang][key]) el.textContent = i18n[lang][key];

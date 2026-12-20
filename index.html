@@ -46,6 +46,7 @@
       "inLanguage": [
         "en",
         "es",
+        "pt",
         "ja"
       ],
       "publisher": {
@@ -59,6 +60,7 @@
       "inLanguage": [
         "en",
         "es",
+        "pt",
         "ja"
       ],
       "isPartOf": {
@@ -114,13 +116,9 @@
     <nav>
       <a href="#games" aria-current="page" data-i18n="games">Games</a>
       <a href="/about/" data-i18n="about">About me</a>
-      <button type="button" data-fb-open="nav" data-i18n="feedback">Feedback</button>
+      <button type="button" data-fb-open="nav" data-i18n="feedback">Contact</button>
     </nav>
-    <div class="lang" role="group" aria-label="Language" data-i18n-label="ui-lang" hidden>
-      <button type="button" data-lang="en" lang="en" aria-label="EN, English" aria-pressed="true">EN</button>
-      <button type="button" data-lang="es" lang="es" aria-label="ES, Español" aria-pressed="false">ES</button>
-      <button type="button" data-lang="ja" lang="ja" aria-label="日本語" aria-pressed="false">日本語</button>
-    </div>
+    <div class="lang" hidden></div>
   </header>
   <main id="games">
     <div class="machine">
@@ -245,7 +243,7 @@
     </section>
   </main>
   <footer class="foot">
-    <span>Gery Gerena © 2026 · <span data-site-version>v3.01</span> · <span data-i18n="footer">Built with AI</span></span>
+    <span>Gery Gerena © 2026 · <span data-site-version>v3.02</span> · <span data-i18n="footer">Built with AI</span></span>
     <a href="/index.md">index.md</a><a href="/llms.txt">llms.txt</a>
   </footer>
   <script>
@@ -258,7 +256,7 @@
         "tagline": "Software and digital toys from Santiago, Chile",
         "games": "Games",
         "about": "About me",
-        "feedback": "Feedback",
+        "feedback": "Contact",
         "library": "Cartridges",
         "layers": "Separate layers",
         "close": "Reassemble",
@@ -285,7 +283,7 @@
         "tagline": "Software y juguetes digitales desde Santiago de Chile",
         "games": "Juegos",
         "about": "Sobre mí",
-        "feedback": "Feedback",
+        "feedback": "Contacto",
         "library": "Cartuchos",
         "layers": "Separar capas",
         "close": "Ensamblar",
@@ -304,6 +302,33 @@
         "detail-3": "Tú mueves el láser y el gato decide cuándo saltar. Bota adornos para encadenar combos o avanza con sigilo. Caídas con física, animación procedural por mezcla de poses y pruebas automáticas con jugadores simulados.",
         "detail-4": "Laberinto de seis salas en primera persona en un cartucho de Game Boy de 128 KiB hecho con GBDK-2020. Python prerenderiza las vistas de piedra y las trama a cuatro tonos. El navegador ejecuta esa misma ROM con el emulador binjgb, con táctil, teclado o control."
       },
+      "pt": {
+        "ui-lang": "Idioma",
+        "footer": "Feito com IA",
+        "manual": "Manual do Criador",
+        "title": "GG System | Jogos de Gery Gerena",
+        "tagline": "Software e brinquedos digitais direto de Santiago, Chile",
+        "games": "Jogos",
+        "about": "Sobre mim",
+        "feedback": "Contato",
+        "library": "Cartuchos",
+        "layers": "Separar camadas",
+        "close": "Remontar",
+        "play": "Jogar",
+        "game-0": "Vença 12 microjogos de Natal.",
+        "game-1": "Incline o terreno e role por três fases.",
+        "game-2": "Desvie do trânsito em três pistas de LCD.",
+        "game-3": "Guie o gato pelas prateleiras com um laser.",
+        "game-4": "Guie sua alma por um labirinto sombrio rumo à luz. ROM real de Game Boy.",
+        "specs": "Ficha técnica",
+        "preview": "Prévia",
+        "native": "Sem motor de jogo nem CDN",
+        "detail-0": "Sorteie de um saco 12 microjogos no estilo WarioWare. Sprites empilhados criam profundidade 2,5D. Áudio sintetizado e um cartão-postal 9:16 para compartilhar.",
+        "detail-1": "Um corpo macio se divide e se junta de novo sobre um campo de distância com sinal (SDF). Física com passo fixo de 120 Hz, gravidade projetada pelo giroscópio e um coral sintetizado com Web Audio.",
+        "detail-2": "Um portátil de LCD com segmentos fixos e efeito fantasma. Três marchas, ultrapassagens no limite e bipes piezoelétricos de onda quadrada. A simulação sem DOM pode ser testada em Node.js.",
+        "detail-3": "Você controla o laser e o gato decide quando pular. Derrube enfeites para fazer combos ou passe de fininho. As quedas usam física, a mistura procedural de poses anima o gato e jogadores simulados testam o jogo.",
+        "detail-4": "Um labirinto de seis salas em primeira pessoa num cartucho de Game Boy de 128 KiB feito com GBDK-2020. O Python pré-renderiza as vistas de pedra e aplica pontilhado em quatro tons. O navegador roda essa mesma ROM no emulador binjgb, com toque, teclado ou controle."
+      },
       "ja": {
         "ui-lang": "言語の選択",
         "footer": "AIを活用して制作",
@@ -312,7 +337,7 @@
         "tagline": "チリのサンティアゴから、ソフトウェアとデジタルのおもちゃをお届けします",
         "games": "ゲーム",
         "about": "自己紹介",
-        "feedback": "ご意見",
+        "feedback": "連絡",
         "library": "カートリッジ",
         "layers": "層を分ける",
         "close": "元に戻す",
