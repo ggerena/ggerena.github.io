@@ -100,6 +100,22 @@ export const sfx={
   },
   lose(){[4,2,1,0].forEach((n,i)=>sing(SCALE[n]/2,i===3?.5:.18,{vowel:'o',volume:.16,delay:i*.17}));},
   star(i){tone(rung(2+i*2)*2,.3,{type:'triangle',volume:.14});},
+  awning(speed){const k=Math.min(1,speed/320);tone(170,.3,{to:480+k*200,type:'triangle',volume:.12+k*.1});tone(250,.22,{to:760,volume:.07,delay:.03});},
+  plop(){tone(880,.09,{to:260,volume:.18});sing(rung(4),.16,{vowel:'o',volume:.12,delay:.07});sing(rung(7),.26,{vowel:'a',volume:.11,delay:.17});},
+  duet(){
+    [0,2,4].forEach((n,i)=>sing(rung(n),.14,{vowel:'a',volume:.12,delay:i*.11}));
+    [4,6,9].forEach((n,i)=>sing(rung(n),.14,{vowel:'i',volume:.1,delay:.42+i*.11}));
+    [4,7].forEach(n=>sing(rung(n),.4,{vowel:'o',volume:.08,delay:.8}));
+  },
+  cheer(){[4,7,9,11].forEach((n,i)=>tone(rung(n)*2,.1,{type:'triangle',volume:.08,delay:i*.06}));sing(rung(7),.3,{vowel:'a',volume:.1,delay:.12});sing(rung(9),.3,{vowel:'i',volume:.08,delay:.12});},
+  squeeze(){sing(430,.2,{vowel:'u',volume:.14,bend:1.3});[9,8,7].forEach((n,i)=>sing(rung(n),.07,{vowel:'i',volume:.07,delay:.22+i*.07}));},
+  tickle(i){sing(rung(4+i%8),.1,{vowel:'i',volume:.09});tone(rung(4+i%8)*2,.06,{type:'triangle',volume:.05,delay:.03});},
+  arc(){[0,4,7,11].forEach((n,i)=>tone(rung(n+7),.14,{type:'triangle',volume:.07,delay:i*.045}));},
+  chef(mode){
+    if(mode==='scared'){sing(900,.16,{vowel:'i',volume:.12,bend:.7});tone(120,.1,{to:50,type:'square',volume:.16,delay:.35});return;}
+    if(mode==='bang')tone(110,.12,{to:55,type:'square',volume:.13});
+    sing(260,.32,{vowel:'u',volume:.13,bend:1.25,delay:.05});
+  },
 };
 
 export function layers(count){return 1+(count>=2)+(count>=4)+(count>=7)+(count>=10);}

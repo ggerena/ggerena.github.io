@@ -1,5 +1,6 @@
 import {Field,hills,rounded,path} from './field.mjs?v=5';
-import {LEVELS} from './levels.mjs?v=6';
+import {LEVELS} from './levels.mjs?v=7';
+import {makeProps,watchProps} from './props.mjs?v=1';
 
 export {LEVELS};
 export const GRAVITY=640, LEAN=.42, SOLID=.88, MOST=12, NEED=8;
@@ -11,11 +12,11 @@ const fields=new Map();
 const near=(b,item,r)=>Math.hypot(b.x-item.x,b.y-item.y)<b.r+r;
 
 function buildNotes(level,field){
-  const list=level.notes.flatMap(({x,to,step=26,lift=26,arc=0,from})=>{
+  const list=level.notes.flatMap(({x,to,step=26,lift=26,arc=0,from},group)=>{
     const count=Math.max(1,Math.round((to-x)/step)),base=k=>field.floor(x+(to-x)*k,from);
     return Array.from({length:count+1},(_,i)=>{
       const k=i/count,y=arc?base(0)*(1-k)+base(1)*k-lift-arc*4*k*(1-k):base(k)-lift;
-      return {x:x+(to-x)*k,y,got:false};
+      return {x:x+(to-x)*k,y,got:false,group,arc:arc>0};
     });
   });
   list.push(...(level.sky??[]).map(([x,y])=>({x,y,got:false})));
@@ -51,6 +52,7 @@ export class World{
     this.flags=level.flags.map(([x,from])=>({x,y:this.field.floor(x,from),on:false}));
     this.winds=level.winds??[];
     this.goal={x:level.goal[0],y:this.field.floor(...level.goal)};
+    Object.assign(this,makeProps(level,this.field));
     const [x,from]=level.start;
     this.home={x,y:this.field.floor(x,from)-12,count:1};
     this.ids=0;
@@ -58,7 +60,12 @@ export class World{
     this.grip=0;
     this.bodies=[this.body(this.home.x,this.home.y,1)];
     this.lead=this.bodies[0];
+    if(level.escape)this.leap(level.escape);
     this.keep();
+  }
+  leap([x,y,vx,vy]){
+    Object.assign(this.lead,{x,y,vx,vy,spin:vx/8});
+    this.escaping=true;
   }
   body(x,y,n){return {id:this.ids++,x,y,vx:0,vy:0,n,r:radius(n),turn:0,spin:0,ground:9,nx:0,ny:-1,safe:0,fly:0,lost:0};}
   get count(){return this.bodies.reduce((sum,b)=>sum+b.n,0);}
@@ -80,7 +87,7 @@ export class World{
     this.events=[];
     if(this.status==='won')return this.party(dt);
     if(this.status!=='play')return this.events;
-    if(tilt||jump||merge)this.touched=true;
+    if(Math.abs(tilt)>.2)this.touched=true;
     if(jump&&!this.was.jump)this.grip=.14;
     if(merge&&!this.was.merge)this.toggle();
     this.was={jump,merge};
@@ -174,7 +181,7 @@ export class World{
         this.bodies.push(extra);
       }
     }
-    this.say('fruit',{x:fruit.x,y:fruit.y,count:this.count,full,body:b});
+    this.say('fruit',{x:fruit.x,y:fruit.y,count:this.count,full,body:b,first:this.fruits.filter(f=>f.got).length===1});
   }
   hurt(b,moja){
     const side=Math.sign(b.x-moja.x)||1;
@@ -199,8 +206,14 @@ export class World{
   }
   solids(b){
     this.pushField(b);
+    if(this.escaping&&!b.ground)this.landed(b);
     for(const gate of this.gates)this.pushGate(b,gate);
     for(const pad of this.pads)this.pushPad(b,pad);
+    for(const aw of this.awnings)this.pushAwning(b,aw);
+  }
+  landed(b){
+    this.escaping=false;
+    this.say('landed',{body:b,x:b.x,y:b.y+b.r});
   }
   pushField(b){
     for(let i=0;i<3;i++){
@@ -229,6 +242,21 @@ export class World{
       b.ground=9;pad.hit=.5;
       this.say('boing',{pad,body:b});
     }else this.push(b,nx,ny,gap,0);
+  }
+  pushAwning(b,aw){
+    const rx=b.x-aw.x0,ry=b.y-aw.y0,along=(rx*aw.dx+ry*aw.dy)/aw.len**2,d=rx*aw.nx+ry*aw.ny,gap=b.r*SOLID-d;
+    if(along<0||along>1||d<0||gap<=0)return;
+    b.x+=aw.nx*gap;b.y+=aw.ny*gap;
+    const into=b.vx*aw.nx+b.vy*aw.ny;
+    if(into<-110)return this.bounceAwning(b,aw,into);
+    if(into<0){b.vx-=aw.nx*into;b.vy-=aw.ny*into;}
+    b.ground=0;b.nx=aw.nx;b.ny=aw.ny;
+  }
+  bounceAwning(b,aw,into){
+    const add=20-into*1.72;
+    b.vx+=aw.nx*add;b.vy+=aw.ny*add;b.ground=9;
+    aw.hit=.6;aw.kick=Math.min(1,-into/320);
+    this.say('awning',{aw,body:b,speed:-into});
   }
   step(dt,tilt,held){
     this.time+=dt;
@@ -337,6 +365,7 @@ export class World{
     }
     for(const pad of this.pads)pad.hit=Math.max(0,pad.hit-dt);
     this.updateGates(dt);
+    watchProps(this,dt);
     this.checkGoal();
   }
   moveMojas(dt){
@@ -353,12 +382,17 @@ export class World{
     }
   }
   collectFor(b){
-    for(const note of this.notes)if(!note.got&&near(b,note,9)){note.got=true;this.say('note',{x:note.x,y:note.y});}
+    for(const note of this.notes)if(!note.got&&near(b,note,9))this.takeNote(note);
     if(b.fly)return;
     for(const fruit of this.fruits)if(!fruit.got&&near(b,fruit,8))this.eat(b,fruit);
     for(const pal of this.pals)if(!pal.got&&near(b,pal,10)){pal.got=true;this.say('pal',{x:pal.x,y:pal.y,kind:pal.kind,count:this.palsGot});}
     for(const flag of this.flags)this.touchFlag(b,flag);
     for(const m of this.mojas)if(this.touchMoja(b,m))break;
+  }
+  takeNote(note){
+    note.got=true;
+    this.say('note',{x:note.x,y:note.y});
+    if(note.arc&&this.notes.every(n=>n.group!==note.group||n.got))this.say('arc',{x:note.x,y:note.y});
   }
   touchFlag(b,flag){
     if(flag.on||Math.abs(b.x-flag.x)>=16||Math.abs(b.y-flag.y+20)>=70)return;

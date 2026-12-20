@@ -3,18 +3,18 @@ const THIN=11.5;
 export const LEVELS=[
   {
     code:'1-1',name:{es:'Colinas de Rocoto',en:'Rocoto Hills',pt:'Colinas do Rocoto',ja:'ロコトの おか'},goalText:{es:'Rueda, come frutas y llega al arcoíris.',en:'Roll, eat fruit and reach the rainbow.',pt:'Role, coma frutas e chegue ao arco-íris.',ja:'ころがって フルーツを たべて にじへ いこう。'},theme:0,size:[6660,1150],
-    ground:[[-20,250],[60,300],[110,560],[170,600],[300,590],[460,545],[640,500],[820,560],[980,620],[1140,590],[1300,510],[1440,500],[1600,580],[1720,600],[1800,600],[1813,536],[1900,534],
+    ground:[[-20,260],[14,300],[32,600],[180,600],[226,614],[300,590],[460,545],[640,500],[820,560],[980,620],[1140,590],[1300,510],[1440,500],[1600,580],[1720,600],[1800,600],[1813,536],[1900,534],
       [2040,540],[2085,645],[2160,650],[2400,730],[2560,740],[2740,670],[2900,640],[3000,640],[3790,640],[3950,596],[4130,520],[4270,492],[4500,640],[4620,690],[4760,690],[4900,620],[5040,600],[5110,600],[5130,656],[5260,660],[5280,600],[5450,540],[5620,470],[5760,450],[6050,640],[6300,800],[6460,830],[6560,830],[6610,560],[6680,520]],
     solids:[[[3040,720],[3040,200],[3120,120],[3560,120],[3660,220],[3680,420],[3660,720]],[[4580,598],[4640,584],[4760,584],[4810,598],[4760,622],[4640,622]]],
     tubes:[[[3000,628,THIN],[3100,628,THIN],[3180,652,THIN],[3260,644,THIN],[3340,618,THIN],[3410,624,THIN]],
       [[3420,596,44],[3500,590,50],[3600,590,50],[3720,588,52]]],
     secrets:[[[2112,596,50],[2050,606,40],[1960,608,38],[1910,606,34]]],
-    start:[180,0],goal:[6440,0],
-    fruits:[[260,14],[520,14],[900,14],[1180,14],[1500,16],[1980,14],[2300,14],[2640,14],[3790,14],[4120,16],[5000,14]],
+    start:[226,0],goal:[6440,0],escape:[88,486,72,-150],kitchen:{x:36,w:140,base:600},awnings:[[116,546,172,558]],fans:{pass:1822,spots:[1756,1880]},
+    fruits:[[292,14],[520,14],[900,14],[1180,14],[1500,16],[1980,14],[2300,14],[2640,14],[3790,14],[4120,16],[5000,14]],
     notes:[{x:330,to:600},{x:650,to:880,arc:34,lift:34},{x:1060,to:1280},{x:1450,to:1640,arc:30,lift:34},{x:1742,to:1872,arc:46,lift:24,step:22},{x:2000,to:2150,arc:20,lift:40},
       {x:2190,to:2500},{x:3090,to:3350,from:612,lift:12,step:32},{x:3640,to:3760,from:600},{x:4020,to:4240},{x:4270,to:4480,arc:26,lift:40},{x:4620,to:4780},{x:5090,to:5300,arc:34,lift:34},{x:5400,to:5620},{x:5760,to:5980,arc:30,lift:40},{x:6020,to:6300}],
     pals:[[1930,600]],mojas:[],pads:[],gates:[[3570,600]],flags:[[2220,0],[3740,600],[5340,0]],
-    hints:[{x:1560,to:1800,kind:'jump',text:{es:'¡Salta el escalón!',en:'Jump the step!',pt:'Pule o degrau!',ja:'だんさを ジャンプ！'}},{x:2880,to:3060,kind:'split',text:{es:'No cabes: ¡divídete!',en:'Too big: split up!',pt:'Não cabe: divida-se!',ja:'せまいよ: わかれよう！'}},{x:3400,to:3560,kind:'join',text:{es:'¡Canten para abrir!',en:'Sing to open it!',pt:'Cantem para abrir!',ja:'うたって あけよう！'},gate:true}],
+    hints:[{x:1560,to:1800,kind:'jump',text:{es:'¡Salta el escalón!',en:'Jump the step!',pt:'Pule o degrau!',ja:'だんさを ジャンプ！'}},{x:2880,to:3060,kind:'split',text:{es:'No cabes: ¡divídete!',en:'Too big: split up!',pt:'Não cabe: divida-se!',ja:'せまいよ: わかれよう！'}},{x:3400,to:3560,kind:'join',text:{es:'¡Júntense para abrir!',en:'Merge to open it!',pt:'Juntem-se para abrir!',ja:'あつまって あけよう！'},gate:true}],
   },
   {
     code:'1-2',name:{es:'Bosque Elástico',en:'Bouncy Woods',pt:'Bosque Elástico',ja:'はずむ もり'},goalText:{es:'Salta en las flores y aplasta a los Mojas.',en:'Bounce on flowers and squash the Mojas.',pt:'Pule nas flores e esmague os Mojas.',ja:'おはなで はずんで モジャを ふんじゃおう。'},theme:1,size:[6220,1500],hue:1,
@@ -52,6 +52,6 @@ export const LEVELS=[
     mojas:[{x:1460,far:40,from:760},{x:2180,far:60,from:450},{x:2440,y:530,far:40},{x:3500,far:50,from:500},{x:4470,far:50,from:500},{x:4960,y:420,far:40}],
     winds:[{x:1692,y:450,w:112,h:460},{x:3120,y:530,w:112,h:490}],
     pads:[[4600,540,.1,500]],gates:[[4110,600]],flags:[[1290,760],[1900,450],[3330,500],[4310,600]],
-    hints:[{x:700,to:860,kind:'split',text:{es:'No cabes: ¡divídete!',en:'Too big: split up!',pt:'Não cabe: divida-se!',ja:'せまいよ: わかれよう！'}},{x:1600,to:1800,kind:'wind',text:{es:'¡El viento te levanta!',en:'The wind lifts you!',pt:'O vento te levanta!',ja:'かぜで うかぶよ！'}},{x:4000,to:4110,kind:'join',text:{es:'¡Canten para abrir!',en:'Sing to open it!',pt:'Cantem para abrir!',ja:'うたって あけよう！'},gate:true}],
+    hints:[{x:700,to:860,kind:'split',text:{es:'No cabes: ¡divídete!',en:'Too big: split up!',pt:'Não cabe: divida-se!',ja:'せまいよ: わかれよう！'}},{x:1600,to:1800,kind:'wind',text:{es:'¡El viento te levanta!',en:'The wind lifts you!',pt:'O vento te levanta!',ja:'かぜで うかぶよ！'}},{x:4000,to:4110,kind:'join',text:{es:'¡Júntense para abrir!',en:'Merge to open it!',pt:'Juntem-se para abrir!',ja:'あつまって あけよう！'},gate:true}],
   },
 ];

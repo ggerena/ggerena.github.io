@@ -1,4 +1,4 @@
-const CACHE='rocoto-v18';
+const CACHE='rocoto-v19';
 const FILES=[
   './',
   './index.html',
@@ -27,6 +27,7 @@ const FILES=[
   './assets/intro.mjs',
   './assets/jersey10-OFL.txt',
   './assets/jersey10.ttf',
+  './assets/kitchen.mjs',
   './assets/lang-menu.mjs',
   './assets/levels.mjs',
   './assets/moja.png',
@@ -35,6 +36,8 @@ const FILES=[
   './assets/pal1.png',
   './assets/pal2.png',
   './assets/pixel.mjs',
+  './assets/poster.mjs',
+  './assets/props.mjs',
   './assets/rocoto10.png',
   './assets/rocoto18.png',
   './assets/rocoto30.png',
@@ -42,6 +45,7 @@ const FILES=[
   './assets/share-rocoto.jpg',
   './assets/sound.mjs',
   './assets/sprites.json',
+  './assets/stage.mjs',
   './assets/telemetry.mjs',
   './assets/tree0.png',
   './assets/tree1.png',

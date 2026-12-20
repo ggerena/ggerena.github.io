@@ -1,5 +1,7 @@
 import {multiply,rotation,picture,cast,IDENTITY} from './voxel.mjs?v=5';
 import {C,surface,noise,blit,oval} from './pixel.mjs?v=5';
+import {drawRestaurant,drawAwning} from './kitchen.mjs?v=1';
+import {drawFans,drawConductor,drawSplitSign,drawSpiral,drawDizzyStars,Butterfly} from './stage.mjs?v=1';
 
 const CHUNK=128, RAYS=28, SPINS=40, KEEP=110, VIEW=.28;
 const TAU=Math.PI*2;
@@ -40,6 +42,8 @@ export class Scene{
     this.chunks=new Map();
     this.states=new Map();
     this.sparks=[];
+    this.signs=[];
+    this.flutter=new Butterfly();
     this.reveal=0;
     this.foes=new Map();
     this.decor=world?this.plant(world):[];
@@ -120,8 +124,8 @@ export class Scene{
   }
   plant(world){
     const {field,level}=world,[w]=level.size,out=[],bag=this.theme.decor.flatMap(([key,n])=>Array(n).fill(key));
-    const busy=[...world.pads,...world.gates,...world.flags,world.goal,...world.pals];
-    for(let x=90;x<w-60;x+=46){
+    const busy=[...world.pads,...world.gates,...world.flags,world.goal,...world.pals,...world.fans?.spots??[]],{kitchen}=level;
+    for(let x=kitchen?kitchen.x+kitchen.w+30:90;x<w-60;x+=46){
       const px=x+hash(x,3)*34;
       let from=0;
       for(let k=0;k<4;k++){
@@ -262,6 +266,7 @@ export class Scene{
       s.vel[i]+=force*b.r*(k>0?-6*k*k:2.6*(1-k*k));
     }
   }
+  sign(x,y){this.signs.push({x,y,life:1});}
   pulse(b,force){const s=this.state(b);for(let i=0;i<RAYS;i++)s.vel[i]+=force*b.r*(5+2*Math.cos(i/RAYS*TAU*2));}
   soften(b,dt,t,singing){
     const s=this.state(b),{field}=this.world,speed=Math.hypot(b.vx,b.vy),air=b.ground>.08,dir=Math.atan2(b.vy,b.vx);
@@ -275,9 +280,14 @@ export class Scene{
       sum+=want[i]**2;
     }
     this.springRays(s,b,want,most,Math.min(1.16,Math.sqrt(b.r**2*RAYS/sum)),dt);
+    this.whirl(b,s,speed,dt,t);
     const ease=1-Math.exp(-8*dt);
     s.look[0]+=(clamp(b.vx/150,-1,1)-s.look[0])*ease;
     s.look[1]+=(clamp(b.vy/260,-.8,.8)-s.look[1])*ease;
+  }
+  whirl(b,s,speed,dt,t){
+    s.whirl=Math.abs(b.spin*b.r)>330&&!b.fly?(s.whirl??0)+dt:Math.max(0,(s.whirl??0)-dt*.5);
+    if(speed<60&&s.whirl>1.4){s.whirl=0;this.mood(b,'dizzy',1.6,t);}
   }
   rayLimit(field,b,cx,cy,far){
     let d=0;
@@ -305,6 +315,10 @@ export class Scene{
     this.angle+=(world.lean*(this.calm?.07:VIEW)-this.angle)*(1-Math.exp(-12*dt));
     this.shake=Math.max(0,this.shake-dt*3);
     for(const b of world.bodies)this.soften(b,dt,t,singing);
+    this.flutter.update(dt,world.lead);
+    if(this.flutter.sitting&&world.lead){const {look}=this.state(world.lead);look[0]*=.5;look[1]=-.9;}
+    for(const sign of this.signs)sign.life-=dt;
+    this.signs=this.signs.filter(sign=>sign.life>0);
     for(const id of this.states.keys())if(!world.bodies.some(b=>b.id===id))this.states.delete(id);
     const inside=world.bodies.some(b=>world.outer.at(b.x,b.y)<-2);
     this.reveal+=((inside?1:0)-this.reveal)*(1-Math.exp(-7*dt));
@@ -346,6 +360,8 @@ export class Scene{
     const covers=this.drawChunks(g,ox,oy,world);
     this.things(g,world,t,seen);
     this.drawBodies(g,world,t,show,seen);
+    this.flutter.draw(g,t,this.calm);
+    for(const sign of this.signs)drawSplitSign(g,sign.x,sign.y,1-sign.life,this.calm);
     g.globalAlpha=.88-.66*this.reveal;
     for(const [image,x,y] of covers)g.drawImage(image,x,y);
     g.globalAlpha=1;
@@ -393,6 +409,10 @@ export class Scene{
     for(let k=c0;k<=c1;k++)if(!this.chunks.has(k+','+down)){this.chunk(k,down);return;}
   }
   stand(g,world,t,seen){
+    const {kitchen}=world.level;
+    if(kitchen&&seen(kitchen.x+kitchen.w/2,kitchen.base-80,kitchen.w+40))drawRestaurant(g,kitchen,world.chef,world.time,t,this.calm);
+    for(const aw of world.awnings)if(seen(aw.x0,aw.y0,80))drawAwning(g,aw,this.calm);
+    if(world.fans)drawFans(g,world.fans,world.lead,world.time,t,this.calm);
     for(const d of this.decor)if(seen(d.x,d.y,90))blit(g,this.get(d.key,{yaw:d.yaw}),d.x,d.y,{center:true});
     const {goal}=world;
     if(seen(goal.x,goal.y,130)){
@@ -409,7 +429,7 @@ export class Scene{
     for(const wind of world.winds)if(seen(wind.x+wind.w/2,wind.y+wind.h/2,wind.h/2+60))this.wind(g,wind,t);
     for(const f of world.flags)if(seen(f.x,f.y,80))blit(g,this.get(f.on?'flagOn':'flagOff',{yaw:f.on?Math.round(Math.sin(t*3)*4)*.07:.5}),f.x,f.y+1,{center:true});
     for(const p of world.pads)if(seen(p.x,p.y,60))this.drawPad(g,p,t);
-    for(const gate of world.gates)if(seen(gate.x,gate.y,120))this.drawGate(g,gate,t);
+    for(const gate of world.gates)if(seen(gate.x,gate.y,120))this.drawGate(g,gate,t,world.bodies.length>1);
     world.notes.forEach((n,i)=>{
       if(n.got||!seen(n.x,n.y,16))return;
       blit(g,this.get('note',{yaw:Math.round(((t*1.6+i*.35)%TAU)/TAU*16)/16*TAU}),n.x,n.y+Math.sin(t*3+i*.6)*2,{center:true});
@@ -422,7 +442,7 @@ export class Scene{
     const k=p.hit/.5,tall=p.hit?1+.5*k*Math.cos((1-k)*14):1+.03*Math.round(Math.sin(t*3+p.x)*2)/2;
     blit(g,this.get('bouncer',{roll:p.angle,tall:Math.round(tall*20)/20}),p.x,p.y+2,{center:true});
   }
-  drawGate(g,gate,t){
+  drawGate(g,gate,t,apart){
     const tall=Math.max(.14,1-gate.open*.86),quake=gate.near&&!gate.opening?Math.round(Math.sin(t*9)):0;
     const tier=gate.chorus>=8?3:gate.chorus>=4?2:gate.chorus>=2?1:0;
     if(gate.opening&&tier>0){
@@ -433,6 +453,7 @@ export class Scene{
     }
     blit(g,this.get('bud',{tall:Math.round(tall*14)/14,wide:1+Math.round(gate.open*4)*.06}),gate.x+quake,gate.y+2,{center:true});
     if(gate.open<.6)this.drawGateFace(g,gate,tall,t);
+    drawConductor(g,gate,tall,t,this.calm,apart);
   }
   drawGateFace(g,gate,tall,t){
     const y=gate.y-52*tall;
@@ -521,12 +542,13 @@ export class Scene{
     const cx=b.x+s.look[0]*r*.3,cy=b.y+(low-up)*.4+s.look[1]*r*.2+r*.04;
     const gap=Math.max(3,side*.36),rx=Math.max(1.6,r*.19),ry=Math.max(2.2,r*.25*clamp((low+up)/(2*r),.75,1.15));
     const blink=(t+s.blink)%3.7<.12,ink='#4a1028',thick=Math.max(1,Math.round(r*.07));
-    const ctx={g,r,s,mood,blink,rx,ry,ink,thick};
+    const ctx={g,r,s,mood,blink,rx,ry,ink,thick,turn:this.calm?0:t*9},puffy=mood==='puff'||mood==='squish';
     for(const way of [-1,1]){
       drawEye(ctx,cx+way*gap,cy-r*.1,way);
-      if(r>13)oval(g,cx+way*gap*1.62,cy+r*.24,r*.13,r*.085,'#ff9fae');
+      if(r>13||puffy)oval(g,cx+way*gap*1.62,cy+r*.24,r*(puffy?.2:.13),r*(puffy?.15:.085),'#ff9fae');
     }
     drawMouth(g,cx,cy+r*.3,b,r,mood,sing,t,ink,thick);
+    if(mood==='dizzy')drawDizzyStars(g,b.x,b.y-r*1.05,r*.9,t,this.calm);
   }
 }
 function rayLen(len,x,y){
@@ -548,10 +570,11 @@ function drawBow(g,x,y,half,high,color,thick){
   g.fillStyle=color;
   for(let k=-half;k<=half;k++)g.fillRect(Math.round(x+k),Math.round(y+high*(1-(k/half)**2)),1,thick);
 }
-function drawEye({g,r,s,mood,blink,rx,ry,ink,thick},x,y,way){
+function drawEye({g,r,s,mood,blink,rx,ry,ink,thick,turn},x,y,way){
+  if(mood==='dizzy'){drawSpiral(g,x,y,rx+1,ry+1,ink,turn*way);return;}
   if(mood==='happy'){drawBow(g,x,y+ry*.3,Math.max(2,Math.round(rx*1.15)),-ry*.8,ink,thick);return;}
   if(blink){drawBow(g,x,y,Math.max(2,Math.round(rx)),ry*.4,ink,thick);return;}
-  if(mood==='ouch'){
+  if(mood==='ouch'||mood==='squish'){
     g.fillStyle=ink;
     const n=Math.max(2,Math.round(rx));
     for(let k=-n;k<=n;k++)g.fillRect(Math.round(x-way*(n-Math.abs(k))*.9),Math.round(y+k*.8),thick+1,thick);
@@ -573,6 +596,6 @@ function drawMouth(g,cx,my,b,r,mood,sing,t,ink,thick){
     g.fillStyle=ink;
     for(let k=-wide;k<=wide;k++)g.fillRect(Math.round(cx+k),Math.round(my-r*.04),1,Math.max(1,Math.round(r*.24*Math.sqrt(1-(k/(wide+.5))**2))));
     if(r>13)oval(g,cx,my+r*.1,r*.12,r*.06,'#ff8ba0');
-  }else if(mood==='ouch'||mood==='worry')oval(g,cx,my+r*.05,Math.max(1,r*.1),Math.max(1.2,r*.12),ink);
+  }else if(mood==='ouch'||mood==='worry'||mood==='puff'||mood==='squish')oval(g,cx,my+r*.05,Math.max(1,r*.1),Math.max(1.2,r*.12),ink);
   else drawBow(g,cx,my,Math.max(2,Math.round(r*.2)),r*.1,ink,thick);
 }

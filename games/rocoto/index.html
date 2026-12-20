@@ -65,6 +65,6 @@ window.setTimeout(function(){var box=document.getElementById('load');if(!box.hid
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 </script>
-<script type="module" src="./assets/game.mjs?v=15"></script>
+<script type="module" src="./assets/game.mjs?v=16"></script>
 </body>
 </html>
