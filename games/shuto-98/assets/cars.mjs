@@ -71,6 +71,27 @@ function loftCabin(stations) {
   return g;
 }
 
+const shadowCache = new Map();
+function shadowTex(id, S, sw, sl) {
+  if (shadowCache.has(id)) return shadowCache.get(id);
+  const W = 64, H = 128;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const blob = (x, y, rx, ry, a) => {
+    g.save(); g.translate(x, y); g.scale(rx, ry);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.55, `rgba(0,0,0,${a * 0.6})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
+  };
+  blob(W / 2, H / 2, W * 0.5, H * 0.5, 0.45);
+  for (const z of S.wz) for (const sx of [-1, 1]) blob(W * (0.5 + sx * S.wx / sw), H * (0.5 + z / sl), W * 0.13, H * 0.1, 0.6);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.magFilter = THREE.LinearFilter;
+  shadowCache.set(id, tex);
+  return tex;
+}
+
 export function buildCar(shapeId, color, trim, T) {
   const S = SHAPES[shapeId] || SHAPES.terraz;
   const group = new THREE.Group();
@@ -155,7 +176,9 @@ export function buildCar(shapeId, color, trim, T) {
     wheels.push(w);
     if (z > 0) pivots.push(pivot);
   }
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(S.shadow[0], S.shadow[1]).rotateX(-Math.PI / 2), ps1Material({ color: [0, 0, 0], transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true }));
+  const [sw, sl] = [S.shadow[0] * 1.2, S.shadow[1] * 1.12];
+  const shadowMat = ps1Material({ map: shadowTex(shapeId, S, sw, sl), color: [0, 0, 0], transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true });
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(sw, sl).rotateX(-Math.PI / 2), shadowMat);
   shadow.position.y = 0.03;
   group.add(shadow);
   let spin = 0;
@@ -170,6 +193,7 @@ export function buildCar(shapeId, color, trim, T) {
       tailMat.uniforms.uTint.value.setRGB(b ? 1.3 : 0.75, b ? 0.12 : 0.05, b ? 0.1 : 0.05);
       for (const g of glows) g.scale.setScalar(b ? 1.5 : 0.8);
     },
+    shadowMat,
     dispose() {
       group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     },

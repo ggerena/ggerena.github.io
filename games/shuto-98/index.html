@@ -266,7 +266,7 @@ import { createAudio } from './assets/audio.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 import { mountFeedback } from './assets/feedback.mjs';
 
-const APP_VERSION = '0.2.4';
+const APP_VERSION = '0.2.5';
 const $ = id => document.getElementById(id);
 const tel = createTracker('shuto-98', { version: APP_VERSION });
 const audio = createAudio();
@@ -354,11 +354,11 @@ const post = createPost();
 let IW = 426, IH = 240;
 function resize() {
   const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), asp = w / h;
-  if (asp >= 1) { IH = 240; IW = Math.min(384, Math.round(240 * asp)); }
-  else { IW = 180; IH = Math.min(360, Math.round(180 / asp)); }
+  if (asp >= 1) { IH = 240; IW = Math.min(640, Math.round(240 * asp)); }
+  else { IW = 180; IH = Math.min(480, Math.round(180 / asp)); }
   renderer.setSize(IW, IH, false);
   post.setSize(IW, IH);
-  camera.aspect = IW / IH;
+  camera.aspect = asp;
   camera.updateProjectionMatrix();
   U.uSnap.value.set(IW * 0.425 / 2, IH * 0.5 / 2).multiplyScalar(reduceMotion ? 3 : 1);
 }
@@ -396,7 +396,7 @@ let mapTf = null;
 let race = null, visuals = [], mode = 'menu', paused = false, camMode = 0, finishTimer = 0, msgTimer = 0, hintTimer = 0;
 let menuCar = null;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmpV = new THREE.Vector3();
-let camInit = false, tunnelF = 0, exitF = 0, lastHitT = 0, wrongShown = false, t = 0, hintDone = false;
+let shake = 0, camInit = false, tunnelF = 0, exitF = 0, lastHitT = 0, wrongShown = false, t = 0, hintDone = false;
 const CAM_BACK = 4.9, CAM_UP = 1.95, CURVE_K = 1 / 75;
 
 const cssCol = c => `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})`;
@@ -421,6 +421,40 @@ function newRace() {
   hintDone = false;
 }
 
+const clampN = (x, a) => Math.max(-a, Math.min(a, x));
+const SPRING = { roll: [8.5, 0.38], pitch: [9.5, 0.42], heave: [12, 0.35] };
+function springStep(s, k, target, h) {
+  const [w, z] = SPRING[k];
+  s[k + 'V'] += (w * w * (target - s[k]) - 2 * z * w * s[k + 'V']) * h;
+  s[k] += s[k + 'V'] * h;
+}
+function suspend(v, c, sm, dt) {
+  const s = v.susp || (v.susp = { roll: 0, rollV: 0, pitch: 0, pitchV: 0, heave: 0, heaveV: 0, v0: c.v, joint: Math.floor(c.s / 14), ph: Math.random() * 9 });
+  const ax = dt > 0 ? clampN((c.v - s.v0) / dt, 30) : 0;
+  s.v0 = c.v;
+  const ay = c.omega * Math.max(0, c.v);
+  const rollT = clampN(ay * 0.0034, 0.11);
+  const pitchT = clampN(-ax * 0.0026, 0.05) + (c.brake > 0.2 ? 0.012 : 0);
+  const heaveT = -Math.min(0.05, Math.abs(ay) * 0.0012) - Math.abs(pitchT) * 0.3;
+  if (c.wallHit > 2) {
+    const kick = Math.min(1, c.wallHit / 14);
+    s.rollV += -Math.sign(c.d || 1) * kick * 1.2;
+    s.heaveV += kick * 0.9;
+  }
+  const j = Math.floor(c.s / 14);
+  if (j !== s.joint) { if ((sm.flags & 2) && c.v > 10) s.heaveV -= 0.25 + Math.min(0.25, c.v * 0.004); s.joint = j; }
+  for (let left = dt; left > 1e-6; left -= 1 / 120) {
+    const h = Math.min(left, 1 / 120);
+    springStep(s, 'roll', rollT, h); springStep(s, 'pitch', pitchT, h); springStep(s, 'heave', heaveT, h);
+  }
+  const buzz = reduceMotion ? 0 : (Math.sin(t * 71 + s.ph) * 0.5 + Math.sin(t * 43 + s.ph * 2)) * (0.002 + 0.004 * Math.min(1, Math.abs(c.v) / 60));
+  const ch = v.mesh.chassis;
+  ch.rotation.z = clampN(s.roll, 0.16);
+  ch.rotation.x = clampN(s.pitch, 0.08);
+  ch.position.y = clampN(s.heave, 0.12) + buzz;
+  v.mesh.shadowMat.uniforms.uOpacity.value = 0.85 - Math.max(0, ch.position.y) * 2;
+}
+
 function placeCar(v, dt) {
   const c = v.car;
   const sm = sampleAt(track, c.s);
@@ -431,10 +465,7 @@ function placeCar(v, dt) {
   g.rotation.y = c.h + c.vslip;
   g.rotation.x = -Math.atan(sm.grade);
   g.rotation.z = -sm.bank;
-  const lean = Math.max(-0.08, Math.min(0.08, c.omega * Math.max(0, c.v) * 0.0016));
-  v.mesh.chassis.rotation.z += (lean - v.mesh.chassis.rotation.z) * Math.min(1, dt * 8);
-  const pitch = (c.brake > 0.2 ? 0.025 : 0) - (c.throttle > 0.5 && c.v < 30 ? 0.012 : 0);
-  v.mesh.chassis.rotation.x += (pitch - v.mesh.chassis.rotation.x) * Math.min(1, dt * 6);
+  suspend(v, c, sm, dt);
   v.mesh.update(dt, c, world.glint, c.si * 3);
   const sliding = Math.abs(c.slip + c.vslip) > 0.14 && c.v > 12;
   const trailOn = sliding || (c.brake > 0.2 && c.v > 8);
@@ -599,6 +630,7 @@ function updateCamera(dt) {
     camera.position.copy(camPos);
     camera.up.set(0, 1, 0);
     camera.lookAt(camLook);
+    if (shake > 0.002 && !reduceMotion) { camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake * 0.6; }
   } else {
     const dx = Math.sin(h), dz = Math.cos(h);
     camera.position.set(c.x + dx * 0.9, cy + 1.2, c.z + dz * 0.9);
@@ -607,6 +639,7 @@ function updateCamera(dt) {
     camera.lookAt(c.x + dx * 20, cy + 0.9 + sm.grade * 20, c.z + dz * 20);
     camInit = false;
   }
+  shake *= Math.exp(-dt * 9);
   const fov = (camMode ? 66 : 58) + (reduceMotion ? 0 : Math.min(1, v / c.spec.top) * (camMode ? 8 : 6));
   camera.fov += (fov - camera.fov) * Math.min(1, dt * 3);
   camera.updateProjectionMatrix();
@@ -663,7 +696,7 @@ function frame(now) {
     const inp = readInput(dt);
     handleEvents(race.update(dt, inp));
     const p = race.state.player;
-    if (p.wallHit > 2 && t - lastHitT > 0.25) { audio.hit(p.wallHit); lastHitT = t; }
+    if (p.wallHit > 2 && t - lastHitT > 0.25) { audio.hit(p.wallHit); lastHitT = t; shake = Math.max(shake, Math.min(0.28, p.wallHit * 0.02)); }
     if (p.wrongT > 1.2 && !p.finished) { if (!wrongShown) { showMsg(T.wrongWay, 1.5, true); wrongShown = true; } msgTimer = Math.max(msgTimer, 0.3); }
     else wrongShown = false;
     if (finishTimer > 0) { finishTimer -= dt; if (finishTimer <= 0) showResult(); }
@@ -716,12 +749,12 @@ $('bReload').addEventListener('click', async () => {
   b.disabled = true; b.textContent = '…';
   try {
     if ('serviceWorker' in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.unregister()));
+      const reg = await navigator.serviceWorker.getRegistration(location.pathname);
+      if (reg && new URL(reg.scope).pathname === new URL('./', location.href).pathname) await reg.unregister();
     }
     if ('caches' in window) {
       const ks = await caches.keys();
-      await Promise.all(ks.map(k => caches.delete(k)));
+      await Promise.all(ks.filter(k => k.startsWith('shuto98-')).map(k => caches.delete(k)));
     }
   } catch (_) {}
   location.replace(location.pathname + '?v=' + Date.now());
