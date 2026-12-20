@@ -19,6 +19,7 @@ const FILES=[
   './assets/items.mjs',
   './assets/jersey10-OFL.txt',
   './assets/jersey10.ttf',
+  './assets/lang-menu.mjs',
   './assets/levels.mjs',
   './assets/night-art.mjs',
   './assets/night-levels.mjs',

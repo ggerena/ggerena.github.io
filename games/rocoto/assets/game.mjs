@@ -8,7 +8,8 @@ import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mj
 import {createTracker} from './telemetry.mjs?v=3';
 import {mountFeedback} from './feedback.mjs?v=7';
 import * as intro from './intro.mjs?v=2';
-const APP_VERSION='0.6.0',URL_HOME='https://ggerena.cl/games/rocoto/';
+import {openLangMenu,closeLangMenu} from './lang-menu.mjs?v=1';
+const APP_VERSION='0.6.1',URL_HOME='https://ggerena.cl/games/rocoto/';
 const playContext=()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null});
 const tel=createTracker('rocoto',{version:APP_VERSION,context:playContext});
 const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),getContext:playContext});
@@ -402,13 +403,21 @@ function addChromeButtons(panel,add){
   add('mute',t(save.muted?'soundOn':'soundOff'),calmScreen(S.screen)||view.side&&panel?view.w-view.right-size-6:hud.x+hud.w-size-3,hud.y+3,size,size,{skin:save.muted?'red':'sun',icon:save.muted?'silent':'sound',on:save.muted});
   if(S.screen==='menu'){const title=LANGS.find(([code])=>code===lang)[1];add('lang','Idioma / Language / 言語',view.left+6,hud.y,Math.round(measure(ctx,title,11)+24),20,{title,size:11,skin:'cream',select:true});}
 }
-function makeLangSelect(){
-  const node=document.createElement('select');
-  for(const [code,,name] of LANGS){const option=new Option(name,code,false,code===lang);option.lang=code==='pt'?'pt-BR':code;node.append(option);}
+function makeLangButton(){
+  const node=document.createElement('button');
+  node.type='button';node.value=lang;
+  node.setAttribute('aria-haspopup','listbox');node.setAttribute('aria-expanded','false');
+  node.addEventListener('click',()=>{
+    wake();sfx.tap();
+    openLangMenu(node,LANGS.map(([code,,name])=>({value:code,label:name,lang:code==='pt'?'pt-BR':code})),lang,code=>{
+      if(code===lang)return;
+      node.value=code;node.dispatchEvent(new Event('change',{bubbles:true}));
+    },'lm-rocoto');
+  });
   return node;
 }
 function makeControlNode(item){
-  const node=item.select?makeLangSelect():document.createElement('button');
+  const node=item.select?makeLangButton():document.createElement('button');
   if(item.select)node.setAttribute('aria-label',item.name);
   else{node.type='button';node.textContent=item.name;node.disabled=!!item.off;}
   node.dataset.id=item.id;
@@ -419,6 +428,7 @@ function makeControlNode(item){
 }
 function refresh(focus){
   if(!scene||!view.hud)return;
+  closeLangMenu();
   const buttons=[],panel=S.panel=compose();
   const add=(id,name,x,y,w,h,more={})=>buttons.push({id,name,x:Math.round(x),y:Math.round(y),w:Math.round(w),h:Math.round(h),...more});
   addPanelButtons(panel,add);

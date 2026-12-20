@@ -75,6 +75,7 @@ html,body{
 }
 .pill-btn.lang-select{
   padding-right:20px;max-width:46vw;
+  text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%231a1e1a'/%3E%3C/svg%3E") no-repeat right 7px center,linear-gradient(180deg,#f0f2ee 0%,#c7ccc5 100%);
 }
 .pill-btn{
@@ -85,6 +86,26 @@ html,body{
   box-shadow:0 2px 0 #5b615b,inset 0 1px 0 #fff;
   letter-spacing:.5px;
 }
+.lm.lm-turbo{
+  display:flex;flex-direction:column;gap:4px;padding:6px;max-width:calc(100vw - 12px);
+  background:linear-gradient(165deg,var(--shell-hi) 0%,var(--shell) 45%,var(--shell-lo) 100%);
+  border:2px solid #484f57;border-radius:10px;
+  box-shadow:0 12px 28px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.22);
+}
+.lm-turbo .lm-opt{
+  appearance:none;display:block;width:100%;min-height:44px;padding:8px 14px;text-align:left;white-space:nowrap;
+  border:1px solid #6b716b;border-radius:6px;cursor:pointer;
+  background:linear-gradient(180deg,#f0f2ee 0%,#c7ccc5 100%);
+  color:#1a1e1a;font:700 13px/1 ui-monospace,'Cascadia Mono','Consolas',monospace;letter-spacing:.5px;
+  box-shadow:0 2px 0 #5b615b,inset 0 1px 0 #fff;
+}
+.lm-turbo .lm-opt:active{transform:translateY(1px);box-shadow:0 1px 0 #5b615b}
+.lm-turbo .lm-opt:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.lm-turbo .lm-opt[aria-selected="true"]{
+  background:linear-gradient(180deg,var(--red) 0%,var(--red-lo) 100%);
+  color:#fff;border-color:#681511;box-shadow:0 2px 0 #4d100d;
+}
+.lm-turbo .lm-opt[aria-selected="true"]::before{content:'● ';font-size:9px}
 .pill-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #5b615b}
 .pill-btn[aria-pressed="true"]{
   background:linear-gradient(180deg,var(--red) 0%,var(--red-lo) 100%);
@@ -237,7 +258,8 @@ import { STR } from './assets/i18n.mjs?v=7';
 import { LANES, ROWS, NEAR_MISS, createGame } from './assets/engine.mjs?v=3';
 import { createTracker } from './assets/telemetry.mjs?v=3';
 import { mountFeedback } from './assets/feedback.mjs?v=7';
-const APP_VERSION = '0.6.0';
+import { langMenu } from './assets/lang-menu.mjs?v=1';
+const APP_VERSION = '0.6.1';
 const playContext = () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score });
 const tel = createTracker('turbo-81', { version: APP_VERSION, context: playContext });
 const feedback = mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: via => tel.track('feedback_open', { meta: { via } }), getContext: playContext });
@@ -396,6 +418,7 @@ function paintUi() {
   $('langSel').value = lang;
 }
 
+langMenu($('langSel'), { cls: 'lm-turbo' });
 $('langSel').addEventListener('change', e => {
   lang = STR[e.target.value] ? e.target.value : 'es';
   try { localStorage.setItem('turbo81Lang', lang); } catch (_) {}

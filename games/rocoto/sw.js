@@ -1,4 +1,4 @@
-const CACHE='rocoto-v17';
+const CACHE='rocoto-v18';
 const FILES=[
   './',
   './index.html',
@@ -27,6 +27,7 @@ const FILES=[
   './assets/intro.mjs',
   './assets/jersey10-OFL.txt',
   './assets/jersey10.ttf',
+  './assets/lang-menu.mjs',
   './assets/levels.mjs',
   './assets/moja.png',
   './assets/note.png',

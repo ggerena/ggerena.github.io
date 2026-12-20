@@ -1,4 +1,4 @@
-const CACHE = 'turbo81-v14';
+const CACHE = 'turbo81-v15';
 const FILES = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const FILES = [
   './assets/i18n.mjs',
   './assets/engine.mjs',
   './assets/feedback.mjs',
+  './assets/lang-menu.mjs',
   './assets/telemetry.mjs',
   './assets/icon-192.png',
   './assets/icon-512.png',

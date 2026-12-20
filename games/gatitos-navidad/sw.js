@@ -1,4 +1,4 @@
-const CACHE='gatitos-v22';
+const CACHE='gatitos-v23';
 const FILES=[
   './',
   './index.html',
@@ -25,6 +25,7 @@ const FILES=[
   './assets/giftFlat.png',
   './assets/heart.png',
   './assets/i18n.mjs',
+  './assets/lang-menu.mjs',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/microgames-kit.mjs',
