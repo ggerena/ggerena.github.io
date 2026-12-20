@@ -1,0 +1,35 @@
+// © Gery Gerena — https://ggerena.cl
+import {LEVELS,CHAPTERS} from './levels.mjs';
+import {DREAM_LEVELS} from './dream-levels.mjs';
+
+export const GOALS={door:3,look:6,trophy:8};
+export const LOOKS=['straw','hero','nightcap'];
+export const LASERS=['mint','magenta','moon'];
+
+const codes=new Set(LEVELS.map(level=>String(level.code)));
+
+export function cleanFish(raw){
+  const out={};
+  for(const key of Object.keys(raw??{}))if(codes.has(key)&&raw[key]===true)out[key]=true;
+  return out;
+}
+
+export const fishIn=(fish,ch)=>ch.levels.filter(i=>fish[LEVELS[i].code]).length;
+
+export function perks(fish,n){
+  const got=fishIn(fish,CHAPTERS[n]);
+  return {got,door:got>=GOALS.door,look:got>=GOALS.look,trophy:got>=GOALS.trophy};
+}
+
+export function gained(before,after,n){
+  const a=perks(before,n),b=perks(after,n);
+  return Object.keys(GOALS).filter(key=>b[key]&&!a[key]);
+}
+
+export function owns(fish,kind,id){
+  const list=kind==='cat'?LOOKS:LASERS,n=list.indexOf(id);
+  if(n<0)return false;
+  return perks(fish,n)[kind==='cat'?'look':'trophy'];
+}
+
+export const dreamOf=n=>DREAM_LEVELS.find(level=>level.dream===n);

@@ -3,6 +3,7 @@ import {quakes} from './world.mjs';
 import {surface,oval,rect} from './pixel.mjs';
 import {WOOD,LIVE,drawPlat,drawShelf,rail} from './props.mjs';
 import {NIGHT_KINDS} from './night-art.mjs';
+import {DREAM_THEMES,DREAM_ART} from './dream-art.mjs';
 
 export const THEMES={
   hall:{wall:'#e9eef7',stripe:'#dfe6f2',low:'#d5deee',panel:'#b2c2de',side:'#dce3ee',ceil:'#f7faff'},
@@ -22,6 +23,7 @@ export const THEMES={
   wax:{wall:'#e8f3f0',stripe:'#ddece8',low:'#d2e5e0',panel:'#a7c9c0',side:'#d7e8e4',ceil:'#f4faf8'},
   threeam:{wall:'#8d93bd',stripe:'#868cb6',low:'#777dab',panel:'#5d628f',side:'#7f85b0',ceil:'#4a4e78'},
   alert:{wall:'#f8ead9',stripe:'#f2dfc8',low:'#ebd2b4',panel:'#d4ad83',side:'#eedcc4',ceil:'#fdf5ea'},
+  ...DREAM_THEMES,
 };
 
 export function wallStrip(g,x0,y0,w,h,theme='living'){
@@ -234,7 +236,7 @@ export function backdrop(level,ext,y0,height){
   drawSideWalls(g,T,level,ext,top);
   drawBaseboard(g,T,ext,w);
   const frame=(x,y,fw,fh,inner)=>drawFrame(g,T,x,y,fw,fh,inner);
-  (THEME_ART[level.theme]??drawNightArt)({g,T,level,ext,w,frame});
+  (THEME_ART[level.theme]??DREAM_ART[level.theme]??drawNightArt)({g,T,level,ext,w,frame});
   floorStrip(g,-ext,0,w,height+y0);
   drawFloorAccents(g,T,level.theme,ext);
   drawStaticPlats(g,level);

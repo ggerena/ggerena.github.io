@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v18';
+const CACHE='reddot-v19';
 const FILES=[
   './',
   './index.html',
@@ -8,8 +8,13 @@ const FILES=[
   './assets/brain.mjs',
   './assets/dotgothic16-OFL.txt',
   './assets/dotgothic16-ja.ttf',
+  './assets/dream-art.mjs',
+  './assets/dream-levels.mjs',
+  './assets/extras.mjs',
   './assets/feedback.mjs',
   './assets/feet.mjs',
+  './assets/fish-art.mjs',
+  './assets/fish.mjs',
   './assets/game.mjs',
   './assets/hazards.mjs',
   './assets/i18n.mjs',
@@ -20,12 +25,15 @@ const FILES=[
   './assets/jersey10-OFL.txt',
   './assets/jersey10.ttf',
   './assets/lang-menu.mjs',
+  './assets/laser-art.mjs',
   './assets/levels.mjs',
   './assets/night-art.mjs',
   './assets/night-levels.mjs',
   './assets/night.mjs',
+  './assets/outfit.mjs',
   './assets/pixel.mjs',
   './assets/props.mjs',
+  './assets/rewards.mjs',
   './assets/rules.mjs',
   './assets/scene.mjs',
   './assets/share-cat.jpg',

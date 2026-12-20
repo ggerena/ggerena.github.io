@@ -1,6 +1,9 @@
 // © Gery Gerena — https://ggerena.cl
 import {World,LEVELS,CHAPTERS,W,POINTS,quakes} from './world.mjs';
-import {NIGHT_LEVELS,NIGHT_CHAPTER} from './night-levels.mjs';
+import {DREAM_LEVELS} from './dream-levels.mjs';
+import {cleanFish,perks,gained,owns,dreamOf} from './rewards.mjs';
+import {extrasRow,closetOptions,lookName} from './extras.mjs';
+import {fishShape} from './fish-art.mjs';
 import {Scene,drawCat,drawDot,drawShelf,drawItem,drawPlat,wallStrip,floorStrip} from './scene.mjs';
 import {Intro,REVEAL} from './intro.mjs';
 import {t,lang,setLang,pick} from './i18n.mjs';
@@ -10,7 +13,7 @@ import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 import {langMenu,closeLangMenu} from './lang-menu.mjs';
 
-const APP_VERSION='0.10.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.11.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
@@ -23,7 +26,7 @@ const TOUCH_LIFT=92;
 
 const playContext=()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null});
 const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
-const S={screen:'menu',then:'menu',level:0,night:null,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
+const S={screen:'menu',then:'menu',level:0,dream:null,perks:[],chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
   pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
   onVersionSecret:()=>{openDev();return true;},
@@ -33,8 +36,14 @@ const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementByI
 function sanitizeBest(v){
   return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.trunc(v)):0;
 }
+const cleanLook=(look,fish)=>({cat:owns(fish,'cat',look?.cat)?look.cat:'',laser:owns(fish,'laser',look?.laser)?look.laser:''});
+function loadExtras(s,old){
+  s.fish=cleanFish(old.fish);
+  s.dream=Object.fromEntries(CHAPTERS.filter(ch=>old.dream?.[ch.id]===true).map(ch=>[ch.id,true]));
+  s.look=cleanLook(old.look,s.fish);
+}
 function loadSave(){
-  const s={done:LEVELS.map(()=>false),best:LEVELS.map(()=>0),bestLegacy:null,muted:false,rulesVer:2};
+  const s={done:LEVELS.map(()=>false),best:LEVELS.map(()=>0),bestLegacy:null,muted:false,rulesVer:2,fish:{},dream:{},look:{cat:'',laser:''}};
   try{
     const old=JSON.parse(localStorage.getItem(STORE))??{};
     s.muted=old.muted===true;
@@ -45,6 +54,7 @@ function loadSave(){
       s.done[i]=old.done?.[i]===true;
       s.best[i]=sanitizeBest(fresh?old.best?.[i]:0);
     });
+    loadExtras(s,old);
   }catch{}
   return s;
 }
@@ -80,6 +90,7 @@ function localize(){
   if(S.screen==='menu'&&!unlocked(CHAPTERS[S.chapter].levels[0]))chapterNote();
   if(S.screen==='card')fillCard();
   if(S.screen==='result')fillResult();
+  if(S.screen==='closet')fillCloset();
 }
 function useLang(value){
   setLang(value);
@@ -133,6 +144,30 @@ function levelButton(i){
 function levelButtons(){
   chapterTabs();
   $('levels').replaceChildren(...CHAPTERS[S.chapter].levels.map(levelButton));
+  $('extras').replaceChildren(...extrasRow(save.fish,S.chapter));
+}
+function applyLook(){
+  save.look=cleanLook(save.look,save.fish);
+  scene.look={...save.look};
+}
+function fillCloset(){
+  const {cat,laser}=closetOptions(save.fish,save.look);
+  $('closetCat').replaceChildren(...cat);
+  $('closetLaser').replaceChildren(...laser);
+}
+function openCloset(){
+  fillCloset();
+  show('closet');
+}
+function wear(kind,id){
+  if(id&&!owns(save.fish,kind,id))return;
+  save.look[kind]=id;persist();applyLook();fillCloset();
+  say(t('wearSet',{name:lookName(kind,id)}));
+}
+function openDoor(n){
+  const p=perks(save.fish,n);
+  if(p.door){S.via='door';startDream(n);return;}
+  $('menuNote').textContent=t('doorNote');say(t('doorNote'));
 }
 function devLevelButton(i){
   const level=LEVELS[i],done=save.done[i];
@@ -148,16 +183,16 @@ function devLevelButton(i){
 }
 function devLevelButtons(){
   $('devLevels').replaceChildren(...LEVELS.map((_,i)=>devLevelButton(i)));
-  $('nightTitle').textContent=t('devNight',{code:NIGHT_CHAPTER.code,name:pick(NIGHT_CHAPTER.name)});
-  $('nightLevels').replaceChildren(...NIGHT_LEVELS.map(nightButton));
+  $('dreamTitle').textContent=t('devDream');
+  $('dreamLevels').replaceChildren(...DREAM_LEVELS.map(dreamButton));
 }
-function nightButton(level,i){
-  const b=document.createElement('button');
+function dreamButton(level){
+  const b=document.createElement('button'),code=CHAPTERS[level.dream].code;
   b.type='button';b.className='btn lvl lilac';
-  b.dataset.act='night-level';b.dataset.i=String(i);
-  const num=document.createElement('span');num.className='num';num.textContent=String(level.code);
+  b.dataset.act='dev-dream';b.dataset.n=String(level.dream);
+  const num=document.createElement('span');num.className='num';num.textContent=`★${code}`;
   b.append(num);
-  b.setAttribute('aria-label',t('levelOpenNight',{code:level.code,name:pick(level.name)}));
+  b.setAttribute('aria-label',t('levelOpenDream',{code}));
   b.title=pick(level.name);
   return b;
 }
@@ -171,7 +206,7 @@ function resetProgress(){
   try{localStorage.removeItem(STORE);localStorage.removeItem(SEEN);}catch{}
   Object.assign(save,loadSave());
   introSeen=false;S.level=0;S.chapter=0;
-  setMuted(save.muted);muteButton();
+  setMuted(save.muted);muteButton();applyLook();
   levelButtons();devLevelButtons();
   $('devNote').textContent=t('devResetDone');
   say(t('devResetDone'));
@@ -190,7 +225,7 @@ function layout(){
 
 function show(name){
   S.screen=name;S.since=0;
-  for(const id of ['menu','card','pausePanel','result','dev','intro'])$(id).classList.toggle('on',
+  for(const id of ['menu','card','pausePanel','result','dev','closet','intro'])$(id).classList.toggle('on',
     id===name||id==='pausePanel'&&name==='pause');
   app.dataset.screen=name;
   langBtn.hidden=name!=='menu';
@@ -198,7 +233,7 @@ function show(name){
   $('pauseBtn').hidden=name!=='play';
   $('skipBtn').hidden=name!=='intro';
   if(name!=='play'){S.pointer.on=false;S.keys.clear();}
-  const focus={menu:'[data-act="play"]',card:'[data-act="go"]',pause:'[data-act="resume"]',result:'#resMain',dev:'[data-act="dev-close"]',intro:'#skipBtn'}[name];
+  const focus={menu:'[data-act="play"]',card:'[data-act="go"]',pause:'[data-act="resume"]',result:'#resMain',dev:'[data-act="dev-close"]',closet:'#closetClose',intro:'#skipBtn'}[name];
   if(focus)requestAnimationFrame(()=>document.querySelector(focus)?.focus({preventScroll:true}));
 }
 
@@ -207,9 +242,11 @@ function resetSceneFX(){
   scene.follow(S.world,0,true);
 }
 function showMenu(){
-  S.chapter=chapterAt(S.world&&!S.world.demo&&S.night===null?S.level:nextLevel());
-  S.night=null;
+  const played=S.world&&!S.world.demo;
+  S.chapter=played&&S.dream!==null?S.dream:chapterAt(played?S.level:nextLevel());
+  S.dream=null;
   S.world=new World(0,{demo:true});
+  scene.fishOwned=!!save.fish[S.world.level.code];
   S.demoNext=0;
   resetSceneFX();
   levelButtons();
@@ -218,23 +255,24 @@ function showMenu(){
 }
 function fillCard(){
   const level=S.world.level;
-  $('cardTitle').textContent=t('level',{code:level.code});
+  $('cardTitle').textContent=level.dream===undefined?t('level',{code:level.code}):t('dreamTitle');
   $('cardName').textContent=pick(level.name);
   $('cardGoal').textContent=pick(level.goal);
 }
 function trackStart(){
-  if(S.night===null)tel.start({level:S.world.level.code,meta:{via:S.via}});
+  tel.start({level:S.world.level.code,meta:{via:S.via}});
 }
 function startLevel(index,skipCard=false){
-  S.level=index;S.night=null;
+  S.level=index;S.dream=null;
   begin(new World(index),skipCard);
 }
-function startNight(index,skipCard=false){
-  S.night=index;
-  begin(new World(NIGHT_LEVELS[index]),skipCard);
+function startDream(n,skipCard=false){
+  S.dream=n;
+  begin(new World(dreamOf(n)),skipCard);
 }
 function begin(world,skipCard){
   S.world=world;S.ended=false;S.kl.on=false;
+  scene.fishOwned=!!save.fish[world.level.code];
   resetSceneFX();
   if(skipCard){
     sfx.start();
@@ -265,52 +303,55 @@ function closeIntro(skipped){
   else showMenu();
 }
 
+function keepFish(world){
+  const code=world.level.code;
+  if(!world.stats.fish||save.fish[code])return [];
+  const before={...save.fish};
+  save.fish[code]=true;
+  return ['fish',...gained(before,save.fish,chapterAt(S.level))];
+}
+function winLevel(world){
+  if(S.dream!==null)save.dream[CHAPTERS[S.dream].id]=true;
+  else{
+    S.best=world.score>save.best[S.level];
+    save.done[S.level]=true;save.best[S.level]=Math.max(save.best[S.level],world.score);
+    S.perks=keepFish(world);
+  }
+  persist();applyLook();
+  tel.track('level_complete',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{via:S.via,shelves:world.stats.shelves,knocks:world.stats.knocks,treats:world.stats.treats,combo:world.stats.maxCombo,stealth:world.stats.stealth,fish:world.stats.fish}});
+  sfx.win();
+  if(S.dream!==null)sfx.snore();
+}
 function finish(win){
   const world=S.world;
-  S.ended=true;S.since=0;
-  if(S.night!==null){
-    S.best=false;
-    (win?sfx.win:sfx.lose)();
-    return;
-  }
-  if(win){
-    S.best=world.score>save.best[S.level];
-    save.done[S.level]=true;save.best[S.level]=Math.max(save.best[S.level],world.score);persist();
-    tel.track('level_complete',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{via:S.via,shelves:world.stats.shelves,knocks:world.stats.knocks,treats:world.stats.treats,combo:world.stats.maxCombo,stealth:world.stats.stealth}});
-    sfx.win();
-  }else{
-    S.best=false;
-    tel.track('game_over',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{reason:world.reason,via:S.via}});
-    sfx.lose();
-  }
+  S.ended=true;S.since=0;S.best=false;S.perks=[];
+  if(win)return winLevel(world);
+  tel.track('game_over',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{reason:world.reason,via:S.via}});
+  sfx.lose();
 }
 const REASONS={far:'reasonFar',noise:'reasonNoise'};
+const PERK_TEXT={fish:'perkFish',door:'perkDoor',look:'perkLook',trophy:'perkTrophy'};
 function reasonText(world){return world.status==='won'?pick(world.level.win):t(REASONS[world.reason]??'reasonBored');}
-function fillNightResult(){
-  const world=S.world,won=world.status==='won',last=S.night===NIGHT_LEVELS.length-1;
-  $('resTitle').textContent=won?last?t('nightDone'):t('wonTitle'):t(world.reason==='noise'?'wokeTitle':'lostTitle');
-  $('resTitle').className='ribbon '+(won?'leaf':'red');
-  $('resReason').textContent=reasonText(world);
-  $('resReason').className='reason '+(won?'good':'bad');
-  $('resStats').textContent=t('stats',{score:world.score,...world.stats});
-  $('resBest').textContent=t('devNoSave');
-  const main=$('resMain');
-  main.textContent=won?last?t('menu'):t('next'):t('again');
-  main.dataset.act=won?last?'menu':'next':'again';
-  $('resAgain').hidden=!won;
-  $('resMenu').hidden=won&&last;
-  $('resFb').hidden=won;
+function resultTitle(world){
+  if(world.status!=='won')return t(world.reason==='noise'?'wokeTitle':'lostTitle');
+  if(S.dream!==null)return t('dreamDone');
+  if(S.level===LEVELS.length-1)return t('allDone');
+  const ch=CHAPTERS[chapterAt(S.level)];
+  return ch.levels.at(-1)===S.level?t('chapterDone',{code:ch.code}):t('wonTitle');
+}
+function bestText(){
+  if(S.dream!==null)return '';
+  return S.best?t('newBest'):t('best',{best:save.best[S.level]});
 }
 function fillResult(){
-  if(S.night!==null)return fillNightResult();
-  const world=S.world,won=world.status==='won',last=S.level===LEVELS.length-1,ch=CHAPTERS[chapterAt(S.level)];
-  const end=ch.levels[ch.levels.length-1]===S.level;
-  $('resTitle').textContent=won?last?t('allDone'):end?t('chapterDone',{code:ch.code}):t('wonTitle'):t('lostTitle');
+  const world=S.world,won=world.status==='won',last=S.dream!==null||S.level===LEVELS.length-1;
+  $('resTitle').textContent=resultTitle(world);
   $('resTitle').className='ribbon '+(won?'leaf':'red');
   $('resReason').textContent=reasonText(world);
   $('resReason').className='reason '+(won?'good':'bad');
   $('resStats').textContent=t('stats',{score:world.score,...world.stats})+(world.stats.stealth?' · '+t('stealthBonus',{pts:POINTS.stealth}):'');
-  $('resBest').textContent=S.best?t('newBest'):t('best',{best:save.best[S.level]});
+  $('resBest').textContent=bestText();
+  $('resPerk').textContent=S.perks.map(k=>t(PERK_TEXT[k])).join(' ');
   const main=$('resMain');
   main.textContent=won?last?t('menu'):t('next'):t('again');
   main.dataset.act=won?last?'menu':'next':'again';
@@ -435,13 +476,12 @@ const actions={
   resume(){if(S.screen!=='pause')return;wake();show('play');},
   again(){
     const lost=S.screen==='result'&&S.world?.status==='lost';S.via='again';
-    if(S.night!==null)startNight(S.night,lost);
+    if(S.dream!==null)startDream(S.dream,lost);
     else startLevel(S.level,lost);
   },
   next(){
     S.via='next';
-    if(S.night!==null)startNight(Math.min(NIGHT_LEVELS.length-1,S.night+1));
-    else startLevel(Math.min(LEVELS.length-1,S.level+1));
+    startLevel(Math.min(LEVELS.length-1,S.level+1));
   },
   menu(){showMenu();},
   feedback(){openFeedback(S.screen);},
@@ -449,7 +489,10 @@ const actions={
   install:doInstall,
   share:doShare,
   'dev-level'(node){S.via='dev';startLevel(+node.dataset.i);},
-  'night-level'(node){S.via='dev';startNight(+node.dataset.i);},
+  'dev-dream'(node){S.via='dev';startDream(+node.dataset.n);},
+  door(node){openDoor(+node.dataset.n);},
+  closet:openCloset,
+  wear(node){wear(node.dataset.kind,node.dataset.id);},
   'dev-reset':resetProgress,
   'dev-close'(){showMenu();},
 };
@@ -490,7 +533,7 @@ function onKeyDown(event){
     if(event.code==='Escape'){event.preventDefault();closeIntro(true);}
     return;
   }
-  if(S.screen==='dev'&&!event.repeat){
+  if((S.screen==='dev'||S.screen==='closet')&&!event.repeat){
     if(event.code==='Escape'){event.preventDefault();showMenu();}
     return;
   }
@@ -597,6 +640,8 @@ const REACTORS={
   collapse:e=>{sfx.collapse();scene.spark(e.x,e.y+6,e.kind==='box'?['#d9a560','#a8743a','#f3e3b8']:['#f2c48a','#c98b4f','#8f5a32'],8,.7);},
   respawn:()=>sfx.respawn(),
   drop:(_e,w)=>{if(!w.demo)sfx.confused();},
+  fish:(e,w)=>{if(w.demo)return;sfx.fish();scene.cheer(e.x,e.y-14);scene.pop(e.x,e.y-6,t('fishPop'),'#ffc63f');},
+  tempt:(_e,w)=>{if(!w.demo)sfx.tempt();},
   slip:()=>sfx.slip(),
   roomba_hit:e=>{sfx.scare();scene.pop(e.x,e.y,t('scare',{dmg:e.dmg}),'#ff6f95');scene.spark(e.x,e.y+10,['#ffffff','#ff6f95','#c9ccd8'],8,.6);},
   dog_warn:()=>sfx.growl(),
@@ -654,6 +699,7 @@ function drawHud(){
   const sw=measure(ctx,String(world.score),11);
   label(ctx,String(world.score),x+w-5,y+11,11,C.ink,{align:'right'});
   blit(ctx,'paw',x+w-sw-13,y+4);
+  if(world.stats.fish)fishShape(ctx,x+w-sw-23,y+7.5,S.t,still.matches);
   const bx=x+5,by=y+13,bw=w-10,bh=8,n=Math.max(8,Math.floor(bw/5)),seg=bw/n,fill=Math.ceil(world.hp/100*n);
   const low=world.hp<25,blink=low&&!still.matches&&S.t%.5<.25;
   rect(ctx,bx,by,bw,bh,C.ink);
@@ -802,6 +848,7 @@ async function boot(){
     $('pauseBtn').setAttribute('aria-label',t('pause'));
     await Promise.all([document.fonts.load('32px "Jersey 10"').catch(()=>{}),document.fonts.load('32px "DotGothic16"','あ').catch(()=>{})]);
     setMuted(save.muted);
+    applyLook();
     localize();
     installState();
     layout();
