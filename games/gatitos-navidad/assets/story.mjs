@@ -5,7 +5,7 @@ const LINK='ggerena.cl/games/gatitos-navidad/';
 export const STORY_NAME='gatitos-navidad-story.png';
 const WIN_ICONS=['gift','clock','ball','ring','star','chevron','sound','tree','heart','arrow','cat','flake'];
 
-export function storyCanvas({T,stacks,score,best,rec,nick,cover,wins=[]}){
+export function storyCanvas({T,stacks,score,best,rec,nick,cover,wins=[],fail=null}){
   const won=cover?[]:Array.from(new Set(wins)).filter(i=>Number.isInteger(i)&&i>=0&&i<WIN_ICONS.length);
   const low=mkCanvas(W,H),g=low.getContext('2d');
   g.imageSmoothingEnabled=false;
@@ -64,19 +64,33 @@ export function storyCanvas({T,stacks,score,best,rec,nick,cover,wins=[]}){
 
   const floor=524;
   g.drawImage(ART.ground(),MID-192,floor-10,384,24);
-  const figure=(key,turn,x,base,scale)=>{
+  const figure=(key,turn,x,base,scale,rot=0)=>{
     const frame=stacks.get(key)(turn);
     const w=frame.width*scale,h=frame.height*scale;
     g.fillStyle='#2b142033';
     g.beginPath();
     g.ellipse(x,base-7,w*.4,7,0,0,Math.PI*2);
     g.fill();
-    g.drawImage(frame,Math.round(x-w/2),Math.round(base-h),w,h);
+    g.save();g.translate(Math.round(x),Math.round(base));g.rotate(rot);
+    g.drawImage(frame,Math.round(-w/2),Math.round(-h),w,h);
+    g.restore();
   };
-  figure('fir',.4,282,floor-4,2);
-  figure('catHatHappy',0,158,floor+4,2);
-  figure('gift',-.39,68,floor+8,2);
-  figure('gift2',.48,292,floor+10,1);
+  const gag=cover?-1:fail;
+  if(gag===0){
+    figure('fir',.4,282,floor-4,2);
+    figure('catHatHappy',0,150,floor-36,2);
+    figure('gift',-.2,150,floor+10,2.1);
+    figure('gift2',.48,292,floor+10,1);
+  }else if(gag===1){
+    figure('fir',.4,292,floor-4,2,-.42);
+    figure('catHatSad',0,150,floor+4,2);
+    figure('gift',-.39,60,floor+8,2);
+  }else{
+    figure('fir',.4,282,floor-4,2);
+    figure('catHatHappy',0,158,floor+4,2);
+    figure('gift',-.39,68,floor+8,2);
+    figure('gift2',.48,292,floor+10,1);
+  }
 
   const pill=Math.ceil(measure(g,LINK,15))+28;
   box(g,MID-pill/2,532,pill,24,SKIN.pine,{drop:3,line:2,r:4,lip:3});

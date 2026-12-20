@@ -260,18 +260,19 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=6';
-import {STR} from './assets/i18n.mjs?v=17';
+import {STR} from './assets/i18n.mjs?v=18';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=9';
 import {createSensors} from './assets/sensors.mjs?v=2';
-import {storyFile} from './assets/story.mjs?v=7';
+import {storyFile} from './assets/story.mjs?v=9';
 import {createTracker} from './assets/telemetry.mjs?v=3';
-import {mountFeedback} from './assets/feedback.mjs?v=8';
-import {createMicrogames} from './assets/microgames.mjs?v=1';
+import {mountFeedback} from './assets/feedback.mjs?v=9';
+import {createMicrogames} from './assets/microgames.mjs?v=3';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
-const APP_VERSION='0.5.0';
+const APP_VERSION='0.5.1';
+const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
-const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:playContext});
+const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>tel.track('feedback_open',{meta:{via}}),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:playContext});
 const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 let lang=window.__lang,T=STR[lang];
@@ -656,6 +657,26 @@ const sfx={
   swipe(){tone(900,0.12,{type:'triangle',to:300,vol:0.14});},
   faster(){const p=pitch();[523,659,784,1047].forEach((f,i)=>tone(f*p,0.18,{vol:0.14,delay:i*0.07,type:'triangle'}));}
 };
+const music={
+  next:0,step:0,
+  MEL:[[659,784,880,784,659,587,523,587],[659,784,1047,880,784,659,587,659]],
+  BASS:[131,131,175,175,196,196,131,196],
+  on(){return AC&&!muted&&!document.hidden&&(S.phase==='intro'||S.phase==='play')&&S.mg?._idx!==6&&!S.mg?.mic;},
+  reset(){this.step=0;this.next=0;},
+  update(){
+    if(!this.on()){this.next=0;return;}
+    const lv=Math.min(3,level()),spb=60/(100+12*lv)/2,now=AC.currentTime;
+    if(this.next<now)this.next=now+0.05;
+    while(this.next<now+0.15){
+      const st=this.step%8,bar=Math.floor(this.step/8)%2,o=this.next-now;
+      tone(this.MEL[bar][st],spb*0.9,{type:'triangle',vol:0.035,delay:o});
+      if(st===0||st===4)tone(95,0.14,{to:55,vol:0.06,delay:o});
+      if(lv>=1&&st%2===0)tone(this.BASS[st],spb*1.8,{type:'sine',vol:0.05,delay:o,lp:400});
+      if(lv>=2&&st%2===1)tone(this.MEL[bar][st]*2,spb*0.6,{type:'sine',vol:0.015,delay:o});
+      this.step++;this.next+=spb;
+    }
+  },
+};
 function paintMute(){sense.quiet=muted;el.mute.setAttribute('aria-pressed',muted?'true':'false');el.mute.setAttribute('aria-label',muted?T.muteOn:T.muteOff);if(master)master.gain.value=muted?0:0.7;}
 el.mute.addEventListener('click',e=>{if(e.detail)el.mute.blur();muted=!muted;try{localStorage.setItem('gatitosMute',muted?'1':'0');}catch(_){}audioInit();paintMute();if(!muted)sfx.tap();});
 paintMute();
@@ -736,10 +757,14 @@ function showFb(text,win,why=''){
 }
 function hideFb(){S.fb=null;el.fb.textContent='';}
 
+const EASY=[0,5,8];
 function nextIdx(){
   if(!S.bag.length){
     const b=shuffle(Array.from({length:12},(_,i)=>i));
-    if(b[0]===S.last){
+    if(S.last<0){
+      const open=S.won.has(0)?EASY[Math.floor(rnd(EASY.length))]:0;
+      b.splice(b.indexOf(open),1);b.unshift(open);
+    }else if(b[0]===S.last){
       const j=1+Math.floor(rnd(b.length-1));
       [b[0],b[j]]=[b[j],b[0]];
     }
@@ -770,7 +795,7 @@ function startGame(){
   audioInit();
   clearParts();removeMg();hideFb();
   Object.assign(S,{lives:3,score:0,bag:[],last:-1,lvShown:0,conf:0,lastMicro:'',wins:[],lastFail:null});
-  tel.start();
+  tel.start();music.reset();
   hideNotice();
   el.start.hidden=true;el.over.hidden=true;el.hud.classList.remove('idle');
   menu.visible=false;resize();
@@ -912,9 +937,9 @@ function download(file){
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 }
+const gagFor=idx=>idx===0?0:idx===3||idx===7?1:2;
 function gameUrl(){
-  const local=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-  return local?'https://ggerena.cl/games/gatitos-navidad/':location.origin+location.pathname;
+  return location.hostname==='ggerena.cl'?location.origin+location.pathname:'https://ggerena.cl/games/gatitos-navidad/';
 }
 function copyGameLink(){
   try{return navigator.clipboard?.writeText(gameUrl()).then(()=>true,()=>false);}catch(_){}
@@ -942,13 +967,13 @@ async function shareCard(cover){
   const copied=copyGameLink();
   try{
     const n=cover?'':nick(S.score);
-    const data={title:T.title,text:cover?T.inviteText:T.shareText(S.score,n),url:gameUrl()};
+    const data={title:T.title,text:cover?T.inviteText:T.shareText(S.score,n)+' '+T.gags[gagFor(S.lastFail?.idx)],url:gameUrl()};
     let file;
     try{
-      if(load==='ready')file=await storyFile({T,stacks,cover,score:S.score,best:S.best,rec:S.rec,nick:n,wins:cover?[]:S.wins});
+      if(load==='ready')file=await storyFile({T,stacks,cover,score:S.score,best:S.best,rec:S.rec,nick:n,wins:cover?[]:S.wins,fail:gagFor(S.lastFail?.idx)});
     }catch(e){console.error(e);}
     if(file&&navigator.canShare?.({files:[file]})){
-      if(await nativeShare({files:[file]}))return;
+      if(await nativeShare(navigator.canShare({files:[file],text:data.text})?{files:[file],text:data.text}:{files:[file]}))return;
     }else if(navigator.share&&await nativeShare(data))return;
     if(file){
       download(file);
@@ -1005,7 +1030,7 @@ function tick(dt){
 let prev=performance.now();
 function frame(now){
   const dt=Math.min(0.05,Math.max(0,(now-prev)/1000));prev=now;
-  tick(dt);updateFx(dt);
+  tick(dt);updateFx(dt);music.update();
   render();
   requestAnimationFrame(frame);
 }

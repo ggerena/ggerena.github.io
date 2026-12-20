@@ -104,11 +104,25 @@ export function makeCatch(env,lv){
     cat.position.x+=clamp(tx-cat.position.x,-24*dt,24*dt);
     entries.forEach((e,i)=>stepEntry(e,i,dt));
     if(!api.result&&entries.every(e=>e.caught))api.result='win';
-    if(api.result==='win'&&!reduced())cat.position.y=-5.7+Math.abs(Math.sin(age*9))*.36;
+    if(api.boxed){
+      api.boxed.t+=dt;
+      const k=Math.min(1,api.boxed.t/0.18),hop=Math.max(0,Math.sin(api.boxed.t*7))*.18*(api.boxed.t>0.35?1:0);
+      const sz=lerp(.6,2.05,k);
+      cat.position.y=lerp(-5.7,-5.3,k);
+      api.boxed.gift.scale.set(sz,sz,1);
+      api.boxed.gift.position.set(cat.position.x,-7.05+sz*.5-.55+hop,0);
+    }else if(api.result==='win'&&!reduced())cat.position.y=-5.7+Math.abs(Math.sin(age*9))*.36;
   };
   api.onTimeout=()=>'lose';
   api.end=r=>{
-    if(r==='win'){swap(cat,'catHatHappy');sparks(cat.position.x,-4.2,16);squash(cat,0.28,0.5);}
+    if(r==='win'){
+      swap(cat,'catHatHappy');sparks(cat.position.x,-4.2,16);
+      const e=entries.find(o=>o.caught);
+      if(e&&!reduced()){
+        e.gift.visible=true;e.gift.scale.set(.6,.6,1);e.gift.rotation.z=0;e.gift.turn=-.2;e.gift.shadow={y:-7.14,r:1.25};
+        api.boxed={gift:e.gift,t:0};
+      }else squash(cat,0.28,0.5);
+    }
     else{
       swap(cat,'catHatSad');
       if(api.soot){soot(cat.position.x,-4.6);squash(cat,-0.2,0.7);}
