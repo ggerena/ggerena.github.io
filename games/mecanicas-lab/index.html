@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070a1c">
+<title>Laboratorio de Mecánicas</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="scroller">
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-i="0">1 Órbita</button>
+      <button class="tab" data-i="1">2 Surf</button>
+      <button class="tab" data-i="2">3 Sombra</button>
+      <button class="tab" data-i="3">4 Eco</button>
+      <button class="tab" data-i="4">5 Costura</button>
+      <button class="tab" data-i="5">6 Gelatina</button>
+    </nav>
+    <button class="tool" id="reset" aria-label="Reiniciar">↻</button>
+    <button class="tool" id="sound" aria-label="Sonido">🔊</button>
+    <a class="back" href="https://ggerena.cl/" rel="noopener">← ggerena.cl</a>
+  </div>
+</header>
+<div class="info"><span id="hint"></span></div>
+<main class="stage">
+  <canvas id="c"></canvas>
+  <div class="stat" id="stat"></div>
+</main>
+<script type="module" src="main.mjs"></script>
+</body>
+</html>
