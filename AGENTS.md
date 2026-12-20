@@ -28,7 +28,7 @@ To preview locally, open `index.html` in a browser or use any static file server
 ## Key Details
 
 - Asset URLs in HTML use root-relative paths (`/assets/...`), so local preview works with any static file server.
-- No external CDN dependencies. Only JavaScript: the inline i18n script and `stack.js`.
+- No external CDN dependencies. Only JavaScript: the inline i18n script, `language.js`, `feedback.js` and `stack.js`.
 - Layout scales with the screen (menu beside the content from 1000 px, single column below), dark and light themes via `prefers-color-scheme`.
 
 ## Decisiones de Gery (21-11-2026)

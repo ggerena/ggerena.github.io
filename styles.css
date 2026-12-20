@@ -24,6 +24,8 @@
   --muted: #8b949e;
   --faint: #7d8590;
   --accent: #58a6ff;
+  --ok: #56d364;
+  --err: #ff7b72;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "Courier New", monospace;
   --mono-ja: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "BIZ UDGothic", "MS Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans Mono CJK JP", "Noto Sans JP", Meiryo, monospace;
   --body: "DotGothic16 Body", var(--mono);
@@ -45,6 +47,8 @@
     --muted: #59636e;
     --faint: #656d76;
     --accent: #0969da;
+    --ok: #116329;
+    --err: #cf222e;
     color-scheme: light;
   }
 }
@@ -176,7 +180,7 @@ body { overflow-wrap: anywhere; }
   border-bottom: 2px solid var(--border);
   font: 1.375rem/1 var(--pixel);
 }
-.hud a, .lang button, .layers {
+.hud a, .hud nav button, .lang button, .layers {
   min-height: 44px;
   min-width: 44px;
   display: inline-flex;
@@ -196,7 +200,7 @@ body { overflow-wrap: anywhere; }
 .hud [aria-current], .lang [aria-pressed="true"] {
   box-shadow: inset 0 -4px var(--accent);
 }
-.hud a:hover, .lang button:hover, .layers:hover,
+.hud a:hover, .hud nav button:hover, .lang button:hover, .layers:hover,
 .hud [aria-current], .lang [aria-pressed="true"] { color: var(--accent); }
 .hud :focus-visible { outline-offset: -3px; }
 .lang { margin-left: auto; flex: none; white-space: nowrap; }
@@ -207,7 +211,7 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
 .foot {
   flex-wrap: wrap;
   gap: 0 1rem;
-  padding-block: 0.75rem;
+  padding-block: 0.75rem calc(3.75rem + env(safe-area-inset-bottom, 0px));
   border-top: 2px solid var(--border);
   color: var(--muted);
   font-size: 0.875rem;
@@ -677,4 +681,120 @@ html:lang(ja) h3 { line-height: 1.2; }
 @media (prefers-reduced-motion: no-preference) {
   .cart { transition: transform 0.15s; }
   .cart[aria-current] { transform: translateY(-3px); }
+}
+
+.fb-pill {
+  position: fixed;
+  z-index: 90;
+  left: calc(env(safe-area-inset-left, 0px) + 0.75rem);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 2px solid var(--border);
+  background: var(--bg-bar);
+  color: var(--text);
+  font: 1.125rem/1 var(--pixel);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--border);
+  touch-action: manipulation;
+}
+.fb-pill:hover, .fb-pill:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.fb-dialog {
+  width: min(calc(100% - 2rem), 26rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: var(--bg-bar);
+  overflow-y: auto;
+}
+.fb-body {
+  padding: 1.25rem;
+}
+.fb-dialog::backdrop {
+  background: rgba(13, 17, 23, 0.76);
+}
+.fb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.fb-head h2 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+.fb-head h2::after {
+  display: none;
+}
+.fb-ver {
+  flex: none;
+  padding: 0.125rem 0.5rem;
+  border: 2px solid var(--border);
+  color: var(--muted);
+  font: 1.125rem/1 var(--pixel);
+}
+.fb-text {
+  width: 100%;
+  min-height: 5.5rem;
+  max-height: 11rem;
+  resize: vertical;
+  padding: 0.625rem 0.75rem;
+  border: 2px solid var(--faint);
+  background: var(--bg);
+  color: var(--text);
+  font: 0.9375rem/1.45 var(--body);
+}
+.fb-text:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.fb-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.375rem 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.fb-priv {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.fb-status {
+  min-height: 1.25rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+.fb-status.ok { color: var(--ok); }
+.fb-status.err { color: var(--err); }
+.fb-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.fb-actions .btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.fb-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }

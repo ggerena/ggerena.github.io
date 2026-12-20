@@ -24,6 +24,7 @@
     buttons.forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
     });
+    window.dispatchEvent(new CustomEvent('gg:lang', { detail: lang }));
   }
 
   buttons.forEach(button => {
@@ -44,11 +45,34 @@
   selector.hidden = false;
 
   if (location.hostname === 'ggerena.cl') {
+    const sid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+      : Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
+    const mobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    const url = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
+
+    function sendEvent(event, meta) {
+      try {
+        const payload = JSON.stringify({
+          game: 'site',
+          event,
+          sid,
+          device: mobile ? 'mobile' : 'desktop',
+          lang: (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(),
+          pwa: false,
+          level: location.pathname.slice(0, 48) || '/',
+          meta,
+        });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain' }));
+        } else {
+          fetch(url, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
+        }
+      } catch {}
+    }
+
+    window.ggTrack = sendEvent;
     try {
-      const sid = (typeof crypto !== 'undefined' && crypto.randomUUID)
-        ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
-        : Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
-      const mobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
       let ref = 'direct';
       try { if (document.referrer) ref = new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 48) || 'direct'; } catch {}
       let utm = '', camp = '';
@@ -62,22 +86,7 @@
       const meta = { ref, host: location.hostname.slice(0, 48), ret };
       if (utm) meta.utm = utm;
       if (camp) meta.camp = camp;
-      const payload = JSON.stringify({
-        game: 'site',
-        event: 'page_view',
-        sid,
-        device: mobile ? 'mobile' : 'desktop',
-        lang: (document.documentElement.lang || 'en').slice(0, 2).toLowerCase(),
-        pwa: false,
-        level: location.pathname.slice(0, 48) || '/',
-        meta,
-      });
-      const url = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain' }));
-      } else {
-        fetch(url, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
-      }
+      sendEvent('page_view', meta);
     } catch {}
   }
 })();
