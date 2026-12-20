@@ -9,7 +9,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.9.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.9.3',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -18,12 +18,13 @@ const coarse=window.matchMedia('(pointer: coarse)');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TOUCH_LIFT=92;
 
-const tel=createTracker(GAME,{version:APP_VERSION});
+const playContext=()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null});
+const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
 const S={screen:'menu',then:'menu',level:0,night:null,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
   pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
   onVersionSecret:()=>{openDev();return true;},
-  getContext:()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null})});
+  getContext:playContext});
 const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 function sanitizeBest(v){

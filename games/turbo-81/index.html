@@ -233,11 +233,12 @@ canvas#lcd{
 <script type="module">
 import { STR } from './assets/i18n.mjs?v=6';
 import { LANES, ROWS, NEAR_MISS, createGame } from './assets/engine.mjs?v=3';
-import { createTracker } from './assets/telemetry.mjs?v=2';
+import { createTracker } from './assets/telemetry.mjs?v=3';
 import { mountFeedback } from './assets/feedback.mjs?v=6';
-const APP_VERSION = '0.5.1';
-const tel = createTracker('turbo-81', { version: APP_VERSION });
-const feedback = mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: via => tel.track('feedback_open', { meta: { via } }), getContext: () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score }) });
+const APP_VERSION = '0.5.2';
+const playContext = () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score });
+const tel = createTracker('turbo-81', { version: APP_VERSION, context: playContext });
+const feedback = mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: via => tel.track('feedback_open', { meta: { via } }), getContext: playContext });
 const openFeedback = via => feedback?.open ? feedback.open(via) : document.getElementById('gg-fb-pill')?.click();
 
 const $ = id => document.getElementById(id);

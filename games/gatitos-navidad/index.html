@@ -268,13 +268,14 @@ import {STR} from './assets/i18n.mjs?v=16';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=9';
 import {createSensors} from './assets/sensors.mjs?v=2';
 import {storyFile} from './assets/story.mjs?v=7';
-import {createTracker} from './assets/telemetry.mjs?v=2';
+import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=7';
 import {createMicrogames} from './assets/microgames.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
-const APP_VERSION='0.4.1';
-const tel=createTracker('gatitos-navidad',{version:APP_VERSION});
-const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:()=>({phase:S.phase,micro:S.lastMicro||null,lv:level(),score:S.score})});
+const APP_VERSION='0.4.2';
+const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
+const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
+const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:playContext});
 const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 let lang=window.__lang,T=STR[lang];

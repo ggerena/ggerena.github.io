@@ -5,12 +5,13 @@ import {Input} from './input.mjs?v=7';
 import {t,lang,setLang,pick} from './i18n.mjs?v=9';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=6';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
-import {createTracker} from './telemetry.mjs?v=2';
+import {createTracker} from './telemetry.mjs?v=3';
 import {mountFeedback} from './feedback.mjs?v=6';
 import * as intro from './intro.mjs?v=2';
-const APP_VERSION='0.5.1',URL_HOME='https://ggerena.cl/games/rocoto/';
-const tel=createTracker('rocoto',{version:APP_VERSION});
-const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null})});
+const APP_VERSION='0.5.2',URL_HOME='https://ggerena.cl/games/rocoto/';
+const playContext=()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null});
+const tel=createTracker('rocoto',{version:APP_VERSION,context:playContext});
+const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),getContext:playContext});
 const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 const VERSION=5, STORE='rocoto:v2', LANG='rocotoLang', SEEN='rocotoIntroSeen', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];

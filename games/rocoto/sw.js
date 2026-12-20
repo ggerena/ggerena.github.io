@@ -1,4 +1,4 @@
-const CACHE='rocoto-v15';
+const CACHE='rocoto-v16';
 const FILES=[
   './',
   './index.html',
