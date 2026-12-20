@@ -9,7 +9,8 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.9.3',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.9.4',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -22,7 +23,7 @@ const playContext=()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.lev
 const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
 const S={screen:'menu',then:'menu',level:0,night:null,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
   pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
-const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
+const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
   onVersionSecret:()=>{openDev();return true;},
   getContext:playContext});
 const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
@@ -327,7 +328,7 @@ function showResult(){
 let installPrompt=null;
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-const installState=()=>{$('installBtn').hidden=standalone||!(installPrompt||isIOS);};
+const installState=()=>{$('installBtn').hidden=PORTAL||standalone||!(installPrompt||isIOS);$('shareBtn').hidden=PORTAL;};
 
 let shareArt=null;
 function loadShareArt(){
@@ -782,11 +783,12 @@ function draw(){
   if(S.screen==='play')drawGesture();
 }
 
-let last=0;
+const STEP=1/60;
+let last=0,acc=0;
 function frame(now){
-  const dt=Math.min(.05,Math.max(0,(now-last)/1000));
+  acc=Math.min(.05,acc+Math.max(0,(now-last)/1000));
   last=now;
-  update(dt);
+  while(acc>=STEP-1e-6){update(STEP);acc-=STEP;}
   draw();
   requestAnimationFrame(frame);
 }
