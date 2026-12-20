@@ -9,7 +9,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.9.4',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.10.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
@@ -69,11 +69,8 @@ function localize(){
   document.querySelector('meta[name="description"]').content=t('description');
   $('keysHelp').textContent=t('keysHelp');
   for(const node of document.querySelectorAll('[data-t]'))node.textContent=t(node.dataset.t);
-  for(const node of document.querySelectorAll('[data-lang]')){
-    const on=node.dataset.lang===lang;
-    node.setAttribute('aria-pressed',String(on));node.classList.toggle('on',on);
-  }
-  $('langs').setAttribute('aria-label',{es:'Idioma',en:'Language',ja:'げんご'}[lang]);
+  $('langs').value=lang;
+  $('langs').setAttribute('aria-label',{es:'Idioma',en:'Language',pt:'Idioma',ja:'げんご'}[lang]);
   $('pauseBtn').setAttribute('aria-label',t('pause'));
   for(const node of document.querySelectorAll('.fb'))node.setAttribute('aria-label',t('feedback'));
   $('intro').setAttribute('aria-label',t('introSay'));
@@ -445,7 +442,6 @@ const actions={
   },
   menu(){showMenu();},
   feedback(){openFeedback(S.screen);},
-  lang(node){useLang(node.dataset.lang);},
   mute(){save.muted=!save.muted;setMuted(save.muted);persist();muteButton();},
   install:doInstall,
   share:doShare,
@@ -538,6 +534,7 @@ function bindEvents(){
     if(node.dataset.act!=='mute'||save.muted)sfx.tap();
     actions[node.dataset.act]?.(node);
   });
+  $('langs').addEventListener('change',event=>{wake();sfx.tap();useLang(event.target.value);});
   $('strip').addEventListener('click',()=>{if(S.screen==='intro'&&!still.matches&&S.since<REVEAL)S.since=REVEAL;});
   bindCanvasEvents();
   window.addEventListener('keydown',onKeyDown);

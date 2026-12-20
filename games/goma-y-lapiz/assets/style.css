@@ -260,27 +260,16 @@ body {
 }
 
 .lang-switch {
-  display: inline-flex;
+  min-height: 44px;
+  padding: 0 10px;
   border: 2px solid var(--stroke);
   border-radius: 8px;
-  overflow: hidden;
   background: var(--paper);
-}
-
-.lang-switch button {
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
   color: var(--text);
+  font: inherit;
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
-}
-
-.lang-switch button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
 }
 
 .install-note {

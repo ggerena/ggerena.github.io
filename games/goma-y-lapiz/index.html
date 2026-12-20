@@ -46,11 +46,12 @@
 
           <section id="screen-title" class="overlay title-overlay">
             <div class="title-top">
-              <div class="lang-switch" role="group" aria-label="Language">
-                <button type="button" data-lang="es" aria-pressed="true">ES</button>
-                <button type="button" data-lang="en" aria-pressed="false">EN</button>
-                <button type="button" data-lang="ja" aria-pressed="false">JA</button>
-              </div>
+              <select id="lang-select" class="lang-switch" aria-label="Idioma / Language / 言語">
+                <option value="es" lang="es">Español</option>
+                <option value="en" lang="en">English</option>
+                <option value="pt" lang="pt-BR">Português (BR)</option>
+                <option value="ja" lang="ja">日本語</option>
+              </select>
               <button id="btn-title-mute" type="button" class="icon-btn" aria-label="Sonido">🔊</button>
             </div>
             <div class="title-head">
@@ -150,8 +151,10 @@
       var btn = document.getElementById('boot-error-btn');
       var lang = (navigator.language || 'es').slice(0, 2);
       if (msg && lang === 'en') msg.textContent = 'Could not load a resource. Check your connection.';
+      else if (msg && lang === 'pt') msg.textContent = 'Não foi possível carregar um recurso. Verifique a conexão.';
       else if (msg && lang === 'ja') msg.textContent = 'リソースを読み込めませんでした。接続を確認してください。';
       if (btn && lang === 'en') btn.textContent = 'Retry';
+      else if (btn && lang === 'pt') btn.textContent = 'Tentar de novo';
       else if (btn && lang === 'ja') btn.textContent = 'やり直す';
       if (el) el.hidden = false;
     };

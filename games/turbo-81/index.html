@@ -73,8 +73,9 @@ html,body{
 .brand span{
   font-size:10px;font-weight:700;letter-spacing:1.2px;color:#4a5049;
 }
-.lang-bar{
-  display:flex;gap:4px;align-items:center;
+.pill-btn.lang-select{
+  padding-right:20px;max-width:46vw;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%231a1e1a'/%3E%3C/svg%3E") no-repeat right 7px center,linear-gradient(180deg,#f0f2ee 0%,#c7ccc5 100%);
 }
 .pill-btn{
   appearance:none;border:1px solid #6b716b;
@@ -184,11 +185,12 @@ canvas#lcd{
         <h1>TURBO 81</h1>
         <span id="subtitle">JUEGO LCD · 1981</span>
       </div>
-      <div class="lang-bar" role="group" aria-label="Idioma">
-        <button class="pill-btn" type="button" data-lang="es">ES</button>
-        <button class="pill-btn" type="button" data-lang="en">EN</button>
-        <button class="pill-btn" type="button" data-lang="ja">日本語</button>
-      </div>
+      <select id="langSel" class="pill-btn lang-select" aria-label="Idioma / Language / 言語">
+        <option value="es" lang="es">Español</option>
+        <option value="en" lang="en">English</option>
+        <option value="pt" lang="pt-BR">Português (BR)</option>
+        <option value="ja" lang="ja">日本語</option>
+      </select>
     </header>
 
     <div class="bezel">
@@ -231,11 +233,11 @@ canvas#lcd{
 <div id="toast" class="toast" hidden></div>
 
 <script type="module">
-import { STR } from './assets/i18n.mjs?v=6';
+import { STR } from './assets/i18n.mjs?v=7';
 import { LANES, ROWS, NEAR_MISS, createGame } from './assets/engine.mjs?v=3';
 import { createTracker } from './assets/telemetry.mjs?v=3';
-import { mountFeedback } from './assets/feedback.mjs?v=6';
-const APP_VERSION = '0.5.2';
+import { mountFeedback } from './assets/feedback.mjs?v=7';
+const APP_VERSION = '0.6.0';
 const playContext = () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score });
 const tel = createTracker('turbo-81', { version: APP_VERSION, context: playContext });
 const feedback = mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: via => tel.track('feedback_open', { meta: { via } }), getContext: playContext });
@@ -253,6 +255,7 @@ function detectLang() {
   } catch (_) {}
   const nav = (navigator.language || 'es').toLowerCase();
   if (nav.startsWith('ja')) return 'ja';
+  if (nav.startsWith('pt')) return 'pt';
   if (nav.startsWith('en')) return 'en';
   return 'es';
 }
@@ -390,18 +393,14 @@ function paintUi() {
   $('lblLeft').textContent = T.left;
   $('lblRight').textContent = T.right;
   $('footNote').textContent = T.controlsNote;
-  for (const b of document.querySelectorAll('[data-lang]')) {
-    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
-  }
+  $('langSel').value = lang;
 }
 
-for (const b of document.querySelectorAll('[data-lang]')) {
-  b.addEventListener('click', () => {
-    lang = b.dataset.lang;
-    try { localStorage.setItem('turbo81Lang', lang); } catch (_) {}
-    paintUi();
-  });
-}
+$('langSel').addEventListener('change', e => {
+  lang = STR[e.target.value] ? e.target.value : 'es';
+  try { localStorage.setItem('turbo81Lang', lang); } catch (_) {}
+  paintUi();
+});
 
 function startGame() {
   ensureAudio();
@@ -547,7 +546,7 @@ $('btnInstall').addEventListener('click', async () => {
     deferredPrompt = null;
     $('btnInstall').hidden = true;
   } else if (isIOS) {
-    showToast(lang === 'en' ? 'Tap Share → Add to Home Screen' : lang === 'ja' ? 'シェア → ホーム画面に追加' : 'Toca Compartir → Agregar a inicio');
+    showToast(lang === 'en' ? 'Tap Share → Add to Home Screen' : lang === 'pt' ? 'Toque em Compartilhar → Adicionar à Tela de Início' : lang === 'ja' ? 'シェア → ホーム画面に追加' : 'Toca Compartir → Agregar a inicio');
   }
 });
 if ('serviceWorker' in navigator) {

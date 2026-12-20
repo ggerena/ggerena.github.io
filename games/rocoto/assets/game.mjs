@@ -1,14 +1,14 @@
 import {loadSprites} from './voxel.mjs?v=5';
-import {World,LEVELS,MOST} from './world.mjs?v=6';
+import {World,LEVELS,MOST} from './world.mjs?v=7';
 import {Scene} from './scene.mjs?v=6';
 import {Input} from './input.mjs?v=7';
-import {t,lang,setLang,pick} from './i18n.mjs?v=9';
+import {t,lang,setLang,pick} from './i18n.mjs?v=10';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=6';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
 import {createTracker} from './telemetry.mjs?v=3';
-import {mountFeedback} from './feedback.mjs?v=6';
+import {mountFeedback} from './feedback.mjs?v=7';
 import * as intro from './intro.mjs?v=2';
-const APP_VERSION='0.5.2',URL_HOME='https://ggerena.cl/games/rocoto/';
+const APP_VERSION='0.6.0',URL_HOME='https://ggerena.cl/games/rocoto/';
 const playContext=()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null});
 const tel=createTracker('rocoto',{version:APP_VERSION,context:playContext});
 const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),getContext:playContext});
@@ -43,6 +43,7 @@ const calmScreen=name=>name==='menu'||name==='intro';
 
 const S={screen:'menu',then:'menu',level:0,world:null,t:0,since:0,buttons:[],pressed:'',freeze:0,says:[],note:'',busy:false,result:null,run:0,ran:-9,combo:0,rang:0,squashed:-9,hint:null,moved:false,via:'play'};
 const view={};
+const LANGS=[['es','ES','Español'],['en','EN','English'],['pt','PT','Português (BR)'],['ja','日本語','日本語']];
 let scene,input;
 
 function localize(){
@@ -178,9 +179,6 @@ const actions={
   next(){S.via='next';startLevel(S.level+1);},
   menu(){showMenu();},
   feedback(){openFeedback(S.screen);},
-  'lang-es'(){useLang('es');},
-  'lang-en'(){useLang('en');},
-  'lang-ja'(){useLang('ja');},
   mute(){save.muted=!save.muted;setMuted(save.muted);persist();refresh();},
   gyro:toggleGyro,
   install:promptInstall,
@@ -402,11 +400,18 @@ function addChromeButtons(panel,add){
   }
   if(S.screen==='play')add('pause',t('pause'),hud.x+3,hud.y+3,size,size,{skin:'sun',icon:'pause'});
   add('mute',t(save.muted?'soundOn':'soundOff'),calmScreen(S.screen)||view.side&&panel?view.w-view.right-size-6:hud.x+hud.w-size-3,hud.y+3,size,size,{skin:save.muted?'red':'sun',icon:save.muted?'silent':'sound',on:save.muted});
-  if(S.screen==='menu')[['es','ES','Español',0,22],['en','EN','English',26,22],['ja','日本語','日本語',52,40]].forEach(([code,title,name,dx,w])=>add('lang-'+code,name,view.left+6+dx,hud.y,w,20,{title,size:11,skin:lang===code?'leaf':'cream',on:lang===code,lang:code}));
+  if(S.screen==='menu'){const title=LANGS.find(([code])=>code===lang)[1];add('lang','Idioma / Language / 言語',view.left+6,hud.y,Math.round(measure(ctx,title,11)+24),20,{title,size:11,skin:'cream',select:true});}
+}
+function makeLangSelect(){
+  const node=document.createElement('select');
+  for(const [code,,name] of LANGS){const option=new Option(name,code,false,code===lang);option.lang=code==='pt'?'pt-BR':code;node.append(option);}
+  return node;
 }
 function makeControlNode(item){
-  const node=document.createElement('button');
-  node.type='button';node.dataset.id=item.id;if(item.lang)node.lang=item.lang;node.textContent=item.name;node.disabled=!!item.off;
+  const node=item.select?makeLangSelect():document.createElement('button');
+  if(item.select)node.setAttribute('aria-label',item.name);
+  else{node.type='button';node.textContent=item.name;node.disabled=!!item.off;}
+  node.dataset.id=item.id;
   if('on' in item)node.setAttribute('aria-pressed',String(item.on));
   const reach=(size,most)=>Math.min(most,Math.max(0,(44/view.css-size)/2)),reachX=reach(item.w,1.9),reachY=reach(item.h,3);
   for(const [key,value] of [['left',item.x-reachX],['top',item.y-reachY],['width',item.w+2*reachX],['height',item.h+2*reachY]])node.style[key]=value*view.css+'px';
@@ -427,7 +432,7 @@ function refresh(focus){
 }
 function handleControlClick(event){
   const id=event.target.dataset?.id;
-  if(!id)return;
+  if(!id||id==='lang')return;
   wake();
   if(id!=='mute'||save.muted)sfx.tap();
   if(id.startsWith('level')){if(unlocked(+id.slice(5))){S.via='level_pick';startLevel(+id.slice(5));}}
@@ -449,9 +454,10 @@ function handleVisibility(){
   else if(!calmScreen(S.screen))wake();
 }
 function bindEvents(){
-  controls.addEventListener('pointerdown',event=>{S.pressed=event.target.dataset?.id??'';});
+  controls.addEventListener('pointerdown',event=>{const id=event.target.dataset?.id??'';S.pressed=id==='lang'?'':id;});
   for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{S.pressed='';});
   controls.addEventListener('click',handleControlClick);
+  controls.addEventListener('change',event=>{if(event.target.dataset?.id==='lang')useLang(event.target.value);});
   window.addEventListener('keydown',handleKeydown);
   canvas.addEventListener('click',()=>{if(S.screen==='intro'){wake();tapIntro();}});
   document.addEventListener('visibilitychange',handleVisibility);
@@ -723,6 +729,11 @@ function drawButton(item){
   const cx=x+item.w/2,light=item.skin==='leaf'||item.skin==='red'||item.skin==='lilac';
   if(item.icon)blit(ctx,item.icon,cx,y+item.h/2-1,{center:true});
   else if('level' in item)drawLevelButton(item,cx,y,light);
+  else if(item.select){
+    label(ctx,item.title,cx-5,y+item.h/2+item.size*.36-1,item.size,C.ink,{max:item.w-18});
+    const ax=x+item.w-10,ay=y+item.h/2-2;
+    ctx.fillStyle=C.ink;ctx.beginPath();ctx.moveTo(ax-3,ay);ctx.lineTo(ax+3,ay);ctx.lineTo(ax,ay+4);ctx.closePath();ctx.fill();
+  }
   else label(ctx,item.title,cx,y+item.h/2+item.size*.36-1,item.size,light?C.white:C.ink,{max:item.w-8,...(light?{edge:C.ink}:{})});
 }
 function drawPanelStars(cx,y){

@@ -81,7 +81,7 @@ function loadSave() {
     if (!parsed || typeof parsed !== 'object') return defaultSave();
     return {
       results: sanitizeResults(parsed.results),
-      lang: parsed.lang === 'en' || parsed.lang === 'ja' ? parsed.lang : 'es',
+      lang: ['en', 'pt', 'ja'].includes(parsed.lang) ? parsed.lang : 'es',
       muted: Boolean(parsed.muted),
       introSeen: Boolean(parsed.introSeen),
     };
@@ -114,7 +114,7 @@ function nextPlayableLevel(save) {
 }
 
 function applyLangTexts(lang) {
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
   document.title = t(lang, 'title');
   const pairs = [
     ['ui-title', 'title'], ['ui-tagline', 'tagline'], ['btn-play', 'play'], ['btn-levels', 'levels'],
@@ -131,9 +131,7 @@ function applyLangTexts(lang) {
   qs('btn-ff').setAttribute('aria-label', t(lang, 'fastForward'));
   qs('btn-dog').setAttribute('aria-label', t(lang, 'dogButton'));
   qs('btn-dog').title = t(lang, 'dogButton');
-  document.querySelectorAll('[data-lang]').forEach((btn) => {
-    btn.setAttribute('aria-pressed', btn.dataset.lang === lang ? 'true' : 'false');
-  });
+  qs('lang-select').value = lang;
 }
 
 function updateHudDom(world, levelId) {
@@ -486,12 +484,10 @@ function bindEvents(c) {
     });
   }
 
-  document.querySelectorAll('[data-lang]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      c.save.lang = btn.dataset.lang;
-      persistSave(c.save);
-      applyLang(c);
-    });
+  qs('lang-select').addEventListener('change', (e) => {
+    c.save.lang = e.target.value;
+    persistSave(c.save);
+    applyLang(c);
   });
 
   window.addEventListener('resize', () => resizeCanvas(c));

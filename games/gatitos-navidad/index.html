@@ -65,10 +65,8 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 button:disabled{cursor:default}
 .foot{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;margin-top:20px}
 .inner .foot .sig{margin:0}
-.lang{display:flex;gap:8px;padding:4px}
-.lang button{width:46px;min-height:40px;padding:2px 0 6px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
-.lang button[data-lang="ja"]{width:auto;padding-left:8px;padding-right:8px;font:400 1rem/1 "DotGothic16","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
-.lang button[aria-pressed="true"]{background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -4px 0 var(--pineD)}
+.lang{appearance:none;font:inherit;font-size:1.3rem;line-height:1;min-height:40px;margin:4px;padding:2px 30px 6px 10px;border:0;border-radius:0;color:var(--ink);cursor:pointer;box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23000'/%3E%3C/svg%3E") no-repeat right 10px center,var(--creamD)}
+.lang option{font:400 1rem system-ui,sans-serif}
 .sens{display:flex;gap:12px;justify-content:center;margin:10px 4px 2px}
 .sens button{flex:0 1 auto;min-width:0;min-height:36px;display:flex;gap:6px;align-items:center;padding:2px 10px 6px;font-size:1.25rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 .sens svg{flex:none;width:16px;height:16px;fill:currentColor;shape-rendering:crispEdges}
@@ -94,8 +92,6 @@ h1,h2{font-size:2.9rem;margin-bottom:6px}
 .inner .sig{margin-top:14px}
 .foot{margin-top:12px;gap:8px}
 .inner .foot .sig{font-size:1.2rem}
-.lang{gap:6px}
-.lang button{width:38px}
 .inner .big{font-size:3.8rem}
 .btns{margin-top:12px}
 button,#play{min-height:48px;padding:4px 8px 8px}
@@ -221,7 +217,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div class="btns" id="opinaRow"><button id="opinaStart" type="button" data-i18n="opina">Opina</button></div>
 <div class="foot">
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
-<div class="lang" id="lang" role="group" aria-label="Idioma"><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button><button type="button" data-lang="ja" lang="ja" aria-label="日本語" aria-pressed="false">日本語</button></div>
+<select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="pt" lang="pt-BR">Português (BR)</option><option value="ja" lang="ja">日本語</option></select>
 </div>
 </div></div>
 </section>
@@ -253,8 +249,8 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div id="msg" role="status">Cargando…</div>
 <script>
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
-if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='ja')window.__lang=/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':'en';
-window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。'})[window.__lang];}},15000);
+if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='pt'&&window.__lang!=='ja')window.__lang=/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
+window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。'})[window.__lang];}},15000);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
@@ -264,15 +260,15 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=6';
-import {STR} from './assets/i18n.mjs?v=16';
+import {STR} from './assets/i18n.mjs?v=17';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=9';
 import {createSensors} from './assets/sensors.mjs?v=2';
 import {storyFile} from './assets/story.mjs?v=7';
 import {createTracker} from './assets/telemetry.mjs?v=3';
-import {mountFeedback} from './assets/feedback.mjs?v=7';
+import {mountFeedback} from './assets/feedback.mjs?v=8';
 import {createMicrogames} from './assets/microgames.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
-const APP_VERSION='0.4.2';
+const APP_VERSION='0.5.0';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
 const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:playContext});
@@ -1024,7 +1020,7 @@ function paintLang(){
   $('lang').setAttribute('aria-label',T.langGroup);
   SLUGS.forEach((slug,i)=>{el.games.children[i].textContent=T[slug].order;});
   el.lvls.setAttribute('aria-label',T.pickLevel);
-  for(const b of $('lang').children)b.setAttribute('aria-pressed',String(b.dataset.lang===lang));
+  $('lang').value=lang;
   el.fuse.setAttribute('aria-label',T.timeLeft);
   el.play.textContent=load==='ready'?T.play:load==='error'?T.retry:T.loading;
   if(load==='loading')el.msg.textContent=T.loading;
@@ -1035,9 +1031,9 @@ function paintLang(){
   }
   paintMute();paintSensors();renderHud();
 }
-$('lang').addEventListener('click',e=>{
-  const next=e.target.dataset.lang;
-  if(!next)return;
+$('lang').addEventListener('change',e=>{
+  const next=e.target.value;
+  if(!STR[next])return;
   lang=next;T=STR[lang];setFontLang(lang);
   try{localStorage.setItem('gatitosLang',lang);}catch(_){}
   paintLang();

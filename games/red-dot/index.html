@@ -48,11 +48,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 .leaf,.red,.lilac,.sky{text-shadow:-1px 0 var(--ink),1px 0 var(--ink),0 -1px var(--ink),0 2px var(--ink)}
 .icon{width:44px;height:44px;padding:0;display:grid;place-items:center}
 .icon canvas{display:block;image-rendering:pixelated}
-#langs{display:flex;pointer-events:auto}
-#langs button{font-family:"Jersey 10",sans-serif;min-height:40px;min-width:42px;padding:2px 8px 4px;font-size:1.3rem;border-radius:0;margin-left:-3px}
-#langs button:first-child{margin-left:0;border-radius:4px 0 0 4px}
-#langs button:last-child{border-radius:0 4px 4px 0}
-#langs button.on{--f:#4fb56a;--l:#9be084;--d:#2c7a50;color:#fff;text-shadow:-1px 0 var(--ink),1px 0 var(--ink),0 -1px var(--ink),0 2px var(--ink);z-index:1}
+#langs{pointer-events:auto;font-family:"Jersey 10",sans-serif;min-height:40px;padding:2px 28px 4px 10px;font-size:1.3rem;color:var(--ink);appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%232b1d2e'/%3E%3C/svg%3E") no-repeat right 9px center,var(--f)}
+#langs option{font-family:system-ui,sans-serif;font-size:1rem}
 .screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 60px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 54px) calc(env(safe-area-inset-left) + 12px)}
 .screen.on{display:flex}
 .panel{pointer-events:auto;position:relative;background:#fff6e2;border:3px solid var(--ink);border-radius:6px;box-shadow:inset 0 -5px 0 #e9c99a,inset 0 3px 0 #fff,0 5px 0 #2b1d2e55;padding:16px 14px 16px;width:min(100%,340px);margin:auto;text-align:center;display:flex;flex-direction:column;gap:10px}
@@ -145,9 +142,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 <p id="keysHelp" class="sr">Mueve el láser con el mouse, arrastrando el dedo o con flechas y WASD. El gato lo sigue. P pausa y M silencia.</p>
 <div id="ui">
   <div id="topbar">
-    <div id="langs" role="group" aria-label="Idioma">
-      <button type="button" class="btn" data-act="lang" data-lang="es" lang="es" aria-label="Español">ES</button><button type="button" class="btn" data-act="lang" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" class="btn" data-act="lang" data-lang="ja" lang="ja" aria-label="日本語">JA</button>
-    </div>
+    <select id="langs" class="btn" aria-label="Idioma">
+      <option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="pt" lang="pt-BR">Português (BR)</option><option value="ja" lang="ja">日本語</option>
+    </select>
     <button type="button" id="pauseBtn" class="btn sun icon" data-act="pause" hidden></button>
     <button type="button" id="skipBtn" class="btn sun" data-act="skip" data-t="skip" hidden>Saltar</button>
     <span class="grow"></span>
@@ -224,12 +221,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 <script>
 (function(){
 var saved=null;try{saved=localStorage.getItem('redDotLang');}catch(e){}
-var lang=saved==='es'||saved==='en'||saved==='ja'?saved:/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':'en';
+var lang=saved==='es'||saved==='en'||saved==='pt'||saved==='ja'?saved:/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 document.documentElement.lang=lang;
-var boot={en:['The Hunt for the Red Dot','Loading…','Retry'],ja:['レッド・ドットを追え！','よみこみちゅう…','もう いちど']}[lang];
+var boot={en:['The Hunt for the Red Dot','Loading…','Retry'],pt:['A Caçada do Ponto Vermelho','Carregando…','Tentar de novo'],ja:['レッド・ドットを追え！','よみこみちゅう…','もう いちど']}[lang];
 if(boot){document.title=boot[0];document.getElementById('loadText').textContent=boot[1];document.getElementById('retry').textContent=boot[2];}
 })();
-window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
+window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 </script>

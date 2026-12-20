@@ -27,7 +27,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-beh
 #controls{position:absolute;inset:0;pointer-events:none}
 #controls button{position:absolute;margin:0;padding:0;border:0;background:none;color:transparent;font-size:1px;pointer-events:auto;cursor:pointer;touch-action:manipulation}
 #controls button:disabled{cursor:default}
-#controls button:focus-visible{outline:4px solid #43213f;outline-offset:3px;border-radius:8px;box-shadow:0 0 0 3px #fff6e2}
+#controls select{position:absolute;margin:0;padding:0;border:0;appearance:none;background:none;color:transparent;font-size:16px;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#controls option{color:#43213f;background:#fff6e2}
+#controls select:focus-visible,#controls button:focus-visible{outline:4px solid #43213f;outline-offset:3px;border-radius:8px;box-shadow:0 0 0 3px #fff6e2}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #safe{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
@@ -49,15 +51,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-beh
 <script>
 (function(){
 var saved=null;try{saved=localStorage.getItem('rocotoLang');}catch(e){}
-var lang=saved==='es'||saved==='en'||saved==='ja'?saved:/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':'en';
+var lang=saved==='es'||saved==='en'||saved==='pt'||saved==='ja'?saved:/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 document.documentElement.lang=lang;
-var boot={en:['Rocoto · Let\u2019s roll!','Loading…','Retry'],ja:['ロコト · ころがろう！','よみこみちゅう…','もう いちど']}[lang];
+var boot={en:['Rocoto · Let\u2019s roll!','Loading…','Retry'],pt:['Rocoto · Bora rolar!','Carregando…','Tentar de novo'],ja:['ロコト · ころがろう！','よみこみちゅう…','もう いちど']}[lang];
 if(boot){document.title=boot[0];document.getElementById('loadText').textContent=boot[1];document.getElementById('retry').textContent=boot[2];}
 })();
-window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
+window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 </script>
-<script type="module" src="./assets/game.mjs?v=13"></script>
+<script type="module" src="./assets/game.mjs?v=14"></script>
 </body>
 </html>

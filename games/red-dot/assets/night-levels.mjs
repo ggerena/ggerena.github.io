@@ -1,17 +1,18 @@
 // © Gery Gerena — https://ggerena.cl
-const birdWin={es:'¡Travesura cumplida! El humano ni se enteró.',en:'Mischief managed! The human never noticed.',ja:'いたずら だいせいこう！ にんげんは きづいていない。'};
+const birdWin={es:'¡Travesura cumplida! El humano ni se enteró.',en:'Mischief managed! The human never noticed.',pt:'Travessura cumprida! O humano nem percebeu.',ja:'いたずら だいせいこう！ にんげんは きづいていない。'};
 const floor={id:'floor',kind:'floor',x:0,w:200,y:0};
 const night=level=>({theme:'threeam',night:true,win:birdWin,...level});
 
-export const NIGHT_CHAPTER={code:3,name:{es:'Las tres de la mañana',en:'Three in the Morning',ja:'まよなかの 3じ'}};
+export const NIGHT_CHAPTER={code:3,name:{es:'Las tres de la mañana',en:'Three in the Morning',pt:'Três da manhã',ja:'まよなかの 3じ'}};
 
 export const NIGHT_LEVELS=[
   night({
     code:17,top:-344,start:100,
-    name:{es:'La Caja Emboscada',en:'The Ambush Box',ja:'まちぶせ ボックス'},
+    name:{es:'La Caja Emboscada',en:'The Ambush Box',pt:'A Caixa Emboscada',ja:'まちぶせ ボックス'},
     goal:{
       es:'Mete al gato en la caja abierta: se agazapa un momento y sale disparado con un supersalto.',
       en:'Get the cat into the open box: it crouches for a moment, then bursts out with a super jump.',
+      pt:'Coloque o gato na caixa aberta: ele se encolhe um instante e sai disparado com um superpulo.',
       ja:'あいた ハコに ねこを いれよう。じっと かくれてから スーパージャンプ！',
     },
     plats:[
@@ -32,10 +33,11 @@ export const NIGHT_LEVELS=[
   }),
   night({
     code:18,top:-338,start:150,
-    name:{es:'Taxi Aspiradora',en:'Vacuum Taxi',ja:'そうじき タクシー'},
+    name:{es:'Taxi Aspiradora',en:'Vacuum Taxi',pt:'Táxi Aspirador',ja:'そうじき タクシー'},
     goal:{
       es:'Esta vez la aspiradora robot es tu amiga: súbete y deja que te lleve hasta la siguiente repisa.',
       en:'This time the robot vacuum is your friend: hop on and ride it to the next shelf.',
+      pt:'Desta vez o robô aspirador é seu amigo: suba nele e deixe que ele te leve até a próxima prateleira.',
       ja:'きょうの ロボそうじきは みかた。のって つぎの たなまで はこんでもらおう。',
     },
     plats:[
@@ -59,10 +61,11 @@ export const NIGHT_LEVELS=[
   }),
   night({
     code:19,top:-360,start:150,
-    name:{es:'Cama Elástica',en:'Bed Trampoline',ja:'ベッドで ぽよん'},
+    name:{es:'Cama Elástica',en:'Bed Trampoline',pt:'Cama Elástica',ja:'ベッドで ぽよん'},
     goal:{
       es:'En la cama el gato no puede quedarse quieto: rebota. Apunta arriba y el próximo rebote lo lanza muy alto.',
       en:'On the bed the cat can’t stay still: it bounces. Aim up and the next bounce launches it high.',
+      pt:'Na cama o gato não consegue ficar parado: ele quica. Mire para cima e o próximo quique o lança bem alto.',
       ja:'ベッドでは ぽよんぽよん はねる。うえを ねらうと つぎの はずみで たかく とぶ！',
     },
     plats:[
@@ -85,10 +88,11 @@ export const NIGHT_LEVELS=[
   }),
   night({
     code:20,top:-320,start:100,noise:'show',hp:40,
-    name:{es:'Amasando la Mantita',en:'Making Biscuits',ja:'ふみふみ もうふ'},
+    name:{es:'Amasando la Mantita',en:'Making Biscuits',pt:'Amassando a Mantinha',ja:'ふみふみ もうふ'},
     goal:{
       es:'Deja el láser sobre la mantita: el gato amasa y recupera Puntos Humanos. Desde ahora verás el medidor de ruido.',
       en:'Rest the laser on the blanket: the cat kneads and restores Human Points. A noise meter appears from now on.',
+      pt:'Deixe o laser sobre a mantinha: o gato amassa pãozinho e recupera Pontos Humanos. A partir de agora você verá o medidor de barulho.',
       ja:'もうふに レーザーを おくと ふみふみして かいふく。ここから おとの メーターが でるよ。',
     },
     plats:[
@@ -112,10 +116,11 @@ export const NIGHT_LEVELS=[
   }),
   night({
     code:21,top:-322,start:150,noise:'show',
-    name:{es:'Los Zoomies',en:'The Zoomies',ja:'ダッシュ タイム'},
+    name:{es:'Los Zoomies',en:'The Zoomies',pt:'Os Zoomies',ja:'ダッシュ タイム'},
     goal:{
       es:'Haz correr al gato por la alfombra larga, de un lado a otro, hasta que le den los zoomies: así salta mucho más lejos.',
       en:'Run the cat back and forth along the long rug until it gets the zoomies: then it jumps much farther.',
+      pt:'Faça o gato correr pelo tapete comprido, de um lado para o outro, até bater os zoomies: assim ele pula muito mais longe.',
       ja:'ながい ラグを いったりきたり はしると ダッシュ モード！ とおくまで とべるよ。',
     },
     plats:[
@@ -138,10 +143,11 @@ export const NIGHT_LEVELS=[
   }),
   night({
     code:22,top:-342,start:100,noise:'show',
-    name:{es:'El Papel Infinito',en:'The Endless Roll',ja:'ころころ ペーパー'},
+    name:{es:'El Papel Infinito',en:'The Endless Roll',pt:'O Papel Infinito',ja:'ころころ ペーパー'},
     goal:{
       es:'Toca el rollo de papel higiénico: se desenrolla y arma un camino hacia arriba.',
       en:'Touch the toilet paper roll: it unrolls and makes a path upward.',
+      pt:'Toque no rolo de papel higiênico: ele se desenrola e forma um caminho para cima.',
       ja:'トイレットペーパーに さわると ころころ のびて うえへの みちに なる。',
     },
     plats:[
@@ -168,10 +174,11 @@ export const NIGHT_LEVELS=[
   night({
     code:23,top:-356,start:60,noise:'show',
     fly:{spots:[{x:128,y:-86},{x:60,y:-158},{x:128,y:-230},{x:60,y:-294}],rx:28,ry:16},
-    name:{es:'La Mosca',en:'The Fly',ja:'ハエが ぶーん'},
+    name:{es:'La Mosca',en:'The Fly',pt:'A Mosca',ja:'ハエが ぶーん'},
     goal:{
       es:'Si la mosca pasa cerca, el gato se olvida del láser. Espántala tocándola con el punto rojo.',
       en:'When the fly buzzes close, the cat forgets the laser. Shoo it away by touching it with the red dot.',
+      pt:'Se a mosca passar perto, o gato esquece o laser. Espante-a tocando nela com o ponto vermelho.',
       ja:'ハエが ちかづくと レーザーを わすれちゃう。あかい てんで ハエを おいはらおう。',
     },
     plats:[
@@ -197,10 +204,11 @@ export const NIGHT_LEVELS=[
   night({
     code:24,top:-468,start:150,noise:'lose',boss:true,
     fly:{spots:[{x:120,y:-214},{x:58,y:-340},{x:160,y:-384}],rx:24,ry:14},
-    name:{es:'¡No Despiertes al Humano!',en:'Don’t Wake the Human!',ja:'にんげんを おこすな！'},
+    name:{es:'¡No Despiertes al Humano!',en:'Don’t Wake the Human!',pt:'Não Acorde o Humano!',ja:'にんげんを おこすな！'},
     goal:{
       es:'Todas las travesuras juntas. Cada cosa rota hace ruido: si el medidor se llena, pierdes. Espera a que baje.',
       en:'Every trick at once. Each broken thing makes noise: fill the meter and you lose. Wait for it to drop.',
+      pt:'Todas as travessuras juntas. Cada coisa quebrada faz barulho: se o medidor encher, você perde. Espere ele baixar.',
       ja:'ぜんぶの いたずら。ものを こわすと おとが でる。メーターが まんたんだと まけ。さがるのを まとう。',
     },
     plats:[
