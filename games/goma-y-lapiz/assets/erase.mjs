@@ -64,9 +64,7 @@ function checkLockTouch(world, x0, y0, x1, y1, events) {
     if (hit.distSq <= maxR * maxR) {
       world.metalCooldown = 36;
       events.push({ type: 'metalHit', id: mech.id, x: mech.x, y: cy });
-      if (world.dog && !world.dog.released) {
-        events.push({ type: 'dogBark', x: fromSub(world.dog.x), y: world.dog.y });
-      }
+      if (world.dog) events.push({ type: 'dogBark', x: world.dog.x, y: world.dog.y });
       return;
     }
   }
@@ -106,6 +104,10 @@ export function applyEraseSweep(world, x0, y0, x1, y1, events) {
     if (seg.kind === 'bridge') {
       world.bridgeErasedCount += 1;
       events.push({ type: 'bridgeErased', owner: seg.owner, x: seg.x, y: seg.y });
+    }
+    if (seg.kind === 'doodle') {
+      world.doodleErasedCount += 1;
+      events.push({ type: 'doodleErased', owner: seg.owner, x: seg.x, y: seg.y });
     }
     if (seg.kind === 'spike') {
       events.push({ type: 'spikeErased', owner: seg.owner, x: seg.x, y: seg.y });

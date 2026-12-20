@@ -28,8 +28,11 @@
         <button id="btn-pause" type="button" class="icon-btn" aria-label="Pausa">Ⅱ</button>
       </div>
       <div class="hud-time-row">
-        <div class="hud-time-bar" aria-hidden="true">
-          <div id="hud-time-fill" class="hud-time-fill"></div>
+        <div id="hud-pencil-wrap" class="hud-pencil-wrap">
+          <span id="hud-pencil-label" class="hud-eraser-label">Lápiz</span>
+          <div class="hud-pencil-bar" aria-hidden="true">
+            <div id="hud-pencil-fill" class="hud-pencil-fill"></div>
+          </div>
         </div>
         <span id="hud-time-text" class="hud-time-text">1:00</span>
       </div>
@@ -92,6 +95,7 @@
               <h2 id="win-heading">¡Tinta llegó a casa!</h2>
               <canvas id="win-goma-canvas" width="96" height="60" class="win-goma"></canvas>
               <p id="win-stars" class="stars-big" aria-label="Estrellas">★★★</p>
+              <p id="win-ko" class="ko-stamp" hidden>K.O.</p>
               <p id="win-pct" class="card-stat"></p>
               <p id="win-best" class="card-sub"></p>
               <p id="win-nudge" class="card-nudge"></p>
@@ -128,7 +132,8 @@
     </main>
 
     <footer id="hud-bottom" class="hud-bottom" hidden>
-      <button id="btn-retry" type="button" class="ctrl-btn">↻ <span id="btn-retry-label">Reintentar</span></button>
+      <button id="btn-retry" type="button" class="icon-btn retry-btn" aria-label="Reintentar">↻</button>
+      <button id="btn-dog" type="button" class="ctrl-btn dog-btn" aria-label="Sacapuntas" hidden><canvas id="dog-icon" width="68" height="60" aria-hidden="true"></canvas><span id="dog-charges" class="dog-charges">●</span></button>
       <button id="btn-ff" type="button" class="ctrl-btn ff-btn" aria-label="Avance rápido">≫</button>
       <button id="btn-mute" type="button" class="icon-btn" aria-label="Sonido">🔊</button>
     </footer>

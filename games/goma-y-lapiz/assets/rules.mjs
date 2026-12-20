@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.1.1';
+export const APP_VERSION = '0.2.0';
 export const STORAGE_KEY = 'goma-y-lapiz:v1';
 
 export const LOGICAL_W = 390;
@@ -14,7 +14,7 @@ export const MAX_STEPS_FAST = 24;
 export const MAX_ACCUM_MS = 100;
 
 export const SEG_SIZE = 12;
-export const ERASER_RADIUS = 15;
+export const ERASER_RADIUS = 17;
 export const ERASER_RADIUS_SQ = ERASER_RADIUS * ERASER_RADIUS;
 
 export const INK_SPEED_SUB = 4;
@@ -43,24 +43,25 @@ export const PULLEY_MAX_LIFT = 48;
 export const PULLEY_WEIGHT_SIZE = 24;
 export const PULLEY_WEIGHT_TOP_OFFSET = 108;
 
-export const REDRAW_MAX_CHARGES = 2;
-export const REDRAW_WARN_TICKS = 240;
 export const REDRAW_SAFE_DIST = 36;
 
-export const DOG_START_X = 78;
-export const DOG_TRACK_Y = 396;
-export const DOG_TRACK_MIN_X = 54;
-export const DOG_TRACK_MAX_X = 330;
-export const DOG_SPEED_SUB = 12;
-export const DOG_CAPTURE_DIST = 18;
-export const DOG_WAG_TICKS = 30;
-export const DOG_SHARPEN_TICKS = 96;
-export const PENCIL_ESCAPE_START_X = 240;
-export const PENCIL_ESCAPE_END_X = 306;
-export const PENCIL_ESCAPE_SPEED_SUB = 4;
 export const PENCIL_BASE_LEN = 92;
-export const PENCIL_SHRINK = 12;
 export const PENCIL_STUB_LEN = 20;
+export const PENCIL_SEG_COST = 3;
+export const PENCIL_FLY_TICKS = 48;
+export const PENCIL_DRAW_TICKS = 180;
+export const PENCIL_STUN_TICKS = 180;
+export const PENCIL_HOVER_DY = 58;
+export const PENCIL_REST_X = 330;
+export const PENCIL_REST_Y = 70;
+export const PENCIL_FEAR_DIST = 48;
+
+export const DOG_HOME_X = 338;
+export const DOG_HOME_Y = 588;
+export const DOG_SPEED = 6;
+export const DOG_CATCH_DIST = 18;
+export const DOG_SHARPEN_TICKS = 96;
+export const DOG_SHARPEN_LEN = 40;
 
 export const LOCK_HALF_W = 10;
 export const LOCK_HEIGHT = 48;

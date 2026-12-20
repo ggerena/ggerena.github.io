@@ -20,6 +20,7 @@ import {
   fromSub,
   toSub,
 } from './rules.mjs';
+import { isPencilThreatAhead } from './pencil.mjs';
 
 export function rectsOverlap(a, b) {
   return a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
@@ -85,7 +86,7 @@ export function findBlockingRects(world, box, rowIndex) {
   for (let i = 0; i < world.segments.length; i += 1) {
     const seg = world.segments[i];
     if (!seg.active) continue;
-    if (seg.kind !== 'wall' && seg.kind !== 'pulleyWall' && seg.kind !== 'redraw') continue;
+    if (seg.kind !== 'wall' && seg.kind !== 'pulleyWall') continue;
     if (seg.row !== rowIndex) continue;
     const liftSub = seg.kind === 'pulleyWall' ? getPulleyOffsetSub(world, seg.owner) : 0;
     const cx = toSub(seg.x);
@@ -126,7 +127,7 @@ function recordTunnelPassage(world, ink, events) {
   for (let i = 0; i < world.segments.length; i += 1) {
     const seg = world.segments[i];
     if (!seg.active || seg.row !== ink.row) continue;
-    if (seg.kind !== 'wall' && seg.kind !== 'pulleyWall' && seg.kind !== 'redraw') continue;
+    if (seg.kind !== 'wall' && seg.kind !== 'pulleyWall') continue;
     if (world.tunnelsUsed.has(seg.owner)) continue;
     const lift = seg.kind === 'pulleyWall' ? fromSub(getPulleyOffsetSub(world, seg.owner)) : 0;
     const segBottom = seg.y - lift + SEG_SIZE / 2;
@@ -215,6 +216,14 @@ export function moveInk(world, events) {
 
   if (ink.y < rowYSub) {
     ink.y = Math.min(rowYSub, ink.y + Math.max(INK_SPEED_SUB, ink.vy));
+  }
+
+  if (isPencilThreatAhead(world)) {
+    ink.waitTicks += 1;
+    ink.state = 'scared';
+    ink.blockedBy = 'pencil';
+    ink.blockedOwner = null;
+    return null;
   }
 
   const blocker = tryAdvanceInk(world, ink, events);

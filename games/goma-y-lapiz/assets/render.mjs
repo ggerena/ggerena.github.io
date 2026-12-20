@@ -1,9 +1,9 @@
-import { drawGoma, drawPencil, drawPencilSignature, drawSacapuntas, drawTinta } from './characters.mjs';
+import { drawGoma, drawPencil, drawSacapuntas, drawTinta } from './characters.mjs';
+import { drawDog, drawDoodleSegment, drawOwnerSignatures, drawPencilActor, drawPlanPreview } from './duel-render.mjs';
+import { getSceneryCanvas, sketchLine } from './scenery.mjs';
 import { drawEffects } from './effects.mjs';
 import {
   BRIDGE_W,
-  DOG_TRACK_MAX_X,
-  DOG_TRACK_MIN_X,
   ERASER_RADIUS,
   LOCK_HALF_W,
   LOCK_HEIGHT,
@@ -11,7 +11,6 @@ import {
   LOGICAL_W,
   PALETTE,
   PULLEY_OFFSET_X,
-  REDRAW_WARN_TICKS,
   ROCK_H,
   ROCK_W,
   ROPE_FADE_MS,
@@ -127,32 +126,22 @@ function drawRowsAndMargins(ctx, world) {
 
     let cursor = 36;
     const end = 354;
-    ctx.beginPath();
     for (const [l, ri] of cutouts) {
-      if (l > cursor) {
-        ctx.moveTo(cursor, row.y);
-        ctx.lineTo(l, row.y);
-      }
+      if (l > cursor) sketchLine(ctx, cursor, row.y, l, row.y, r + cursor, 0.7);
       cursor = Math.max(cursor, ri);
     }
-    if (cursor < end) {
-      ctx.moveTo(cursor, row.y);
-      ctx.lineTo(end, row.y);
-    }
-    ctx.stroke();
+    if (cursor < end) sketchLine(ctx, cursor, row.y, end, row.y, r + 7, 0.7);
   }
 
   ctx.strokeStyle = PALETTE.inkLight;
   ctx.lineWidth = 2;
   const drawLadder = (x, y0, y1) => {
+    sketchLine(ctx, x - 4, y0, x - 4, y1, x, 0.6);
+    sketchLine(ctx, x + 4, y0, x + 4, y1, x + 1, 0.6);
     ctx.beginPath();
-    ctx.moveTo(x - 4, y0);
-    ctx.lineTo(x - 4, y1);
-    ctx.moveTo(x + 4, y0);
-    ctx.lineTo(x + 4, y1);
     for (let y = y0 + 14; y < y1; y += 16) {
       ctx.moveTo(x - 4, y);
-      ctx.lineTo(x + 4, y);
+      ctx.lineTo(x + 4, y + 1);
     }
     ctx.stroke();
   };
@@ -212,7 +201,9 @@ function drawWallsAndRopes(ctx, world) {
       continue;
     }
     if (!seg.active) continue;
-    if (seg.kind === 'wall' || seg.kind === 'redraw' || seg.kind === 'kennel') {
+    if (seg.kind === 'doodle') {
+      drawDoodleSegment(ctx, seg);
+    } else if (seg.kind === 'wall') {
       drawGraphiteRect(ctx, seg.x - SEG_SIZE / 2, seg.y - SEG_SIZE / 2, SEG_SIZE, SEG_SIZE);
     } else if (seg.kind === 'pulleyWall') {
       const mech = world.mechanisms.find((m) => m.id === seg.owner);
@@ -259,7 +250,7 @@ function drawWallsAndRopes(ctx, world) {
 function drawWallCaps(ctx, world) {
   const seen = new Set();
   for (const seg of world.segments) {
-    if ((seg.kind !== 'wall' && seg.kind !== 'redraw') || seen.has(seg.owner)) continue;
+    if (seg.kind !== 'wall' || seen.has(seg.owner)) continue;
     seen.add(seg.owner);
     const siblings = world.segments.filter((s) => s.owner === seg.owner);
     const topY = Math.min(...siblings.map((s) => s.y)) - SEG_SIZE / 2;
@@ -350,41 +341,6 @@ function drawMechanisms(ctx, world, fx, time) {
       ctx.beginPath();
       ctx.arc(wx - 8 + tremble, weightTop + 4, 1.5, 0, Math.PI * 2);
       ctx.arc(wx + 8 + tremble, weightTop + 4, 1.5, 0, Math.PI * 2);
-      ctx.restore();
-    } else if (mech.type === 'redraw') {
-      const topY = mech.y - 72;
-      drawPencilSignature(ctx, mech.x + 18, topY - 4, 0.7);
-      for (let i = 0; i < mech.maxCharges; i += 1) {
-        ctx.fillStyle = i < mech.charges ? PALETTE.danger : PALETTE.paperShadow;
-        ctx.strokeStyle = PALETTE.eraserStroke;
-        ctx.lineWidth = 1;
-        ctx.fillRect(mech.x - 10 + i * 11, topY - 16, 8, 8);
-        ctx.strokeRect(mech.x - 10 + i * 11, topY - 16, 8, 8);
-      }
-      if (mech.warningTicks > 0) {
-        const p = mech.warningTicks / REDRAW_WARN_TICKS;
-        ctx.save();
-        ctx.strokeStyle = PALETTE.danger;
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 3]);
-        ctx.strokeRect(mech.x - 7, mech.y - 72, 14, 72);
-        ctx.fillStyle = 'rgba(200,60,54,0.18)';
-        ctx.fillRect(mech.x - 7, mech.y - 72 * p, 14, 72 * p);
-        ctx.restore();
-      }
-    } else if (mech.type === 'kennel') {
-      ctx.save();
-      ctx.strokeStyle = PALETTE.ink;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(DOG_TRACK_MIN_X, mech.y);
-      ctx.lineTo(DOG_TRACK_MAX_X, mech.y);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(201,144,93,0.22)';
-      ctx.fillRect(54, mech.y - 48, 66, 48);
-      ctx.strokeStyle = PALETTE.wood;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(54, mech.y - 48, 66, 48);
       ctx.restore();
     } else if (mech.type === 'lock' && !mech.unlocked) {
       const shake = fx.lockShake > 0 ? Math.sin(time * 60) * 3 : 0;
@@ -488,6 +444,10 @@ function drawPageCornerTurn(ctx, fx) {
   ctx.restore();
 }
 
+function isInkUnderTunnel(world, inkX) {
+  return world.segments.some((seg) => seg.row === world.ink.row && seg.active && world.tunnelsUsed.has(seg.owner) && Math.abs(inkX - seg.x) <= 18);
+}
+
 export function renderWorld(ctx, world, fx, pointerState, time) {
   if (!paperCanvas) paperCanvas = buildPaperTexture();
 
@@ -504,59 +464,16 @@ export function renderWorld(ctx, world, fx, pointerState, time) {
     ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
   }
 
+  const scenery = getSceneryCanvas(world.scenery);
+  if (scenery) ctx.drawImage(scenery, 0, 0, LOGICAL_W, LOGICAL_H);
   drawRowsAndMargins(ctx, world);
   drawMechanisms(ctx, world, fx, time);
   drawWallsAndRopes(ctx, world);
   drawWallCaps(ctx, world);
-
-function isInkUnderTunnel(world, inkX) {
-  for (let i = 0; i < world.mechanisms.length; i += 1) {
-    const m = world.mechanisms[i];
-    if (m.row !== world.ink.row) continue;
-    if (world.tunnelsUsed.has(m.id) && Math.abs(inkX - m.x) <= 18) return true;
-  }
-  return false;
-}
-
-function getPencilRenderPos(world) {
-  const activeRedraw = world.mechanisms.find((m) => m.type === 'redraw' && (m.warningTicks > 0 || world.pencil.actionTicks > 0));
-  if (activeRedraw) {
-    return {
-      x: Math.min(352, activeRedraw.x + 36),
-      y: Math.max(84, activeRedraw.y - 36),
-      angle: -46,
-      mood: activeRedraw.warningTicks > 0 ? 'ready' : world.pencil.mood,
-    };
-  }
-  const reacted = (world.levelId === 1 && world.tunnelsUsed.size > 0) || (world.levelId === 4 && world.cutRopeOwners.size > 0);
-  return {
-    x: fromSub(world.pencil.xSub),
-    y: world.pencil.y,
-    angle: reacted ? -32 : -24,
-    mood: reacted ? 'nervous' : world.pencil.mood,
-  };
-}
-
-  if (world.dog) {
-    drawSacapuntas(ctx, fromSub(world.dog.x), world.dog.y, { phase: world.dog.phase, time });
-    drawPencil(ctx, fromSub(world.pencil.xSub), world.pencil.y - 12, {
-      length: world.pencil.length,
-      angleDeg: world.pencil.escaping ? -8 : -18,
-      mood: world.pencil.mood,
-      sharpened: world.pencil.sharpened,
-      time,
-      scale: 0.8,
-    });
-  } else {
-    const p = getPencilRenderPos(world);
-    drawPencil(ctx, p.x, p.y, {
-      length: world.pencil.length,
-      angleDeg: p.angle,
-      mood: p.mood,
-      time,
-      scale: 0.72,
-    });
-  }
+  drawOwnerSignatures(ctx, world);
+  drawPlanPreview(ctx, world, time);
+  drawPencilActor(ctx, world, time);
+  drawDog(ctx, world, time);
 
   const inkX = fromSub(world.ink.x);
   const inkY = fromSub(world.ink.y);
@@ -626,6 +543,8 @@ export function renderTitleScene(ctx, time) {
     time,
     scale: 0.95,
   });
+
+  drawSacapuntas(ctx, 252, 370, { phase: cycle > 0.7 ? 'wag' : 'sit', time });
 
   const tintaX = cycle < 0.45 ? 130 + cycle * 95 : cycle < 0.78 ? 172 : 172 + (cycle - 0.78) * 320;
   drawTinta(ctx, Math.min(310, tintaX), 370, {

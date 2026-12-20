@@ -1,9 +1,11 @@
-const CACHE = 'goma-y-lapiz-v0.1.1';
+const CACHE = 'goma-y-lapiz-v0.2.0';
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './assets/build.mjs',
   './assets/characters.mjs',
+  './assets/duel-render.mjs',
   './assets/effects.mjs',
   './assets/erase.mjs',
   './assets/feedback.mjs',
@@ -15,9 +17,11 @@ const FILES = [
   './assets/intro.mjs',
   './assets/levels.mjs',
   './assets/mechanisms.mjs',
+  './assets/pencil.mjs',
   './assets/physics.mjs',
   './assets/render.mjs',
   './assets/rules.mjs',
+  './assets/scenery.mjs',
   './assets/sound.mjs',
   './assets/style.css',
   './assets/telemetry.mjs',

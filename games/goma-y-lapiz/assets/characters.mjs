@@ -313,7 +313,7 @@ export function drawTinta(ctx, x, y, opts = {}) {
   ctx.moveTo(0, headY + 5);
   ctx.lineTo(0, -9);
 
-  if (state === 'fall' || state === 'spiked') {
+  if (state === 'fall' || state === 'spiked' || state === 'scared') {
     ctx.moveTo(0, headY + 8);
     ctx.lineTo(-7, headY + 1);
     ctx.moveTo(0, headY + 8);
@@ -362,9 +362,18 @@ export function drawTinta(ctx, x, y, opts = {}) {
   ctx.fillStyle = PALETTE.ink;
   const lookX = state === 'worried' ? -dir * 1.5 : dir * 1.8;
   ctx.beginPath();
-  ctx.arc(lookX - 1.4, headY - 0.5, state === 'fall' || state === 'spiked' ? 1.5 : 1.1, 0, Math.PI * 2);
-  ctx.arc(lookX + 1.8, headY - 0.5, state === 'fall' || state === 'spiked' ? 1.5 : 1.1, 0, Math.PI * 2);
+  const bigEyes = state === 'fall' || state === 'spiked' || state === 'scared';
+  const eyeY = state === 'scared' ? headY - 1.8 : headY - 0.5;
+  ctx.arc(lookX - 1.4, eyeY, bigEyes ? 1.5 : 1.1, 0, Math.PI * 2);
+  ctx.arc(lookX + 1.8, eyeY, bigEyes ? 1.5 : 1.1, 0, Math.PI * 2);
   ctx.fill();
+
+  if (state === 'scared') {
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.fillStyle = PALETTE.danger;
+    ctx.textAlign = 'center';
+    ctx.fillText('!', dir * 2, headY - 9 - Math.abs(Math.sin(time * 10)) * 2);
+  }
 
   if (state === 'worried') {
     ctx.font = 'bold 10px system-ui, sans-serif';
@@ -377,14 +386,14 @@ export function drawTinta(ctx, x, y, opts = {}) {
 }
 
 export function drawSacapuntas(ctx, x, y, opts = {}) {
-  const { phase = 'locked', time = 0, scale = 1 } = opts;
+  const { phase = 'locked', time = 0, scale = 1, flip = false } = opts;
   const wagSpeed = phase === 'wag' ? 28 : phase === 'sit' ? 10 : phase === 'chase' ? 20 : 2;
   const wag = Math.sin(time * wagSpeed) * (phase === 'locked' ? 0.15 : 0.65);
   const runBounce = phase === 'chase' ? Math.abs(Math.sin(time * 22)) * 3 : 0;
 
   ctx.save();
   ctx.translate(x, y - runBounce);
-  ctx.scale(scale, scale);
+  ctx.scale(flip ? -scale : scale, scale);
 
   ctx.strokeStyle = PALETTE.eraserStroke;
   ctx.lineWidth = 2;

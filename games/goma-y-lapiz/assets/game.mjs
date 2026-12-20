@@ -1,4 +1,4 @@
-import { drawGoma } from './characters.mjs';
+import { drawGoma, drawSacapuntas } from './characters.mjs';
 import { createEffects, handleWorldEvents, updateEffects } from './effects.mjs';
 import { mountFeedback } from './feedback.mjs';
 import { detectLang, t } from './i18n.mjs';
@@ -14,6 +14,7 @@ import {
   MAX_STARS,
   MAX_STEPS_FAST,
   MAX_STEPS_NORMAL,
+  PENCIL_STUB_LEN,
   PREP_TICKS,
   STORAGE_KEY,
   TICK_DT,
@@ -46,8 +47,11 @@ const TRACK_MAP = {
   tunnelUsed: 'tunnel_used',
   ropeCut: 'support_cut',
   bridgeErased: 'bridge_erased',
-  pencilRedraw: 'redraw_triggered',
-  dogReleased: 'dog_released',
+  pencilDrew: 'pencil_drew',
+  dogSummon: 'dog_summon',
+  pencilCaught: 'pencil_caught',
+  pencilKO: 'pencil_ko',
+  doodleErased: 'doodle_erased',
 };
 
 const qs = (id) => document.getElementById(id);
@@ -63,6 +67,7 @@ function sanitizeResults(raw) {
       done: Boolean(rec.done),
       remaining: Math.max(0, Math.min(lvl.budget, Math.floor(Number(rec.remaining) || 0))),
       stars: Math.max(0, Math.min(3, Math.floor(Number(rec.stars) || 0))),
+      ko: Boolean(rec.ko),
     };
   }
   return clean;
@@ -115,7 +120,7 @@ function applyLangTexts(lang) {
     ['ui-title', 'title'], ['ui-tagline', 'tagline'], ['btn-play', 'play'], ['btn-levels', 'levels'],
     ['btn-story', 'story'], ['btn-install', 'install'], ['btn-skip-intro', 'skip'], ['btn-levels-back', 'back'], ['levels-heading', 'levels'],
     ['pause-heading', 'pause'], ['btn-resume', 'resume'], ['btn-pause-retry', 'retry'], ['btn-pause-menu', 'menu'],
-    ['btn-retry-label', 'retry'], ['hud-eraser-label', 'eraserLabel'], ['btn-win-retry', 'retry'],
+    ['hud-eraser-label', 'eraserLabel'], ['hud-pencil-label', 'pencilLabel'], ['win-ko', 'koStamp'], ['btn-win-retry', 'retry'],
     ['btn-win-next', 'next'], ['btn-loss-retry', 'retry'], ['btn-loss-menu', 'menu'],
     ['ending-heading', 'endingTitle'], ['ending-sub', 'endingSub'], ['btn-ending-replay', 'replayAll'],
     ['btn-ending-levels', 'levels'],
@@ -124,6 +129,8 @@ function applyLangTexts(lang) {
   qs('btn-retry').setAttribute('aria-label', t(lang, 'retry'));
   qs('btn-pause').setAttribute('aria-label', t(lang, 'pause'));
   qs('btn-ff').setAttribute('aria-label', t(lang, 'fastForward'));
+  qs('btn-dog').setAttribute('aria-label', t(lang, 'dogButton'));
+  qs('btn-dog').title = t(lang, 'dogButton');
   document.querySelectorAll('[data-lang]').forEach((btn) => {
     btn.setAttribute('aria-pressed', btn.dataset.lang === lang ? 'true' : 'false');
   });
@@ -138,13 +145,39 @@ function updateHudDom(world, levelId) {
   qs('hud-bar-pink').style.width = `${fillPink * 100}%`;
   qs('hud-bar-blue').style.width = `${Math.max(0, ratio - fillPink) * 100}%`;
 
+  const pen = world.pencil;
+  const penRatio = Math.max(0, (pen.length - PENCIL_STUB_LEN) / Math.max(1, pen.startLength - PENCIL_STUB_LEN));
+  qs('hud-pencil-fill').style.width = `${penRatio * 100}%`;
+  qs('hud-pencil-wrap').classList.toggle('ko', pen.ko);
+  qs('hud-pencil-wrap').classList.toggle('busy', pen.state === 'draw');
+
   const ticksLeft = Math.max(0, world.limitTicks - world.tick);
   const secsLeft = ticksLeft / 120;
-  const tBar = qs('hud-time-fill');
-  tBar.style.width = `${(ticksLeft / world.limitTicks) * 100}%`;
-  tBar.classList.toggle('warn', secsLeft <= 10 && secsLeft > 5);
-  tBar.classList.toggle('urgent', secsLeft <= 5);
-  qs('hud-time-text').textContent = formatClock(ticksLeft);
+  const tText = qs('hud-time-text');
+  tText.classList.toggle('warn', secsLeft <= 10 && secsLeft > 5);
+  tText.classList.toggle('urgent', secsLeft <= 5);
+  tText.textContent = formatClock(ticksLeft);
+  updateDogButton(world);
+}
+
+function updateDogButton(world) {
+  const btn = qs('btn-dog');
+  const dog = world.dog;
+  btn.hidden = !dog;
+  if (!dog) return;
+  const usable = dog.state === 'home' && dog.charges > 0 && !world.pencil.ko && world.status === 'playing';
+  btn.disabled = !usable;
+  btn.classList.toggle('ready', usable && world.pencil.state === 'draw');
+  qs('dog-charges').textContent = '●'.repeat(dog.charges) + '○'.repeat(dog.maxCharges - dog.charges);
+}
+
+function drawDogIcon() {
+  const cv = qs('dog-icon');
+  const ctx = cv?.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  drawSacapuntas(ctx, 17, 26, { phase: 'sit', time: 0, scale: 0.8 });
 }
 
 function syncMuteButtons(c) {
@@ -171,7 +204,7 @@ function renderLevelGrid(c) {
     btn.className = `level-card${unlocked ? '' : ' locked'}`;
     btn.disabled = !unlocked;
     const stText = rec ? starsString(rec.stars) : unlocked ? '☆☆☆' : '🔒';
-    const bestText = rec ? `${getPercent(rec.remaining, lvl.budget)}%` : '';
+    const bestText = rec ? `${getPercent(rec.remaining, lvl.budget)}%${rec.ko ? ' · K.O.' : ''}` : '';
     btn.innerHTML = `<span class="lvl-num">${lvl.id}</span><span class="lvl-name">${t(c.save.lang, lvl.titleKey)}</span><span class="lvl-stars">${stText}</span><span class="lvl-best">${bestText}</span>`;
     if (!unlocked) btn.title = t(c.save.lang, 'levelLocked');
     btn.addEventListener('click', () => startLevel(c, lvl.id));
@@ -208,7 +241,8 @@ function startLevel(c, id) {
   c.st.pageTurnTimer = 0;
   c.st.pageTurnNext = null;
   c.input.cancel();
-  qs('prep-banner').textContent = id === 1 ? t(c.save.lang, 'prepHint1') : t(c.save.lang, 'prepHintDefault');
+  qs('prep-banner').textContent = t(c.save.lang, lvl.hintKey);
+  c.st.pendingDog = false;
   setMode(c, 'prep');
   updateHudDom(c.st.world, id);
   c.tracker.track('level_start', { level: id });
@@ -222,8 +256,10 @@ function showWinCard(c, res) {
     done: true,
     remaining: prev ? Math.max(prev.remaining, res.remaining) : res.remaining,
     stars: prev ? Math.max(prev.stars, res.stars) : res.stars,
+    ko: Boolean(prev?.ko || res.ko),
   };
   persistSave(c.save);
+  qs('win-ko').hidden = !res.ko;
 
   qs('win-heading').textContent = res.reason === 'zeroWin' ? t(c.save.lang, 'zeroWinTitle') : t(c.save.lang, 'winTitle');
   qs('win-stars').textContent = starsString(res.stars);
@@ -266,6 +302,15 @@ function togglePause(c) {
   return false;
 }
 
+function callDog(c) {
+  if (c.st.mode !== 'playing' && c.st.mode !== 'prep') return false;
+  const { dog, pencil } = c.st.world;
+  if (!dog || dog.state !== 'home' || dog.charges <= 0 || pencil.ko) return false;
+  if (c.st.mode === 'prep') setMode(c, 'playing');
+  c.st.pendingDog = true;
+  return true;
+}
+
 function toggleMute(c) {
   c.save.muted = !c.save.muted;
   c.sound.setMuted(c.save.muted);
@@ -290,6 +335,8 @@ function stepPlaying(c, dt) {
   const maxSteps = c.st.fastForward ? MAX_STEPS_FAST : MAX_STEPS_NORMAL;
   if (c.st.accum >= TICK_DT && c.st.world.status === 'playing') {
     const pending = c.input.drain();
+    if (c.st.pendingDog) pending.push({ type: 'dog' });
+    c.st.pendingDog = false;
     let steps = 0;
     while (c.st.accum >= TICK_DT && steps < maxSteps && c.st.world.status === 'playing') {
       c.st.accum -= TICK_DT;
@@ -297,7 +344,7 @@ function stepPlaying(c, dt) {
       steps += 1;
     }
   }
-  c.sound.setDucked(c.st.world.ink.state === 'wait' || c.st.world.ink.state === 'worried');
+  c.sound.setDucked(c.st.world.ink.state === 'wait' || c.st.world.ink.state === 'worried' || c.st.world.ink.state === 'scared');
   updateHudDom(c.st.world, c.st.levelId);
   if (c.st.world.status === 'lost' && c.st.lossTimer > 0) {
     c.st.lossTimer -= dt;
@@ -418,6 +465,7 @@ function bindEvents(c) {
     ['btn-pause-menu', () => setMode(c, 'title')],
     ['btn-loss-menu', () => setMode(c, 'title')],
     ['btn-mute', () => toggleMute(c)],
+    ['btn-dog', () => callDog(c)],
     ['btn-title-mute', () => toggleMute(c)],
     ['btn-win-next', () => onNextLevel(c)],
     ['btn-ending-replay', () => startLevel(c, 1)],
@@ -481,6 +529,7 @@ function boot() {
       lossTimer: 0,
       pageTurnTimer: 0,
       pageTurnNext: null,
+      pendingDog: false,
       modeBeforePause: 'playing',
       attempt: 1,
     },
@@ -518,6 +567,7 @@ function boot() {
     },
     onPause: () => togglePause(c),
     onMute: () => toggleMute(c),
+    onDog: () => callDog(c),
     onFastForward: (on) => {
       c.st.fastForward = on;
       qs('btn-ff')?.classList.toggle('active', on);
@@ -526,6 +576,7 @@ function boot() {
 
   bindEvents(c);
   setupInstall(c);
+  drawDogIcon();
   resizeCanvas(c);
   applyLang(c);
   setMode(c, 'title');

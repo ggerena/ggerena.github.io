@@ -1,229 +1,16 @@
+import { buildObject } from './build.mjs';
 import { processCommands } from './erase.mjs';
 import { updateMechanisms, updateTimers } from './mechanisms.mjs';
+import { createDog, createPencil, isPencilBusy, summonDog, updateDog, updatePencil } from './pencil.mjs';
 import { checkHazards, moveInk } from './physics.mjs';
-import {
-  BRIDGE_SEG_COUNT,
-  BRIDGE_W,
-  DOG_START_X,
-  DOG_TRACK_Y,
-  LIMIT_TICKS,
-  PENCIL_BASE_LEN,
-  PENCIL_ESCAPE_START_X,
-  PULLEY_OFFSET_X,
-  PULLEY_SEG_COUNT,
-  PULLEY_WEIGHT_SIZE,
-  PULLEY_WEIGHT_TOP_OFFSET,
-  REDRAW_MAX_CHARGES,
-  ROCK_H,
-  ROCK_START_OFFSET,
-  ROCK_W,
-  ROPE_SEG_COUNT,
-  ROWS,
-  SEG_SIZE,
-  SPIKE_OFFSETS,
-  createRng,
-  getPercent,
-  getStars,
-  toSub,
-} from './rules.mjs';
-
-function rowIndexFromY(y) {
-  const row = ROWS.find((r) => r.y === y);
-  return row ? row.index : -1;
-}
-
-function addWallSegments(world, obj, kind, count) {
-  const segs = [];
-  const row = rowIndexFromY(obj.y);
-  for (let i = 0; i < count; i += 1) {
-    const seg = {
-      id: `${obj.id}-${i}`,
-      owner: obj.id,
-      kind,
-      row,
-      localIndex: i,
-      x: obj.x,
-      y: obj.y - 6 - SEG_SIZE * i,
-      orientation: 'vertical',
-      active: true,
-      cost: SEG_SIZE,
-    };
-    world.segments.push(seg);
-    segs.push(seg);
-  }
-  return segs;
-}
-
-function addRopeSegments(world, ownerId, x, topY) {
-  const segs = [];
-  for (let i = 0; i < ROPE_SEG_COUNT; i += 1) {
-    const seg = {
-      id: `${ownerId}-rope-${i}`,
-      owner: ownerId,
-      kind: 'rope',
-      row: -1,
-      localIndex: i,
-      x,
-      y: topY + 6 + SEG_SIZE * i,
-      orientation: 'vertical',
-      active: true,
-      detached: false,
-      cutTick: -1,
-      cost: SEG_SIZE,
-    };
-    world.segments.push(seg);
-    segs.push(seg);
-  }
-  return segs;
-}
-
-function buildObject(world, obj) {
-  const row = rowIndexFromY(obj.y);
-  if (obj.type === 'wall') {
-    addWallSegments(world, obj, 'wall', obj.count);
-    return;
-  }
-  if (obj.type === 'rock') {
-    const ropeTop = obj.y - 144;
-    addRopeSegments(world, obj.id, obj.x, ropeTop);
-    world.bodies.push({
-      id: obj.id,
-      type: 'rock',
-      row,
-      x: obj.x,
-      ySub: toSub(obj.y - ROCK_START_OFFSET),
-      startY: obj.y - ROCK_START_OFFSET,
-      targetY: obj.y,
-      w: ROCK_W,
-      h: ROCK_H,
-      vy: 0,
-      released: false,
-      landed: false,
-      squashTicks: 0,
-    });
-    world.mechanisms.push({
-      id: obj.id,
-      type: 'rock',
-      row,
-      x: obj.x,
-      y: obj.y,
-      ropeX: obj.x,
-      released: false,
-    });
-    return;
-  }
-  if (obj.type === 'bridge') {
-    const segs = [];
-    const startX = obj.x - BRIDGE_W / 2 + SEG_SIZE / 2;
-    for (let i = 0; i < BRIDGE_SEG_COUNT; i += 1) {
-      const seg = {
-        id: `${obj.id}-b-${i}`,
-        owner: obj.id,
-        kind: 'bridge',
-        row,
-        localIndex: i,
-        x: startX + SEG_SIZE * i,
-        y: obj.y + 6,
-        orientation: 'horizontal',
-        active: true,
-        cost: SEG_SIZE,
-      };
-      world.segments.push(seg);
-      segs.push(seg);
-    }
-    world.bridges.push({ id: obj.id, row, x: obj.x, y: obj.y, segments: segs });
-    for (let i = 0; i < SPIKE_OFFSETS.length; i += 1) {
-      world.segments.push({
-        id: `${obj.id}-s-${i}`,
-        owner: obj.id,
-        kind: 'spike',
-        row,
-        localIndex: i,
-        x: obj.x + SPIKE_OFFSETS[i],
-        y: obj.y - 24,
-        orientation: 'point',
-        active: true,
-        cost: SEG_SIZE,
-      });
-    }
-    return;
-  }
-  if (obj.type === 'pulley') {
-    const side = obj.side >= 0 ? 1 : -1;
-    const ropeX = obj.x + PULLEY_OFFSET_X * side;
-    const wallSegs = addWallSegments(world, obj, 'pulleyWall', PULLEY_SEG_COUNT);
-    addRopeSegments(world, obj.id, ropeX, obj.y - 144);
-    world.mechanisms.push({
-      id: obj.id,
-      type: 'pulley',
-      row,
-      x: obj.x,
-      y: obj.y,
-      side,
-      ropeX,
-      weightSize: PULLEY_WEIGHT_SIZE,
-      weightTopY: obj.y - PULLEY_WEIGHT_TOP_OFFSET,
-      liftSub: 0,
-      vy: 0,
-      released: false,
-      open: false,
-      segments: wallSegs,
-    });
-    return;
-  }
-  if (obj.type === 'redraw') {
-    const segs = addWallSegments(world, obj, 'redraw', PULLEY_SEG_COUNT);
-    world.mechanisms.push({
-      id: obj.id,
-      type: 'redraw',
-      row,
-      x: obj.x,
-      y: obj.y,
-      charges: REDRAW_MAX_CHARGES,
-      maxCharges: REDRAW_MAX_CHARGES,
-      warningTicks: 0,
-      disabled: false,
-      segments: segs,
-    });
-    return;
-  }
-  if (obj.type === 'kennel') {
-    const segs = addWallSegments(world, obj, 'kennel', 4);
-    world.mechanisms.push({
-      id: obj.id,
-      type: 'kennel',
-      row: -1,
-      x: obj.x,
-      y: obj.y,
-      segments: segs,
-    });
-    world.dog = {
-      x: toSub(DOG_START_X),
-      y: DOG_TRACK_Y,
-      released: false,
-      captured: false,
-      phase: 'locked',
-      phaseTicks: 0,
-    };
-    return;
-  }
-  if (obj.type === 'lock') {
-    world.mechanisms.push({
-      id: obj.id,
-      type: 'lock',
-      row,
-      x: obj.x,
-      y: obj.y,
-      unlocked: false,
-    });
-  }
-}
+import { LIMIT_TICKS, ROWS, createRng, getPercent, getStars, toSub } from './rules.mjs';
 
 export function createWorld(level, seed = 1) {
-  const hasDog = level.objects.some((o) => o.type === 'kennel');
   const world = {
     levelId: level.id,
     titleKey: level.titleKey,
+    scenery: level.scenery,
+    plans: level.plans || [],
     status: 'playing',
     tick: 0,
     limitTicks: level.limitTicks || LIMIT_TICKS,
@@ -231,6 +18,7 @@ export function createWorld(level, seed = 1) {
     remaining: level.budget,
     erasedCount: 0,
     bridgeErasedCount: 0,
+    doodleErasedCount: 0,
     seed,
     rng: createRng(seed),
     ink: {
@@ -245,40 +33,19 @@ export function createWorld(level, seed = 1) {
       blockedBy: null,
       blockedOwner: null,
     },
-    pointer: {
-      active: false,
-      hasPrev: false,
-      x: 0,
-      y: 0,
-      prevX: 0,
-      prevY: 0,
-      subX: 0,
-      subY: 0,
-    },
+    pointer: { active: false, hasPrev: false, x: 0, y: 0, prevX: 0, prevY: 0, subX: 0, subY: 0 },
     segments: [],
     bodies: [],
     bridges: [],
     mechanisms: [],
     cutRopeOwners: new Set(),
     tunnelsUsed: new Set(),
-    pencil: {
-      xSub: toSub(hasDog ? PENCIL_ESCAPE_START_X : 332),
-      y: hasDog ? DOG_TRACK_Y : 100,
-      length: PENCIL_BASE_LEN,
-      shrinkCount: 0,
-      mood: 'smug',
-      escaping: false,
-      sharpened: false,
-      actionTicks: 0,
-    },
-    dog: null,
+    pencil: createPencil(level),
+    dog: createDog(level),
     metalCooldown: 0,
     result: null,
   };
-
-  for (let i = 0; i < level.objects.length; i += 1) {
-    buildObject(world, level.objects[i]);
-  }
+  for (const obj of level.objects) buildObject(world, obj);
   return world;
 }
 
@@ -294,9 +61,10 @@ function finalizeWin(world, events) {
     budget: world.budget,
     percent: pct,
     stars,
+    ko: world.pencil.ko,
     tick: world.tick,
   };
-  events.push({ type: 'win', remaining: world.remaining, stars, percent: pct });
+  events.push({ type: 'win', remaining: world.remaining, stars, percent: pct, ko: world.pencil.ko });
 }
 
 function finalizeLoss(world, reason, events) {
@@ -310,6 +78,7 @@ function finalizeLoss(world, reason, events) {
     budget: world.budget,
     percent: getPercent(world.remaining, world.budget),
     stars: 0,
+    ko: world.pencil.ko,
     tick: world.tick,
   };
   events.push({ type: 'loss', reason, remaining: world.remaining });
@@ -323,12 +92,14 @@ function hasActiveMotion(world) {
     const m = world.mechanisms[i];
     if (m.type === 'pulley' && m.released && !m.open) return true;
   }
-  return Boolean(world.dog && world.dog.released && !world.dog.captured);
+  if (isPencilBusy(world) || world.pencil.state === 'stunned') return true;
+  return Boolean(world.dog && world.dog.state !== 'home');
 }
 
 function shouldFailOutOfEraser(world) {
   if (world.remaining > 0) return false;
   if (world.ink.state !== 'wait' && world.ink.state !== 'worried') return false;
+  if (world.ink.blockedBy === 'pencil') return false;
   if (hasActiveMotion(world)) return false;
   return true;
 }
@@ -337,8 +108,15 @@ export function stepWorld(world, commands = []) {
   const events = [];
   if (world.status !== 'playing') return events;
 
-  processCommands(world, commands, events);
+  const eraseCommands = [];
+  for (const cmd of commands) {
+    if (cmd && cmd.type === 'dog') summonDog(world, events);
+    else eraseCommands.push(cmd);
+  }
+  processCommands(world, eraseCommands, events);
   updateMechanisms(world, events);
+  updatePencil(world, world.plans, events);
+  events.push(...updateDog(world));
   updateTimers(world);
 
   const hazard = checkHazards(world);

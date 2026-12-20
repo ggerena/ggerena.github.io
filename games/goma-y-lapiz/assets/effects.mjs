@@ -136,6 +136,16 @@ export function handleWorldEvents(fx, events) {
       spawnGraphite(fx, ev.x, ev.y, 4);
     } else if (ev.type === 'pencilCaught') {
       spawnShavings(fx, ev.x, ev.y, 16);
+    } else if (ev.type === 'pencilDrew') {
+      spawnGraphite(fx, ev.x, ev.y, 8);
+    } else if (ev.type === 'pencilDodge') {
+      spawnGraphite(fx, ev.x, ev.y + 10, 6);
+    } else if (ev.type === 'pencilKO' || ev.type === 'lockOpened') {
+      spawnShavings(fx, ev.x, ev.y, 20);
+      if (!fx.reducedMotion) {
+        fx.shakeTime = 0.18;
+        fx.shakeAmp = 2.4;
+      }
     } else if (ev.type === 'loss') {
       fx.mustacheProgress = 0.01;
       if (ev.reason === 'spike' || ev.reason === 'rock') {
@@ -157,8 +167,8 @@ export function updateEffects(fx, dt, world) {
   if (fx.pageTurnDir !== 0) {
     fx.pageTurn = Math.min(1, fx.pageTurn + dt / 0.4);
   }
-  if (world && world.dog && world.dog.phase === 'sharpen' && fx.rng() < 0.35) {
-    spawnShavings(fx, world.pencil.xSub / 16, world.dog.y, 2);
+  if (world && world.dog && world.dog.state === 'sharpen' && fx.rng() < 0.35) {
+    spawnShavings(fx, world.pencil.x, world.pencil.y, 2);
   }
   for (let i = fx.particles.length - 1; i >= 0; i -= 1) {
     const p = fx.particles[i];

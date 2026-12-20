@@ -93,6 +93,8 @@ export function attachInput(hitZone, canvas, callbacks) {
       if (callbacks.onPause?.()) e.preventDefault();
     } else if (k === 'm') {
       if (callbacks.onMute?.()) e.preventDefault();
+    } else if (k === 'd' && !callbacks.isBlocked?.()) {
+      if (callbacks.onDog?.()) e.preventDefault();
     } else if ((k === ' ' || e.code === 'Space') && !callbacks.isBlocked?.()) {
       callbacks.onFastForward?.(true);
       e.preventDefault();

@@ -113,8 +113,25 @@ const EVENT_HANDLERS = {
   pencilCaught(s) {
     for (let k = 0; k < 5; k += 1) noiseBurst(s, 1200, 3400, 0.11, 0.12, k * 0.15);
   },
-  pencilRedraw(s) {
+  pencilWarn(s) {
+    noiseBurst(s, 2400, 5200, 0.06, 0.07);
+    noiseBurst(s, 2400, 5200, 0.06, 0.07, 0.1);
+  },
+  pencilDrew(s) {
     noiseBurst(s, 1800, 4200, 0.18, 0.12);
+  },
+  pencilDodge(s) {
+    tone(s, 300, 900, 0.14, 'sine', 0.12);
+  },
+  dogSummon(s) {
+    tone(s, 420, 180, 0.11, 'triangle', 0.22, 0);
+    noiseBurst(s, 900, 2600, 0.07, 0.08, 0);
+  },
+  pencilKO(s) {
+    playSequence(s, [783.99, 659.25, 523.25, 392.0], 0.1, 0.16);
+  },
+  lockOpened(s) {
+    tone(s, 760, 1520, 0.2, 'sine', 0.12, 0.3);
   },
   win(s) {
     playSequence(s, [523.25, 659.25, 783.99, 1046.5], 0.14, 0.2);
