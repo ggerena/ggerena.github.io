@@ -1,14 +1,10 @@
 import { createAudio } from './audio.mjs';
 import { bindInput } from './input.mjs';
 import { createCamera, createParticles, drawFloor } from './render25d.mjs';
-import { createOrbita } from './m1-orbita.mjs';
-import { createSurf } from './m2-surf.mjs';
-import { createSombra } from './m3-sombra.mjs';
-import { createEco } from './m4-eco.mjs';
-import { createCostura } from './m5-costura.mjs';
-import { createGelatina } from './m6-gelatina.mjs';
+import { createSensors } from './sensors.mjs';
+import { createSensorUi } from './sensor-ui.mjs';
+import { CATEGORIES } from './registry.mjs';
 
-const FACTORIES = [createOrbita, createSurf, createSombra, createEco, createCostura, createGelatina];
 const STORE_KEY = 'mecanicas-lab-v1';
 
 const store = {
@@ -33,28 +29,33 @@ const g = canvas.getContext('2d');
 const hintEl = document.getElementById('hint');
 const statEl = document.getElementById('stat');
 const soundBtn = document.getElementById('sound');
-const tabs = [...document.querySelectorAll('.tab')];
+const tabsEl = document.getElementById('tabs');
+const catsEl = document.getElementById('cats');
 
 const size = { w: 0, h: 0, dpr: 1 };
 const audio = createAudio();
 const fx = createParticles();
 const cam = createCamera();
-const env = { size, audio, fx, cam };
-const mechs = [];
+const sensors = createSensors();
+const sensorUi = createSensorUi(sensors);
+const env = { size, audio, fx, cam, sensors, touches: () => input.touches() };
+const mechs = new Map();
 let current = null;
-let index = 0;
+let catIndex = -1;
 let raf = 0;
 let last = 0;
 let clock = 0;
 let lastStat = null;
 let laidOut = { w: 0, h: 0 };
 
-const getMech = (i) => {
-  if (!mechs[i]) {
-    mechs[i] = FACTORIES[i](env);
-    mechs[i].reset();
+const getMech = (c, i) => {
+  const key = `${c}:${i}`;
+  if (!mechs.has(key)) {
+    const mech = CATEGORIES[c].items[i][1](env);
+    mech.reset();
+    mechs.set(key, mech);
   }
-  return mechs[i];
+  return mechs.get(key);
 };
 
 const input = bindInput(
@@ -76,22 +77,50 @@ const resize = () => {
   canvas.width = Math.max(1, Math.round(r.width * size.dpr));
   canvas.height = Math.max(1, Math.round(r.height * size.dpr));
   const moved = Math.abs(size.w - laidOut.w) > 80 || Math.abs(size.h - laidOut.h) > 150;
-  if (current && moved) mechs.forEach((m) => m && m.relayout());
+  if (current && moved) mechs.forEach((mech) => mech.relayout());
   if (moved || !current) laidOut = { w: size.w, h: size.h };
 };
 
-const select = (i) => {
-  input.cancel();
-  index = i;
-  current = getMech(i);
-  tabs.forEach((btn, k) => {
-    btn.classList.toggle('on', k === i);
-    btn.setAttribute('aria-pressed', String(k === i));
+const mark = (list, on) => {
+  list.forEach((btn, k) => {
+    btn.classList.toggle('on', k === on);
+    btn.setAttribute('aria-pressed', String(k === on));
   });
+};
+
+const makeButton = (text, onClick) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tab';
+  btn.textContent = text;
+  btn.addEventListener('click', () => {
+    audio.unlock();
+    onClick();
+    btn.blur();
+  });
+  return btn;
+};
+
+const enterCategory = (c) => {
+  sensors.stopAll();
+  catIndex = c;
+  sensorUi.bind(CATEGORIES[c].sensor);
+  tabsEl.replaceChildren(...CATEGORIES[c].items.map(([name], i) => makeButton(`${i + 1} ${name}`, () => select(c, i))));
+  mark([...catsEl.children], c);
+  resize();
+  laidOut = { w: size.w, h: size.h };
+  mechs.forEach((mech) => mech.relayout());
+};
+
+const select = (c, i) => {
+  input.cancel();
+  if (c !== catIndex) enterCategory(c);
+  current = getMech(c, i);
+  mark([...tabsEl.children], i);
   hintEl.textContent = current.hint;
   fx.clear();
   lastStat = null;
-  store.write({ tab: i });
+  store.write({ cat: c, tab: i });
 };
 
 const restart = () => {
@@ -154,6 +183,7 @@ const frame = (now) => {
   fx.update(dt);
   render();
   refreshStatus();
+  sensorUi.update(now);
 };
 
 const startLoop = () => {
@@ -170,6 +200,8 @@ const stopLoop = () => {
 const onVisibility = () => {
   if (document.hidden) {
     input.cancel();
+    sensors.stopAll();
+    sensorUi.refresh();
     stopLoop();
     audio.pause();
     return;
@@ -181,19 +213,13 @@ const onVisibility = () => {
 const onKey = (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (k >= '1' && k <= '6') select(Number(k) - 1);
+  if (k >= '1' && k <= '6' && Number(k) <= CATEGORIES[catIndex].items.length) select(catIndex, Number(k) - 1);
   else if (k === 'r') restart();
   else if (k === 'm') toggleSound();
 };
 
 const bindUi = () => {
-  tabs.forEach((btn, k) =>
-    btn.addEventListener('click', () => {
-      audio.unlock();
-      select(k);
-      btn.blur();
-    }),
-  );
+  catsEl.replaceChildren(...CATEGORIES.map((cat, c) => makeButton(cat.label, () => select(c, 0))));
   document.getElementById('reset').addEventListener('click', (e) => {
     audio.unlock();
     restart();
@@ -204,8 +230,15 @@ const bindUi = () => {
     e.currentTarget.blur();
   });
   window.addEventListener('keydown', onKey);
+  window.addEventListener('pagehide', () => sensors.stopAll());
   document.addEventListener('visibilitychange', onVisibility);
   new ResizeObserver(resize).observe(canvas);
+};
+
+const savedPick = (saved) => {
+  const c = Number.isInteger(saved.cat) && saved.cat >= 0 && saved.cat < CATEGORIES.length ? saved.cat : 0;
+  const n = CATEGORIES[c].items.length;
+  return [c, Number.isInteger(saved.tab) && saved.tab >= 0 && saved.tab < n ? saved.tab : 0];
 };
 
 const start = () => {
@@ -214,8 +247,9 @@ const start = () => {
   paintSound();
   resize();
   bindUi();
-  select(Number.isInteger(saved.tab) && saved.tab >= 0 && saved.tab < FACTORIES.length ? saved.tab : 0);
+  select(...savedPick(saved));
   startLoop();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 };
 
 start();

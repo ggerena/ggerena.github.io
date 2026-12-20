@@ -3,27 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#070a1c">
+<meta name="theme-color" content="#0b1028">
 <title>Laboratorio de Mecánicas</title>
-<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="bar">
   <div class="scroller">
-    <nav class="tabs" id="tabs">
-      <button class="tab" data-i="0">1 Órbita</button>
-      <button class="tab" data-i="1">2 Surf</button>
-      <button class="tab" data-i="2">3 Sombra</button>
-      <button class="tab" data-i="3">4 Eco</button>
-      <button class="tab" data-i="4">5 Costura</button>
-      <button class="tab" data-i="5">6 Gelatina</button>
-    </nav>
-    <button class="tool" id="reset" aria-label="Reiniciar">↻</button>
-    <button class="tool" id="sound" aria-label="Sonido">🔊</button>
+    <nav class="tabs" id="cats" aria-label="Categorías de sensor"></nav>
     <a class="back" href="https://ggerena.cl/" rel="noopener">← ggerena.cl</a>
   </div>
+  <div class="row2">
+    <div class="scroller sub">
+      <nav class="tabs" id="tabs" aria-label="Mecánicas"></nav>
+    </div>
+    <button class="tool" id="reset" aria-label="Reiniciar">↻</button>
+    <button class="tool" id="sound" aria-label="Sonido">🔊</button>
+  </div>
 </header>
+<div class="sensor" id="sensor" hidden>
+  <button class="sbtn" id="sbtn" type="button"></button>
+  <span class="meter"><i id="smeter"></i></span>
+  <span class="sread" id="sread"></span>
+</div>
 <div class="info"><span id="hint"></span></div>
 <main class="stage">
   <canvas id="c"></canvas>

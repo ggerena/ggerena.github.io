@@ -17,6 +17,7 @@ const makeState = (canvas, handlers, onGesture) => ({
   pt: { x: 0, y: 0, vx: 0, vy: 0, sx: 0, sy: 0, down: false },
   cursor: { x: 0, y: 0, show: false },
   held: new Set(),
+  touches: new Map(),
   id: null,
   space: false,
   lastT: 0,
@@ -51,7 +52,15 @@ const local = (st, e) => {
   return [e.clientX - r.left, e.clientY - r.top];
 };
 
+const trackTouch = (st, e) => {
+  const t = st.touches.get(e.pointerId);
+  if (!t) return;
+  [t.x, t.y] = local(st, e);
+};
+
 const onPointerDown = (st, e) => {
+  const [x, y] = local(st, e);
+  st.touches.set(e.pointerId, { x, y });
   if (st.id !== null || st.pt.down) return;
   e.preventDefault();
   st.id = e.pointerId;
@@ -65,12 +74,14 @@ const onPointerDown = (st, e) => {
 };
 
 const onPointerMove = (st, e) => {
+  trackTouch(st, e);
   if (e.pointerId !== st.id) return;
   place(st, ...local(st, e), e.timeStamp);
   st.handlers.move(st.pt);
 };
 
 const onPointerUp = (st, e) => {
+  st.touches.delete(e.pointerId);
   if (e.pointerId !== st.id) return;
   place(st, ...local(st, e), e.timeStamp);
   st.id = null;
@@ -78,6 +89,7 @@ const onPointerUp = (st, e) => {
 };
 
 const onPointerCancel = (st, e) => {
+  st.touches.delete(e.pointerId);
   if (e.pointerId !== st.id) return;
   st.id = null;
   end(st, true);
@@ -121,6 +133,7 @@ const onKeyUp = (st, e) => {
 };
 
 const cancel = (st) => {
+  st.touches.clear();
   st.id = null;
   st.space = false;
   st.held.clear();
@@ -153,5 +166,5 @@ export function bindInput(canvas, handlers, onGesture) {
   window.addEventListener('keydown', (e) => onKeyDown(st, e));
   window.addEventListener('keyup', (e) => onKeyUp(st, e));
   window.addEventListener('blur', () => cancel(st));
-  return { cancel: () => cancel(st), update: (dt) => update(st, dt), cursor: st.cursor };
+  return { cancel: () => cancel(st), update: (dt) => update(st, dt), cursor: st.cursor, touches: () => [...st.touches.values()] };
 }

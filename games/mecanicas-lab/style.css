@@ -58,7 +58,92 @@ body {
 
 .tabs {
   display: flex;
+  flex: none;
   gap: 6px;
+}
+
+.row2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: var(--gutter);
+  border-top: 1px solid rgba(140, 170, 255, 0.12);
+}
+
+.sub {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.sub .tab {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.row2 .tool {
+  min-width: 38px;
+  min-height: 34px;
+  padding: 0 6px;
+}
+
+.sensor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px var(--gutter);
+  background: rgba(15, 21, 54, 0.9);
+  border-bottom: 1px solid var(--line);
+}
+
+.sensor[hidden] {
+  display: none;
+}
+
+.sbtn {
+  flex: none;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+  font: 700 13px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.sbtn.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.meter {
+  flex: none;
+  width: 56px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(140, 170, 255, 0.18);
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+
+.sread {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .tab,
