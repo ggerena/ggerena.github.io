@@ -76,6 +76,8 @@ body.touchmode .hud-br{bottom:calc(var(--sb) + 140px)}
 .langs{display:flex;gap:6px;margin:12px 0}
 .pill{padding:5px 12px;background:transparent;border:1px solid var(--line);font-size:16px;min-height:32px}
 .pill[aria-pressed="true"]{background:var(--ink);color:#120c22;border-color:var(--ink)}
+.lang-select{color:var(--ink);font-family:inherit;cursor:pointer}
+.lang-select option{background:#120c22;color:var(--ink)}
 .opt{display:flex;align-items:center;gap:10px;font-size:17px;margin:8px 0;cursor:pointer}
 .opt input{width:20px;height:20px;accent-color:#ffb23e}
 .go{display:block;width:100%;margin-top:12px;padding:12px;font-size:34px;letter-spacing:.12em;background:var(--amber);color:#160d06;border:0;line-height:1}
@@ -197,10 +199,13 @@ body.touchmode .hud-br{bottom:calc(var(--sb) + 140px)}
         <div class="jp">首都高 C1 · 東京 1998</div>
         <p data-i18n="tagline">Tokio 1998</p>
       </div>
-      <div class="langs" role="group" aria-label="Idioma / Language / 言語">
-        <button class="pill" type="button" data-lang="es">ES</button>
-        <button class="pill" type="button" data-lang="en">EN</button>
-        <button class="pill" type="button" data-lang="ja">日本語</button>
+      <div class="langs">
+        <select id="langSel" class="pill lang-select" aria-label="Idioma / Language / 言語">
+          <option value="es" lang="es">Español</option>
+          <option value="en" lang="en">English</option>
+          <option value="pt" lang="pt-BR">Português (BR)</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
         <button id="bReload" class="pill" type="button" data-i18n="update">↻ Actualizar</button>
       </div>
       <div class="panel">
@@ -266,7 +271,7 @@ import { createAudio } from './assets/audio.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 import { mountFeedback } from './assets/feedback.mjs';
 
-const APP_VERSION = '0.2.6';
+const APP_VERSION = '0.3.1';
 const $ = id => document.getElementById(id);
 const tel = createTracker('shuto-98', { version: APP_VERSION });
 const audio = createAudio();
@@ -285,6 +290,7 @@ function detectLang() {
   if (STR[saved]) return saved;
   const nav = (navigator.language || 'es').toLowerCase();
   if (nav.startsWith('ja')) return 'ja';
+  if (nav.startsWith('pt')) return 'pt';
   if (nav.startsWith('en')) return 'en';
   return 'es';
 }
@@ -304,7 +310,7 @@ function applyLang() {
   document.documentElement.lang = T.htmlLang;
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = T[el.dataset.i18n];
   for (const el of document.querySelectorAll('[data-i18n-title]')) { el.title = T[el.dataset.i18nTitle]; el.setAttribute('aria-label', T[el.dataset.i18nTitle]); }
-  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  $('langSel').value = lang;
   $('ctrlText').textContent = touchDevice ? T.controlsTouch : T.controlsPc;
   for (const el of document.querySelectorAll('[data-stats]')) {
     const s = CARS[el.dataset.stats].stats;
@@ -322,9 +328,7 @@ function applyLang() {
   }
   $('tAlbl').textContent = autoAccel ? T.auto : T.tGas;
 }
-for (const b of document.querySelectorAll('[data-lang]')) {
-  b.addEventListener('click', () => { lang = b.dataset.lang; store.set('Lang', lang); applyLang(); audio.beep('click'); });
-}
+$('langSel').addEventListener('change', e => { lang = STR[e.target.value] ? e.target.value : 'es'; store.set('Lang', lang); applyLang(); audio.beep('click'); });
 
 const canvas = $('view');
 let renderer;

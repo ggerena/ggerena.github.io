@@ -1,0 +1,10 @@
+diff a/games/shuto-98/index.html b/games/shuto-98/index.html	(rejected hunks)
+@@ -266,7 +271,7 @@ import { createAudio } from './assets/audio.mjs';
+ import { createTracker } from './assets/telemetry.mjs';
+ import { mountFeedback } from './assets/feedback.mjs';
+ 
+-const APP_VERSION = '0.2.4';
++const APP_VERSION = '0.3.0';
+ const $ = id => document.getElementById(id);
+ const tel = createTracker('shuto-98', { version: APP_VERSION });
+ const audio = createAudio();

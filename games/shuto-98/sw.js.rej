@@ -1,0 +1,8 @@
+diff a/games/shuto-98/sw.js b/games/shuto-98/sw.js	(rejected hunks)
+@@ -1,5 +1,5 @@
+ // © Gery Gerena — https://ggerena.cl
+-const CACHE = 'shuto98-v6';
++const CACHE = 'shuto98-v7';
+ const FILES = [
+   './',
+   './index.html',
