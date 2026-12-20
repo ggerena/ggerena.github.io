@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Follow the Light! · prototipo 2.5D</title>
+  <meta name="description" content="Acabas de morir. Levita por un laberinto oscuro y sigue la luz dorada antes de que las manos te hundan.">
+  <meta name="theme-color" content="#04050a">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Laberinto de Follow the Light"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <p id="hint" role="status" aria-live="polite"></p>
+  <button id="mute" type="button" aria-label="Silenciar" aria-pressed="false">🔊</button>
+
+  <section id="title" class="overlay">
+    <div class="panel">
+      <h1>FOLLOW THE LIGHT!</h1>
+      <p class="tag">Acabas de morir. Al fondo del laberinto, una luz cálida te llama.</p>
+      <button id="play" class="big" type="button">Comenzar</button>
+      <a class="back" href="https://ggerena.cl/">← ggerena.cl</a>
+    </div>
+  </section>
+
+  <section id="end" class="overlay hidden">
+    <div class="panel">
+      <h2>Llegaste a la luz</h2>
+      <p id="stats" class="stats"></p>
+      <button id="again" class="big" type="button">Volver a jugar</button>
+      <a class="back" href="https://ggerena.cl/">← ggerena.cl</a>
+    </div>
+  </section>
+
+  <script type="module" src="main.mjs"></script>
+</body>
+</html>
