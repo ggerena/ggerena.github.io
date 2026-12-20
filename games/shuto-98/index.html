@@ -27,7 +27,7 @@
 :lang(ja){--f:'DotGothic16','Jersey 10',ui-monospace,monospace}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07050d;color:var(--ink);font-family:var(--f);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#view{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#07050d}
+#view{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;background:#07050d}
 button{font-family:var(--f);color:var(--ink);cursor:pointer}
 .hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 0 rgba(0,0,0,.65)}
 body.racing .hud{display:block}
@@ -266,7 +266,7 @@ import { createAudio } from './assets/audio.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 import { mountFeedback } from './assets/feedback.mjs';
 
-const APP_VERSION = '0.2.5';
+const APP_VERSION = '0.2.6';
 const $ = id => document.getElementById(id);
 const tel = createTracker('shuto-98', { version: APP_VERSION });
 const audio = createAudio();
@@ -351,16 +351,17 @@ canvas.addEventListener('webglcontextrestored', () => {
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.5, 3000);
 const post = createPost();
+const MAX_PIXELS = 1.6e6;
 let IW = 426, IH = 240;
 function resize() {
   const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), asp = w / h;
-  if (asp >= 1) { IH = 240; IW = Math.min(640, Math.round(240 * asp)); }
-  else { IW = 180; IH = Math.min(480, Math.round(180 / asp)); }
+  const k = Math.min(Math.min(2, devicePixelRatio || 1), Math.sqrt(MAX_PIXELS / (w * h)));
+  IW = Math.max(1, Math.round(w * k)); IH = Math.max(1, Math.round(h * k));
   renderer.setSize(IW, IH, false);
   post.setSize(IW, IH);
   camera.aspect = asp;
   camera.updateProjectionMatrix();
-  U.uSnap.value.set(IW * 0.425 / 2, IH * 0.5 / 2).multiplyScalar(reduceMotion ? 3 : 1);
+  U.uSnap.value.set(1e5, 1e5);
 }
 addEventListener('resize', resize);
 motionQuery?.addEventListener?.('change', e => { reduceMotion = e.matches; resize(); });
@@ -433,16 +434,18 @@ function suspend(v, c, sm, dt) {
   const ax = dt > 0 ? clampN((c.v - s.v0) / dt, 30) : 0;
   s.v0 = c.v;
   const ay = c.omega * Math.max(0, c.v);
-  const rollT = clampN(ay * 0.0034, 0.11);
-  const pitchT = clampN(-ax * 0.0026, 0.05) + (c.brake > 0.2 ? 0.012 : 0);
+  const amp = reduceMotion ? 0.4 : 1;
+  const rollT = clampN(ay * 0.0034, 0.11) * amp;
+  const pitchT = (clampN(-ax * 0.0026, 0.05) + (c.brake > 0.2 ? 0.012 : 0)) * amp;
   const heaveT = -Math.min(0.05, Math.abs(ay) * 0.0012) - Math.abs(pitchT) * 0.3;
-  if (c.wallHit > 2) {
+  const live = mode === 'race' && !reduceMotion;
+  if (live && c.wallHit > 2) {
     const kick = Math.min(1, c.wallHit / 14);
     s.rollV += -Math.sign(c.d || 1) * kick * 1.2;
     s.heaveV += kick * 0.9;
   }
   const j = Math.floor(c.s / 14);
-  if (j !== s.joint) { if ((sm.flags & 2) && c.v > 10) s.heaveV -= 0.25 + Math.min(0.25, c.v * 0.004); s.joint = j; }
+  if (j !== s.joint) { if (live && (sm.flags & 2) && c.v > 10) s.heaveV -= 0.25 + Math.min(0.25, c.v * 0.004); s.joint = j; }
   for (let left = dt; left > 1e-6; left -= 1 / 120) {
     const h = Math.min(left, 1 / 120);
     springStep(s, 'roll', rollT, h); springStep(s, 'pitch', pitchT, h); springStep(s, 'heave', heaveT, h);

@@ -71,6 +71,11 @@ function loftCabin(stations) {
   return g;
 }
 
+const matte = c => {
+  const l = (c[0] + c[1] + c[2]) / 3;
+  return c.map(v => (v + (l - v) * 0.18) * 0.78);
+};
+
 const shadowCache = new Map();
 function shadowTex(id, S, sw, sl) {
   if (shadowCache.has(id)) return shadowCache.get(id);
@@ -94,13 +99,13 @@ function shadowTex(id, S, sw, sl) {
 
 export function buildCar(shapeId, color, trim, T) {
   const S = SHAPES[shapeId] || SHAPES.terraz;
+  color = matte(color); trim = matte(trim);
   const group = new THREE.Group();
   const chassis = new THREE.Group();
   group.add(chassis);
-  const bodyMat = ps1Material({ lit: true, spec: [0.9, 22], vertexColors: true, emit: 0.14 });
-  const flashMats = [bodyMat];
+  const bodyMat = ps1Material({ lit: true, spec: [0.1, 8], vertexColors: true });
   chassis.add(new THREE.Mesh(loftBody(S.body, color, trim), bodyMat));
-  const glassMat = ps1Material({ lit: true, spec: [1.2, 36], color: [0.05, 0.07, 0.14] });
+  const glassMat = ps1Material({ lit: true, spec: [0.45, 24], color: [0.05, 0.07, 0.12] });
   chassis.add(new THREE.Mesh(loftCabin(S.cabin), glassMat));
   const c1 = S.cabin[1], c2 = S.cabin[2];
   const roofG = new THREE.BufferGeometry();
@@ -110,11 +115,10 @@ export function buildCar(shapeId, color, trim, T) {
   ], 3));
   roofG.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
   roofG.setIndex([0, 1, 2, 0, 2, 3]);
-  const roofMat = ps1Material({ lit: true, spec: [0.9, 22], color, side: THREE.DoubleSide, emit: 0.14 });
+  const roofMat = ps1Material({ lit: true, spec: [0.1, 8], color, side: THREE.DoubleSide });
   chassis.add(new THREE.Mesh(roofG, roofMat));
   const [wy, ww, wd, wz, ph] = S.wing;
-  const wingMat = ps1Material({ lit: true, spec: [0.7, 18], color, emit: 0.1 });
-  flashMats.push(roofMat, wingMat);
+  const wingMat = ps1Material({ lit: true, spec: [0.1, 8], color });
   const wing = new THREE.Mesh(new THREE.BoxGeometry(ww, 0.05, wd), wingMat);
   wing.position.set(0, wy, wz);
   chassis.add(wing);
@@ -185,13 +189,12 @@ export function buildCar(shapeId, color, trim, T) {
   return {
     group, chassis, tails: glows, rear: Math.abs(S.wz[1]), wx: S.wx,
     update(dt, car, flash, fi = 0) {
-      if (flash) for (const m of flashMats) m.uniforms.uFlash.value.setRGB(flash[fi], flash[fi + 1], flash[fi + 2]);
       spin += (car.v * dt) / 0.33;
       for (const w of wheels) w.rotation.x = spin;
       for (const p of pivots) p.rotation.y = -car.steer * 0.42;
       const b = car.brake > 0.2 ? 1 : 0;
       tailMat.uniforms.uTint.value.setRGB(b ? 1.3 : 0.75, b ? 0.12 : 0.05, b ? 0.1 : 0.05);
-      for (const g of glows) g.scale.setScalar(b ? 1.5 : 0.8);
+      for (const g of glows) g.scale.setScalar(b ? 1.25 : 0.45);
     },
     shadowMat,
     dispose() {

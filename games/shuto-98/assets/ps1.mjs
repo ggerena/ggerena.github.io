@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.min.js';
 
 THREE.ColorManagement.enabled = false;
 
-export const AFFINE = 0.62;
+export const AFFINE = 0;
 
 export const U = {
   uSnap: { value: new THREE.Vector2(90, 60) },
@@ -140,9 +140,10 @@ function canvasTex(w, h, draw, repeat = true) {
   g.imageSmoothingEnabled = false;
   draw(g, w, h);
   const t = new THREE.CanvasTexture(cv);
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.generateMipmaps = false;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
   t.colorSpace = THREE.NoColorSpace;
   if (repeat) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; }
   else { t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping; }
@@ -290,31 +291,19 @@ export function makeTextures() {
 
 export function createPost() {
   const rt = new THREE.WebGLRenderTarget(4, 4, {
-    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, generateMipmaps: false,
+    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, generateMipmaps: false, samples: 4,
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
   const mat = new THREE.ShaderMaterial({
-    uniforms: { tSrc: { value: rt.texture }, uDither: { value: 1 } },
+    uniforms: { tSrc: { value: rt.texture } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
 uniform sampler2D tSrc;
-uniform float uDither;
 varying vec2 vUv;
-float bayer2(vec2 a) {
-  a = floor(a);
-  return fract(a.x * 0.5 + a.y * a.y * 0.75);
-}
-float bayer(vec2 p) {
-  vec2 q = mod(floor(p), 4.0);
-  return bayer2(q) * 16.0 + bayer2(floor(q * 0.5)) * 4.0;
-}
 void main() {
-  vec3 c = texture2D(tSrc, vUv).rgb;
-  float b = (bayer(gl_FragCoord.xy) / 16.0 - 0.47) / 31.0 * uDither;
-  c = floor(clamp(c + b, 0.0, 1.0) * 31.0 + 0.5) / 31.0;
-  gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(clamp(texture2D(tSrc, vUv).rgb, 0.0, 1.0), 1.0);
 }`,
     depthTest: false, depthWrite: false,
   });
