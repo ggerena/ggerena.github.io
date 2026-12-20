@@ -72,6 +72,30 @@ function detectBrowser() {
   return 'Other';
 }
 
+function mediaMatches(query) {
+  return typeof matchMedia === 'function' && matchMedia(query).matches;
+}
+
+function deviceInfo() {
+  return {
+    device: mediaMatches('(pointer: coarse)') ? 'mobile' : 'desktop',
+    os: detectOS(),
+    browser: detectBrowser(),
+    viewport: roundedViewport(),
+    lang: getLang(),
+    pwa: mediaMatches('(display-mode: standalone)') || navigator.standalone === true,
+  };
+}
+
+function roundedDpr() {
+  return Math.round((window.devicePixelRatio || 1) * 10) / 10;
+}
+
+function readContext(getContext) {
+  if (typeof getContext !== 'function') return {};
+  try { return getContext() || {}; } catch (_) { return {}; }
+}
+
 function roundedViewport() {
   const w = Math.max(10, Math.round(window.innerWidth / 10) * 10);
   const h = Math.max(10, Math.round(window.innerHeight / 10) * 10);
@@ -157,6 +181,18 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
 
   let lastSentAt = 0;
   let sending = false;
+  let opener = null;
+  let inerted = [];
+
+  function lockPage() {
+    inerted = [...document.body.children].filter((el) => el !== backdrop && !el.inert);
+    inerted.forEach((el) => { el.inert = true; });
+  }
+
+  function unlockPage() {
+    inerted.forEach((el) => { el.inert = false; });
+    inerted = [];
+  }
   let closeTimer = 0;
   let verTaps = 0;
   let verTapAt = 0;
@@ -172,14 +208,16 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
     sendBtn.textContent = sending ? t.sending : t.send;
   }
 
-  function openModal() {
+  function openModal(via = 'pill') {
+    opener = document.activeElement;
     clearTimeout(closeTimer);
     verTaps = 0;
-    try { onOpen?.(); } catch (_) {}
+    try { onOpen?.(via); } catch (_) {}
     syncCopy();
     statusEl.textContent = '';
     statusEl.className = '';
     backdrop.classList.add('open');
+    lockPage();
     textEl.focus();
   }
 
@@ -187,7 +225,8 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
     clearTimeout(closeTimer);
     verTaps = 0;
     backdrop.classList.remove('open');
-    pill.focus();
+    unlockPage();
+    (opener?.isConnected ? opener : pill).focus();
   }
 
   const stop = (e) => e.stopPropagation();
@@ -195,12 +234,12 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
     pill.addEventListener(ev, stop);
     backdrop.addEventListener(ev, stop);
   });
-  ['keydown', 'keyup'].forEach((ev) => {
-    backdrop.addEventListener(ev, (e) => {
-      e.stopPropagation();
-      if (ev === 'keydown' && e.key === 'Escape') closeModal();
-    });
-  });
+  const guardKeys = (e) => {
+    if (!backdrop.classList.contains('open')) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') closeModal();
+  };
+  window.addEventListener('keydown', guardKeys, true);
 
   pill.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -221,7 +260,11 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
       verTapAt = e.timeStamp;
       if (verTaps < 7) return;
       verTaps = 0;
-      try { if (onVersionSecret() !== false) backdrop.classList.remove('open'); } catch (_) {}
+      unlockPage();
+      let done = false;
+      try { done = onVersionSecret() !== false; } catch (_) {}
+      if (done) backdrop.classList.remove('open');
+      else lockPage();
     });
   }
 
@@ -249,14 +292,6 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
     statusEl.textContent = '';
     statusEl.className = '';
 
-    const isMobile = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-    const isPwa = (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-    const dpr = Math.round((window.devicePixelRatio || 1) * 10) / 10;
-    let extra = {};
-    if (typeof getContext === 'function') {
-      try { extra = getContext() || {}; } catch (_) {}
-    }
-
     try {
       const res = await fetch(FEEDBACK_ENDPOINT, {
         method: 'POST',
@@ -265,14 +300,9 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
           game,
           message,
           hp: hpEl.value,
-          device: isMobile ? 'mobile' : 'desktop',
-          os: detectOS(),
-          browser: detectBrowser(),
-          viewport: roundedViewport(),
-          lang: getLang(),
-          pwa: isPwa,
+          ...deviceInfo(),
           app_version: version,
-          context: { dpr, ...extra },
+          context: { dpr: roundedDpr(), ...readContext(getContext) },
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -295,4 +325,5 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
   });
 
   syncCopy();
+  return { open: openModal };
 }

@@ -124,6 +124,10 @@ canvas#lcd{
   background:linear-gradient(180deg,#3d6b47 0%,#26472d 100%);
   box-shadow:0 3px 0 #162a1b,inset 0 1px 0 rgba(255,255,255,.25);
 }
+.micro-btn.opina{
+  background:linear-gradient(180deg,#c9a227 0%,#8a6d12 100%);color:#1b1e22;
+  box-shadow:0 3px 0 #4a3a08,inset 0 1px 0 rgba(255,255,255,.35);
+}
 .controls{
   display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;
   padding:2px 4px 0;
@@ -199,6 +203,7 @@ canvas#lcd{
       </div>
       <div class="util-group">
         <button id="btnSound" class="micro-btn" type="button" aria-pressed="false">♪ SONIDO</button>
+        <button id="btnOpina" class="micro-btn opina" type="button" hidden>Opina</button>
         <button id="btnShare" class="micro-btn" type="button">COMPARTIR</button>
         <button id="btnInstall" class="micro-btn install" type="button" hidden>INSTALAR</button>
       </div>
@@ -226,13 +231,14 @@ canvas#lcd{
 <div id="toast" class="toast" hidden></div>
 
 <script type="module">
-import { STR } from './assets/i18n.mjs?v=5';
+import { STR } from './assets/i18n.mjs?v=6';
 import { LANES, ROWS, NEAR_MISS, createGame } from './assets/engine.mjs?v=3';
 import { createTracker } from './assets/telemetry.mjs?v=2';
-import { mountFeedback } from './assets/feedback.mjs?v=5';
-const APP_VERSION = '0.5.0';
+import { mountFeedback } from './assets/feedback.mjs?v=6';
+const APP_VERSION = '0.5.1';
 const tel = createTracker('turbo-81', { version: APP_VERSION });
-mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: () => tel.track('feedback_open'), getContext: () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score }) });
+const feedback = mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: via => tel.track('feedback_open', { meta: { via } }), getContext: () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score }) });
+const openFeedback = via => feedback?.open ? feedback.open(via) : document.getElementById('gg-fb-pill')?.click();
 
 const $ = id => document.getElementById(id);
 const canvas = $('lcd');
@@ -375,6 +381,9 @@ function paintUi() {
   $('btnSound').textContent = (muted ? '✕ ' : '♪ ') + T.sound;
   $('btnSound').setAttribute('aria-pressed', String(muted));
   $('btnSound').setAttribute('aria-label', muted ? T.muteOn : T.muteOff);
+  $('btnOpina').textContent = '💬 ' + T.opina;
+  $('btnOpina').setAttribute('aria-label', T.opina);
+  $('btnOpina').hidden = racing && !st.paused;
   $('btnShare').textContent = '↗ ' + T.share;
   $('btnShare').setAttribute('aria-label', T.share);
   $('lblLeft').textContent = T.left;
@@ -408,6 +417,11 @@ $('btnStart').addEventListener('click', () => {
   else startGame();
 });
 $('btnRestart').addEventListener('click', startGame);
+$('btnOpina').addEventListener('click', e => {
+  e.stopPropagation();
+  const st = game.state;
+  openFeedback(st.paused ? 'pause' : st.phase === 'over' ? 'over' : 'title');
+});
 $('btnSound').addEventListener('click', () => {
   muted = !muted;
   try { localStorage.setItem('turbo81Mute', muted ? '1' : '0'); } catch (_) {}

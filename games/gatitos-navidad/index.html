@@ -51,6 +51,9 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 #over .btns{flex-wrap:wrap;gap:14px 12px}
 #again{flex:1 0 100%}
 #share{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
+#opinaOver{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
+#opinaRow{margin-top:14px}
+#opinaStart{min-height:44px;font-size:1.3rem;padding-left:24px;padding-right:24px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 #practiceLast{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;font-size:1.35rem}
 #over #wins{font-size:.95rem;line-height:1.15;color:var(--pine);margin:4px 0 0;overflow-wrap:anywhere}
 #play{width:82%;min-height:64px;font-size:2.3rem}
@@ -102,6 +105,7 @@ button,#play{min-height:48px;padding:4px 8px 8px}
 #over #newRec{margin-top:6px;padding:0 12px}
 #over .btns{margin-top:12px;gap:12px}
 #over button{min-height:44px}
+#over #opinaOver{min-height:34px;font-size:1.15rem;padding-top:0;padding-bottom:5px}
 .btns.sub{margin-top:10px}
 .sub button{min-height:40px;padding:2px 4px 6px;font-size:1.25rem}
 }
@@ -171,6 +175,8 @@ html:lang(ja) .foot{margin-top:8px}
 #pickClose{margin-top:16px;min-height:44px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -6px 0 #d3a86a}
 html:lang(ja) #games button{font-size:.85rem}
 @media(max-height:540px) and (min-width:500px){
+#opinaRow{margin-top:6px}
+#opinaStart,#over #opinaOver{min-height:32px;font-size:1.1rem;padding-top:0;padding-bottom:5px}
 #picker .inner{width:min(100%,680px)}
 .pickHead{flex-direction:row;justify-content:center;gap:24px}
 #games{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -212,6 +218,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <button id="invite" class="alt" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg><span data-i18n="share">Compartir</span></button>
 </div>
 </div>
+<div class="btns" id="opinaRow"><button id="opinaStart" type="button" data-i18n="opina">Opina</button></div>
 <div class="foot">
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 <div class="lang" id="lang" role="group" aria-label="Idioma"><button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button><button type="button" data-lang="ja" lang="ja" aria-label="日本語" aria-pressed="false">日本語</button></div>
@@ -226,7 +233,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <p id="bestLine"><span data-i18n="bestLabel">Récord: </span><span id="best">0</span></p>
 <p id="newRec" data-i18n="newRec" hidden>¡Nuevo récord!</p>
 <p id="wins" hidden></p>
-<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button" data-i18n="practiceLast" hidden>Practicar último</button><button id="share" type="button" data-i18n="share">Compartir</button></div>
+<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button" data-i18n="practiceLast" hidden>Practicar último</button><button id="share" type="button" data-i18n="share">Compartir</button><button id="opinaOver" type="button" data-i18n="opina">Opina</button></div>
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 </div></div>
 </section>
@@ -257,17 +264,18 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=6';
-import {STR} from './assets/i18n.mjs?v=15';
+import {STR} from './assets/i18n.mjs?v=16';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=9';
 import {createSensors} from './assets/sensors.mjs?v=2';
 import {storyFile} from './assets/story.mjs?v=7';
 import {createTracker} from './assets/telemetry.mjs?v=2';
-import {mountFeedback} from './assets/feedback.mjs?v=6';
+import {mountFeedback} from './assets/feedback.mjs?v=7';
 import {createMicrogames} from './assets/microgames.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
-const APP_VERSION='0.4.0';
+const APP_VERSION='0.4.1';
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION});
-mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:()=>tel.track('feedback_open'),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:()=>({phase:S.phase,micro:S.lastMicro||null,lv:level(),score:S.score})});
+const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:()=>({phase:S.phase,micro:S.lastMicro||null,lv:level(),score:S.score})});
+const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 let lang=window.__lang,T=STR[lang];
 const sense=createSensors();
@@ -1041,6 +1049,7 @@ el.practiceLast.addEventListener('click',()=>{const f=S.lastFail;if(!f)return;au
 el.share.addEventListener('click',()=>shareCard(false));
 el.invite.addEventListener('click',()=>shareCard(true));
 el.install.addEventListener('click',installGame);
+for(const [id,via] of [['opinaStart','title'],['opinaOver','over']])$(id).addEventListener('click',e=>{e.stopPropagation();openFeedback(via);});
 
 async function boot(){
   stacks=await loadSprites();

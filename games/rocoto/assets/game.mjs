@@ -2,15 +2,16 @@ import {loadSprites} from './voxel.mjs?v=5';
 import {World,LEVELS,MOST} from './world.mjs?v=6';
 import {Scene} from './scene.mjs?v=6';
 import {Input} from './input.mjs?v=7';
-import {t,lang,setLang,pick} from './i18n.mjs?v=8';
+import {t,lang,setLang,pick} from './i18n.mjs?v=9';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=6';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
 import {createTracker} from './telemetry.mjs?v=2';
-import {mountFeedback} from './feedback.mjs?v=5';
+import {mountFeedback} from './feedback.mjs?v=6';
 import * as intro from './intro.mjs?v=2';
-const APP_VERSION='0.5.0',URL_HOME='https://ggerena.cl/games/rocoto/';
+const APP_VERSION='0.5.1',URL_HOME='https://ggerena.cl/games/rocoto/';
 const tel=createTracker('rocoto',{version:APP_VERSION});
-mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:()=>tel.track('feedback_open'),getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null})});
+const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),getContext:()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null})});
+const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 const VERSION=5, STORE='rocoto:v2', LANG='rocotoLang', SEEN='rocotoIntroSeen', PARTY=['#ff92b4','#5cc4e6','#ffc845','#b48cf0','#8fdc7a'];
 const $=id=>document.getElementById(id);
@@ -175,6 +176,7 @@ const actions={
   again(){S.via='again';startLevel(S.level);},
   next(){S.via='next';startLevel(S.level+1);},
   menu(){showMenu();},
+  feedback(){openFeedback(S.screen);},
   'lang-es'(){useLang('es');},
   'lang-en'(){useLang('en');},
   'lang-ja'(){useLang('ja');},
@@ -332,8 +334,8 @@ function panelExtras(gyro,inst,note){
 }
 function composeMenu(inner,gyro,inst,note){
   const story=inst?{kind:'pair',h:inst.h,pair:[['story',t('story'),'lilac',12],['install',inst.title,inst.skin,12]]}:{kind:'pair',h:22,pair:[['story',t('story'),'lilac',12],['share',t('share'),'cream',12]]};
-  const shareRow=inst?button('share',t('share'),'cream',22,{size:12}):null;
-  const rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},gap(view.side?4:6),story,...(shareRow?[gap(view.side?4:6),shareRow]:[]),...panelExtras(gyro,null,note)];
+  const second=inst?{kind:'pair',h:22,pair:[['share',t('share'),'cream',12],['feedback',t('feedback'),'cream',12]]}:button('feedback',t('feedback'),'cream',22,{size:12});
+  const rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},gap(view.side?4:6),story,gap(view.side?4:6),second,...panelExtras(gyro,null,note)];
   if(view.side&&column(0,0,0,rows).bottom+21>view.h-view.bottom-39)rows.shift();
   return {rows,title:'',tint:'red'};
 }
@@ -344,14 +346,15 @@ function composeCard(inner,gyro,extra){
   return {rows,title:t('level',{code:level.code}),tint:['leaf','red','lilac'][level.theme]};
 }
 function composePause(extra){
-  return {rows:[button('resume',t('resume'),'sun',32),gap(6),{kind:'pair',h:26,pair:[['again',t('again')],['menu',t('menu')]]},...extra],title:t('pauseTitle'),tint:'red'};
+  return {rows:[button('resume',t('resume'),'sun',32),gap(6),{kind:'pair',h:26,pair:[['again',t('again')],['menu',t('menu')]]},gap(5),button('feedback',t('feedback'),'cream',24,{size:13}),...extra],title:t('pauseTitle'),tint:'red'};
 }
 function composeResult(inner,note){
   const last=S.level===LEVELS.length-1,{goals}=S.result;
-  const pair=last?[['again',t('again')],['share',t('share'),'lilac',12]]:view.side?[['again',t('again')],['menu',t('menu')],['share',t('share'),'lilac',12]]:[['again',t('again')],['menu',t('menu')]];
+  const fb=['feedback',t('feedback'),'cream',12];
+  const pair=last?[['again',t('again')],['share',t('share'),'lilac',12],fb]:view.side?[['again',t('again')],['menu',t('menu')],['share',t('share'),'lilac',12],fb]:[['again',t('again')],['menu',t('menu')]];
   const rows=[{kind:'stars',h:32},...goals.map(goal=>text(t(goal.key,goal.vars),10.5,goal.ok?C.ink:C.inkL,inner-14,3,{goal,left:true})),gap(3),
     last?button('menu',t('backToMenu'),'sun',30,{size:15}):button('next',t('next'),'sun',30),gap(5),
-    {kind:'pair',h:26,pair},...(!last&&!view.side?[gap(5),button('share',t('share'),'lilac',24,{size:13})]:[]),...(note?[gap(3),note]:[])];
+    {kind:'pair',h:26,pair},...(!last&&!view.side?[gap(5),{kind:'pair',h:24,pair:[['share',t('share'),'lilac',13],fb]}]:[]),...(note?[gap(3),note]:[])];
   return {rows,title:t(last?'worldDone':'won'),tint:'leaf'};
 }
 function compose(){

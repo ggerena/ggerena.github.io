@@ -9,7 +9,7 @@ import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 
-const APP_VERSION='0.9.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.9.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -21,9 +21,10 @@ const TOUCH_LIFT=92;
 const tel=createTracker(GAME,{version:APP_VERSION});
 const S={screen:'menu',then:'menu',level:0,night:null,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
   pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
-mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:()=>{if(S.screen==='play')show('pause');tel.track('feedback_open');},
+const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
   onVersionSecret:()=>{openDev();return true;},
   getContext:()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null})});
+const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 function sanitizeBest(v){
   return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.trunc(v)):0;
@@ -72,6 +73,7 @@ function localize(){
   }
   $('langs').setAttribute('aria-label',{es:'Idioma',en:'Language',ja:'げんご'}[lang]);
   $('pauseBtn').setAttribute('aria-label',t('pause'));
+  for(const node of document.querySelectorAll('.fb'))node.setAttribute('aria-label',t('feedback'));
   $('intro').setAttribute('aria-label',t('introSay'));
   muteButton();levelButtons();devLevelButtons();
   if(S.screen==='menu'&&!unlocked(CHAPTERS[S.chapter].levels[0]))chapterNote();
@@ -295,6 +297,7 @@ function fillNightResult(){
   main.dataset.act=won?last?'menu':'next':'again';
   $('resAgain').hidden=!won;
   $('resMenu').hidden=won&&last;
+  $('resFb').hidden=won;
 }
 function fillResult(){
   if(S.night!==null)return fillNightResult();
@@ -311,6 +314,7 @@ function fillResult(){
   main.dataset.act=won?last?'menu':'next':'again';
   $('resAgain').hidden=!won;
   $('resMenu').hidden=won&&last;
+  $('resFb').hidden=won;
 }
 function showResult(){
   fillResult();
@@ -438,6 +442,7 @@ const actions={
     else startLevel(Math.min(LEVELS.length-1,S.level+1));
   },
   menu(){showMenu();},
+  feedback(){openFeedback(S.screen);},
   lang(node){useLang(node.dataset.lang);},
   mute(){save.muted=!save.muted;setMuted(save.muted);persist();muteButton();},
   install:doInstall,

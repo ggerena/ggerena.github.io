@@ -66,6 +66,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 #menu{align-items:flex-end}
 #menu .panel{margin:auto auto 0}
 #menu .panel{padding-top:12px}
+#menu .row{flex-wrap:wrap}
+#menu .fb{flex:1 0 100%}
 .tag{font-size:1.35rem;color:#6f5a6c}
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .chapters{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -2px;padding:2px 2px 5px}
@@ -104,6 +106,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
   #strip{grid-template-columns:1fr 1fr}
   #menu{align-items:center;justify-content:flex-end;padding-right:calc(env(safe-area-inset-right) + 5vw)}
   #menu .panel{width:min(46vw,340px);margin:auto 0 auto auto}
+}
+@media (orientation:landscape) and (min-aspect-ratio:6/5) and (max-height:620px){
+  #menu .fb{flex:0 0 auto;padding-left:10px;padding-right:10px}
+  #menu .fb [data-t]{display:none}
 }
 @media (max-height:620px){
   .screen{padding-top:calc(env(safe-area-inset-top) + 52px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
@@ -157,6 +163,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
         <button type="button" class="btn lilac wiggle" data-act="story" data-t="story"></button>
         <button type="button" class="btn leaf" id="installBtn" data-act="install" data-t="install" hidden></button>
         <button type="button" class="btn sky" data-act="share" data-t="share"></button>
+        <button type="button" class="btn fb" data-act="feedback"><span aria-hidden="true">💬</span> <span data-t="feedback"></span></button>
       </div>
       <p class="note" id="menuNote" role="status"></p>
     </div>
@@ -176,6 +183,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
       <div class="row">
         <button type="button" class="btn" data-act="again" data-t="again"></button>
         <button type="button" class="btn" data-act="menu" data-t="menu"></button>
+        <button type="button" class="btn fb" data-act="feedback"><span aria-hidden="true">💬</span> <span data-t="feedback"></span></button>
       </div>
     </div>
   </section>
@@ -189,6 +197,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
       <div class="row">
         <button type="button" class="btn" id="resAgain" data-act="again" data-t="again"></button>
         <button type="button" class="btn" id="resMenu" data-act="menu" data-t="menu"></button>
+        <button type="button" class="btn fb" id="resFb" data-act="feedback" hidden><span aria-hidden="true">💬</span> <span data-t="feedback"></span></button>
       </div>
     </div>
   </section>
