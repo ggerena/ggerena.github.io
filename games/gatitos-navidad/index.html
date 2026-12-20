@@ -264,7 +264,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 window.addEventListener('appinstalled',function(){window.__install=null;window.__installed=true;var b=document.getElementById('install');if(b)b.hidden=true;});
 </script>
 <script type="module">
-import {loadSprites,voxels} from './assets/stack.mjs?v=6';
+import {loadSprites,voxels} from './assets/stack.mjs?v=7';
 import {STR} from './assets/i18n.mjs?v=18';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=9';
 import {createSensors} from './assets/sensors.mjs?v=2';
@@ -274,7 +274,7 @@ import {mountFeedback} from './assets/feedback.mjs?v=9';
 import {createMicrogames} from './assets/microgames.mjs?v=3';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
-const APP_VERSION='0.5.2';
+const APP_VERSION='0.5.3';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -952,7 +952,7 @@ function copyGameLink(){
 }
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const iosSafari=(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)&&/Safari/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
-el.install.hidden=standalone||window.__installed||!(window.__install||iosSafari);
+el.install.hidden=PORTAL||standalone||window.__installed||!(window.__install||iosSafari);
 async function installGame(){
   const prompt=window.__install;
   tel.track('install_click',{meta:{ios:!prompt}});
@@ -979,7 +979,7 @@ async function shareCard(cover){
       if(load==='ready')file=await storyFile({T,stacks,cover,score:S.score,best:S.best,rec:S.rec,nick:n,wins:cover?[]:S.wins,fail:gagFor(S.lastFail?.idx)});
     }catch(e){console.error(e);}
     if(file&&navigator.canShare?.({files:[file]})){
-      if(await nativeShare({files:[file],text:data.text}))return;
+      if(await nativeShare(navigator.canShare({files:[file],text:data.text})?{files:[file],text:data.text}:{files:[file]}))return;
     }else if(navigator.share&&await nativeShare(data))return;
     if(file){
       download(file);
@@ -1042,6 +1042,7 @@ function frame(now){
 }
 
 let load='loading',loadError;
+const localTag=()=>stacks?.set('tag',stacks.get('tag-'+lang));
 function paintLang(){
   document.documentElement.lang=T.htmlLang;
   document.title=T.title;
@@ -1066,7 +1067,7 @@ langMenu($('lang'),{cls:'lm-gatitos'});
 $('lang').addEventListener('change',e=>{
   const next=e.target.value;
   if(!STR[next])return;
-  lang=next;T=STR[lang];setFontLang(lang);
+  lang=next;T=STR[lang];setFontLang(lang);localTag();
   try{localStorage.setItem('gatitosLang',lang);}catch(_){}
   paintLang();
 });
@@ -1082,6 +1083,7 @@ for(const [id,via] of [['opinaStart','title'],['opinaOver','over']])$(id).addEve
 
 async function boot(){
   stacks=await loadSprites();
+  localTag();
   for(const [key,model] of Object.entries(VOXELS))stacks.set(key,voxels(model));
   await Promise.race([document.fonts.load(lang==='ja'?'16px "DotGothic16"':'16px "Jersey 10"'),new Promise(done=>window.setTimeout(done,2500))]).catch(()=>{});
   for(const [key,make] of Object.entries(ART))art[key]=make();

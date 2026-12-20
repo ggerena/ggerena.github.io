@@ -90,14 +90,14 @@ async function loadImage(url,key){
 
 export async function loadSprites(){
   const root=new URL('./',import.meta.url);
-  const url=new URL('sprites.json?v=4',root);
+  const url=new URL('sprites.json?v=5',root);
   const res=await fetch(url.href);
   if(!res.ok)throw new Error('sprites.json (HTTP '+res.status+')');
   const manifest=await res.json();
   const sprites=new Map();
   await Promise.all(Object.entries(manifest).map(async ([key,spec])=>{
     const cols=spec.cols??spec.count, rows=Math.ceil(spec.count/cols);
-    const image=await loadImage(new URL(key+'.png?v=4',root),key);
+    const image=await loadImage(new URL(key+'.png?v=5',root),key);
     if(image.width!==spec.w*cols||image.height!==spec.h*rows){
       throw fail('badSize',key,image.width+'×'+image.height);
     }

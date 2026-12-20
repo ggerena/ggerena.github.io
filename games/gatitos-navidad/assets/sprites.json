@@ -104,13 +104,6 @@
     "cols": 8,
     "squash": 0.17
   },
-  "tag": {
-    "w": 61,
-    "h": 7,
-    "count": 105,
-    "cols": 4,
-    "squash": 0.12
-  },
   "fir": {
     "w": 51,
     "h": 51,
@@ -145,5 +138,33 @@
     "count": 41,
     "cols": 6,
     "squash": 0.26
+  },
+  "tag-es": {
+    "w": 61,
+    "h": 7,
+    "count": 105,
+    "cols": 4,
+    "squash": 0.12
+  },
+  "tag-en": {
+    "w": 61,
+    "h": 7,
+    "count": 105,
+    "cols": 4,
+    "squash": 0.12
+  },
+  "tag-pt": {
+    "w": 61,
+    "h": 7,
+    "count": 105,
+    "cols": 4,
+    "squash": 0.12
+  },
+  "tag-ja": {
+    "w": 61,
+    "h": 7,
+    "count": 105,
+    "cols": 4,
+    "squash": 0.12
   }
 }
