@@ -66,4 +66,4 @@ The best way to reach me is [LinkedIn](https://www.linkedin.com/in/ggerena/).
 
 ---
 
-Gery Gerena © 2026 — Built with AI
+Gery Gerena © 2026
