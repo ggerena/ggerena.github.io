@@ -271,10 +271,10 @@ import {createSensors} from './assets/sensors.mjs?v=2';
 import {storyFile} from './assets/story.mjs?v=9';
 import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=9';
-import {createMicrogames} from './assets/microgames.mjs?v=3';
+import {createMicrogames} from './assets/microgames.mjs?v=4';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
-const APP_VERSION='0.5.3';
+const APP_VERSION='0.5.4';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -763,7 +763,7 @@ function showFb(text,win,why=''){
 }
 function hideFb(){S.fb=null;el.fb.textContent='';}
 
-const EASY=[0,5,8];
+const EASY=[0,7,8];
 function nextIdx(){
   if(!S.bag.length){
     const b=shuffle(Array.from({length:12},(_,i)=>i));

@@ -288,35 +288,30 @@ function yarnExit(lv,dx,mark){
   return dx*mark>2?mark:dx*mark<-2?-mark:0;
 }
 
-function drawYarnLure(env,t,{yarn,cat,dir,side,grab}){
-  const {S,ctx,view,keys,toUi,hand,trail}=env;
-  const y=toUi(yarn.position.x,yarn.position.y),c=toUi(cat.x-dir*.2,cat.y);
-  const size=.8*view.playUnit/view.u;
-  const goal=[c[0]+side*size*1.5,c[1]-size*.2];
-  if(Math.hypot(goal[0]-y[0],goal[1]-y[1])>size)trail(ctx,...y,...goal,t);
-  if(!grab&&!keys.up&&!keys.left&&!keys.right){
-    const k=S.cue?Math.min(1,t%1.5/1.05):0;
-    hand(ctx,lerp(y[0],goal[0],k),lerp(y[1],goal[1],k),2,k<1,false);
-  }
+const YARN_EXIT_CUE=2.4;
+const pickCue=(choices,answer,lv,period,cut)=>lv===0?t=>({x:choices[answer].x,y:-4.55,down:t%period>cut}):null;
+function yarnScene(env,{yarn,cat,dir}){
+  const {view,toUi}=env;
+  return {y:toUi(yarn.position.x,yarn.position.y),c:toUi(cat.x-dir*.2,cat.y),size:.8*view.playUnit/view.u};
 }
-
-function drawYarnExit(env,t,{yarn,cat,dir,side,zones,grab,GROUND}){
-  const {ctx,view,keys,toUi,C,blit,hand,trail}=env;
-  const y=toUi(yarn.position.x,yarn.position.y),c=toUi(cat.x-dir*.2,cat.y);
-  const size=.8*view.playUnit/view.u;
-  const outs=zones.map(z=>toUi(z.position.x,GROUND+.2));
-  let out=outs[0],nearest=Infinity;
-  for(const o of outs){const d=Math.hypot(o[0]-c[0],o[1]-c[1]);if(d<nearest){nearest=d;out=o;}}
-  trail(ctx,c[0]+side*size,c[1],out[0],out[1]-size*1.3,t,C.lime,size*.9);
+function drawYarnHand(env,from,to,phase,period,grab){
+  if(grab||env.keys.up||env.keys.left||env.keys.right||env.keys.down)return;
+  const k=Math.min(1,(phase%period)/1.05);
+  env.hand(env.ctx,lerp(from[0],to[0],k),lerp(from[1],to[1],k),2,k<1,false);
+}
+function drawYarnLure(env,t,s){
+  const {y,c,size}=yarnScene(env,s),goal=[c[0]+s.side*size*1.5,c[1]-size*.2];
+  if(Math.hypot(goal[0]-y[0],goal[1]-y[1])>size)env.trail(env.ctx,...y,...goal,t);
+  if(env.S.cue)drawYarnHand(env,y,goal,t,1.5,s.grab);
+}
+function drawYarnExit(env,t,s){
+  const {ctx,toUi,C,blit,trail}=env,{y,c,size}=yarnScene(env,s);
+  const outs=s.zones.map(z=>toUi(z.position.x,s.GROUND+.2));
+  const out=outs.reduce((best,o)=>Math.hypot(o[0]-c[0],o[1]-c[1])<Math.hypot(best[0]-c[0],best[1]-c[1])?o:best,outs[0]);
+  trail(ctx,c[0]+s.side*size,c[1],out[0],out[1]-size*1.3,t,C.lime,size*.9);
   const bob=Math.round(3*Math.abs(Math.sin(t*6)));
-  for(const o of outs){
-    ctx.save();
-    ctx.translate(Math.round(o[0]),Math.round(o[1]-size*1.15-bob));
-    ctx.rotate(Math.PI/2);
-    blit(ctx,'arrow',-12,-10,2);
-    ctx.restore();
-  }
-  if(!grab&&!keys.left&&!keys.right)hand(ctx,y[0],y[1],2,t%.6>.2);
+  for(const o of outs){ctx.save();ctx.translate(Math.round(o[0]),Math.round(o[1]-size*1.15-bob));ctx.rotate(Math.PI/2);blit(ctx,'arrow',-12,-10,2);ctx.restore();}
+  if(s.exitCue>0)drawYarnHand(env,y,out,YARN_EXIT_CUE-s.exitCue,1.4,s.grab);
 }
 
 export function makeYarn(env,lv){
@@ -335,7 +330,7 @@ export function makeYarn(env,lv){
   const zoneSide=lv>=2?-side:0,wakeNeed=lv>=2?.3:.1;
   const zones=(lv>=2?[zoneSide]:[-1,1]).map(s=>{const z=sprite('zone',2.5,.77,2);z.position.set(gx+s*3.05,GROUND+.03);z.visible=false;g.add(z);return z;});
   yarn.position.set(yx0,-5.6,0);yarn.shadow={y:-6.25,r:.57};g.add(yarn);
-  let age=0,grab=false,isAwake=false,wake=0,zzzT=0,lastDown=input.downId,bounceT=0,dir=1,moving=false,land=0,hop=0;
+  let age=0,grab=false,isAwake=false,wake=0,exitCue=0,zzzT=0,lastDown=input.downId,bounceT=0,dir=1,moving=false,land=0,hop=0;
   const catPos=()=>isAwake?awake.position:sleeper.position;
   function nearNose(){
     const c=catPos();
@@ -347,11 +342,12 @@ export function makeYarn(env,lv){
   api.yay=env.T.yarn.yay;
   api.overlay=t=>{
     if(api.result)return;
-    const scene={yarn,cat:catPos(),dir,side,zones,grab,GROUND};
+    const scene={yarn,cat:catPos(),dir,side,zones,grab,GROUND,exitCue};
     if(isAwake)drawYarnExit(env,t,scene);else drawYarnLure(env,t,scene);
   };
   api.update=dt=>{
     age+=dt;
+    exitCue=Math.max(0,exitCue-dt);
     if(!api.result){
       const dy=Math.hypot(input.x-yarn.position.x,input.y-yarn.position.y);
       if(input.held&&dy<1.9)grab=true;
@@ -379,7 +375,7 @@ export function makeYarn(env,lv){
         const d=Math.hypot(yarn.position.x-c.x,yarn.position.y-c.y);
         if(d<3.5)wake+=dt;else wake=Math.max(0,wake-dt*0.5);
         if(!reduced())sleeper.position.y=LID+.99+Math.sin(age*2)*0.025;
-        if(wake>=wakeNeed){isAwake=true;zones.forEach(z=>z.visible=true);S.cue=false;setHint(env.T.yarn.lead);say(c.x,c.y+1.9,env.T.yarn.meow);sleeper.visible=false;awake.visible=true;awake.position.set(sleeper.position.x,LID+1.16,0);sfx.meow();squash(awake,0.2,0.4);}
+        if(wake>=wakeNeed){isAwake=true;exitCue=YARN_EXIT_CUE;zones.forEach(z=>z.visible=true);S.cue=false;setHint(env.T.yarn.lead);say(c.x,c.y+1.9,env.T.yarn.meow);sleeper.visible=false;awake.visible=true;awake.position.set(sleeper.position.x,LID+1.16,0);sfx.meow();squash(awake,0.2,0.4);}
       }else{
         moving=false;
         if(nearNose()){
@@ -623,7 +619,7 @@ export function makeGuess(env,lv){
     }
   }
   api.begin=()=>{listen();};
-  api.cue=t=>({x:0,y:-4.55,down:t%.7>.3});
+  api.cue=pickCue(choices,answer,lv,.7,.3);
   api.overlay=()=>{
     if(!heard||api.result)return;
     const text=env.T.guess.clues[soundIdx];
@@ -767,7 +763,7 @@ export function makeComplete(env,lv){
   pick.rotation.z=Math.PI/2;
   let selected=-1,age=0,fly=0;
   api.yay=env.T.complete.yay;
-  api.cue=t=>({x:hole.x,y:hole.y-.4,down:t%.8>.35});
+  api.cue=pickCue(choices,answer,lv,.8,.35);
   function choose(i){
     selected=i;
     squash(choices[i].plate,.18,.28);
