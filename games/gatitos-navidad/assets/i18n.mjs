@@ -9,7 +9,7 @@ es:{
   installIOS:'Toca Compartir → Agregar a pantalla de inicio',linkCopied:'Enlace copiado',
   nicks:['Gato dormilón','Ayudante navideño','Domador de michis','Viejito Pascuero oficial'],
   shareText:(score,nick)=>'Saqué '+score+' en Gatitos de Navidad: '+nick+' 🐱🎁 ¿Me ganas?',
-  gags:['Uno se metió adentro del regalo 😹','Casi botan el árbol 🎄😹','Ninguno se portó bien 😹'],
+  gags:['Uno se metió adentro del regalo 😹','Casi botan el árbol 🎄😹','Ninguno se portó bien 😹','¡Una nariz tapó toda la foto! 👃😹'],
   lives:n=>'Vidas: '+n+' de 3',score:n=>'Puntos: '+n,record:n=>'Récord '+n,timeLeft:'Tiempo restante',
   muteOff:'Silenciar sonido',muteOn:'Activar sonido',space:'Espacio',
   sensGroup:'Sensores',motion:'Movimiento',mic:'Micrófono',
@@ -46,7 +46,8 @@ es:{
     yay:'¡Ovillo atrapado!',miss:'El ovillo pasó de largo',coal:'¡Chocó con el carbón!'},
   blow:{order:'¡Sopla!',hint:'Mantén presionado para soplar',mic:'¡Sopla al micrófono!',goal:'Sopla o mantén presionado para apagar las velas',
     yay:'¡Velas apagadas!',late:'Quedaron velas encendidas',hold:'Mantén'},
-  link:{order:'¡Enlaza!',hint:n=>'Une del 1 al '+n+' en orden',wrong:'¡Ese no!',yay:'¡Quedó bien amarrado!',late:'El cordel quedó suelto'}
+  link:{order:'¡Enlaza!',hint:n=>'Une del 1 al '+n+' en orden',wrong:'¡Ese no!',yay:'¡Quedó bien amarrado!',late:'El cordel quedó suelto'},
+  boss:{order:'¡Miren acá!',hint:'Mueve el cascabel frente a los 3',goal:'Mueve el cascabel para que los 3 miren a la cámara',yay:'¡Foto navideña perfecta!',chaos:'¡Salió cualquier cosa! (Sin perder vida)'}
 },
 en:{
   htmlLang:'en',title:'Christmas Kittens',titleA:'Christmas ',titleB:'Kittens',
@@ -58,7 +59,7 @@ en:{
   installIOS:'Tap Share → Add to Home Screen',linkCopied:'Link copied',
   nicks:['Sleepy cat','Santa’s helper','Kitty tamer','Official Santa Claus'],
   shareText:(score,nick)=>'I scored '+score+' in Christmas Kittens: '+nick+' 🐱🎁 Can you beat me?',
-  gags:['One of them climbed into the present 😹','They almost knocked over the tree 🎄😹','None of them behaved 😹'],
+  gags:['One of them climbed into the present 😹','They almost knocked over the tree 🎄😹','None of them behaved 😹','A giant nose photobombed the shot! 👃😹'],
   lives:n=>'Lives: '+n+' of 3',score:n=>'Score: '+n,record:n=>'Best '+n,timeLeft:'Time left',
   muteOff:'Mute sound',muteOn:'Unmute sound',space:'Space',
   sensGroup:'Sensors',motion:'Motion',mic:'Mic',
@@ -95,7 +96,8 @@ en:{
     yay:'Yarn caught!',miss:'The yarn rolled past',coal:'It hit the coal!'},
   blow:{order:'Blow!',hint:'Press and hold to blow',mic:'Blow into the mic!',goal:'Blow or press and hold to put out the candles',
     yay:'Candles out!',late:'Some candles stayed lit',hold:'Hold'},
-  link:{order:'Link up!',hint:n=>'Join 1 to '+n+' in order',wrong:'Not that one!',yay:'All tied up!',late:'The string came loose'}
+  link:{order:'Link up!',hint:n=>'Join 1 to '+n+' in order',wrong:'Not that one!',yay:'All tied up!',late:'The string came loose'},
+  boss:{order:'Look here!',hint:'Wave the bell in front of all 3',goal:'Wave the bell so all 3 kittens look at the camera',yay:'Purr-fect holiday photo!',chaos:'Total photo chaos! (No life lost)'}
 },
 pt:{
   htmlLang:'pt-BR',title:'Gatinhos de Natal',titleA:'Gatinhos ',titleB:'de Natal',
@@ -107,7 +109,7 @@ pt:{
   installIOS:'Toque em Compartilhar → Adicionar à Tela de Início',linkCopied:'Link copiado',
   nicks:['Gato dorminhoco','Ajudante de Natal','Domador de gatinhos','Papai Noel oficial'],
   shareText:(score,nick)=>'Fiz '+score+' em Gatinhos de Natal: '+nick+' 🐱🎁 Consegue me vencer?',
-  gags:['Um deles entrou no presente 😹','Quase derrubaram a árvore 🎄😹','Nenhum se comportou 😹'],
+  gags:['Um deles entrou no presente 😹','Quase derrubaram a árvore 🎄😹','Nenhum se comportou 😹','Um focinho gigante tapou a foto! 👃😹'],
   lives:n=>'Vidas: '+n+' de 3',score:n=>'Pontos: '+n,record:n=>'Recorde '+n,timeLeft:'Tempo restante',
   muteOff:'Silenciar som',muteOn:'Ativar som',space:'Espaço',
   sensGroup:'Sensores',motion:'Movimento',mic:'Microfone',
@@ -144,7 +146,8 @@ pt:{
     yay:'Novelo pego!',miss:'O novelo passou direto',coal:'Bateu no carvão!'},
   blow:{order:'Sopre!',hint:'Mantenha pressionado para soprar',mic:'Sopre no microfone!',goal:'Sopre ou mantenha pressionado para apagar as velas',
     yay:'Velas apagadas!',late:'Ficaram velas acesas',hold:'Segure'},
-  link:{order:'Ligue!',hint:n=>'Ligue do 1 ao '+n+' em ordem',wrong:'Esse não!',yay:'Ficou bem amarrado!',late:'O barbante ficou solto'}
+  link:{order:'Ligue!',hint:n=>'Ligue do 1 ao '+n+' em ordem',wrong:'Esse não!',yay:'Ficou bem amarrado!',late:'O barbante ficou solto'},
+  boss:{order:'Olha pra cá!',hint:'Mova o sininho na frente dos 3',goal:'Mova o sininho para os 3 olharem para a câmera',yay:'Foto de Natal perfeita!',chaos:'Foto caótica! (Sem perder vida)'}
 },
 ja:{
   htmlLang:'ja',title:'クリスマス ねこ',titleA:'クリスマス ',titleB:'ねこ',
@@ -156,7 +159,7 @@ ja:{
   installIOS:'シェア → 「ホームがめんに ついか」を タッチしてね',linkCopied:'リンクを コピーしたよ！',
   nicks:['ねぼすけ ねこ','サンタの おてつだい','ねこ マスター','ほんものの サンタさん'],
   shareText:(score,nick)=>'クリスマス ねこで '+score+'てん！ '+nick+' 🐱🎁 かてるかな？',
-  gags:['ねこが プレゼントに はいっちゃった 😹','ツリーが たおれそう 🎄😹','みんな いたずら ばかり 😹'],
+  gags:['ねこが プレゼントに はいっちゃった 😹','ツリーが たおれそう 🎄😹','みんな いたずら ばかり 😹','はなが どアップで うつったよ！ 👃😹'],
   lives:n=>'ライフ：3こ の うち '+n+'こ',score:n=>'てんすう：'+n,record:n=>'さいこう '+n,timeLeft:'のこり じかん',
   muteOff:'おとを けす',muteOn:'おとを だす',space:'スペース',
   sensGroup:'センサー',motion:'うごき',mic:'マイク',
@@ -193,6 +196,7 @@ ja:{
     yay:'けいとだまが とどいた！',miss:'けいとだまが はずれた',coal:'すみに ぶつかった！'},
   blow:{order:'ふきけそう！',hint:'おしつづけて ふこう',mic:'マイクに ふーっと ふいて！',goal:'ふくか おしつづけて ろうそくを けそう',
     yay:'ろうそくが きえた！',late:'ろうそくが まだ ついている',hold:'おしてね'},
-  link:{order:'つなごう！',hint:n=>'1から '+n+'まで つなごう',wrong:'ちがうよ！',yay:'ぜんぶ つながった！',late:'ひもが つながらなかった'}
+  link:{order:'つなごう！',hint:n=>'1から '+n+'まで つなごう',wrong:'ちがうよ！',yay:'ぜんぶ つながった！',late:'ひもが つながらなかった'},
+  boss:{order:'こっち みて！',hint:'すずを うごかして 3びき よぼう',goal:'すずを うごかして 3びき みんな カメラを みさせよう',yay:'バッチリ しゃしん！',chaos:'ハチャメチャ しゃしん！（ライフは へらないよ）'}
 }
 };

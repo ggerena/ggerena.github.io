@@ -85,6 +85,10 @@ export function storyCanvas({T,stacks,score,best,rec,nick,cover,wins=[],fail=nul
     figure('fir',.4,292,floor-4,2,-.42);
     figure('catHatSad',0,150,floor+4,2);
     figure('gift',-.39,60,floor+8,2);
+  }else if(gag===3){
+    figure('fir',.4,92,floor-8,1.75);
+    figure('gift',-.39,165,floor+2,1.6);
+    figure('catUp',.16,242,floor+78,3.9,-.14);
   }else{
     figure('fir',.4,282,floor-4,2);
     figure('catHatHappy',0,158,floor+4,2);

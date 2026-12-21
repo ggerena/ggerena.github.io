@@ -1,9 +1,10 @@
-const CACHE='gatitos-v26';
+const CACHE='gatitos-v27';
 const FILES=[
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/bell.png',
+  './assets/boss-photo.mjs',
   './assets/camera.png',
   './assets/cat.png',
   './assets/catHappy.png',

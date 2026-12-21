@@ -265,16 +265,17 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=18';
+import {STR} from './assets/i18n.mjs?v=19';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=9';
 import {createSensors} from './assets/sensors.mjs?v=2';
-import {storyFile} from './assets/story.mjs?v=9';
+import {storyFile} from './assets/story.mjs?v=10';
 import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=9';
 import {createMicrogames} from './assets/microgames.mjs?v=4';
+import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
-const APP_VERSION='0.5.4';
+const APP_VERSION='0.5.5';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -469,7 +470,7 @@ function drawOrder(t){
 const toUi=(x,y)=>[(view.playX+x*view.playUnit)/view.u,(view.playY-y*view.playUnit)/view.u];
 function drawCue(t){
   const m=playing();
-  if(!m)return;
+  if(!m){if(S.phase==='result')S.mg?.resultOverlay?.(t);return;}
   m.overlay?.(t);
   if(!S.cue||!m.cue||S.dur-S.t>(touch.matches?3:2))return;
   const {x,y,down=true}=m.cue(reduced()?.4:t);
@@ -698,10 +699,11 @@ function instruction(finger,keyboard){
   return touch.matches?finger:keyboard;
 }
 
-const FACT=createMicrogames({
+const MG_ENV={
   get T(){return T;},get stacks(){return stacks;},
   S,sfx,tone,meowSound,ctx,view,app,sense,input,keys,touch,instruction,reduced,speedMul,group,sprite,swap,face,sparks,soot,squash,say,addPart,parts,setHint,toUi,C,SKIN,mkCanvas,box,blit,label,measure,hand,trail,greetingCard
-});
+};
+const FACT=createMicrogames(MG_ENV);
 const SLUGS=['catch','balance','yarn','find','align','wind','guess','decorate','complete','stamp','photo','link','shake','roll','blow'];
 
 const menu=group();
@@ -717,6 +719,8 @@ const menuCat=decoration('catHatHappy',6.1,-.45,.02,5,-3.04,2.03);
 const mg1=decoration('gift',2.04,-3.41,-2.08,6,-3.21,1.21);
 const mg2=decoration('gift2',1.72,2.96,-2.16,6,-3.16,1);
 const myarn=decoration('yarn',1.31,1.74,-2.91,7,-3.52,.65);
+const menuPaw=decoration('pawTop',1.3,-3.41,-1.45,7);
+menuPaw.visible=false;
 const mground=decoration('ground',9.5,0,-3.33,1);
 mground.scale.y=.78;
 mg1.turn=-.39;
@@ -787,6 +791,14 @@ function showIntro(mg){
 }
 function startRound(){
   releaseControls();removeMg();hideFb();
+  if(!S.practice&&S.score===12&&!S.bossDone){
+    S.bossDone=true;
+    const mg=makeBossPhoto(MG_ENV);
+    mg._idx=null;mg._lv=level();
+    S.mg=mg;S.dur=mg.duration;S.lastTick=-1;
+    setFuse(1);showIntro(mg);
+    return;
+  }
   const idx=nextIdx(),lv=level(),mgLv=S.won.has(idx)?lv:0,mg=FACT[idx](mgLv);
   mg._idx=idx;mg._lv=mgLv;
   S.mg=mg;S.dur=mg.duration??durFor(lv);S.lastTick=-1;
@@ -800,7 +812,7 @@ function startRound(){
 function startGame(){
   audioInit();
   clearParts();removeMg();hideFb();
-  Object.assign(S,{lives:3,score:0,bag:[],last:-1,lvShown:0,conf:0,lastMicro:'',wins:[],lastFail:null});
+  Object.assign(S,{lives:3,score:0,bag:[],last:-1,lvShown:0,conf:0,lastMicro:'',wins:[],lastFail:null,bossDone:false,photobomb:false});
   tel.start();music.reset();
   hideNotice();
   el.start.hidden=true;el.over.hidden=true;el.hud.classList.remove('idle');
@@ -814,6 +826,7 @@ function finish(r,late){
   S.lastMicro=m.order||'';
   S.phase='result';S.res=r==='win'?0.9:1.1;
   if(r==='win'){if(!S.practice){S.score++;S.seen.add(m.order);if(m._idx!=null){S.won.add(m._idx);S.wins.push(m._idx);}}sfx.win();sense.buzz([14,40,22]);showFb(T.nice,true,m.yay);}
+  else if(r==='boss_chaos'){S.photobomb=true;sfx.meow();sense.buzz([16,30]);showFb(T.nice,true,m.why||'');}
   else{if(!S.practice){S.lives--;S.lastFail={idx:m._idx,lv:m._lv??level()};}sfx.lose();sense.buzz(80);showFb(T.oops,false,m.why||(late?T.timeUp:''));}
   if(!S.practice)tel.track(r==='win'?'micro_win':'micro_fail',{level:S.lastMicro,score:S.score,meta:{idx:m._idx,lv:level(),lives:S.lives,late:!!late,motion:sense.motion,mic:sense.mic}});
   renderHud();
@@ -901,6 +914,12 @@ el.pickClose.addEventListener('click',closePicker);
 function openFromUrl(){
   const query=new URLSearchParams(location.search),g=query.get('g'),lv=query.get('lv');
   if(g===null)return;
+  if(g==='boss'){
+    S.practice={idx:-1,lv:0,fromOver:false,savedScore:null};
+    el.start.hidden=true;el.over.hidden=true;el.hud.classList.remove('idle');menu.visible=false;resize();renderHud();
+    const mg=makeBossPhoto(MG_ENV);mg._idx=null;mg._lv=0;S.mg=mg;S.dur=mg.duration;S.lastTick=-1;setFuse(1);showIntro(mg);
+    return;
+  }
   const idx=/^(?:[0-9]|1[0-4])$/.test(g)?Number(g):SLUGS.indexOf(g);
   if(idx>=0)startPractice(idx,/^[0-4]$/.test(lv)?Number(lv):0);
 }
@@ -943,7 +962,7 @@ function download(file){
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 }
-const gagFor=idx=>idx===0?0:idx===3||idx===7?1:2;
+const gagFor=idx=>S.photobomb||idx===10?3:idx===0?0:idx===3||idx===7?1:2;
 function gameUrl(){
   return location.hostname==='ggerena.cl'?location.origin+location.pathname:'https://ggerena.cl/games/gatitos-navidad/';
 }
@@ -991,13 +1010,34 @@ async function shareCard(cover){
 function menuAnim(dt){
   if(!reduced()){
     const t=S.clock;
-    menuCat.position.y=.02+.065*Math.sin(2*t);
-    menuCat.turn=.38*Math.sin(t*1.16);
-    if(S.phase==='menu')swap(menuCat,Math.sin(t*1.16)>.48?'catHat':'catHatHappy');
     pine.turn=t*.36;
-    mg1.turn=-.46+.24*Math.sin(t*.92);
     mg2.turn=.48+.26*Math.sin(t*1.09);
     myarn.turn=t*.66;
+    if(S.phase==='menu'){
+      menuCat.position.y=.02+.065*Math.sin(2*t);
+      menuCat.turn=.38*Math.sin(t*1.16);
+      swap(menuCat,Math.sin(t*1.16)>.48?'catHat':'catHatHappy');
+      const cycle=t%3.2,shake=cycle<0.65;
+      mg1.position.x=-3.41+(shake?Math.sin(t*42)*.12:0);
+      mg1.turn=-.46+.24*Math.sin(t*.92)+(shake?Math.sin(t*30)*.14:0);
+      menuPaw.visible=cycle>0.2&&cycle<1.1;
+      if(menuPaw.visible){
+        const k=Math.sin(clamp((cycle-0.2)/0.9,0,1)*Math.PI);
+        menuPaw.position.set(-3.41,-2.2+k*1.25);
+        menuPaw.rotation.z=0.18*Math.sin(t*16);
+      }
+    }else{
+      mg1.position.x=-3.41;
+      mg1.turn=-.46+.24*Math.sin(t*.92);
+      const innocent=S.score<12;
+      menuCat.position.y=.02+.05*Math.sin(2*t);
+      menuCat.turn=innocent?.95+.12*Math.sin(t*1.8):.38*Math.sin(t*1.16);
+      menuPaw.visible=innocent;
+      if(innocent){
+        menuPaw.position.set(1.15,-0.9+0.08*Math.sin(t*5));
+        menuPaw.rotation.z=-1.25;
+      }
+    }
   }
   if(S.phase==='over'&&S.conf>0){
     S.confT-=dt;
