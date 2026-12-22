@@ -1,4 +1,4 @@
-const CACHE = 'mecanicas-lab-v1';
+const CACHE = 'mecanicas-lab-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/feedback.mjs',
   './audio.mjs',
   './input.mjs',
   './m1-orbita.mjs',

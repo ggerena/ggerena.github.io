@@ -4,6 +4,7 @@ import { createCamera, createParticles, drawFloor } from './render25d.mjs';
 import { createSensors } from './sensors.mjs';
 import { createSensorUi } from './sensor-ui.mjs';
 import { CATEGORIES } from './registry.mjs';
+import { initFeedback } from './assets/feedback.mjs';
 
 const STORE_KEY = 'mecanicas-lab-v1';
 
@@ -248,6 +249,7 @@ const start = () => {
   resize();
   bindUi();
   select(...savedPick(saved));
+  initFeedback();
   startLoop();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 };

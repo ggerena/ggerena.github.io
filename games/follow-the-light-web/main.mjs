@@ -2,22 +2,34 @@ import { createRenderer } from './render.mjs';
 import { createAudio } from './audio.mjs';
 import { createInput } from './input.mjs';
 import { createGame, startIntro, replay, updateGame } from './game.mjs';
+import { initFeedback } from './assets/feedback.mjs';
 
 const TOUCH = window.matchMedia('(pointer: coarse)').matches;
 const HINTS = {
   hold: TOUCH ? 'Mantén presionada la pantalla' : 'Mantén presionado (clic o espacio)',
   move: TOUCH ? 'Arrastra para levitar · sigue la luz dorada' : 'WASD / flechas o arrastra · sigue la luz dorada',
   pull: '¡Tira hacia la luz!',
+  orbs: 'Sigue las luces guía: se apagan si te quedas atrás',
+  puzzle: 'Pisa las llamas · todas blancas = puente · todas rojas = Cuco',
+  bridge: '¡Apareció el puente!',
+  cuco: '¡Despertaste al Cuco! Huye o refúgiate en la luz',
+  hunt: 'Algo te sigue… el Cuco no soporta la luz de los faroles',
+  final: 'Sigue las luces hasta la Luz final · el Cuco acecha',
 };
+const BANNER_MS = 1500;
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
-const ui = { title: $('title'), end: $('end'), hint: $('hint'), stats: $('stats'), mute: $('mute'), play: $('play'), again: $('again') };
+const ui = {
+  title: $('title'), end: $('end'), hint: $('hint'), stats: $('stats'), mute: $('mute'), play: $('play'), again: $('again'),
+  level: $('level'), banner: $('banner'),
+};
 const audio = createAudio();
 const renderer = createRenderer(canvas);
 const input = createInput(canvas);
-const game = createGame({ audio, hint: showHint, showEnd });
+const game = createGame({ audio, hint: showHint, showEnd, level: showLevel });
 let hintKey = null;
+let bannerTimer = 0;
 let last = performance.now();
 let filterKey = '';
 
@@ -26,6 +38,15 @@ function showHint(key) {
   hintKey = key;
   if (key) ui.hint.textContent = HINTS[key];
   ui.hint.classList.toggle('show', Boolean(key));
+}
+
+function showLevel({ index, total, name }) {
+  ui.level.textContent = `${index + 1} / ${total}`;
+  ui.level.classList.remove('hidden');
+  ui.banner.textContent = `${index + 1} · ${name}`;
+  ui.banner.classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => ui.banner.classList.remove('show'), BANNER_MS);
 }
 
 function formatTime(s) {
@@ -102,5 +123,6 @@ function bindUi() {
 
 bindUi();
 syncMute();
+initFeedback();
 renderer.resize();
 requestAnimationFrame(frame);
