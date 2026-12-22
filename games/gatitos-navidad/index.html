@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"DotGothic16";src:url("assets/dotgothic16-ja.ttf?v=1") format("truetype");font-weight:400;font-display:swap}
-:root{color-scheme:only light;--ink:#2b1420;--pine:#1d6650;--pineD:#0f3b31;--pineL:#46a17f;--gold:#ffb12c;--goldL:#fff189;--goldD:#c0661b;--kraft:#dcb683;--red:#c52c36;--redD:#821d32;--redL:#fc5849;--cream:#fff6d8;--creamD:#eec68a;--paper:#ffe9bd;
+:root{--u:2px;color-scheme:only light;--ink:#2b1420;--pine:#1d6650;--pineD:#0f3b31;--pineL:#46a17f;--gold:#ffb12c;--goldL:#fff189;--goldD:#c0661b;--kraft:#dcb683;--red:#c52c36;--redD:#821d32;--redL:#fc5849;--cream:#fff6d8;--creamD:#eec68a;--paper:#ffe9bd;
 --frame:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--kraft);font:400 1.35rem/1.1 "Jersey 10",system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -32,11 +32,17 @@ body{position:fixed;inset:0;width:100%}
 #hud{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:0;right:0;margin:auto;width:calc(100% - 16px);max-width:600px;height:88px;z-index:2}
 #hud.idle{height:56px}
 #hud.idle #pause{display:none}
-#pause{pointer-events:auto;position:absolute;right:54px;top:4px;width:44px;height:44px;min-height:0;padding:0;background:var(--cream);box-shadow:var(--frame),inset 0 -4px var(--creamD)}
-#pause::before{content:"";display:block;margin:0 auto 4px;width:6px;height:20px;border-inline:6px solid var(--ink)}
+#overHome,#pause{pointer-events:auto;position:absolute;right:62px;top:calc(var(--u)*3 + 4px);width:calc(var(--u)*22 - 8px);height:calc(var(--u)*20 - 8px);min-height:0;padding:0;background:var(--cream);box-shadow:var(--frame),inset 0 -4px var(--creamD)}
+#overHome{right:134px}
+#overHome svg{display:block;width:20px;height:20px;margin:0 auto 2px;fill:var(--ink);shape-rendering:crispEdges}
+#app:has(#over[hidden]) #overHome{display:none}
+#pause::before{content:"";display:block;margin:0 auto 4px;width:4px;height:16px;box-sizing:content-box;border-inline:4px solid var(--ink)}
+#overHome::after,#pause::after{content:"";position:absolute;inset:-8px 0 -8px -8px}
 #paused{margin:auto;border:0;color:inherit;width:min(90vw,330px);max-height:90dvh;overflow:auto}
 #paused::backdrop{background:#2b1420cf}
 #paused .btns{flex-direction:column}
+#paused #quitNote{margin:12px 0 0;color:var(--redD)}
+#paused #quitNote:empty{display:none}
 #pauseHome{background:var(--red);box-shadow:var(--frame),inset 0 4px var(--redL),inset 0 -6px var(--redD)}
 #mute{pointer-events:auto;position:absolute;top:4px;right:4px;width:48px;height:48px;min-height:0;padding:0;background:none;box-shadow:none}
 .screen{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + max(94px,11dvh)) 16px 0}
@@ -269,6 +275,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div id="fuse" role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
 </div>
 <button id="pause" type="button" aria-keyshortcuts="Escape P"></button>
+<button id="overHome" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v1h1v1h1v1h1v1h1v1H9v5H6V7H4v3H1V5H0V4h1V3h1V2h1V1h1z"/></svg><span class="sr" data-i18n="pickClose">Volver al menú</span></button>
 <select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option><option value="zh" lang="zh-Hans" data-short="ZH">中文</option></select>
 <button id="mute" type="button" aria-pressed="false" aria-label="Silenciar sonido" hidden></button>
 </div>
@@ -304,8 +311,9 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <h2 id="pauseTitle" data-i18n="pause"></h2>
 <div class="btns">
 <button id="resume" type="button" data-i18n="resume" autofocus></button>
-<button id="pauseHome" type="button" data-i18n="pickClose"></button>
+<button id="pauseHome" type="button" aria-describedby="quitNote" data-i18n="pickClose"></button>
 </div>
+<p id="quitNote"></p>
 </dialog>
 <section id="picker" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
 <div class="inner">
@@ -358,7 +366,7 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=26';
+import {STR} from './assets/i18n.mjs?v=27';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=11';
 import {createSensors} from './assets/sensors.mjs?v=4';
 import {storyFile} from './assets/story.mjs?v=12';
@@ -369,7 +377,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=7';
-const APP_VERSION='0.5.15';
+const APP_VERSION='0.5.16';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -403,6 +411,7 @@ function resize(){
   view.unit=canvas.width/(2*view.halfW);
   view.U=Math.max(1,Math.round(2*view.ratio));
   view.u=view.U/view.ratio;
+  app.style.setProperty('--u',view.u+'px');
   const units=v=>Math.round(v/view.u);
   view.page={w:units(w),h:units(h)};
   view.hud={x:units(el.hud.offsetLeft),y:units(el.hud.offsetTop),w:units(el.hud.offsetWidth),h:units(el.hud.offsetHeight)};
@@ -506,7 +515,7 @@ function drawHud(t){
   blit(ctx,muted?'silent':'sound',right+5,y+8);
   if(idle){
     blit(ctx,'star',x+7,y+8);
-    label(ctx,T.record(S.best),x+22,y+18,13,C.cream,{align:'left',edge:C.ink});
+    label(ctx,T.record(S.best),x+22,y+18,13,C.cream,{align:'left',edge:C.ink,max:w-(S.phase==='over'?113:85)});
     return;
   }
   const stolen=S.phase==='play'&&S.mg?.stolenHeart;
@@ -685,28 +694,32 @@ function setPos(e){
   input.type=e.pointerType||'mouse';input.stamp++;
 }
 const paused=$('paused'),pauseButton=$('pause');
+const runEnded=()=>!S.practice&&S.phase==='result'&&S.lives<=0;
+const losesRun=()=>S.practice?!!S.practice.tour:!runEnded();
 function pauseGame(){
   if(!S.mg||paused.open)return;
   releaseControls();
   sense.stopBlow();
   if(master)master.gain.value=0;
+  $('quitNote').textContent=losesRun()?T.quitNote:'';
   paused.showModal();
 }
 function resumeMic(){
   if(!paused.open&&!document.hidden&&S.mg?.mic&&!S.mg.result&&(S.phase==='intro'||S.phase==='play'))sense.startBlow(micContext);
+}
+function goHome(){
+  if(runEnded())gameOver();
+  if(sense.motion)sense.toggleMotion();
+  paintSensors();
+  toMenu();
+  el.play.focus();
 }
 function leavePause(home){
   paused.close();
   pauseButton.blur();
   sense.takeShake();
   paintMute();
-  if(home){
-    if(sense.motion)sense.toggleMotion();
-    paintSensors();
-    toMenu();
-    el.play.focus();
-    return;
-  }
+  if(home){goHome();return;}
   prev=performance.now();
   audioInit();
   resumeMic();
@@ -714,6 +727,7 @@ function leavePause(home){
 pauseButton.addEventListener('click',pauseGame);
 $('resume').addEventListener('click',()=>leavePause(false));
 $('pauseHome').addEventListener('click',()=>leavePause(true));
+$('overHome').addEventListener('click',goHome);
 paused.addEventListener('cancel',e=>{e.preventDefault();leavePause(false);});
 function playing(){
   return !paused.open&&S.phase==='play'&&S.mg&&!S.mg.result?S.mg:null;
