@@ -103,6 +103,7 @@ export function mountSurprise({$,sense,can,text,host}){
   const extras=()=>unlock.days.flatMap(({levels})=>levels);
   const usable=()=>({motion:can.motion&&day.needs.includes('motion'),mic:can.mic&&day.needs.includes('mic')});
   const activation=createActivation({sense,can:usable,paint,start(missing){
+    try{localStorage.setItem('gatitosSensMotion',sense.motion?'1':'0');localStorage.setItem('gatitosSensMic',sense.mic?'1':'0');}catch(_){}
     activate();
     if(missing.length)host.notice(text().sensMiss(missing.map(key=>text()[key]).join(', ')));
   }});

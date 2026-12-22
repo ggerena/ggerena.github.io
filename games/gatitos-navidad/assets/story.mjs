@@ -21,7 +21,7 @@ export function storyCanvas({T,stacks,score,best,rec,nick,cover,wins=[],fail=nul
   for(const [x,y,s] of [[24,86,2],[318,96,2],[14,372,1],[332,356,2],[30,450,1],[322,470,1]])blit(g,'flake',x,y,s);
 
   const title={edge:C.ink,drop:4,line:6,max:W-32};
-  label(g,T.titleA.trim(),MID,T.htmlLang==='ja'?100:108,44,C.red,title);
+  label(g,T.titleA.trim(),MID,T.htmlLang==='ja'||T.htmlLang==='zh-Hans'?100:108,44,C.red,title);
   label(g,T.titleB.trim(),MID,144,34,C.pineL,title);
 
   box(g,34,156,292,204,SKIN.red,{drop:8,line:3,r:4,lip:5});

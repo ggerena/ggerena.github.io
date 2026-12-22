@@ -166,5 +166,12 @@
     "count": 105,
     "cols": 4,
     "squash": 0.12
+  },
+  "tag-zh": {
+    "w": 61,
+    "h": 7,
+    "count": 105,
+    "cols": 4,
+    "squash": 0.12
   }
 }

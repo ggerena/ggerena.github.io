@@ -72,6 +72,7 @@ button:disabled{cursor:default}
 .lm .lm-opt[aria-selected=true]{background:var(--gold);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -4px 0 var(--goldD)}
 .lm .lm-opt:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 .lm .lm-opt[lang=ja]{font-family:"DotGothic16","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;font-size:1.1rem}
+.lm .lm-opt[lang=zh-Hans]{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",sans-serif;font-size:1.1rem}
 .sens{display:flex;gap:12px;justify-content:center;margin:10px 4px 2px}
 .sens button{flex:0 1 auto;min-width:0;min-height:36px;display:flex;gap:6px;align-items:center;padding:2px 10px 6px;font-size:1.25rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 .sens svg{flex:none;width:16px;height:16px;fill:currentColor;shape-rendering:crispEdges}
@@ -123,6 +124,15 @@ h1,h2{font-size:2.4rem}
 .sens button{min-height:30px;padding:0 8px 4px;font-size:1.1rem}
 }
 html:lang(ja) body{font:400 1.05rem/1.25 "DotGothic16","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
+html:lang(zh-Hans) body{font:400 1.05rem/1.25 "PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",sans-serif}
+html:lang(zh-Hans) .inner{word-break:keep-all;overflow-wrap:anywhere}
+html:lang(zh-Hans) h1,html:lang(zh-Hans) h2,html:lang(zh-Hans) h1 b{font-weight:700}
+html:lang(zh-Hans) h1{font-size:clamp(1.9rem,10vw,2.7rem);line-height:1.15}
+html:lang(zh-Hans) h2,html:lang(zh-Hans) #over h2{font-size:clamp(1.5rem,7vw,2rem);line-height:1.2}
+html:lang(zh-Hans) .inner p{font-size:1.05rem}
+html:lang(zh-Hans) .inner .big{font-size:clamp(3.2rem,16vw,4.6rem);line-height:1}
+html:lang(zh-Hans) button{font-size:1.1rem}
+html:lang(zh-Hans) #play{font-size:1.6rem}
 html:lang(ja) .inner{word-break:keep-all;overflow-wrap:anywhere}
 html:lang(ja) h1,html:lang(ja) h2,html:lang(ja) h1 b{font-weight:400}
 html:lang(ja) h1{font-size:clamp(1.9rem,10vw,2.7rem);line-height:1.15}
@@ -296,7 +306,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div class="btns" id="opinaRow"><button id="surpriseOpen" type="button" data-i18n="surprise" disabled>Obtén nuevos niveles</button><button id="opinaStart" type="button" data-i18n="opina">Opina</button></div>
 <div class="foot">
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
-<select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="pt" lang="pt-BR">Português (BR)</option><option value="ja" lang="ja">日本語</option></select>
+<select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="pt" lang="pt-BR">Português (BR)</option><option value="ja" lang="ja">日本語</option><option value="zh" lang="zh-Hans">中文</option></select>
 </div>
 </div></div>
 </section>
@@ -354,8 +364,8 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div id="msg" role="status">Cargando…</div>
 <script>
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
-if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='pt'&&window.__lang!=='ja')window.__lang=/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
-window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。'})[window.__lang];}},15000);
+if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='pt'&&window.__lang!=='ja'&&window.__lang!=='zh')window.__lang=/^zh/i.test(navigator.language)?'zh':/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
+window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。',zh:'加载较慢，请检查网络连接。'})[window.__lang];}},15000);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card,#over')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
@@ -376,7 +386,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
 import {mountSurprise} from './assets/surprise.mjs?v=3';
-const APP_VERSION='0.5.9';
+const APP_VERSION='0.5.10';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -919,7 +929,7 @@ function startRound(){
   }
 }
 function startGame(){
-  audioInit();
+  audioInit();restoreSensors();
   clearParts();removeMg();hideFb();
   Object.assign(S,{lives:3,score:0,bag:[],last:-1,lvShown:0,conf:0,lastMicro:'',wins:[],lastFail:null,bossDone:false,photobomb:false});
   tel.start();music.reset();
@@ -1060,13 +1070,27 @@ function paintSensors(){
   el.mic.title=T.micNote;
   el.sens.setAttribute('aria-label',T.sensGroup);
 }
+function saveSensors(){
+  try{
+    localStorage.setItem('gatitosSensMotion',sense.motion?'1':'0');
+    localStorage.setItem('gatitosSensMic',sense.mic?'1':'0');
+  }catch(_){}
+}
+function restoreSensors(){
+  let m=false,mic=false;
+  try{m=localStorage.getItem('gatitosSensMotion')==='1';mic=localStorage.getItem('gatitosSensMic')==='1';}catch(_){}
+  const jobs=[];
+  if(m&&touch.matches&&sense.can.motion&&!sense.motion)jobs.push(sense.toggleMotion());
+  if(mic&&sense.can.mic&&!sense.micLive)jobs.push(sense.toggleMic());
+  if(jobs.length)Promise.all(jobs).then(()=>{paintSensors();if(S.mg?.mic&&!S.mg.result&&(S.phase==='intro'||S.phase==='play'))sense.startBlow(micContext);});
+}
 async function flip(button,toggle,before){
   if(button.dataset.busy)return;
   button.dataset.busy='1';
   if(before)showNotice(before,6000);
   let key='';
   try{key=await toggle();}finally{delete button.dataset.busy;}
-  paintSensors();
+  paintSensors();saveSensors();
   if(key)showNotice(T[key],key==='micOn'?6000:3500);
 }
 el.motion.hidden=!touch.matches;
