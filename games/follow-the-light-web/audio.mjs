@@ -18,6 +18,10 @@ export function createAudio() {
     sink: () => play(a, sinkDown, 1),
     rise: () => play(a, rise, 1),
     chord: () => play(a, chord, 1),
+    chime: freq => play(a, chime, freq),
+    open: () => play(a, openBridge, 1),
+    scream: () => play(a, scream, 1),
+    heartbeat: vol => play(a, heartbeat, vol),
   };
 }
 
@@ -234,4 +238,47 @@ function chord(ctx, master) {
     o.start(t + i * 0.09);
     o.stop(t + 6);
   });
+}
+
+function chime(ctx, master, noise, freq, delay = 0) {
+  const t = ctx.currentTime + delay;
+  [[freq, 0.08], [freq * 2.01, 0.03]].forEach(([f, peak]) => {
+    const g = gainNode(ctx, 0, master);
+    envelope(g.gain, t, peak, 0.01, 1.1);
+    const o = osc(ctx, 'sine', f, g);
+    o.start(t);
+    o.stop(t + 1.3);
+  });
+}
+
+function openBridge(ctx, master, noise) {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => chime(ctx, master, noise, f, i * 0.11));
+}
+
+function scream(ctx, master, noise) {
+  const t = ctx.currentTime;
+  const g = gainNode(ctx, 0, master);
+  envelope(g.gain, t, 0.16, 0.04, 1.1);
+  const bp = filter(ctx, 'bandpass', 900, 3, g);
+  bp.frequency.exponentialRampToValueAtTime(260, t + 1.1);
+  const o = osc(ctx, 'sawtooth', 620, bp);
+  o.frequency.exponentialRampToValueAtTime(140, t + 1.1);
+  o.start(t);
+  o.stop(t + 1.3);
+  noiseSource(ctx, noise, bp).start(t, 0, 1.2);
+}
+
+function heartbeat(ctx, master, noise, vol) {
+  const t = ctx.currentTime;
+  thump(ctx, master, t, 0.5 * vol, 64);
+  thump(ctx, master, t + 0.19, 0.34 * vol, 56);
+}
+
+function thump(ctx, master, t, peak, freq) {
+  const g = gainNode(ctx, 0, master);
+  envelope(g.gain, t, Math.max(0.0002, peak), 0.012, 0.18);
+  const o = osc(ctx, 'sine', freq, g);
+  o.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.16);
+  o.start(t);
+  o.stop(t + 0.26);
 }

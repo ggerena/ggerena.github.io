@@ -1,42 +1,26 @@
-const MAP = [
-  '###############',
-  '#S......#######',
-  '###I###.#######',
-  '#,,,,.........#',
-  '#######I#####.#',
-  '###...........#',
-  '###.#,###,#####',
-  '#...#,##,,,,,,#',
-  '#.###,###I#####',
-  '#...........###',
-  '###########.###',
-  '#####.......,,#',
-  '#####.###I#####',
-  '#####.........#',
-  '###I#########.#',
-  '#######L......#',
-  '###############',
-];
-
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+const WALLS = '#I';
+const MARKS = 'SLaOpCB123456789';
 
 function parseMap(rows) {
   const h = rows.length;
   const w = rows[0].length;
-  const wall = new Uint8Array(w * h);
-  const dark = new Uint8Array(w * h);
-  const pillar = new Uint8Array(w * h);
-  const marks = {};
-  rows.forEach((row, y) => {
-    [...row].forEach((ch, x) => {
-      const i = y * w + x;
-      wall[i] = ch === '#' || ch === 'I' ? 1 : 0;
-      dark[i] = ch === ',' ? 1 : 0;
-      pillar[i] = ch === 'I' ? 1 : 0;
-      if (ch === 'S' || ch === 'L') marks[ch] = { x, y };
-    });
-  });
-  return { w, h, wall, dark, pillar, start: marks.S, light: marks.L };
+  const n = w * h;
+  const maze = { w, h, wall: new Uint8Array(n), dark: new Uint8Array(n), pillar: new Uint8Array(n), gate: new Uint8Array(n), marks: {} };
+  rows.forEach((row, y) => [...row].forEach((ch, x) => markTile(maze, ch, x, y)));
+  maze.start = maze.marks.S[0];
+  maze.light = maze.marks.L[0];
+  return maze;
+}
+
+function markTile(maze, ch, x, y) {
+  const i = y * maze.w + x;
+  maze.wall[i] = WALLS.includes(ch) ? 1 : 0;
+  maze.dark[i] = ch === ',' || ch === 'C' ? 1 : 0;
+  maze.pillar[i] = ch === 'I' ? 1 : 0;
+  maze.gate[i] = ch === 'B' ? 1 : 0;
+  if (MARKS.includes(ch)) (maze.marks[ch] ||= []).push({ x, y });
 }
 
 function bfs(maze, from, litOnly) {
@@ -67,9 +51,17 @@ export function isWall(maze, x, y) {
   return maze.wall[y * maze.w + x] === 1;
 }
 
-export function isPillar(maze, x, y) {
+function flagAt(maze, layer, x, y) {
   if (x < 0 || y < 0 || x >= maze.w || y >= maze.h) return false;
-  return maze.pillar[y * maze.w + x] === 1;
+  return layer[y * maze.w + x] === 1;
+}
+
+export function isPillar(maze, x, y) {
+  return flagAt(maze, maze.pillar, x, y);
+}
+
+export function isGate(maze, x, y) {
+  return flagAt(maze, maze.gate, x, y);
 }
 
 export function neighborTiles(maze, tx, ty) {
@@ -134,10 +126,21 @@ export function hashTile(x, y) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 }
 
-export function createMaze(rows = MAP) {
+export function setGates(maze, closed) {
+  maze.gate.forEach((on, i) => {
+    if (on) maze.wall[i] = closed;
+  });
+}
+
+export function distanceField(maze, from) {
+  return bfs(maze, from, false);
+}
+
+export function createMaze(rows) {
   const maze = parseMap(rows);
   maze.dist = bfs(maze, maze.light, true);
   maze.distAll = bfs(maze, maze.light, false);
   maze.maxDist = Math.max(...maze.dist);
+  setGates(maze, 1);
   return maze;
 }

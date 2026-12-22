@@ -1,6 +1,6 @@
 // © Gery Gerena — https://ggerena.cl
 // Lightweight anonymous feedback modal + SemVer badge for ggerena.cl games.
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 
 const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 const GAME = 'follow-the-light-web';

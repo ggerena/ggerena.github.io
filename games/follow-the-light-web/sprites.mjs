@@ -38,6 +38,10 @@ function beam() {
   return c;
 }
 
+function tint(rgb) {
+  return radial([[0, `rgba(${rgb},1)`], [0.4, `rgba(${rgb},0.4)`], [1, `rgba(${rgb},0)`]]);
+}
+
 export function makeSprites() {
   return {
     soft: radial([[0, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,0.65)'], [1, 'rgba(255,255,255,0)']]),
@@ -45,6 +49,9 @@ export function makeSprites() {
     core: radial([[0, 'rgba(255,251,235,1)'], [0.3, 'rgba(255,226,150,0.75)'], [1, 'rgba(255,200,100,0)']]),
     cold: radial([[0, 'rgba(150,190,255,0.7)'], [1, 'rgba(120,160,255,0)']]),
     beam: beam(),
+    blue: tint('90,140,255'),
+    white: tint('240,244,255'),
+    red: tint('255,60,40'),
   };
 }
 
@@ -65,4 +72,9 @@ export const PALETTE = {
   skin: ramp([86, 94, 112], [150, 158, 178], 4),
   orb: ramp([196, 124, 36], [255, 248, 220], 9),
   altar: ramp([30, 35, 48], [64, 72, 94], 3),
+  lamp: ramp([214, 160, 80], [255, 250, 228], 7),
+  lampOff: ramp([38, 42, 56], [84, 90, 110], 7),
+  cuco: ramp([4, 2, 6], [62, 18, 30], 13),
+  flames: [ramp([40, 76, 200], [196, 218, 255], 7), ramp([168, 178, 200], [255, 255, 255], 7), ramp([140, 18, 18], [255, 150, 120], 7)],
+  plank: '#6b5238',
 };

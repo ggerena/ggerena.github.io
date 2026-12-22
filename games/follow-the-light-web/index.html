@@ -6,6 +6,7 @@
   <title>Follow the Light! · prototipo 2.5D</title>
   <meta name="description" content="Acabas de morir. Levita por un laberinto oscuro y sigue la luz dorada antes de que las manos te hundan.">
   <meta name="theme-color" content="#04050a">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="style.css">
@@ -14,6 +15,8 @@
   <canvas id="game" aria-label="Laberinto de Follow the Light"></canvas>
   <div id="vignette" aria-hidden="true"></div>
   <p id="hint" role="status" aria-live="polite"></p>
+  <p id="level" class="hidden"></p>
+  <p id="banner" role="status" aria-live="polite"></p>
   <button id="mute" type="button" aria-label="Silenciar" aria-pressed="false">🔊</button>
 
   <section id="title" class="overlay">
@@ -21,6 +24,7 @@
       <h1>FOLLOW THE LIGHT!</h1>
       <p class="tag">Acabas de morir. Al fondo del laberinto, una luz cálida te llama.</p>
       <button id="play" class="big" type="button">Comenzar</button>
+      <button id="install" class="install" type="button" hidden>Instalar app</button>
       <a class="back" href="https://ggerena.cl/">← ggerena.cl</a>
     </div>
   </section>
@@ -34,6 +38,7 @@
     </div>
   </section>
 
+  <p id="toast" role="status" aria-live="polite" hidden></p>
   <script type="module" src="main.mjs"></script>
 </body>
 </html>

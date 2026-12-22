@@ -1,9 +1,13 @@
-const PULSE_PERIOD = 3;
+let period = 3;
 const WAVE_SPEED = 13;
 
+export function setPulsePeriod(p) {
+  period = p;
+}
+
 function pulsePhase(t, dist) {
-  const raw = (t - dist / WAVE_SPEED) % PULSE_PERIOD;
-  return raw < 0 ? raw + PULSE_PERIOD : raw;
+  const raw = (t - dist / WAVE_SPEED) % period;
+  return raw < 0 ? raw + period : raw;
 }
 
 export function tileGlow(t, dist, guided) {

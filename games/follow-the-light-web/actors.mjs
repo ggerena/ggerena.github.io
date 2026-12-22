@@ -47,7 +47,7 @@ function drawEyes(ctx, v, s, height) {
   const front = s.y + 0.17 * s.scale;
   const off = (s.face || 0) * 0.04 * s.scale;
   ctx.globalAlpha = s.alpha * 0.9;
-  ctx.fillStyle = '#0a0e18';
+  ctx.fillStyle = s.eye || '#0a0e18';
   for (const side of [-1, 1]) {
     const ex = px(v, s.x + off + side * 0.075 * s.scale);
     ellipse(ctx, ex, py(v, front, z), 0.034 * v.tp * s.scale, 0.055 * v.tp * s.scale);
@@ -171,12 +171,15 @@ export function drawLightOrb(ctx, v, g) {
   drawAltar(ctx, v, x, y);
   const flash = sourceFlash(g.pulseT);
   const zc = 1 + Math.sin(g.t * 1.6) * 0.08;
-  const R = 0.28 + flash * 0.04;
-  const n = PALETTE.orb.length;
+  drawOrb(ctx, v, { x, y, z: zc, r: 0.28 + flash * 0.04 }, PALETTE.orb);
+}
+
+export function drawOrb(ctx, v, o, ramp) {
+  const n = ramp.length;
   for (let i = 0; i < n; i++) {
     const f = (i / (n - 1)) * 2 - 1;
-    ctx.fillStyle = PALETTE.orb[i];
-    floorEllipse(ctx, v, x, y, zc + f * R * 1.5, R * Math.sqrt(Math.max(0.05, 1 - f * f)));
+    ctx.fillStyle = ramp[i];
+    floorEllipse(ctx, v, o.x, o.y, o.z + f * o.r * 1.5, o.r * Math.sqrt(Math.max(0.05, 1 - f * f)));
   }
 }
 

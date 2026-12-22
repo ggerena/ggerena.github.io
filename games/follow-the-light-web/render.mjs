@@ -1,8 +1,9 @@
-import { isWall, isPillar, hashTile } from './maze.mjs';
+import { isWall, isPillar, isGate, hashTile } from './maze.mjs';
 import { tileGlow, sourceFlash } from './pulse.mjs';
 import { makeSprites, PALETTE } from './sprites.mjs';
 import { TILT, ZS, WALL_H, px, py, clamp01 } from './view.mjs';
 import { drawGhost, drawSoul, drawCorpse, drawHand, drawLightOrb, drawCrackStar, drawFloorShadow, drawSpecter } from './actors.mjs';
+import { drawLamp, drawPedestal, drawCuco, drawGates, propHoles, propGlows } from './props.mjs';
 
 const WALL_LAYERS = PALETTE.wall.length;
 const PILLAR_H = 0.7;
@@ -99,6 +100,7 @@ function drawFloor(r, g, vis) {
 
 function drawFloorDetails(r, g) {
   const { ctx, v } = r;
+  drawGates(ctx, v, g);
   g.cracks.forEach(c => drawCrackStar(ctx, v, c.x, c.y, c.seed, c.life));
   g.souls.forEach(s => drawFloorShadow(ctx, v, s.x, s.y, 0.35, s.alpha * 0.5));
   if (g.ghost.alpha > 0) drawFloorShadow(ctx, v, g.ghost.x, g.ghost.y, g.ghost.z, g.ghost.alpha);
@@ -121,8 +123,11 @@ function bucketActors(r, g, vis) {
     const row = Math.floor(y) - vis.y0;
     if (row >= 0 && row <= vis.y1 - vis.y0) (rows[row] ||= []).push({ y, fn });
   };
-  add(g.corpse.y, () => drawCorpse(ctx, v, g));
+  if (g.level.intro) add(g.corpse.y, () => drawCorpse(ctx, v, g));
   add(g.maze.light.y + 0.5, () => drawLightOrb(ctx, v, g));
+  g.lamps.list.forEach(l => add(l.y, () => drawLamp(ctx, v, g, l)));
+  g.puzzle.lights.forEach(l => add(l.y, () => drawPedestal(ctx, v, g, l)));
+  if (g.cuco) add(g.cuco.y, () => drawCuco(ctx, v, g, g.cuco));
   g.souls.forEach(s => add(s.y, () => drawSoul(ctx, v, g, s)));
   g.hands.forEach(h => add(h.y + (g.ghost.grab === h ? 0.02 : 0), () => drawHand(ctx, v, g, h)));
   if (g.ghost.alpha > 0) add(g.ghost.y + 0.01, () => drawGhost(ctx, v, g));
@@ -139,7 +144,7 @@ function occlusion(g, x, y) {
 
 function drawWallRow(r, g, y, vis) {
   for (let x = vis.x0; x <= vis.x1; x++) {
-    if (!isWall(g.maze, x, y)) continue;
+    if (!isWall(g.maze, x, y) || isGate(g.maze, x, y)) continue;
     const fade = occlusion(g, x, y);
     const southOpen = !isWall(g.maze, x, y + 1);
     const north = isWall(g.maze, x, y - 1) ? 0 : INSET;
@@ -228,7 +233,8 @@ function drawLighting(r, g, vis) {
   lctx.fillRect(0, 0, light.width, light.height);
   lctx.globalCompositeOperation = 'destination-out';
   hole(r, g.ghost.x, g.ghost.y, 2.9 - g.ghost.sink * 1.4, 0.94 * g.ghost.alpha);
-  hole(r, g.corpse.x, g.corpse.y, 1.6, g.state === 'intro' || g.state === 'title' ? 0.8 : 0.45);
+  if (g.level.intro) hole(r, g.corpse.x, g.corpse.y, 1.6, g.state === 'intro' || g.state === 'title' ? 0.8 : 0.45);
+  propHoles(g, (x, y, radius, alpha) => hole(r, x, y, radius, alpha));
   g.souls.forEach(s => hole(r, s.x, s.y, 0.9, 0.35 * s.alpha));
   hole(r, L.x + 0.5, L.y + 0.5, 4.2 + sourceFlash(g.pulseT) * 0.7, 1);
   forVisibleFloor(g, vis, (x, y, i) => hole(r, x + 0.5, y + 0.5, 1.2, glowAt(g, i) * 0.75));
@@ -252,6 +258,7 @@ function drawGlows(r, g, vis) {
   forVisibleFloor(g, vis, (x, y, i) => addSprite(r, sprites.gold, x + 0.5, y + 0.5, 0.05, 0.95, glowAt(g, i) * 0.95));
   drawLightGlow(r, g);
   drawMotes(r, g);
+  propGlows(g, (sprite, x, y, z, radius, alpha) => addSprite(r, sprite, x, y, z, radius, alpha), sprites);
   if (g.ghost.alpha > 0) addSprite(r, sprites.cold, g.ghost.x, g.ghost.y, g.ghost.z + 0.4, 1.1, 0.14 * g.ghost.alpha);
   g.souls.forEach(s => addSprite(r, sprites.cold, s.x, s.y, 0.6, 0.6, (s.own ? 0.12 : 0.06) * s.alpha));
   ctx.globalCompositeOperation = 'source-over';

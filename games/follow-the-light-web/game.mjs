@@ -1,5 +1,8 @@
 import { createMaze, guideTiles, stepTowardLight } from './maze.mjs';
-import { frontPassed } from './pulse.mjs';
+import { frontPassed, setPulsePeriod } from './pulse.mjs';
+import { LEVELS } from './levels.mjs';
+import { inStrongLight } from './lamps.mjs';
+import { resetHazards, updateHazards, updateHeart, timedHint, tileOf } from './hazards.mjs';
 import {
   HOVER, createGhost, moveGhost, updateTrail, createSoul, updateSoul, addOwnSoul,
   spawnHandNear, updateHand, handTouches, updateCracks, updateMotes,
@@ -13,12 +16,14 @@ const INTRO_HOLD = 2.1;
 const RISE_TIME = 1.3;
 const RESPAWN_TIME = 1.6;
 const END_TIME = 2.6;
-const SOUL_TILES = [[11, 3], [7, 9], [9, 13]];
+const NEXT_TIME = 1.9;
+const ARRIVE_TIME = 1.1;
 
 const STATES = {
   title: updateTitle,
   intro: updateIntro,
   rise: updateRise,
+  arrive: updateArrive,
   play: updatePlay,
   respawn: updateRespawn,
   ending: updateEnding,
@@ -26,33 +31,68 @@ const STATES = {
 };
 
 export function createGame(fx) {
-  const game = { maze: createMaze(), fx, state: 'title', t: 0, pulseT: 0 };
+  const game = { fx, state: 'title', t: 0, pulseT: 0, overlay: { rgb: '0,0,0', a: 1 } };
   resetRun(game);
   return game;
 }
 
 function resetRun(g) {
-  const s = g.maze.start;
+  Object.assign(g, { playT: 0, deaths: 0, heartT: 0 });
+  loadLevel(g, 0);
+}
+
+function loadLevel(g, idx) {
+  const level = LEVELS[idx];
+  const maze = createMaze(level.map);
+  const s = maze.start;
+  const zoom = level.intro ? 1.35 : 1;
+  setPulsePeriod(level.pulse || 3);
+  Object.assign(g, { levelIdx: idx, level, maze, puzzle: null, zoom, zoomTarget: zoom });
   g.corpse = { x: s.x + 0.5, y: s.y + 0.5 };
-  g.spawn = { x: s.x + 1.55, y: s.y + 0.5 };
-  g.ghost = createGhost(g.corpse.x, g.corpse.y);
-  g.souls = SOUL_TILES.map(([x, y]) => createSoul(x, y));
+  g.spawn = { x: s.x + (level.intro ? 1.55 : 0.5), y: s.y + 0.5 };
+  g.ghost = level.intro ? createGhost(g.corpse.x, g.corpse.y) : createGhost(g.spawn.x, g.spawn.y);
+  g.souls = (maze.marks.a || []).map(p => createSoul(p.x, p.y));
   Object.assign(g, {
     hands: [], cracks: [], motes: [], shadow: 0, detach: 0, introT: 0, riseT: 0, respawnT: 0,
-    endT: 0, playT: 0, deaths: 0, moved: 0, hintT: 0, handTimer: 0, crackTimer: 0, audioT: 0,
-    shake: 0, zoom: 1.35, zoomTarget: 1.35, guide: new Set(), guideKey: -1, escapeDir: null,
-    respawned: false, overlay: { rgb: '0,0,0', a: 1 },
+    endT: 0, moved: 0, hintT: 0, hintFor: 0, handTimer: 0, crackTimer: 0, audioT: 0, bridge: 0,
+    shake: 0, guide: new Set(), guideKey: -1, escapeDir: null, respawned: false,
   });
-  g.cam = { x: g.corpse.x, y: g.corpse.y };
+  resetHazards(g);
+  g.cam = { x: g.ghost.x, y: g.ghost.y };
+}
+
+function announceLevel(g) {
+  g.fx.level({ index: g.levelIdx, total: LEVELS.length, name: g.level.name });
 }
 
 export function startIntro(g) {
   g.state = 'intro';
   g.introT = 0;
+  announceLevel(g);
+}
+
+function enterLevel(g, idx) {
+  loadLevel(g, idx);
+  g.state = 'arrive';
+  g.ghost.z = HOVER;
+  g.overlay.a = 1;
+  g.fx.audio.rise();
+  announceLevel(g);
+}
+
+function updateArrive(g, input, dt) {
+  g.riseT += dt;
+  const k = Math.min(1, g.riseT / ARRIVE_TIME);
+  g.overlay.a = 1 - k;
+  g.ghost.alpha = k;
+  hover(g);
+  if (k >= 1) beginPlay(g);
 }
 
 export function replay(g) {
   resetRun(g);
+  announceLevel(g);
+  g.overlay.rgb = '0,0,0';
   g.ghost.alpha = 1;
   g.ghost.z = 0.22;
   g.overlay.a = 0.6;
@@ -109,8 +149,7 @@ function updateRise(g, input, dt) {
 function beginPlay(g) {
   g.state = 'play';
   g.zoomTarget = 1;
-  g.hintT = 0;
-  g.fx.hint('move');
+  timedHint(g, g.level.hint || 'move', g.level.hint ? 7 : 0);
 }
 
 function updatePlay(g, input, dt, prevPulse) {
@@ -125,8 +164,10 @@ function updatePlay(g, input, dt, prevPulse) {
   updateThreats(g, dt);
   updateGuide(g);
   updatePlayHint(g, dt);
+  if (updateHazards(g, dt)) sinkGhost(g);
   checkLight(g);
 }
+
 
 function freeMove(g, v, dt) {
   const gh = g.ghost;
@@ -144,15 +185,9 @@ function hover(g) {
   gh.z = bob * (1 - gh.sink) - gh.sink * 0.6;
 }
 
-function tileOf(g) {
-  const tx = Math.floor(g.ghost.x);
-  const ty = Math.floor(g.ghost.y);
-  return { tx, ty, i: ty * g.maze.w + tx };
-}
-
 function updateShadow(g, dt, prevPulse) {
   const { i } = tileOf(g);
-  const dark = g.maze.dark[i] === 1;
+  const dark = g.maze.dark[i] === 1 && !inStrongLight(g, g.ghost.x, g.ghost.y);
   const d = dark ? g.maze.distAll[i] : g.maze.dist[i];
   if (frontPassed(prevPulse, g.pulseT, d)) g.fx.audio.bell(dark ? 0.35 : 1);
   g.shadow = dark ? g.shadow + dt : Math.max(0, g.shadow - dt * 1.3);
@@ -257,6 +292,7 @@ function sinkGhost(g) {
   g.respawnT = 0;
   g.respawned = false;
   g.escapeDir = null;
+  g.overlay.rgb = '0,0,0';
   g.fx.audio.sink();
   g.fx.hint(null);
 }
@@ -281,6 +317,7 @@ function respawnGhost(g) {
   g.ghost.alpha = 1;
   g.ghost.z = HOVER;
   Object.assign(g, { hands: [], cracks: [], shadow: 0, guideKey: -1 });
+  resetHazards(g);
   g.cam.x = g.spawn.x;
   g.cam.y = g.spawn.y;
 }
@@ -294,10 +331,14 @@ function updateGuide(g) {
 
 function updatePlayHint(g, dt) {
   g.hintT += dt;
-  if (g.hintT > 0 && (g.moved > 2.2 || g.hintT > 6)) {
-    g.hintT = -Infinity;
-    if (!g.ghost.grab) g.fx.hint(null);
-  }
+  if (g.hintT < 0 || !hintDone(g)) return;
+  g.hintT = -Infinity;
+  if (!g.ghost.grab) g.fx.hint(null);
+}
+
+function hintDone(g) {
+  if (g.hintFor) return g.hintT > g.hintFor;
+  return g.moved > 2.2 || g.hintT > 6;
 }
 
 function checkLight(g) {
@@ -317,8 +358,14 @@ function updateEnding(g, input, dt) {
   gh.x = approach(gh.x, L.x + 0.5, dt * 3);
   gh.y = approach(gh.y, L.y + 0.5, dt * 3);
   gh.z += dt * 0.5;
-  g.overlay.a = Math.min(1, g.endT / 1.9);
-  if (g.endT < END_TIME) return;
+  g.overlay.a = Math.min(1, g.endT / 1.6);
+  const last = g.levelIdx >= LEVELS.length - 1;
+  if (g.endT < (last ? END_TIME : NEXT_TIME)) return;
+  if (last) finishRun(g);
+  else enterLevel(g, g.levelIdx + 1);
+}
+
+function finishRun(g) {
   g.state = 'end';
   g.fx.showEnd({ time: g.playT, souls: g.deaths });
 }
@@ -327,6 +374,7 @@ function updateAmbient(g, dt) {
   g.souls.forEach(s => updateSoul(s, g.maze, dt));
   g.motes = updateMotes(g.motes, g.maze.light, dt);
   updateTrail(g.ghost, dt);
+  updateHeart(g, dt);
   g.shake = Math.max(0, g.shake - dt);
   g.audioT -= dt;
   if (g.audioT > 0) return;

@@ -2,7 +2,8 @@ import { createRenderer } from './render.mjs';
 import { createAudio } from './audio.mjs';
 import { createInput } from './input.mjs';
 import { createGame, startIntro, replay, updateGame } from './game.mjs';
-import { initFeedback } from './assets/feedback.mjs';
+import { APP_VERSION, initFeedback } from './assets/feedback.mjs';
+import { createTracker } from './assets/telemetry.mjs';
 
 const TOUCH = window.matchMedia('(pointer: coarse)').matches;
 const HINTS = {
@@ -22,8 +23,9 @@ const $ = id => document.getElementById(id);
 const canvas = $('game');
 const ui = {
   title: $('title'), end: $('end'), hint: $('hint'), stats: $('stats'), mute: $('mute'), play: $('play'), again: $('again'),
-  level: $('level'), banner: $('banner'),
+  level: $('level'), banner: $('banner'), install: $('install'), toast: $('toast'),
 };
+const tel = createTracker('follow-the-light-web', { version: APP_VERSION });
 const audio = createAudio();
 const renderer = createRenderer(canvas);
 const input = createInput(canvas);
@@ -54,6 +56,7 @@ function formatTime(s) {
 }
 
 function showEnd({ time, souls }) {
+  tel.track('game_over', { duration_s: Math.round(time), meta: { souls } });
   const soulText = souls === 0 ? 'Ninguna alma tuya quedó atrás.' : `Dejaste ${souls} ${souls === 1 ? 'alma' : 'almas'} vagando en la oscuridad.`;
   const strong = document.createElement('strong');
   strong.textContent = formatTime(time);
@@ -96,12 +99,14 @@ function bindUi() {
     audio.unlock();
     ui.play.blur();
     ui.title.classList.add('hidden');
+    tel.start();
     startIntro(game);
   });
   ui.again.addEventListener('click', () => {
     audio.unlock();
     ui.again.blur();
     ui.end.classList.add('hidden');
+    tel.start();
     replay(game);
   });
   ui.mute.addEventListener('click', e => {
@@ -121,8 +126,37 @@ function bindUi() {
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 }
 
+function setupPwa() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  let deferredPrompt = null;
+  let toastTimer = 0;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  if (isIOS && !standalone) ui.install.hidden = false;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!standalone) ui.install.hidden = false;
+  });
+  ui.install.addEventListener('click', async () => {
+    tel.track('install_click', { meta: { ios: !deferredPrompt } });
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      ui.install.hidden = true;
+    } else if (isIOS) {
+      ui.toast.textContent = 'Toca Compartir → Agregar a inicio';
+      ui.toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { ui.toast.hidden = true; }, 3500);
+    }
+  });
+}
+
 bindUi();
+setupPwa();
 syncMute();
-initFeedback();
+initFeedback({ onOpen: () => tel.track('feedback_open') });
 renderer.resize();
 requestAnimationFrame(frame);
