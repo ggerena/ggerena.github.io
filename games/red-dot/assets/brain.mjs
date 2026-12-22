@@ -7,7 +7,7 @@ import {AMBUSH} from './night.mjs';
 export const brain={
   lookAtLaser(){
     const L=this.laser;
-    this.target=L.on?this.surfaceUnder(L.x,L.y):null;
+    this.target=L.on&&!L.blocked?this.surfaceUnder(L.x,L.y):null;
     this.short=false;
     this.ghost=!!(this.level.risky&&L.on&&!this.target&&this.plats.some(p=>this.haunts(p)));
   },

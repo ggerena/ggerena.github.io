@@ -6,10 +6,7 @@ import {THEMES,backdrop,wallStrip,floorStrip} from './backdrop.mjs';
 import {itemBob,itemArt,drawItem} from './items.mjs';
 import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCushion,drawBox} from './props.mjs';
 import {NIGHT_KINDS,drawNightPlat,drawNightFront} from './night-art.mjs';
-import {drawFish,drawHeart,PINK_BANG} from './fish-art.mjs';
-import {magicDot,drawMarks,LASER_STYLE} from './laser-art.mjs';
-import {wearBack,wearNeck,wearTop,WEAR_COLORS} from './outfit.mjs';
-import {drawPillow,drawSkyFish,bigBoxBack,bigBoxFront} from './dream-art.mjs';
+import {drawMirrorBack,drawMirrorFront} from './mirror-art.mjs';
 
 export {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,drawTray,drawCushion,drawBox,itemBob,drawItem,wallStrip,floorStrip};
 
@@ -18,7 +15,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,k)=>a+(b-a)*k;
 const ease=(k,dt)=>1-Math.exp(-k*dt);
 export const CAT={o:'#20172b',fur:'#646c90',dark:'#4a5072',lite:'#8b94bb',white:'#f8f1e6',creamD:'#d9cab8',eye:'#c8ef5a',pupil:'#1b142c',shine:'#ffffff',
-  nose:'#ff8fa3',ear:'#f6abbd',blush:'#ff9db4',collar:'#e8384a',collarD:'#a3203a',bell:'#ffc63f',bellD:'#d2801f',...WEAR_COLORS};
+  nose:'#ff8fa3',ear:'#f6abbd',blush:'#ff9db4',collar:'#e8384a',collarD:'#a3203a',bell:'#ffc63f',bellD:'#d2801f'};
 
 const LEGS=list=>Object.fromEntries(list.flatMap(([hx,hy,fx,fy],i)=>[['l'+i+'x',hx],['l'+i+'y',hy],['f'+i+'x',fx],['f'+i+'y',fy]]));
 const BASE={hux:-4,huy:-3,hurx:0,hury:0,cx:4,cy:-6,crx:0,cry:0,fluff:0,ear:0,hump:0,spike:0,tamp:.1,tf:2,tc:0};
@@ -137,12 +134,7 @@ function catTorso(add,P){
   if(P.spike>.5)for(let i=-4;i<=3;i+=2)add(['r',bx+i,by-bry-1.5,1,1.5,'fur']);
 }
 
-function collar(add,P){
-  add(['o',P.hx+.5,P.hy+5.4,3.9,1.6,'collar']);
-  add(['o',P.hx+.5,P.hy+6.1,3.5,.8,'collarD'],false);
-}
-
-function catShapes(P,{eyes,lx=0,ly=0,blink=false,angles,claw=false,wear=null}){
+function catShapes(P,{eyes,lx=0,ly=0,blink=false,angles,claw=false}){
   const edge=[],fill=[],det=[];
   const add=(s,out=true)=>{if(out)edge.push(s);fill.push(s);};
   const leg=(i,color,paw)=>{
@@ -152,13 +144,12 @@ function catShapes(P,{eyes,lx=0,ly=0,blink=false,angles,claw=false,wear=null}){
   };
   leg(0,'dark','creamD');leg(1,'dark','creamD');
   catTail(add,P,angles);
-  wearBack(add,P,wear);
   catTorso(add,P);
   leg(2,'fur','white');leg(3,'fur','white');
-  if(!wearNeck(add,det,P,wear))collar(add,P);
-  const shut=blink&&(eyes==='open'||eyes==='wide'),hx=P.hx+lx*.6,hy=P.hy+ly*.7;
-  head(add,det,hx,hy,{eyes:shut?'closed':eyes,lx,ly,ear:P.ear});
-  wearTop(add,det,hx,hy,wear);
+  add(['o',P.hx+.5,P.hy+5.4,3.9,1.6,'collar']);
+  add(['o',P.hx+.5,P.hy+6.1,3.5,.8,'collarD'],false);
+  const shut=blink&&(eyes==='open'||eyes==='wide');
+  head(add,det,P.hx+lx*.6,P.hy+ly*.7,{eyes:shut?'closed':eyes,lx,ly,ear:P.ear});
   const bx2=P.hx+1,by2=P.hy+7.1;
   det.push(['o',bx2,by2,1.4,1.4,'o'],['o',bx2,by2,1,1,'bell'],['r',bx2-.6,by2+.3,1.2,.5,'bellD'],['r',bx2-.6,by2-.7,.5,.5,'shine']);
   if(claw)det.push(['r',P.f3x+1.8,P.f3y-.8,.6,.5,'shine'],['r',P.f3x+1.8,P.f3y+.2,.6,.5,'shine']);
@@ -214,16 +205,6 @@ export class Scene{
     this.bg=null;this.bgKey='';this.trail=[];this.bits=[];this.pops=[];this.puffs=[];
     this.calm=false;this.mood='';this.rig=null;this.pool=[];this.at=0;
     this.catBuf=surface(SW*R,SH*R);
-    this.look={cat:'',laser:''};this.hearts=[];this.fishOwned=false;
-  }
-  cheer(x,y){
-    if(this.calm)return;
-    for(let i=0;i<3;i++)this.hearts.push({x:x+(i-1)*7,y:y-i*2,vx:(i-1)*6,life:1.1+i*.15});
-    if(this.rig)this.rig.vsy+=3;
-  }
-  stepHearts(dt){
-    for(const h of this.hearts){h.x+=h.vx*dt;h.y-=16*dt;h.life-=dt;}
-    this.hearts=this.hearts.filter(h=>h.life>0);
   }
   resize(cw,ch){
     const exact=Math.min(cw/150,ch/230),whole=Math.floor(exact);
@@ -260,7 +241,7 @@ export class Scene{
   }
   stepTrail(dt,L){
     for(const p of this.trail)p.life-=dt;
-    if(L.on){
+    if(L.on&&!L.memory){
       const last=this.trail[this.trail.length-1];
       if(last){
         const d=Math.hypot(L.x-last.x,L.y-last.y),n=Math.min(10,Math.floor(d/2.5));
@@ -286,16 +267,11 @@ export class Scene{
     this.pops=this.pops.filter(p=>p.life>0);
     this.stepTrail(dt,world.laser);
     this.stepFrameSparks(dt,world.items);
-    this.stepHearts(dt);
-    this.stepBird(dt,world);
-    this.animate(dt,world);
-  }
-  stepBird(dt,world){
     const bird=world.goal;
     if(world.status==='won'&&typeof bird.endT==='number'){
       const prevEnd=bird.endT;
       bird.endT=Math.min(1.3,bird.endT+dt);
-      if(prevEnd<.22&&bird.endT>=.22&&bird.look!=='bigbox'){
+      if(prevEnd<.22&&bird.endT>=.22){
         bird.state='fly';
         bird.flyT=0;
         if(!this.calm){
@@ -318,6 +294,7 @@ export class Scene{
         if(bird.y<this.camY-4)bird.state='gone';
       }
     }
+    this.animate(dt,world);
   }
   rigPose(world,idle){
     const name=this.catPose(world,0,{mood:this.mood});
@@ -397,7 +374,6 @@ export class Scene{
     const c=world.cat;
     if(world.status==='won'&&typeof world.goal?.endT==='number'){
       const et=world.goal.endT;
-      if(world.goal.look==='bigbox')return et<.3?'crouch':'sleep';
       if(et<.18)return 'crouch';
       if(et<.38)return 'swipe';
       return 'look';
@@ -416,11 +392,10 @@ export class Scene{
     return 'stand';
   }
   emoteOf(world){
-    if(world.status==='won'&&typeof world.goal?.endT==='number')return world.goal.look==='bigbox'&&world.goal.endT>.5?'zz':'';
+    if(world.status==='won'&&typeof world.goal?.endT==='number')return '';
     const name=this.catPose(world,0,{mood:this.mood}),c=world.cat;
     if(world.status==='won'||c.happy>0||c.kneading)return 'heart';
     if(name==='angry')return 'anger';
-    if(world.tempt)return 'tempt';
     if(name==='sleep'&&(world.touched||world.mood==='bored'))return 'zz';
     if(name==='look'&&world.mood==='confused')return 'ask';
     return '';
@@ -473,9 +448,13 @@ export class Scene{
     g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
     g.clearRect(0,0,this.catBuf.width,this.catBuf.height);
     g.translate(OX*R,OY*R);
-    const P=world.tempt?{...r.P,ear:Math.min(r.P.ear,-.4)}:r.P;
-    paint(g,catShapes(P,{eyes,lx:r.lx,ly:r.ly,blink:!this.calm&&r.clock%3.6<.11,angles:r.ang,claw:r.w.swipe>.5,wear:this.wearOf(r,c)}),R);
-    const [dx,dy]=this.endShift(world,c);
+    paint(g,catShapes(r.P,{eyes,lx:r.lx,ly:r.ly,blink:!this.calm&&r.clock%3.6<.11,angles:r.ang,claw:r.w.swipe>.5}),R);
+    let dx=0,dy=0;
+    if(!this.calm&&world.status==='won'&&typeof world.goal?.endT==='number'){
+      const u=clamp((world.goal.endT-.18)/.20,0,1),arc=Math.sin(PI*u);
+      dy=-4*arc;
+      dx=clamp(c.x+c.face*3*arc,c.plat.x+1,c.plat.x+c.plat.w-1)-c.x;
+    }
     ctx.save();
     ctx.translate(c.x+dx,c.y+dy-6);
     ctx.rotate(c.face*r.tilt);
@@ -484,27 +463,9 @@ export class Scene{
     ctx.drawImage(this.catBuf,-OX,-OY,SW,SH);
     ctx.restore();
   }
-  wearOf(r,c){
-    const kind=this.look.cat;
-    if(!kind)return null;
-    const calm=this.calm,fast=c.air?1:0;
-    return {kind,flap:calm?0:Math.sin(r.clock*(5+9*fast))*(.8+1.7*fast),bob:calm?0:Math.abs(Math.sin(r.clock*(4+6*fast)))*(1+fast)};
-  }
-  endShift(world,c){
-    const goal=world.goal;
-    if(world.status!=='won'||typeof goal?.endT!=='number')return [0,0];
-    if(goal.look==='bigbox'){
-      const u=this.calm?1:clamp((goal.endT-.05)/.25,0,1);
-      return [(goal.x-c.x)*u,4*u-8*Math.sin(PI*u)];
-    }
-    if(this.calm)return [0,0];
-    const u=clamp((goal.endT-.18)/.20,0,1),arc=Math.sin(PI*u);
-    return [clamp(c.x+c.face*3*arc,c.plat.x+1,c.plat.x+c.plat.w-1)-c.x,-4*arc];
-  }
   drawWorldPlats(ctx,world,ft,calm,top){
     for(const p of world.plats){
       if(NIGHT_KINDS.has(p.kind))drawNightPlat(ctx,p,world,ft,calm);
-      else if(p.kind==='pillow')drawPillow(ctx,p,world.level.theme);
       else if(p.kind==='lamp')this.lamp(ctx,p,top);
       else if(p.kind==='slide')drawTray(ctx,p.x,p.y,p.w);
       else if(p.kind==='cushion')drawCushion(ctx,p.x,p.y,p.w,ft,calm?9:world.time-p.hitT);
@@ -528,25 +489,22 @@ export class Scene{
   drawEmote(ctx,cat,t,calm){
     const r=this.rig;
     if(!r.emote)return;
-    const icon=r.emote==='tempt'?PINK_BANG:ICON[r.emote];
+    const icon=ICON[r.emote];
     this.stamp(ctx,g=>{
       rect(g,-7,-6,14,12,CAT.o);rect(g,-6,-5,12,10,'#ffffff');rect(g,-1,6,3,2,CAT.o);rect(g,0,5,1,2,'#ffffff');
       g.drawImage(icon,Math.round(-icon.width/2),Math.round(-icon.height/2));
     },cat.x+cat.face*2,cat.y-34+(calm?0:Math.sin(t*6)),{w:20,h:20,ox:10,oy:9,scale:Math.max(0,r.pop),pivot:8});
   }
-  drawLaser(ctx,world,ft,touchOrigin){
-    const L=world.laser;
-    if(!L.on)return;
-    const from=touchOrigin??{x:this.camX+this.vw+16,y:this.camY+this.vh+16};
+  drawLaser(ctx,L,ft,touchOrigin){
+    if(!L.on||L.memory)return;
+    const end=L.raw??L,from=touchOrigin??{x:this.camX+this.vw+16,y:this.camY+this.vh+16};
     ctx.globalAlpha=touchOrigin?.22:.13;ctx.strokeStyle='#ff3b4e';ctx.lineWidth=1;ctx.setLineDash([1,1]);
-    ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(L.x,L.y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(end.x,end.y);ctx.stroke();
     ctx.setLineDash([]);
     if(touchOrigin){
       ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(from.x,from.y,9,0,TAU);ctx.stroke();
       ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(from.x,from.y,11,0,TAU);ctx.stroke();
     }
-    const style=LASER_STYLE[this.look.laser]?this.look.laser:'';
-    if(style)return this.drawMagic(ctx,world,ft,style);
     ctx.fillStyle='#ff3b4e';
     for(const p of this.trail){
       const q=Math.max(0,p.life/TRAIL),z=.6+q*1.6;
@@ -554,16 +512,6 @@ export class Scene{
     }
     ctx.globalAlpha=1;
     this.stamp(ctx,g=>dotArt(g,ft,R),L.x,L.y,{w:26,h:26,ox:13,oy:13,k:R});
-  }
-  drawMagic(ctx,world,ft,style){
-    const L=world.laser,still=world.stillT>.4;
-    drawMarks(ctx,this.trail,style,TRAIL);
-    this.stamp(ctx,g=>magicDot(g,ft,R,style,still),L.x,L.y,{w:30,h:30,ox:15,oy:15,k:R});
-  }
-  drawGoalBox(ctx,world,front){
-    const goal=world.goal;
-    if(goal?.look!=='bigbox')return;
-    (front?bigBoxFront:bigBoxBack)(ctx,goal.x,goal.y);
   }
   draw(ctx,world,t,{calm=false,hints=true,mood,touchOrigin=null}={}){
     this.calm=calm;this.mood=mood;this.at=0;
@@ -576,15 +524,13 @@ export class Scene{
     ctx.drawImage(this.buf,-(this.camX-ox)*s,-(this.camY-oy)*s,this.buf.width*s,this.buf.height*s);
     ctx.setTransform(s,0,0,s,-this.camX*s,-this.camY*s);
     const cat=world.cat,ft=calm?0:t;
-    if(world.level.dream!==undefined)drawSkyFish(ctx,world.level,ft,calm);
     this.drawWorldPlats(ctx,world,ft,calm,world.level.top-34);
+    drawMirrorBack(ctx,world,ft);
     if(world.roomba)drawRoomba(ctx,world.roomba,ft,calm,world.time);
     if(world.dog)drawDog(ctx,world.dog,ft,calm,world.time);
     if(hints&&!cat.air&&world.status==='play')this.drawHints(ctx,world,t,calm);
     const endSeq=world.status==='won'&&typeof world.goal?.endT==='number';
-    if(world.fish?.state==='rest')drawFish(ctx,world.fish,ft,{calm,owned:this.fishOwned});
-    this.drawGoalBox(ctx,world,false);
-    for(const it of world.items)if(it.state!=='gone'&&!(endSeq&&it.kind==='goal')&&it.look!=='bigbox')
+    for(const it of world.items)if(it.state!=='gone'&&!(endSeq&&it.kind==='goal'))
       this.stamp(ctx,g=>itemArt(g,it,ft),it.x,it.y+itemBob(it,ft),{w:32,h:34,ox:16,oy:26,rot:it.state==='fall'||it.state==='roll'?it.angle:0,pivot:-5});
     for(const p of this.puffs){
       const q=p.life/p.max,rad=p.r*(1.8-q*.8);
@@ -592,14 +538,13 @@ export class Scene{
     }
     this.drawCatRig(ctx,world);
     drawNightFront(ctx,world,ft,calm);
-    this.drawGoalBox(ctx,world,true);
-    if(endSeq&&world.goal.state!=='gone'&&world.goal.look!=='bigbox')
+    drawMirrorFront(ctx,world);
+    if(endSeq&&world.goal.state!=='gone')
       this.stamp(ctx,g=>itemArt(g,world.goal,ft),world.goal.x,world.goal.y+itemBob(world.goal,ft),{w:32,h:34,ox:16,oy:26,pivot:-5});
     this.drawEmote(ctx,cat,t,calm);
-    for(const h of this.hearts){ctx.globalAlpha=Math.min(1,h.life*2);drawHeart(ctx,h.x,h.y);}
     for(const b of this.bits){ctx.globalAlpha=Math.min(1,b.life*2);ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,2,2);}
     ctx.globalAlpha=1;
-    this.drawLaser(ctx,world,ft,touchOrigin);
+    this.drawLaser(ctx,world.laser,ft,touchOrigin);
     ctx.globalAlpha=1;
     ctx.setTransform(1,0,0,1,0,0);
   }

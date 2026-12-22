@@ -7,7 +7,7 @@ export const NIGHT_CHAPTER={code:3,name:{es:'Las tres de la mañana',en:'Three i
 
 export const NIGHT_LEVELS=[
   night({
-    code:17,top:-344,start:100,fish:{on:'s3',x:8},
+    code:17,top:-344,start:100,
     name:{es:'La Caja Emboscada',en:'The Ambush Box',pt:'A Caixa Emboscada',ja:'まちぶせ ボックス'},
     goal:{
       es:'Mete al gato en la caja abierta: se agazapa un momento y sale disparado con un supersalto.',
@@ -32,7 +32,7 @@ export const NIGHT_LEVELS=[
     ],
   }),
   night({
-    code:18,top:-338,start:150,fish:{on:'s5',x:28},
+    code:18,top:-338,start:150,
     name:{es:'Taxi Aspiradora',en:'Vacuum Taxi',pt:'Táxi Aspirador',ja:'そうじき タクシー'},
     goal:{
       es:'Esta vez la aspiradora robot es tu amiga: súbete y deja que te lleve hasta la siguiente repisa.',
@@ -60,7 +60,7 @@ export const NIGHT_LEVELS=[
     ],
   }),
   night({
-    code:19,top:-360,start:150,fish:{on:'s5',x:26},
+    code:19,top:-360,start:150,
     name:{es:'Cama Elástica',en:'Bed Trampoline',pt:'Cama Elástica',ja:'ベッドで ぽよん'},
     goal:{
       es:'En la cama el gato no puede quedarse quieto: rebota. Apunta arriba y el próximo rebote lo lanza muy alto.',
@@ -87,7 +87,7 @@ export const NIGHT_LEVELS=[
     ],
   }),
   night({
-    code:20,top:-320,start:100,fish:{on:'s5',x:8},noise:'show',hp:40,
+    code:20,top:-320,start:100,noise:'show',hp:40,
     name:{es:'Amasando la Mantita',en:'Making Biscuits',pt:'Amassando a Mantinha',ja:'ふみふみ もうふ'},
     goal:{
       es:'Deja el láser sobre la mantita: el gato amasa y recupera Puntos Humanos. Desde ahora verás el medidor de ruido.',
@@ -115,7 +115,7 @@ export const NIGHT_LEVELS=[
     ],
   }),
   night({
-    code:21,top:-322,start:150,fish:{on:'s2',x:20},noise:'show',
+    code:21,top:-322,start:150,noise:'show',
     name:{es:'Los Zoomies',en:'The Zoomies',pt:'Os Zoomies',ja:'ダッシュ タイム'},
     goal:{
       es:'Haz correr al gato por la alfombra larga, de un lado a otro, hasta que le den los zoomies: así salta mucho más lejos.',
@@ -142,7 +142,7 @@ export const NIGHT_LEVELS=[
     ],
   }),
   night({
-    code:22,top:-342,start:100,fish:{on:'s2',x:6},noise:'show',
+    code:22,top:-342,start:100,noise:'show',
     name:{es:'El Papel Infinito',en:'The Endless Roll',pt:'O Papel Infinito',ja:'ころころ ペーパー'},
     goal:{
       es:'Toca el rollo de papel higiénico: se desenrolla y arma un camino hacia arriba.',
@@ -172,7 +172,7 @@ export const NIGHT_LEVELS=[
     ],
   }),
   night({
-    code:23,top:-356,start:60,fish:{on:'s6',x:8},noise:'show',
+    code:23,top:-356,start:60,noise:'show',
     fly:{spots:[{x:128,y:-86},{x:60,y:-158},{x:128,y:-230},{x:60,y:-294}],rx:28,ry:16},
     name:{es:'La Mosca',en:'The Fly',pt:'A Mosca',ja:'ハエが ぶーん'},
     goal:{
@@ -202,7 +202,7 @@ export const NIGHT_LEVELS=[
     ],
   }),
   night({
-    code:24,top:-468,start:150,fish:{on:'s2',x:30},noise:'lose',boss:true,
+    code:24,top:-468,start:150,noise:'lose',boss:true,
     fly:{spots:[{x:120,y:-214},{x:58,y:-340},{x:160,y:-384}],rx:24,ry:14},
     name:{es:'¡No Despiertes al Humano!',en:'Don’t Wake the Human!',pt:'Não Acorde o Humano!',ja:'にんげんを おこすな！'},
     goal:{

@@ -115,7 +115,7 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = true, getContext, onOpen, onVersionSecret } = {}) {
+export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', getContext, onOpen, onVersionSecret } = {}) {
   if (document.getElementById('gg-fb-pill')) return;
 
   const style = document.createElement('style');
@@ -169,7 +169,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
       </div>
       <textarea id="gg-fb-text" maxlength="500" rows="4"></textarea>
       <input id="gg-fb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div id="gg-fb-meta">${home ? '<a id="gg-fb-home" href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a>' : '<span></span>'}<span id="gg-fb-count">0/500</span></div>
+      <div id="gg-fb-meta"><a id="gg-fb-home" href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a><span id="gg-fb-count">0/500</span></div>
       <p id="gg-fb-priv"></p>
       <p id="gg-fb-status" role="status" aria-live="polite"></p>
       <div id="gg-fb-actions">

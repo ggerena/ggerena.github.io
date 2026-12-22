@@ -1,13 +1,11 @@
 // © Gery Gerena — https://ggerena.cl
-import {NIGHT_LEVELS,NIGHT_CHAPTER} from './night-levels.mjs';
-
 export const W=200;
 
 const birdWin={es:'¡El pajarito voló al siguiente nivel!',en:'The little bird flew to the next level!',pt:'O passarinho voou para a próxima fase!',ja:'ことりは つぎの ステージへ とんでいった！'};
 
-const DAY_LEVELS=[
+export const LEVELS=[
   {
-    code:1,theme:'living',top:-236,start:100,fish:{on:'d',x:12},
+    code:1,theme:'living',top:-236,start:100,
     name:{es:'El Living',en:'The Living Room',pt:'A Sala',ja:'リビング'},
     goal:{
       es:'El gato salta poquito: apunta a la repisa más cercana y llévalo hasta el pajarito.',
@@ -37,7 +35,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:2,theme:'books',top:-340,start:60,fish:{on:'s3',x:12},
+    code:2,theme:'books',top:-340,start:60,
     name:{es:'El Librero',en:'The Bookcase',pt:'A Estante',ja:'ほんだな'},
     goal:{
       es:'Repisas en zigzag: bota adornos para hacer combos y busca la galleta extra a un lado.',
@@ -73,7 +71,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:3,theme:'night',top:-438,start:150,fish:{on:'side2',x:6},
+    code:3,theme:'night',top:-438,start:150,
     name:{es:'Operación Punto Rojo',en:'Operation Red Dot',pt:'Operação Ponto Vermelho',ja:'さくせん レッドドット'},
     goal:{
       es:'Repisas angostas y una lámpara que se mece: apunta cuando esté cerca. ¡El pajarito coronado espera arriba!',
@@ -108,12 +106,12 @@ const DAY_LEVELS=[
       {kind:'vase',on:'s7',x:8},
       {kind:'clock',on:'s8',x:8},
       {kind:'bottle',on:'s9',x:24},
-      {kind:'treat',on:'side2',x:16},
+      {kind:'treat',on:'side2',x:12},
       {kind:'goal',look:'trophy',on:'s10',x:20},
     ],
   },
 {
-    code:4,theme:'kitchen',top:-454,start:40,fish:{on:'s7',x:8},
+    code:4,theme:'kitchen',top:-454,start:40,
     name:{es:'La Cocina',en:'The Kitchen',pt:'A Cozinha',ja:'キッチン'},
     goal:{
       es:'Bandejas que se deslizan: espera a que la bandeja se acerque y salta encima. ¡Hay galleta extra en la esquina!',
@@ -154,7 +152,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:5,theme:'window',top:-494,start:100,fish:{on:'s5',x:30},
+    code:5,theme:'window',top:-494,start:100,
     name:{es:'El Ventanal',en:'The Bay Window',pt:'A Janela Grande',ja:'まどべ'},
     goal:{
       es:'Cojines saltarines: desde un cojín el gato salta mucho más alto. ¡Úsalos para llegar arriba!',
@@ -193,7 +191,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:6,theme:'tree',top:-476,start:100,fish:{on:'side',x:8},
+    code:6,theme:'tree',top:-476,start:100,
     name:{es:'La Torre del Gato',en:'The Cat Tree',pt:'A Torre do Gato',ja:'キャットタワー'},
     goal:{
       es:'Cajas de cartón frágiles: tiemblan y se caen al rato. ¡No dejes al gato mucho tiempo encima!',
@@ -233,7 +231,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:7,theme:'curtain',top:-588,start:150,fish:{on:'side',x:6},
+    code:7,theme:'curtain',top:-588,start:150,
     name:{es:'Misión Cortina',en:'Curtain Ops',pt:'Missão Cortina',ja:'カーテン大作戦'},
     goal:{
       es:'Dos lámparas que se mecen al revés, una bandeja que se desliza y un cojín saltarín. ¡Elige el momento!',
@@ -267,7 +265,7 @@ const DAY_LEVELS=[
       {kind:'mug',on:'s1',x:30},
       {kind:'books',on:'s2',x:8},
       {kind:'vase',on:'s3',x:8},
-      {kind:'treat',on:'side',x:16},
+      {kind:'treat',on:'side',x:12},
       {kind:'plant',on:'s4',x:28},
       {kind:'mug',on:'s5',x:30},
       {kind:'frame',on:'s6',x:8},
@@ -277,7 +275,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:8,theme:'final',top:-704,start:150,fish:{on:'side',x:6},
+    code:8,theme:'final',top:-704,start:150,
     name:{es:'Caza Final: Punto Rojo',en:'Final Hunt: Red Dot',pt:'Caçada Final: Ponto Vermelho',ja:'最終作戦・レッドドット'},
     goal:{
       es:'La torre final: cojines, bandejas, cajas frágiles y lámparas. ¡Usa todo lo aprendido para llegar al pajarito coronado!',
@@ -315,7 +313,7 @@ const DAY_LEVELS=[
       {kind:'mug',on:'s1',x:30},
       {kind:'vase',on:'t1',x:24},
       {kind:'books',on:'s2',x:8},
-      {kind:'treat',on:'side',x:16},
+      {kind:'treat',on:'side',x:12},
       {kind:'plant',on:'s3',x:30},
       {kind:'clock',on:'s4',x:10},
       {kind:'bottle',on:'s4',x:40},
@@ -326,7 +324,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:9,theme:'moving',top:-500,start:100,fish:{on:'L7',x:10},risky:true,
+    code:9,theme:'moving',top:-500,start:100,risky:true,
     name:{es:'La Mudanza',en:'Moving Day',pt:'A Mudança',ja:'おひっこし'},
     goal:{
       es:'Dos rutas: la larga por repisas firmes o el atajo de cajas, cojines y bandejas. Ojo: aquí el gato salta adonde ve la bandeja, no adonde irá.',
@@ -371,7 +369,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:10,theme:'wax',top:-530,start:40,fish:{on:'side2',x:6},risky:true,roomba:{x0:60,x1:150,speed:24},
+    code:10,theme:'wax',top:-530,start:40,risky:true,roomba:{x0:60,x1:150,speed:24},
     name:{es:'El Piso Encerado',en:'The Waxed Floor',pt:'O Piso Encerado',ja:'ピカピカの ゆか'},
     goal:{
       es:'Repisas enceradas: el gato resbala hacia la flecha, así que no lo dejes quieto. ¡Y cuidado con la aspiradora robot del piso!',
@@ -408,13 +406,13 @@ const DAY_LEVELS=[
       {kind:'vase',on:'s5',x:8},
       {kind:'bottle',on:'s6',x:34},
       {kind:'clock',on:'s7',x:20},
-      {kind:'treat',on:'side2',x:18},
+      {kind:'treat',on:'side2',x:13},
       {kind:'books',on:'s8',x:8},
       {kind:'goal',look:'bird',on:'s9',x:22},
     ],
   },
   {
-    code:11,theme:'alert',top:-590,start:100,fish:{on:'side',x:6},risky:true,boss:true,dog:{x0:24,x1:176,speed:22,every:8,reach:-130},
+    code:11,theme:'alert',top:-590,start:100,risky:true,boss:true,dog:{x0:24,x1:176,speed:22,every:8,reach:-130},
     name:{es:'¡El Perro del Living!',en:'The Living Room Dog!',pt:'O Cachorro da Sala!',ja:'リビングの イヌ！'},
     goal:{
       es:'El perro ladra y hace temblar las repisas bajas: mira el ¡! y salta a tiempo. Bota adornos y ovillos cerca de él para distraerlo.',
@@ -449,7 +447,7 @@ const DAY_LEVELS=[
       {kind:'yarn',on:'s4',x:30},
       {kind:'vase',on:'s5',x:8},
       {kind:'books',on:'s6',x:30},
-      {kind:'treat',on:'side',x:16},
+      {kind:'treat',on:'side',x:12},
       {kind:'bottle',on:'s7',x:8},
       {kind:'clock',on:'s8',x:10},
       {kind:'yarn',on:'s9',x:30},
@@ -458,7 +456,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:12,theme:'hall',top:-524,start:40,fish:{on:'s11',x:6},risky:true,roomba:{x0:60,x1:154,speed:26},
+    code:12,theme:'hall',top:-524,start:40,risky:true,roomba:{x0:60,x1:154,speed:26},
     name:{es:'El Pasillo',en:'The Hallway',pt:'O Corredor',ja:'ろうか'},
     goal:{es:'Esquiva la aspiradora y cruza las repisas enceradas hasta el pajarito.',en:'Dodge the vacuum and cross the slick shelves to the bird.',pt:'Desvie do aspirador e atravesse as prateleiras enceradas até o passarinho.',ja:'そうじきを よけて すべる たなから ことりへ！'},
     win:birdWin,
@@ -487,13 +485,13 @@ const DAY_LEVELS=[
       {kind:'treat',on:'s6',x:12},
       {kind:'frame',on:'s5',x:30},
       {kind:'books',on:'s8',x:9},
-      {kind:'treat',on:'s11',x:16},
+      {kind:'treat',on:'s11',x:12},
       {kind:'bottle',on:'s13',x:9},
       {kind:'goal',look:'bird',on:'s15',x:22},
     ],
   },
   {
-    code:13,theme:'pantry',top:-546,start:40,fish:{on:'s12',x:6},risky:true,
+    code:13,theme:'pantry',top:-546,start:40,risky:true,
     name:{es:'La Despensa',en:'The Pantry',pt:'A Despensa',ja:'パントリー'},
     goal:{es:'Rebota en los cojines y salta de las cajas antes de que caigan.',en:'Bounce on cushions and leap off boxes before they fall.',pt:'Quique nas almofadas e pule das caixas antes que caiam.',ja:'クッションで はずんで ハコが おちる まえに ジャンプ！'},
     win:birdWin,
@@ -522,13 +520,13 @@ const DAY_LEVELS=[
       {kind:'treat',on:'s6',x:12},
       {kind:'plant',on:'s5',x:30},
       {kind:'vase',on:'s9',x:9},
-      {kind:'treat',on:'s12',x:16},
+      {kind:'treat',on:'s12',x:12},
       {kind:'clock',on:'s11',x:9},
       {kind:'goal',look:'bird',on:'s15',x:22},
     ],
   },
   {
-    code:14,theme:'attic',top:-584,start:40,fish:{on:'s12',x:6},risky:true,roomba:{x0:60,x1:154,speed:26},
+    code:14,theme:'attic',top:-584,start:40,risky:true,roomba:{x0:60,x1:154,speed:26},
     name:{es:'El Ático',en:'The Attic',pt:'O Sótão',ja:'やねうら'},
     goal:{es:'De caja en caja, espera que se acerque la lámpara y salta.',en:'Hop across the boxes and jump when the lamp swings near.',pt:'De caixa em caixa, espere a luminária chegar perto e pule.',ja:'ハコを わたって ランプが ちかづいたら とぼう！'},
     win:birdWin,
@@ -558,14 +556,14 @@ const DAY_LEVELS=[
       {kind:'treat',on:'s6',x:12},
       {kind:'clock',on:'s5',x:30},
       {kind:'yarn',on:'s8',x:9},
-      {kind:'treat',on:'s12',x:16},
+      {kind:'treat',on:'s12',x:12},
       {kind:'vase',on:'s10',x:9},
       {kind:'plant',on:'s13',x:30},
       {kind:'goal',look:'bird',on:'s16',x:22},
     ],
   },
   {
-    code:15,theme:'sunroom',top:-614,start:100,fish:{on:'s13',x:6},risky:true,dog:{x0:24,x1:176,speed:24,every:7,reach:-130},
+    code:15,theme:'sunroom',top:-614,start:100,risky:true,dog:{x0:24,x1:176,speed:24,every:7,reach:-130},
     name:{es:'El Invernadero',en:'The Sunroom',pt:'A Estufa',ja:'サンルーム'},
     goal:{es:'Distrae al perro con ovillos y rebota entre las plantas.',en:'Distract the dog with yarn and bounce through the plants.',pt:'Distraia o cachorro com novelos e quique entre as plantas.',ja:'けいとで イヌの きを ひいて はっぱの あいだを とぼう！'},
     win:birdWin,
@@ -597,14 +595,14 @@ const DAY_LEVELS=[
       {kind:'treat',on:'s7',x:12},
       {kind:'vase',on:'s9',x:9},
       {kind:'bottle',on:'s10',x:30},
-      {kind:'treat',on:'s13',x:16},
+      {kind:'treat',on:'s13',x:12},
       {kind:'plant',on:'s12',x:30},
       {kind:'yarn',on:'s15',x:9},
       {kind:'goal',look:'bird',on:'s17',x:22},
     ],
   },
   {
-    code:16,theme:'rooftop',top:-662,start:100,fish:{on:'s14',x:6},risky:true,dog:{x0:24,x1:176,speed:24,every:7,reach:-130},boss:true,
+    code:16,theme:'rooftop',top:-662,start:100,risky:true,dog:{x0:24,x1:176,speed:24,every:7,reach:-130},boss:true,
     name:{es:'La Azotea',en:'The Rooftop',pt:'O Terraço',ja:'おくじょう'},
     goal:{es:'¡Última subida! Esquiva al perro y sigue al pajarito coronado hasta la cima.',en:'One last climb! Dodge the dog and follow the crowned bird to the top.',pt:'Última subida! Desvie do cachorro e siga o passarinho coroado até o topo.',ja:'さいごの のぼり！ イヌを よけて おうかんの ことりを おいかけよう！'},
     win:{es:'¡El pajarito coronado voló sobre la ciudad!',en:'The crowned bird soared over the city!',pt:'O passarinho coroado voou sobre a cidade!',ja:'おうかんの ことりが まちの そらへ！'},
@@ -640,17 +638,14 @@ const DAY_LEVELS=[
       {kind:'bottle',on:'s10',x:30},
       {kind:'clock',on:'s12',x:9},
       {kind:'yarn',on:'s15',x:30},
-      {kind:'treat',on:'s14',x:16},
+      {kind:'treat',on:'s14',x:12},
       {kind:'frame',on:'s17',x:30},
       {kind:'goal',look:'trophy',on:'s19',x:22},
     ],
   },
 ];
 
-export const LEVELS=[...DAY_LEVELS,...NIGHT_LEVELS];
-
 export const CHAPTERS=[
   {id:'living',code:1,badge:'cookie',levels:[0,1,2,3,4,5,6,7],name:{es:'El Living',en:'The Living Room',pt:'A Sala',ja:'リビング'}},
   {id:'alert',code:2,badge:'bang',levels:[8,9,10,11,12,13,14,15],name:{es:'Alerta en la Casa',en:'House Alert',pt:'Alerta na Casa',ja:'いえの だいピンチ'}},
-  {id:'night',code:3,badge:'zz',levels:[16,17,18,19,20,21,22,23],name:NIGHT_CHAPTER.name},
 ];
