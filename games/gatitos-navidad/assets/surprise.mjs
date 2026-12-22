@@ -33,22 +33,23 @@ export function createTour(play,done){
 
 export function createActivation({sense,can,start,paint}){
   let wanted=false,busy=false;
+  async function run(){
+    wanted=true;
+    const waiting=busy;
+    busy=true;
+    paint();
+    if(waiting)return;
+    let missing=[];
+    try{missing=await enableSensors(sense,can(),()=>wanted);}
+    finally{busy=false;}
+    if(wanted){wanted=false;start(missing);}
+    else disableSensors(sense,can());
+    paint();
+  }
   return {
     get busy(){return busy&&wanted;},
     cancel(){wanted=false;},
-    async run(){
-      wanted=true;
-      const waiting=busy;
-      busy=true;
-      paint();
-      if(waiting)return;
-      let missing=[];
-      try{missing=await enableSensors(sense,can(),()=>wanted);}
-      finally{busy=false;}
-      if(wanted){wanted=false;start(missing);}
-      else disableSensors(sense,can());
-      paint();
-    }
+    run
   };
 }
 
@@ -103,8 +104,7 @@ export function mountSurprise({$,sense,can,text,host}){
   const extras=()=>unlock.days.flatMap(({levels})=>levels);
   const usable=()=>({motion:can.motion&&day.needs.includes('motion'),mic:can.mic&&day.needs.includes('mic')});
   const activation=createActivation({sense,can:usable,paint,start(missing){
-    try{localStorage.setItem('gatitosSensMotion',sense.motion?'1':'0');localStorage.setItem('gatitosSensMic',sense.mic?'1':'0');}catch(_){}
-    activate();
+    activate(true);
     if(missing.length)host.notice(text().sensMiss(missing.map(key=>text()[key]).join(', ')));
   }});
   const tour=createTour(host.play,list=>{
@@ -155,17 +155,38 @@ export function mountSurprise({$,sense,can,text,host}){
     host.lock(false);
   }
   function close(){
+    resume=null;
     hide();
     paint();
     host.focus($('surpriseOpen'));
   }
   function openCalendar(){
+    resume=null;
     paint();
     open(calendar,extras().length?$('dayPlay'):$('days').firstChild);
   }
-  function activate(){
+  let resume=null;
+  function activate(enabled){
+    host.saveSensors(enabled);
     unlock.activate(day);
-    openCalendar();
+    if(!resume)return openCalendar();
+    const play=resume;
+    resume=null;
+    hide();
+    play();
+  }
+  function showDay(item){
+    day=item;
+    results=[];
+    paint();
+    open(card,go.hidden?$('sensSkip'):go);
+  }
+  function offerSensors(play){
+    const first=unlock.days[0];
+    if(!first)return false;
+    resume=play;
+    showDay(first);
+    return true;
   }
   function begin(){
     hide();
@@ -176,16 +197,13 @@ export function mountSurprise({$,sense,can,text,host}){
   $('days').addEventListener('click',e=>{
     const button=e.target.closest('button:enabled');
     if(!button)return;
-    day=DAYS.find(({id})=>id===Number(button.dataset.day));
-    results=[];
-    paint();
-    open(card,go.hidden?$('sensSkip'):go);
+    showDay(DAYS.find(({id})=>id===Number(button.dataset.day)));
   });
   go.addEventListener('click',()=>{host.audio();activation.run();});
-  $('sensSkip').addEventListener('click',()=>{disableSensors(sense,usable());activate();});
+  $('sensSkip').addEventListener('click',()=>{disableSensors(sense,usable());activate(false);});
   $('dayBack').addEventListener('click',openCalendar);
   $('dayPlay').addEventListener('click',()=>{hide();host.start();});
   for(const id of ['dayTry','surpriseAgain'])$(id).addEventListener('click',begin);
   for(const id of ['surpriseBack','surpriseMenu'])$(id).addEventListener('click',close);
-  return {paint,close,next:tour.next,get levels(){return extras();},get isOpen(){return !calendar.hidden||!card.hidden||!end.hidden;}};
+  return {paint,close,offerSensors,next:tour.next,get levels(){return extras();},get isOpen(){return !calendar.hidden||!card.hidden||!end.hidden;}};
 }

@@ -385,8 +385,8 @@ import {createMicrogames} from './assets/microgames.mjs?v=7';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
-import {mountSurprise} from './assets/surprise.mjs?v=3';
-const APP_VERSION='0.5.10';
+import {mountSurprise} from './assets/surprise.mjs?v=4';
+const APP_VERSION='0.5.11';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -928,8 +928,16 @@ function startRound(){
     showIntro(mg);
   }
 }
-function startGame(){
-  audioInit();restoreSensors();
+async function startGame(){
+  if(app.inert)return;
+  audioInit();
+  const prefs=sensorPrefs();
+  if(touch.matches&&(sense.can.motion||sense.can.mic)&&prefs.motion===null&&prefs.mic===null&&surprise.offerSensors(beginGame))return;
+  app.inert=true;
+  try{await restoreSensors(prefs);}finally{app.inert=false;}
+  beginGame();
+}
+function beginGame(){
   clearParts();removeMg();hideFb();
   Object.assign(S,{lives:3,score:0,bag:[],last:-1,lvShown:0,conf:0,lastMicro:'',wins:[],lastFail:null,bossDone:false,photobomb:false});
   tel.start();music.reset();
@@ -1070,19 +1078,27 @@ function paintSensors(){
   el.mic.title=T.micNote;
   el.sens.setAttribute('aria-label',T.sensGroup);
 }
-function saveSensors(){
+function saveSensors(enabled=true){
+  paintSensors();
   try{
-    localStorage.setItem('gatitosSensMotion',sense.motion?'1':'0');
-    localStorage.setItem('gatitosSensMic',sense.mic?'1':'0');
+    localStorage.setItem('gatitosSensMotion',enabled&&sense.motion?'1':'0');
+    localStorage.setItem('gatitosSensMic',enabled&&sense.micLive?'1':'0');
   }catch(_){}
 }
-function restoreSensors(){
-  let m=false,mic=false;
-  try{m=localStorage.getItem('gatitosSensMotion')==='1';mic=localStorage.getItem('gatitosSensMic')==='1';}catch(_){}
+function sensorPrefs(){
+  try{return {motion:localStorage.getItem('gatitosSensMotion'),mic:localStorage.getItem('gatitosSensMic')};}
+  catch(_){return {};}
+}
+async function restoreSensors({motion,mic}){
   const jobs=[];
-  if(m&&touch.matches&&sense.can.motion&&!sense.motion)jobs.push(sense.toggleMotion());
-  if(mic&&sense.can.mic&&!sense.micLive)jobs.push(sense.toggleMic());
-  if(jobs.length)Promise.all(jobs).then(()=>{paintSensors();if(S.mg?.mic&&!S.mg.result&&(S.phase==='intro'||S.phase==='play'))sense.startBlow(micContext);});
+  if(motion==='1'&&touch.matches&&sense.can.motion&&!sense.motion)jobs.push(sense.toggleMotion());
+  if(mic==='1'&&sense.can.mic&&!sense.micLive)jobs.push(sense.toggleMic());
+  const results=await Promise.allSettled(jobs);
+  paintSensors();
+  try{for(const {value} of results){
+    if(value==='motionDenied')localStorage.setItem('gatitosSensMotion','0');
+    if(value==='micDenied')localStorage.setItem('gatitosSensMic','0');
+  }}catch(_){}
 }
 async function flip(button,toggle,before){
   if(button.dataset.busy)return;
@@ -1090,14 +1106,14 @@ async function flip(button,toggle,before){
   if(before)showNotice(before,6000);
   let key='';
   try{key=await toggle();}finally{delete button.dataset.busy;}
-  paintSensors();saveSensors();
+  saveSensors();
   if(key)showNotice(T[key],key==='micOn'?6000:3500);
 }
 el.motion.hidden=!touch.matches;
 el.motion.addEventListener('click',()=>flip(el.motion,sense.toggleMotion,''));
 el.mic.addEventListener('click',()=>flip(el.mic,sense.toggleMic,sense.mic?'':T.micNote));
 const surprise=mountSurprise({$,sense,can:{motion:sense.can.motion&&touch.matches,mic:sense.can.mic},text:()=>T,host:{
-  play:playSurprise,start:startGame,menu:toMenu,
+  saveSensors,play:playSurprise,start:startGame,menu:toMenu,
   count:extra=>{$('tagline').textContent=T.tagline.replace('12',BASE+extra);return BASE+extra;},audio:audioInit,notice:showNotice,
   lock:on=>{if(on)hideNotice();app.inert=on;},
   focus:button=>{if(!touch.matches)button.focus();}
