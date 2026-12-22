@@ -182,7 +182,10 @@ html:lang(ja) .foot{margin-top:8px}
 #opinaRow{flex-wrap:wrap;gap:12px}
 #opinaRow button{flex:1 1 auto;padding-left:6px;padding-right:6px;white-space:nowrap}
 #opinaRow #surpriseOpen{flex-grow:3}
-#surpriseOpen{min-height:44px;font-size:1.3rem;background:var(--red);box-shadow:var(--frame),inset 0 4px 0 var(--redL),inset 0 -4px 0 var(--redD)}
+#surpriseOpen{position:relative;min-height:44px;font-size:1.3rem;background:var(--red);box-shadow:var(--frame),inset 0 4px 0 var(--redL),inset 0 -4px 0 var(--redD)}
+#surpriseOpen[data-new]::after{content:"";position:absolute;box-sizing:border-box;width:7px;height:7px;top:2px;inset-inline-end:3px;background:#ffb12c;border:1px solid #2b1420;box-shadow:inset 1px 1px 0 #fff189,0 0 0 0 #ffb12c;pointer-events:none;animation:newLevels 2.4s ease-in-out 2}
+@keyframes newLevels{50%{box-shadow:inset 1px 1px 0 #fff189,0 0 0 5px #ffb12c66}}
+@media(prefers-reduced-motion:reduce){#surpriseOpen[data-new]::after{animation:none}}
 .card{position:fixed;inset:0;height:100dvh;z-index:9995;display:flex;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:#2b1420d9}
 .card .inner{margin:auto;width:min(100%,360px);padding:16px 14px 20px}
 .card h2{margin-bottom:4px}
@@ -390,18 +393,18 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=23';
+import {STR} from './assets/i18n.mjs?v=24';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=10';
 import {createSensors} from './assets/sensors.mjs?v=4';
 import {storyFile} from './assets/story.mjs?v=12';
 import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=9';
-import {createMicrogames} from './assets/microgames.mjs?v=7';
+import {createMicrogames} from './assets/microgames.mjs?v=8';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
-import {mountSurprise} from './assets/surprise.mjs?v=4';
-const APP_VERSION='0.5.12';
+import {mountSurprise} from './assets/surprise.mjs?v=5';
+const APP_VERSION='0.5.13';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -883,7 +886,7 @@ const MG_ENV={
   S,sfx,tone,meowSound,ctx,view,app,sense,input,keys,touch,instruction,reduced,speedMul,group,sprite,swap,face,sparks,soot,squash,say,addPart,parts,setHint,toUi,sparkAt,C,SKIN,mkCanvas,box,blit,label,measure,hand,trail,greetingCard,meterBar
 };
 const FACT=createMicrogames(MG_ENV);
-const SLUGS=['catch','balance','yarn','find','align','wind','guess','decorate','complete','stamp','photo','link','shake','roll','blow','hold','stopclock','clap'];
+const SLUGS=['catch','balance','yarn','find','align','wind','guess','decorate','complete','stamp','photo','link','shake','roll','blow','hold','stopclock','clap','shhh','stretch','pour'];
 
 const menu=group();
 function decoration(key,w,x,y,order,ground,r){
@@ -1122,7 +1125,7 @@ function openFromUrl(){
     const mg=makeBossPhoto(MG_ENV);mg._idx=null;mg._lv=0;S.mg=mg;S.dur=mg.duration;S.lastTick=-1;setFuse(1);showIntro(mg);
     return;
   }
-  const idx=/^(?:[0-9]|1[0-7])$/.test(g)?Number(g):SLUGS.indexOf(g);
+  const idx=/^(?:0|[1-9]\d*)$/.test(g)&&Number(g)<SLUGS.length?Number(g):SLUGS.indexOf(g);
   if(idx>=0)startPractice(idx,/^[0-4]$/.test(lv)?Number(lv):0);
 }
 let noticeTimer,shareBusy=false;

@@ -2,7 +2,7 @@ const UNLOCKED_DAYS=[1];
 const DAYS=[
   {id:1,date:22,levels:['shake','roll','blow'],needs:['motion','mic']},
   {id:2,date:23,levels:['hold','stopclock','clap'],needs:['mic']},
-  {id:3,date:24},
+  {id:3,date:24,levels:['shhh','stretch','pour'],needs:['motion','mic']},
   {id:4,date:25}
 ];
 const SAVED='gatitosDia';
@@ -75,6 +75,13 @@ export function createUnlock(store){
   };
 }
 
+function paintPending(button,unlock,T){
+  const pending=DAYS.some(day=>ready(day)&&!unlock.has(day));
+  button.toggleAttribute('data-new',pending);
+  if(pending)button.setAttribute('aria-label',T.surprise+' · '+T.newLevels);
+  else button.removeAttribute('aria-label');
+}
+
 function dayState(day,on,T){
   if(!ready(day))return ['locked',T.daySoon,LOCK];
   return on?['on',T.dayOn,MARKS.win]:['open',T.dayOpen,''];
@@ -118,6 +125,7 @@ export function mountSurprise({$,sense,can,text,host}){
     $('days').replaceChildren(...DAYS.map(item=>dayButton(item,unlock.has(item),T)));
     $('surpriseSub').textContent=extra?T.surpriseOn(total):T.surpriseSub;
     $('dayPlay').hidden=$('dayTry').hidden=!extra;
+    paintPending($('surpriseOpen'),unlock,T);
   }
   function paintNeeds(){
     const {motion,mic}=usable();
@@ -169,6 +177,7 @@ export function mountSurprise({$,sense,can,text,host}){
   function activate(enabled){
     host.saveSensors(enabled);
     unlock.activate(day);
+    paintPending($('surpriseOpen'),unlock,text());
     if(!resume)return openCalendar();
     const play=resume;
     resume=null;

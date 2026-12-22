@@ -1,4 +1,4 @@
-const CACHE='gatitos-v34';
+const CACHE='gatitos-v35';
 const FILES=[
   './',
   './index.html',
@@ -34,6 +34,9 @@ const FILES=[
   './assets/microgames-hold.mjs',
   './assets/microgames-kit.mjs',
   './assets/microgames-lab.mjs',
+  './assets/microgames-pour.mjs',
+  './assets/microgames-shhh.mjs',
+  './assets/microgames-stretch.mjs',
   './assets/microgames-stopclock.mjs',
   './assets/microgames.mjs',
   './assets/pawTop.png',
