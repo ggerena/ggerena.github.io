@@ -41,7 +41,7 @@ body{position:fixed;inset:0;width:100%}
 #mute{pointer-events:auto;position:absolute;top:4px;right:4px;width:48px;height:48px;min-height:0;padding:0;background:none;box-shadow:none}
 .screen{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + max(94px,11dvh)) 16px 0}
 .panel{pointer-events:auto;position:relative;width:min(100%,384px);background:var(--red);padding:12px;box-shadow:var(--frame),inset 0 4px 0 var(--redL),inset 0 -4px 0 var(--redD),0 12px 0 #2b142059}
-.panel::before{content:"";position:absolute;left:50%;bottom:calc(100% + 4px);width:12px;height:max(26px,calc(11dvh - 68px));margin-left:-6px;background:repeating-linear-gradient(0deg,#ecca8e 0 4px,#a9793f 4px 8px);border:solid var(--ink);border-width:0 4px}
+.panel::before{content:"";position:absolute;left:50%;bottom:calc(100% + 4px);width:12px;height:calc(max(26px,11dvh - 68px) + var(--shift,0px));margin-left:-6px;background:repeating-linear-gradient(0deg,#ecca8e 0 4px,#a9793f 4px 8px);border:solid var(--ink);border-width:0 4px}
 .inner{background:var(--cream);box-shadow:var(--frame),inset 0 0 0 4px #fff,inset 0 -8px 0 var(--creamD);padding:18px 14px 22px;text-align:center}
 h1,h2{margin:0 0 10px;line-height:1;color:var(--red);text-shadow:0 3px 0 var(--creamD);text-wrap:balance}
 h1,h2,h1 b{font-weight:400}
@@ -59,20 +59,15 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 #again{flex:1 0 100%}
 #share{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
 #opinaOver{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
-#opinaRow{margin-top:14px}
-#opinaStart{min-height:44px;font-size:1.3rem;padding-left:16px;padding-right:16px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 #practiceLast{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;font-size:1.35rem}
 #over #wins{font-size:.95rem;line-height:1.15;color:var(--pine);margin:4px 0 0;overflow-wrap:anywhere}
 #play{width:82%;min-height:64px;font-size:2.3rem}
-.btns.sub{gap:12px;margin-top:14px}
-.sub button{flex:1 1 0;min-width:0;min-height:44px;display:flex;gap:8px;align-items:center;justify-content:center;padding:4px 4px 8px;font-size:1.35rem}
-.sub span{white-space:nowrap}
-.sub svg{flex:none;width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges}
 #play:enabled,#again{background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
 button:disabled{cursor:default}
-.foot{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;margin-top:20px}
-.inner .foot .sig{margin:0}
-.lang{appearance:none;font:inherit;font-size:1.3rem;line-height:1;min-height:40px;margin:4px;padding:2px 30px 6px 10px;border:0;border-radius:0;color:var(--ink);cursor:pointer;box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23000'/%3E%3C/svg%3E") no-repeat right 10px center,var(--creamD)}
+#hud button.lang{pointer-events:auto;position:absolute;right:62px;top:10px;width:56px;min-height:0;height:32px;padding:0 0 4px;white-space:nowrap;font:1.3rem/1 "Jersey 10",system-ui,sans-serif;color:var(--cream);background:var(--pineD);box-shadow:var(--frame),inset 0 3px 0 var(--pine)}
+#hud button.lang::before{content:"";position:absolute;inset:-8px 0}
+#hud button.lang::after{content:" ▾"}
+#hud:not(.idle) button.lang{display:none}
 .lang option{font:400 1rem system-ui,sans-serif}
 .lm{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--red);box-shadow:var(--frame),inset 0 4px 0 var(--redL),inset 0 -4px 0 var(--redD);max-height:calc(100dvh - 24px);overflow:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .lm .lm-opt{font:inherit;font-size:1.3rem;line-height:1;min-height:40px;margin:4px;padding:2px 12px 6px;text-align:left;white-space:nowrap;border:0;border-radius:0;cursor:pointer;color:var(--ink);background:var(--cream);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 var(--creamD)}
@@ -93,18 +88,16 @@ button:focus-visible{outline:4px solid var(--red);outline-offset:6px}
 .screen{justify-content:flex-start;align-items:safe center;padding:0 0 0 clamp(16px,9vw,calc(50vw - 195px))}
 .panel{width:min(42vw,400px)}
 .panel::before{height:60vh}
-#hud.idle{margin:0;left:auto;right:12px;width:224px}
+#hud.idle{margin:0;left:auto;right:12px;width:304px}
 }
 @media(max-height:720px),(max-width:359px){
 .screen{padding-top:calc(env(safe-area-inset-top) + 88px)}
-.panel::before{height:20px}
+.panel::before{height:calc(20px + var(--shift,0px))}
 .panel{padding:8px}
 .inner{padding:12px 10px 16px}
 h1,h2{font-size:2.9rem;margin-bottom:6px}
 .inner p{font-size:1.35rem;margin:2px 0}
 .inner .sig{margin-top:14px}
-.foot{margin-top:12px;gap:8px}
-.inner .foot .sig{font-size:1.2rem}
 .inner .big{font-size:3.8rem}
 .btns{margin-top:12px}
 button,#play{min-height:48px;padding:4px 8px 8px}
@@ -115,18 +108,14 @@ button,#play{min-height:48px;padding:4px 8px 8px}
 #over .btns{margin-top:12px;gap:12px}
 #over button{min-height:44px}
 #over #opinaOver{min-height:34px;font-size:1.15rem;padding-top:0;padding-bottom:5px}
-.btns.sub{margin-top:10px}
-.sub button{min-height:40px;padding:2px 4px 6px;font-size:1.25rem}
 }
 @media(max-height:540px) and (min-width:500px){
 .screen{padding:0 0 0 14px}
 .panel{width:47vw}
 .inner .sig{display:none}
-.foot{margin-top:10px}
 h1,h2{font-size:2.4rem}
 .btns button{font-size:1.35rem}
 #hud:not(.idle){left:8px;right:auto;margin:0;width:32vw;min-width:216px}
-#how{display:none}
 .sens{margin:6px 4px 0}
 .sens button{min-height:30px;padding:0 8px 4px;font-size:1.1rem}
 }
@@ -150,42 +139,29 @@ html:lang(ja) .inner .big{font-size:clamp(3.2rem,16vw,4.6rem);line-height:1}
 html:lang(ja) #over #wins{font-size:.82rem}
 html:lang(ja) button{font-size:1.1rem}
 html:lang(ja) #play{font-size:1.6rem}
-html:lang(ja) .lang button{font-size:1rem}
-html:lang(ja) .sub button{font-size:.86rem;gap:4px}
 html:lang(ja) .sens button{font-size:.9rem}
 @media(max-height:720px),(max-width:359px){
 html:lang(ja) .inner .big{font-size:3rem}
-html:lang(ja) .inner .foot .sig{font-size:.95rem}
 }
 @media(max-height:380px) and (min-width:500px){
 html:lang(ja) .sens button{min-height:26px;font-size:.8rem}
 html:lang(ja) .inner{padding:6px 10px 10px}
 html:lang(ja) h1{font-size:1.8rem;margin-bottom:2px}
 html:lang(ja) .btns{margin-top:8px}
-html:lang(ja) .foot{margin-top:8px}
-}
-@media(max-height:620px){
-.actions{display:flex;gap:14px;align-items:center;justify-content:center;margin:12px 4px 0}
-.actions .btns{display:contents}
-#play{order:1;flex:1 1 0;min-width:0;width:auto}
-#install{order:0}
-#invite{order:2}
-.sub button{flex:none;width:48px;min-height:48px;padding:0 0 4px}
-.sub svg{width:24px;height:24px}
-.sub span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media(max-width:359px){
 .sens{gap:8px;margin-left:0;margin-right:0}
 .sens button{gap:4px;padding:2px 6px 6px;font-size:1.05rem}
 .sens svg{width:14px;height:14px}
 }
-#opinaRow{flex-wrap:wrap;gap:12px}
-#opinaRow button{flex:1 1 auto;padding-left:6px;padding-right:6px;white-space:nowrap}
-#opinaRow #surpriseOpen{flex-grow:3}
-#surpriseOpen{position:relative;min-height:44px;font-size:1.3rem;background:var(--red);box-shadow:var(--frame),inset 0 4px 0 var(--redL),inset 0 -4px 0 var(--redD)}
-#surpriseOpen[data-new]::after{content:"";position:absolute;box-sizing:border-box;width:7px;height:7px;top:2px;inset-inline-end:3px;background:#ffb12c;border:1px solid #2b1420;box-shadow:inset 1px 1px 0 #fff189,0 0 0 0 #ffb12c;pointer-events:none;animation:newLevels 2.4s ease-in-out 2}
-@keyframes newLevels{50%{box-shadow:inset 1px 1px 0 #fff189,0 0 0 5px #ffb12c66}}
+#surpriseOpen{display:block;position:relative;margin:10px auto 0;min-height:44px;padding:6px 14px;font-size:1.45rem;color:var(--pine);background:none;box-shadow:none;text-decoration:underline;text-underline-offset:4px}
+#surpriseOpen[data-new]::after{content:"";position:absolute;width:7px;height:7px;top:6px;inset-inline-end:2px;background:var(--red);pointer-events:none;animation:newLevels 2.4s ease-in-out 2}
+@keyframes newLevels{50%{box-shadow:0 0 0 5px #c52c3655}}
 @media(prefers-reduced-motion:reduce){#surpriseOpen[data-new]::after{animation:none}}
+.corner{position:absolute;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:8px}
+.corner button{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,22,28,.76);color:#f4f4f6;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.corner svg{width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges}
+#app:has(#hud:not(.idle)) ~ #gg-fb-pill .gg-fb-word{display:none}
 .card{position:fixed;inset:0;height:100dvh;z-index:9995;display:flex;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:#2b1420d9}
 .card .inner{margin:auto;width:min(100%,360px);padding:16px 14px 20px}
 .card h2{margin-bottom:4px}
@@ -214,7 +190,7 @@ html:lang(ja) .foot{margin-top:8px}
 #surprise .stack{flex-flow:row wrap}
 #surprise .stack button{flex:1 1 auto;white-space:nowrap}
 #surprise .stack .main{flex-basis:100%;font-size:1.55rem}
-html:lang(ja) #surpriseOpen{font-size:1rem}
+html:lang(ja) #surpriseOpen,html:lang(zh-Hans) #surpriseOpen{font-size:1.05rem}
 html:lang(ja) .steps{gap:10px}
 html:lang(ja) .steps li{padding:4px 5px 6px;font-size:.85rem}
 html:lang(ja) .needs{font-size:1rem}
@@ -227,7 +203,6 @@ html:lang(ja) .stack .main{font-size:1.05rem}
 .inner .note{font-size:1.1rem}
 .stack{gap:12px;margin-top:12px}
 .stack .main{min-height:48px;font-size:clamp(1.2rem,5.9vw,1.4rem)}
-#opinaRow button{font-size:1.15rem}
 #days{gap:12px;margin-top:10px}
 #days button{font-size:1.3rem;padding-top:4px}
 #days span{gap:4px}
@@ -235,7 +210,6 @@ html:lang(ja) #days button{font-size:.95rem}
 }
 @media(max-width:379px){
 #days span{font-size:.62em}
-html:lang(ja) #opinaRow button{font-size:.85rem}
 }
 @media(max-height:620px) and (max-width:499px){
 .card .inner h2{font-size:2.2rem}
@@ -261,9 +235,8 @@ html:lang(ja) .stack .main{font-size:.9rem}
 #pickClose{margin-top:16px;min-height:44px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -6px 0 #d3a86a}
 html:lang(ja) #games button{font-size:.85rem}
 @media(max-height:540px) and (min-width:500px){
-#opinaRow{margin-top:10px}
-#opinaStart,#over #opinaOver{min-height:32px;font-size:1.1rem;padding-top:0;padding-bottom:5px}
-#surpriseOpen{min-height:32px;font-size:1.15rem;padding-top:0;padding-bottom:5px}
+#over #opinaOver{min-height:32px;font-size:1.1rem;padding-top:0;padding-bottom:5px}
+#surpriseOpen{min-height:32px;margin-top:6px;padding-top:0;padding-bottom:0;font-size:1.2rem}
 .card .inner{width:min(100%,680px)}
 #days{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stack{flex-direction:row}
@@ -278,10 +251,8 @@ html:lang(ja) #games button{font-size:.85rem}
 #surprise .inner h2{font-size:1.8rem}
 #surprise .stack button{font-size:1.25rem}
 #start h1{font-size:2.3rem}
-#start .sig{display:none}
 #start .inner{padding:8px 10px 12px}
 #start .inner p{font-size:1.2rem;margin:1px 0}
-#start .foot{margin-top:10px}
 html:lang(ja) #start h1{font-size:1.6rem}
 html:lang(ja) #start .inner p{font-size:.9rem}
 }
@@ -298,6 +269,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div id="fuse" role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
 </div>
 <button id="pause" type="button" aria-keyshortcuts="Escape P"></button>
+<select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option><option value="zh" lang="zh-Hans" data-short="ZH">中文</option></select>
 <button id="mute" type="button" aria-pressed="false" aria-label="Silenciar sonido" hidden></button>
 </div>
 <div id="order" class="sr" aria-live="polite" aria-atomic="true"></div>
@@ -306,20 +278,13 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div class="panel"><div class="inner">
 <h1><b data-i18n="titleA">Gatitos </b><span data-i18n="titleB">de Navidad</span></h1>
 <p id="tagline">12 minijuegos · 3 vidas</p>
-<p id="how">Toca o desliza para jugar.</p>
-<div class="actions">
 <div class="btns"><button id="play" type="button" disabled>Cargando…</button></div>
-<div class="btns sub">
-<button id="install" class="alt" type="button" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v4h2v1H7v1H6v1H4V6H3V5H2V4h2zM0 6h1v3h8V6h1v4H0z"/></svg><span data-i18n="install">Instalar</span></button>
-<button id="invite" class="alt" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg><span data-i18n="share">Compartir</span></button>
-</div>
-</div>
-<div class="btns" id="opinaRow"><button id="surpriseOpen" type="button" data-i18n="surprise" disabled>Obtén nuevos niveles</button><button id="opinaStart" type="button" data-i18n="opina">Opina</button></div>
-<div class="foot">
-<p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
-<select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="pt" lang="pt-BR">Português (BR)</option><option value="ja" lang="ja">日本語</option><option value="zh" lang="zh-Hans">中文</option></select>
-</div>
+<button id="surpriseOpen" type="button" data-i18n="dayLink" disabled>🎁 Niveles del día</button>
 </div></div>
+<div class="corner">
+<button id="install" type="button" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v4h2v1H7v1H6v1H4V6H3V5H2V4h2zM0 6h1v3h8V6h1v4H0z"/></svg><span class="sr" data-i18n="install">Instalar</span></button>
+<button id="invite" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg><span class="sr" data-i18n="share">Compartir</span></button>
+</div>
 </section>
 <section id="over" class="screen" hidden>
 <div class="panel"><div class="inner">
@@ -393,18 +358,18 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=25';
+import {STR} from './assets/i18n.mjs?v=26';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=11';
 import {createSensors} from './assets/sensors.mjs?v=4';
 import {storyFile} from './assets/story.mjs?v=12';
 import {createTracker} from './assets/telemetry.mjs?v=3';
-import {mountFeedback} from './assets/feedback.mjs?v=9';
+import {mountFeedback} from './assets/feedback.mjs?v=10';
 import {createMicrogames} from './assets/microgames.mjs?v=9';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
-import {langMenu} from './assets/lang-menu.mjs?v=1';
-import {mountSurprise} from './assets/surprise.mjs?v=6';
-const APP_VERSION='0.5.14';
+import {langMenu} from './assets/lang-menu.mjs?v=2';
+import {mountSurprise} from './assets/surprise.mjs?v=7';
+const APP_VERSION='0.5.15';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -537,7 +502,7 @@ function drawHud(t){
   const {x,y,w,h}=view.hud,idle=el.hud.classList.contains('idle');
   box(ctx,x,y,w,h,SKIN.pine,{drop:3,line:2,r:2});
   const right=x+w-25;
-  box(ctx,right,y+3,22,20,muted?SKIN.red:SKIN.gold,{r:1});
+  box(ctx,right,y+3,22,20,muted?SKIN.red:SKIN.dark,{r:1});
   blit(ctx,muted?'silent':'sound',right+5,y+8);
   if(idle){
     blit(ctx,'star',x+7,y+8);
@@ -915,15 +880,37 @@ mg1.turn=-.39;
 mg2.turn=.48;
 const wide=window.matchMedia('(min-aspect-ratio: 6/5) and (min-width: 760px), (max-height: 540px) and (min-width: 500px)');
 function layoutMenu(){
-  const panel=(el.over.hidden?el.start:el.over).firstElementChild.getBoundingClientRect();
-  const width=app.clientWidth,height=app.clientHeight;
-  const availableW=wide.matches?width-panel.right:width;
-  const header=wide.matches?72:0;
-  const availableH=height-(wide.matches?header:panel.bottom);
-  const pixels=Math.max(0,Math.min(availableW/9.85,(availableH-16)/8.6));
-  menu.zoom=pixels*2*view.halfW/width;
-  menu.position.set(wide.matches?panel.right*view.halfW/width:0,
-                    -(wide.matches?header:panel.bottom)*view.halfH/height);
+  const title=el.over.hidden,panel=(title?el.start:el.over).firstElementChild;
+  if(wide.matches){layoutSide(panel,title);return;}
+  if(title){layoutTitle(panel);return;}
+  layoutBelow(panel);
+}
+function layoutSide(panel,title){
+  if(title)shiftTitle(panel,0);
+  const {right}=panel.getBoundingClientRect(),width=app.clientWidth,height=app.clientHeight;
+  const header=72,footer=title?52:0;
+  placeMenu(Math.min((width-right)/9.85,(height-header-footer-16)/8.6),right*view.halfW/width,-(header-footer)*view.halfH/height);
+}
+function layoutBelow(panel){
+  const {bottom}=panel.getBoundingClientRect(),width=app.clientWidth,height=app.clientHeight;
+  placeMenu(Math.min(width/9.85,(height-bottom-16)/8.6),0,-bottom*view.halfH/height);
+}
+function shiftTitle(panel,shift){
+  panel.style.marginTop=shift+'px';
+  panel.style.setProperty('--shift',shift+'px');
+}
+function layoutTitle(panel){
+  const width=app.clientWidth,height=app.clientHeight,gap=14,corners=56,above=3.85,below=3.75;
+  const bottom=panel.getBoundingClientRect().bottom-(parseFloat(panel.style.marginTop)||0);
+  const free=height-bottom-gap-corners;
+  const pixels=Math.max(0,Math.min(width/9.85,width*.072,free/(above+below)));
+  const shift=Math.max(0,Math.round((free-pixels*(above+below))*.6));
+  shiftTitle(panel,shift);
+  placeMenu(pixels,0,(height/2-(bottom+shift+gap+above*pixels))*2*view.halfH/height);
+}
+function placeMenu(pixels,x,y){
+  menu.zoom=Math.max(0,pixels)*2*view.halfW/app.clientWidth;
+  menu.position.set(x,y);
 }
 resize();
 const panelObserver=new ResizeObserver(layoutMenu);
@@ -1329,7 +1316,6 @@ function paintLang(){
   document.title=T.title;
   window.__slow=T.slow;
   for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=T[node.dataset.i18n];
-  $('how').textContent=instruction(T.howTouch,T.howKeys);
   $('lang').setAttribute('aria-label',T.langGroup);
   SLUGS.forEach((slug,i)=>{el.games.children[i].textContent=T[slug].order;});
   el.lvls.setAttribute('aria-label',T.pickLevel);
@@ -1343,7 +1329,7 @@ function paintLang(){
     const detail=i18n?T[i18n[0]](...i18n.slice(1)):String(loadError?.message||loadError||T.unknownError).slice(0,140);
     el.msg.textContent=T.loadError(detail);
   }
-  paintMute();paintSensors();surprise.paint();renderHud();
+  paintMute();paintSensors();surprise.paint();feedback?.sync();renderHud();
 }
 langMenu($('lang'),{cls:'lm-gatitos'});
 $('lang').addEventListener('change',e=>{
@@ -1361,7 +1347,7 @@ el.practiceLast.addEventListener('click',()=>{const f=S.lastFail;if(!f)return;au
 el.share.addEventListener('click',()=>shareCard(false));
 el.invite.addEventListener('click',()=>shareCard(true));
 el.install.addEventListener('click',installGame);
-for(const [id,via] of [['opinaStart','title'],['opinaOver','over']])$(id).addEventListener('click',e=>{e.stopPropagation();openFeedback(via);});
+$('opinaOver').addEventListener('click',e=>{e.stopPropagation();openFeedback('over');});
 
 async function boot(){
   stacks=await loadSprites();

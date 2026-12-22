@@ -78,7 +78,7 @@ export function createUnlock(store){
 function paintPending(button,unlock,T){
   const pending=DAYS.some(day=>ready(day)&&!unlock.has(day));
   button.toggleAttribute('data-new',pending);
-  if(pending)button.setAttribute('aria-label',T.surprise+' · '+T.newLevels);
+  if(pending)button.setAttribute('aria-label',T.dayLink+' · '+T.newLevels);
   else button.removeAttribute('aria-label');
 }
 
