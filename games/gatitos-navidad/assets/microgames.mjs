@@ -1,5 +1,6 @@
 import {rnd,clamp,lerp,TAU,shuffle,challenge,silhouette,cord} from './microgames-kit.mjs?v=1';
 import {makeShake,makeRoll,makeBlow} from './microgames-lab.mjs?v=2';
+import {makeAlign} from './microgames-align.mjs?v=1';
 import {makeHold} from './microgames-hold.mjs?v=1';
 import {makeStopclock} from './microgames-stopclock.mjs?v=1';
 import {makeClap} from './microgames-clap.mjs?v=1';
@@ -477,57 +478,6 @@ export function makeFind(env,lv){
     const depth=place();
     centered=depth>.925?centered+dt:0;
     if(centered>.13)catchBell();
-  };
-  return api;
-}
-
-export function makeAlign(env,lv){
-  const {sfx,reduced,speedMul,face,sparks,squash}=env;
-  const api=challenge(env,env.T.align.order,'sides',env.T.align.hint,lv,7);
-  const steps=lv===0?4:8,step=TAU/steps,rounds=lv>=2?2:1;
-  let target=Math.floor(rnd(steps)),done=0;
-  let pose=target+Math.floor(rnd(1,steps));
-  api.cue=t=>{
-    const delta=((target-pose)%steps+steps)%steps;
-    const dir=delta<=steps/2?1:-1;
-    return {x:dir*3.36,y:-4.1,down:t%.7>.3};
-  };
-  api.taps=true;
-  const shade=api.add('catUp',4.3,0,1.32);
-  shade.turn=target*step;
-  silhouette(env,shade);
-  const cat=api.add('catUp',4.3,0,-3.64,5);
-  cat.shadow={y:-5.48,r:1.48};
-  cat.turn=pose*step;
-  for(const side of [-1,1]){
-    const arrow=api.add('arrow',1.92,side*3.36,-3.87);
-    face(arrow,side);
-  }
-  function spin(dir){
-    squash(api.group.children.find(m=>m.key==='arrow'&&m.userData.sg===dir),.23,.24);
-    pose+=dir;
-    sfx.tap();
-  }
-  api.press=x=>spin(x<0?-1:1);
-  api.key=k=>spin(k==='left'||k==='down'?-1:1);
-  api.update=dt=>{
-    if(api.result){
-      if(api.result==='win'&&!reduced()){
-        cat.position.y=lerp(cat.position.y,shade.position.y,1-Math.exp(-12*dt));
-        cat.shadow=null;
-      }
-      return;
-    }
-    const diff=pose*step-cat.turn;
-    const speed=6*speedMul(lv)*dt;
-    cat.turn+=reduced()?diff:clamp(diff,-speed,speed);
-    if((pose-target)%steps===0&&Math.abs(cat.turn-pose*step)<.01){
-      if(++done>=rounds){api.result='win';return;}
-      sparks(0,1.32,10);sfx.one();
-      target=(target+Math.floor(rnd(2,steps-1)))%steps;
-      shade.turn=target*step;
-      silhouette(env,shade);
-    }
   };
   return api;
 }
