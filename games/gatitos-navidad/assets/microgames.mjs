@@ -1,5 +1,8 @@
 import {rnd,clamp,lerp,TAU,shuffle,challenge,silhouette,cord} from './microgames-kit.mjs?v=1';
 import {makeShake,makeRoll,makeBlow} from './microgames-lab.mjs?v=2';
+import {makeHold} from './microgames-hold.mjs?v=1';
+import {makeStopclock} from './microgames-stopclock.mjs?v=1';
+import {makeClap} from './microgames-clap.mjs?v=1';
 
 function advanceEntry(env,e,prev,dt){
   const {sfx}=env;
@@ -1116,4 +1119,4 @@ export function makeLink(env,lv){
   return api;
 }
 
-export const createMicrogames=env=>[makeCatch,makeBalance,makeYarn,makeFind,makeAlign,makeWind,makeGuess,makeDecorate,makeComplete,makeStamp,makePhoto,makeLink,makeShake,makeRoll,makeBlow].map(make=>lv=>make(env,lv));
+export const createMicrogames=env=>[makeCatch,makeBalance,makeYarn,makeFind,makeAlign,makeWind,makeGuess,makeDecorate,makeComplete,makeStamp,makePhoto,makeLink,makeShake,makeRoll,makeBlow,makeHold,makeStopclock,makeClap].map(make=>lv=>make(env,lv));

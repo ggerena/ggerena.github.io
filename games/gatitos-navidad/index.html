@@ -335,17 +335,17 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 </section>
 <section id="dayOne" class="card" role="dialog" aria-modal="true" aria-labelledby="dayOneTitle" hidden>
 <div class="inner">
-<h2 id="dayOneTitle" data-i18n="surprise1">Día 1</h2>
+<h2 id="dayOneTitle">Día 1</h2>
 <ol class="steps" id="surpriseSteps"></ol>
 <p data-i18n="sensAsk">Al activar, pediremos permiso para:</p>
-<ul class="needs"><li><svg viewBox="0 0 10 10" aria-hidden="true"><path fill-rule="evenodd" d="M3 0h4v10H3zM4 1v7h2V1zM0 2h2v1H0zM8 2h2v1H8zM0 6h2v1H0zM8 6h2v1H8z"/></svg><span data-i18n="motion">Movimiento</span><em id="needMotion" data-i18n="unavailable" hidden>No disponible</em></li><li><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 0h4v5H3zM1 3h1v3H1zM8 3h1v3H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM4 8h2v1H4zM2 9h6v1H2z"/></svg><span data-i18n="mic">Micrófono</span><em id="needMic" data-i18n="unavailable" hidden>No disponible</em></li></ul>
+<ul class="needs"><li id="rowMotion"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill-rule="evenodd" d="M3 0h4v10H3zM4 1v7h2V1zM0 2h2v1H0zM8 2h2v1H8zM0 6h2v1H0zM8 6h2v1H8z"/></svg><span data-i18n="motion">Movimiento</span><em id="needMotion" data-i18n="unavailable" hidden>No disponible</em></li><li><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 0h4v5H3zM1 3h1v3H1zM8 3h1v3H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM4 8h2v1H4zM2 9h6v1H2z"/></svg><span data-i18n="mic">Micrófono</span><em id="needMic" data-i18n="unavailable" hidden>No disponible</em></li></ul>
 <p class="note" data-i18n="micNote">Solo se analiza en tu dispositivo; nunca se graba ni se envía.</p>
 <div class="stack"><button id="sensGo" class="main" type="button">Activar sensores</button><button id="sensSkip" type="button" data-i18n="sensSkip">Sin sensores</button><button id="dayBack" class="soft" type="button" data-i18n="back">Volver</button></div>
 </div>
 </section>
 <section id="surpriseEnd" class="card" role="dialog" aria-modal="true" aria-labelledby="surpriseEndTitle" hidden>
 <div class="inner">
-<h2 id="surpriseEndTitle" data-i18n="surpriseEnd">¡Fin del Día 1!</h2>
+<h2 id="surpriseEndTitle">¡Fin del Día 1!</h2>
 <p class="big" id="surpriseWins">0 de 3</p>
 <ol class="steps" id="surpriseResults"></ol>
 <div class="stack"><button id="surpriseAgain" class="main" type="button" data-i18n="again">Jugar otra vez</button><button id="surpriseMenu" class="soft" type="button" data-i18n="pickClose">Volver al menú</button></div>
@@ -365,18 +365,18 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=21';
-import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=9';
-import {createSensors} from './assets/sensors.mjs?v=3';
-import {storyFile} from './assets/story.mjs?v=11';
+import {STR} from './assets/i18n.mjs?v=22';
+import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=10';
+import {createSensors} from './assets/sensors.mjs?v=4';
+import {storyFile} from './assets/story.mjs?v=12';
 import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=9';
-import {createMicrogames} from './assets/microgames.mjs?v=5';
+import {createMicrogames} from './assets/microgames.mjs?v=6';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
-import {mountSurprise} from './assets/surprise.mjs?v=2';
-const APP_VERSION='0.5.7';
+import {mountSurprise} from './assets/surprise.mjs?v=3';
+const APP_VERSION='0.5.8';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -525,7 +525,11 @@ function drawHud(t){
   blit(ctx,'star',middle-width/2,y+8);
   label(ctx,digits,middle-width/2+14,y+20,18,C.goldL,{align:'left',edge:C.ink});
   const left=S.phase==='play'?S.t:S.phase==='result'?S.left:S.dur;
-  fuse(ctx,x+5,y+26,w-10,clamp(left/S.dur,0,1),Math.ceil(Math.max(0,left)),t,reduced()||S.phase!=='play');
+  fuse(ctx,x+5,y+26,w-10,clamp(left/S.dur,0,1),Math.ceil(Math.max(0,left)),t,reduced()||S.phase!=='play',S.mg?.cold);
+}
+function sparkAt(fraction=clamp(S.t/S.dur,0,1)){
+  const {x,y,w}=view.hud;
+  return [fuseTip(x+5,w-10,fraction)+1,y+33];
 }
 function drawAlarm(t){
   if(S.phase!=='play'||S.t/S.dur>.25||!reduced()&&t*2.6%1>=.5)return;
@@ -602,6 +606,7 @@ function drawUi(){
   ctx.setTransform(view.U,0,0,view.U,0,0);
   if(!menu.visible){drawAlarm(S.clock);drawCue(t);drawSays();drawOrder(t);drawResult();}
   drawHud(S.clock);
+  if(S.phase==='play')S.mg.topper?.(t);
 }
 
 const parts=[];
@@ -665,7 +670,7 @@ function updateFx(dt){
   }
 }
 
-const input={x:0,y:0,held:false,type:'mouse',stamp:0,downId:0};
+const input={x:0,y:0,held:false,type:'mouse',stamp:0,downId:0,id:null};
 const keys={space:false,left:false,right:false,up:false,down:false,edgeL:0,edgeR:0};
 function setPos(e){
   const r=canvas.getBoundingClientRect();
@@ -674,21 +679,22 @@ function setPos(e){
   input.type=e.pointerType||'mouse';input.stamp++;
 }
 function playing(){
-  return S.phase==='play'&&!S.mg.result?S.mg:null;
+  return S.phase==='play'&&S.mg&&!S.mg.result?S.mg:null;
 }
 canvas.addEventListener('pointerdown',e=>{
   e.preventDefault();
   if(S.practice)audioInit();
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}
-  input.held=true;input.downId++;setPos(e);
+  input.held=true;input.downId++;input.id=e.pointerId;setPos(e);
   const m=playing();
-  if(m){S.cue=false;m.press?.(input.x,input.y);}
+  if(m){S.cue=false;m.press?.(input.x,input.y,e.pointerId);}
 });
 canvas.addEventListener('pointermove',e=>{
   setPos(e);
   if(input.held)playing()?.drag?.(input.x,input.y);
+  playing()?.move?.(e.pointerId,input.x,input.y);
 });
-const release=()=>{input.held=false;};
+const release=e=>{input.held=false;playing()?.lift?.(e.pointerId);};
 canvas.addEventListener('pointerup',release);
 canvas.addEventListener('pointercancel',release);
 canvas.addEventListener('lostpointercapture',release);
@@ -712,6 +718,7 @@ window.addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)keys[k]=false;})
 function releaseControls(){
   keys.space=keys.left=keys.right=keys.up=keys.down=false;
   input.held=false;
+  playing()?.lift?.();
 }
 window.addEventListener('blur',()=>{releaseControls();if(sense.micOpen)sense.stopBlow();});
 window.addEventListener('focus',()=>{if(!document.hidden&&S.mg?.mic&&!S.mg.result&&(S.phase==='intro'||S.phase==='play'))sense.startBlow(micContext);});
@@ -803,10 +810,10 @@ function instruction(finger,keyboard){
 
 const MG_ENV={
   get T(){return T;},get stacks(){return stacks;},
-  S,sfx,tone,meowSound,ctx,view,app,sense,input,keys,touch,instruction,reduced,speedMul,group,sprite,swap,face,sparks,soot,squash,say,addPart,parts,setHint,toUi,C,SKIN,mkCanvas,box,blit,label,measure,hand,trail,greetingCard
+  S,sfx,tone,meowSound,ctx,view,app,sense,input,keys,touch,instruction,reduced,speedMul,group,sprite,swap,face,sparks,soot,squash,say,addPart,parts,setHint,toUi,sparkAt,C,SKIN,mkCanvas,box,blit,label,measure,hand,trail,greetingCard,meterBar
 };
 const FACT=createMicrogames(MG_ENV);
-const SLUGS=['catch','balance','yarn','find','align','wind','guess','decorate','complete','stamp','photo','link','shake','roll','blow'];
+const SLUGS=['catch','balance','yarn','find','align','wind','guess','decorate','complete','stamp','photo','link','shake','roll','blow','hold','stopclock','clap'];
 
 const menu=group();
 function decoration(key,w,x,y,order,ground,r){
@@ -869,10 +876,10 @@ function showFb(text,win,why=''){
 }
 function hideFb(){S.fb=null;el.fb.textContent='';}
 
-const EASY=[0,7,8];
+const EASY=[0,7,8],BASE=12;
 function nextIdx(){
   if(!S.bag.length){
-    const b=shuffle(Array.from({length:surprise.unlocked?SLUGS.length:12},(_,i)=>i));
+    const b=shuffle([...SLUGS.slice(0,BASE),...surprise.levels].map(slug=>SLUGS.indexOf(slug)));
     if(S.last<0){
       const open=S.won.has(0)?EASY[Math.floor(rnd(EASY.length))]:0;
       b.splice(b.indexOf(open),1);b.unshift(open);
@@ -1018,7 +1025,7 @@ function startPractice(idx,lv,fromOver=false){
 SLUGS.forEach((slug,i)=>{
   const b=document.createElement('button');
   b.type='button';b.dataset.g=slug;
-  if(i>=12)b.dataset.exp='1';
+  if(i>=BASE)b.dataset.exp='1';
   b.addEventListener('click',()=>{audioInit();startPractice(i,pickLv);});
   el.games.append(b);
 });
@@ -1037,7 +1044,7 @@ function openFromUrl(){
     const mg=makeBossPhoto(MG_ENV);mg._idx=null;mg._lv=0;S.mg=mg;S.dur=mg.duration;S.lastTick=-1;setFuse(1);showIntro(mg);
     return;
   }
-  const idx=/^(?:[0-9]|1[0-4])$/.test(g)?Number(g):SLUGS.indexOf(g);
+  const idx=/^(?:[0-9]|1[0-7])$/.test(g)?Number(g):SLUGS.indexOf(g);
   if(idx>=0)startPractice(idx,/^[0-4]$/.test(lv)?Number(lv):0);
 }
 let noticeTimer,shareBusy=false;
@@ -1067,7 +1074,7 @@ el.motion.addEventListener('click',()=>flip(el.motion,sense.toggleMotion,''));
 el.mic.addEventListener('click',()=>flip(el.mic,sense.toggleMic,sense.mic?'':T.micNote));
 const surprise=mountSurprise({$,sense,can:{motion:sense.can.motion&&touch.matches,mic:sense.can.mic},text:()=>T,host:{
   play:playSurprise,start:startGame,menu:toMenu,
-  count:all=>{$('tagline').textContent=T.tagline.replace('12',all?SLUGS.length:12);},audio:audioInit,notice:showNotice,
+  count:extra=>{$('tagline').textContent=T.tagline.replace('12',BASE+extra);return BASE+extra;},audio:audioInit,notice:showNotice,
   lock:on=>{if(on)hideNotice();app.inert=on;},
   focus:button=>{if(!touch.matches)button.focus();}
 }});
@@ -1185,7 +1192,7 @@ function tick(dt){
   }
   if(S.phase==='play'){
     m.update(dt);
-    if(!m.result)S.t-=dt;
+    if(!m.result&&!m.frozen)S.t-=dt;
     setFuse();
     if(S.t<=1&&!m.result){const q=Math.floor(S.t*4);if(q!==S.lastTick){S.lastTick=q;sfx.tick();}}
     if(m.result)finish(m.result);

@@ -275,6 +275,21 @@ ooooo
 ...o.`].forEach((rows,i)=>{ICON['d'+(i+1)]=bitmap(rows);});
 ICON.flake=outlined(bitmap(FLAKE,{X:'#ffffff'}));
 
+ICON.snowball=bitmap(`
+....ooooo....
+..ooWWWWWoo..
+.oWWWWWWWWSo.
+.oWWWWWWWWSo.
+oWWWWWWWWWWSo
+oWWWWWSWWWWSo
+oWWWWWWWWWWSo
+oWWSWWWWWWSSo
+oWWWWWWWSWSSo
+.oWWWWWWWSSo.
+.oSWWWWWSSSo.
+..ooSSSSSoo..
+....ooooo....`);
+
 export function blit(g,key,x,y,scale=1,flip=false){
   const image=ICON[key];
   g.save();
@@ -463,6 +478,36 @@ const GESTURE={
     g.scale(puff?.8:1,size);
     blit(g,'flame',-4+(puff?2:0),-9);
     g.restore();
+  },
+  hold(g,t){
+    blit(g,'gift',33,8-Math.round(5*Math.abs(Math.sin(t*5))));
+    blit(g,'cat',3,1,1.7);
+    hand(g,13,14,1,true,false);
+  },
+  follow(g,t){
+    const x=14+9*Math.sin(t*2.2);
+    blit(g,'gift',35,8-Math.round(4*Math.abs(Math.sin(t*5))));
+    blit(g,'cat',x-9,1,1.7);
+    hand(g,x,14,1,true,false);
+  },
+  stopclock(g,t){
+    const p=t%2/2,k=Math.min(1,p/.6),out=p>.6,x=lerp(40,27,k),y=lerp(20,5,k);
+    box(g,2,0,40,9,SKIN.wine,{r:1,lip:0});
+    g.fillStyle=C.orange;g.fillRect(4,2,22,5);
+    if(out){blit(g,'flake',20,-2);return;}
+    blit(g,t*9%1<.5?'flame':'flame2',23,0);
+    blit(g,'snowball',x-6,y-6);
+    hand(g,x,y+2,1,true,false);
+  },
+  clap(g,t){
+    const p=t%1.6,on=p>.35&&p<1.2,gap=on?0:Math.round(6*Math.min(1,Math.abs(p-.35)/.3));
+    blit(g,'hand',3-gap/2,8);
+    blit(g,'hand',14+gap/2,8,1,true);
+    if(p>.35&&p<.65){g.fillStyle=C.goldL;for(const [x,y] of [[14,1],[8,3],[20,3]])g.fillRect(x,y,2,3);}
+    g.save();
+    g.globalAlpha=on?1:.3;
+    blit(g,'tree',31,6);
+    g.restore();
   }
 };
 GESTURE.link4=GESTURE.link;
@@ -475,7 +520,7 @@ export function inputIcon(g,kind,x,y,scale,t){
   GESTURE[kind](g,t);
   g.restore();
 }
-export const KEYS={shake:'←_→',roll:'←→',blow:'_',swipe:'←→',sides:'←→',drag:'←↑→',spin:'←→',circle:'_',choose:'←_→',targets:'_',pick:'←_→',pose:'123',link:'123',link4:'1234'};
+export const KEYS={shake:'←_→',roll:'←→',blow:'_',swipe:'←→',sides:'←→',drag:'←↑→',spin:'←→',circle:'_',choose:'←_→',targets:'_',pick:'←_→',pose:'123',link:'123',link4:'1234',hold:'_',follow:'←_→',stopclock:'←→_',clap:'_'};
 export function keycaps(g,kind,x,y,t,space){
   let left=x;
   [...KEYS[kind]].forEach((key,i,all)=>{
@@ -495,7 +540,15 @@ export function keycaps(g,kind,x,y,t,space){
 }
 export const keysWidth=kind=>[...KEYS[kind]].reduce((sum,key)=>sum+(key==='_'?46:17),-2);
 
-export function fuse(g,x,y,w,fraction,seconds,t,calm){
+export function meterBar(g,x,y,fraction,icon){
+  const w=96,left=Math.round(x-w/2),top=Math.round(y-6),size=Math.round((w-4)*fraction);
+  box(g,left,top,w,13,SKIN.wine,{drop:2,line:2,lip:0});
+  g.fillStyle=C.gold;g.fillRect(left+2,top+2,size,9);
+  g.fillStyle=C.goldL;g.fillRect(left+2,top+3,size,2);
+  blit(g,icon,left-6,top+1);
+}
+export const fuseTip=(x,w,fraction)=>x+15+Math.round((w-36)*fraction);
+export function fuse(g,x,y,w,fraction,seconds,t,calm,cold=false){
   const urgent=fraction<=.25,flash=urgent&&!calm&&t*2.6%1<.5;
   const [fill,light,dark]=fraction>.6?[C.lime,C.limeL,C.limeD]:fraction>.42?[C.gold,C.goldL,C.goldD]:
     !urgent?[C.orange,C.orangeL,C.orangeD]:flash?['#fff3c4','#ffffff',C.hot]:[C.hot,C.hotL,C.hotD];
@@ -508,7 +561,8 @@ export function fuse(g,x,y,w,fraction,seconds,t,calm){
   g.fillStyle=dark;g.fillRect(bx+2,y+10,size,3);
   g.fillStyle='#2b14204d';
   for(let i=10;i<inner;i+=11)g.fillRect(bx+2+i,y+2,1,11);
-  if(size>0)blit(g,!calm&&t*9%1<.5?'flame':'flame2',bx+size-3,y+3);
+  if(cold)blit(g,'flake',bx+size-4,y+1);
+  else if(size>0)blit(g,!calm&&t*9%1<.5?'flame':'flame2',bx+size-3,y+3);
   box(g,x+w-17,y-1,17,17,urgent?SKIN.red:SKIN.cream,{r:1});
   label(g,String(seconds),x+w-8.5,y+11.5,13,urgent?C.cream:C.ink);
 }

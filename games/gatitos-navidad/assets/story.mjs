@@ -1,9 +1,9 @@
-import {ART,C,SKIN,ICON,mkCanvas,box,blit,label,measure} from './pixel.mjs?v=9';
+import {ART,C,SKIN,ICON,mkCanvas,box,blit,label,measure} from './pixel.mjs?v=10';
 
 const W=360,H=640,SCALE=3,MID=W/2;
 const LINK='ggerena.cl/games/gatitos-navidad/';
 export const STORY_NAME='gatitos-navidad-story.png';
-const WIN_ICONS=['gift','clock','ball','ring','star','chevron','sound','tree','heart','arrow','cat','flake','hand','ball','flame'];
+const WIN_ICONS=['gift','clock','ball','ring','star','chevron','sound','tree','heart','arrow','cat','flake','hand','ball','flame','hand','snowball','tree'];
 
 export function storyCanvas({T,stacks,score,best,rec,nick,cover,wins=[],fail=null}){
   const won=cover?[]:Array.from(new Set(wins)).filter(i=>Number.isInteger(i)&&i>=0&&i<WIN_ICONS.length);

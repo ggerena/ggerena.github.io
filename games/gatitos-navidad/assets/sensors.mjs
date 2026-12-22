@@ -49,6 +49,33 @@ export function blowMeter({gate=.035,span=.16,ratio=3,rise=.03,fall=8,attack=10,
   };
 }
 
+export function clapMeter({gate=.14,ratio=5,drop=.35,brief=.2,rest=.18,ceil=.05}={}){
+  let floor=.01,last=0,top=0,held=0,wait=0,state='idle';
+  const strikes=(peak,rms)=>!wait&&peak>Math.max(gate,floor*ratio)&&rms>last*2;
+  function follow(rms,dt){
+    top=Math.max(top,rms);held+=dt;
+    if(held>brief)state='noise';
+    if(rms>top*drop)return false;
+    const clean=state==='strike';
+    state='idle';wait=clean?rest:0;
+    return clean;
+  }
+  return {
+    feed(samples,dt){
+      if(!samples?.length||!(dt>0))return false;
+      let sum=0,peak=0,clap=false;
+      for(const s of samples){sum+=s*s;peak=Math.max(peak,Math.abs(s));}
+      const rms=Math.sqrt(sum/samples.length);
+      wait=Math.max(0,wait-dt);
+      if(state!=='idle')clap=follow(rms,dt);
+      else if(strikes(peak,rms)){state='strike';top=rms;held=0;}
+      else floor=Math.min(ceil,floor+(rms-floor)*ease(rms<floor?8:.6,dt));
+      last=rms;
+      return clap;
+    }
+  };
+}
+
 const tracks=stream=>stream?.getTracks?.()||[];
 const close=stream=>{for(const track of tracks(stream))track.stop();};
 function flowing(stream){
@@ -81,13 +108,13 @@ function analyse(win,context,stream){
   analyser.fftSize=1024;
   source.connect(analyser);
   const bytes=analyser.getFloatTimeDomainData?null:new Uint8Array(analyser.fftSize);
-  return {own,source,analyser,bytes,buffer:new Float32Array(analyser.fftSize),meter:blowMeter()};
+  return {own,source,analyser,bytes,buffer:new Float32Array(analyser.fftSize),meter:blowMeter(),claps:clapMeter()};
 }
-function sample({analyser,bytes,buffer,meter},dt){
-  if(!bytes){analyser.getFloatTimeDomainData(buffer);return meter.feed(buffer,dt);}
+function sample({analyser,bytes,buffer}){
+  if(!bytes){analyser.getFloatTimeDomainData(buffer);return buffer;}
   analyser.getByteTimeDomainData(bytes);
   for(let i=0;i<bytes.length;i++)buffer[i]=(bytes[i]-128)/128;
-  return meter.feed(buffer,dt);
+  return buffer;
 }
 function unplug(graph){
   try{graph?.source.disconnect();}catch(_){}
@@ -196,13 +223,16 @@ function micSensor(win,nav){
     return true;
   }
   function blow(dt){
-    return graph?sample(graph,dt):0;
+    return graph?graph.meter.feed(sample(graph),dt):0;
+  }
+  function clap(dt){
+    return !!graph&&graph.claps.feed(sample(graph),dt);
   }
   return {
     get on(){return micOn;},
     get live(){return micOn&&!broken;},
     get open(){return !!live;},
-    toggleMic,startBlow,stopBlow,blow
+    toggleMic,startBlow,stopBlow,blow,clap
   };
 }
 
@@ -213,7 +243,7 @@ function support(win,nav){
 
 export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500}={}){
   const motion=motionSensor(win,wait),mic=micSensor(win,nav);
-  const {toggleMotion,tilt,takeShake}=motion,{toggleMic,startBlow,stopBlow,blow}=mic;
+  const {toggleMotion,tilt,takeShake}=motion,{toggleMic,startBlow,stopBlow,blow,clap}=mic;
   const api={
     quiet:false,
     can:support(win,nav),
@@ -223,7 +253,7 @@ export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500
     get mic(){return mic.on;},
     get micLive(){return mic.live;},
     get micOpen(){return mic.open;},
-    toggleMotion,toggleMic,startBlow,stopBlow,tilt,takeShake,blow,
+    toggleMotion,toggleMic,startBlow,stopBlow,tilt,takeShake,blow,clap,
     buzz(pattern){
       if(api.quiet)return false;
       try{return !!nav?.vibrate?.(pattern);}catch(_){return false;}
