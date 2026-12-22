@@ -1,4 +1,4 @@
-const CACHE = 'diorama-v4';
+const CACHE = 'diorama-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -30,7 +30,7 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request);
-    if (response.ok) await cache.put(request, response.clone());
+    if (response.ok) await cache.put(request, response.clone()).catch(() => {});
     return response;
   } catch (err) {
     const cached = (await cache.match(request, { ignoreSearch: true })) || (await cache.match('./index.html'));
@@ -44,7 +44,7 @@ function staleWhileRevalidate(event) {
   const fresh = fetch(event.request).then(async (response) => {
     if (response.ok) {
       const copy = response.clone();
-      await (await caches.open(CACHE)).put(event.request, copy);
+      await (await caches.open(CACHE)).put(event.request, copy).catch(() => {});
     }
     return response;
   });
