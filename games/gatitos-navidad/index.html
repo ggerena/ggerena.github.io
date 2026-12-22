@@ -53,7 +53,7 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 #share{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
 #opinaOver{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 #opinaRow{margin-top:14px}
-#opinaStart{min-height:44px;font-size:1.3rem;padding-left:24px;padding-right:24px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
+#opinaStart{min-height:44px;font-size:1.3rem;padding-left:16px;padding-right:16px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 #practiceLast{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;font-size:1.35rem}
 #over #wins{font-size:.95rem;line-height:1.15;color:var(--pine);margin:4px 0 0;overflow-wrap:anywhere}
 #play{width:82%;min-height:64px;font-size:2.3rem}
@@ -80,7 +80,7 @@ button:disabled{cursor:default}
 button:active:not(:disabled){transform:translateY(4px)}
 button:focus-visible{outline:4px solid var(--red);outline-offset:6px}
 #mute:focus-visible{outline:4px solid var(--goldL);outline-offset:-4px}
-#msg{position:fixed;left:50%;transform:translateX(-50%);z-index:9996;width:max-content;max-width:86%;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;font-size:1.35rem;padding:10px 14px 12px;color:var(--cream);background:var(--redD);box-shadow:var(--frame);overflow-wrap:anywhere}
+#msg{position:fixed;left:50%;transform:translateX(-50%);z-index:9996;width:max-content;max-width:86%;pointer-events:none;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;font-size:1.35rem;padding:10px 14px 12px;color:var(--cream);background:var(--redD);box-shadow:var(--frame);overflow-wrap:anywhere}
 @media (min-aspect-ratio:6/5) and (min-width:760px),(max-height:540px) and (min-width:500px){
 .screen{justify-content:flex-start;align-items:center;padding:0 0 0 clamp(16px,9vw,calc(50vw - 195px))}
 .panel{width:min(42vw,400px)}
@@ -162,6 +162,52 @@ html:lang(ja) .foot{margin-top:8px}
 .sens button{gap:4px;padding:2px 6px 6px;font-size:1.05rem}
 .sens svg{width:14px;height:14px}
 }
+#opinaRow{flex-wrap:wrap;gap:12px}
+#opinaRow button{flex:1 1 auto;padding-left:6px;padding-right:6px;white-space:nowrap}
+#opinaRow #surpriseOpen{flex-grow:3}
+#surpriseOpen{min-height:44px;font-size:1.3rem;background:var(--red);box-shadow:var(--frame),inset 0 4px 0 var(--redL),inset 0 -4px 0 var(--redD)}
+.card{position:fixed;inset:0;height:100dvh;z-index:9995;display:flex;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:#2b1420d9}
+.card .inner{margin:auto;width:min(100%,360px);padding:16px 14px 20px}
+.card h2{margin-bottom:4px}
+.card button{touch-action:pan-y}
+.steps,.needs{display:flex;justify-content:center;list-style:none;margin:12px 0;padding:0}
+.steps{flex-wrap:wrap;gap:12px}
+.steps li{display:flex;gap:6px;align-items:center;padding:4px 8px 6px;font-size:1.35rem;line-height:1;white-space:nowrap;color:var(--ink);background:var(--gold);box-shadow:var(--frame),inset 0 -4px 0 var(--goldD)}
+.steps li[data-result=win]{color:var(--cream);background:var(--pine);box-shadow:var(--frame),inset 0 -4px 0 var(--pineD)}
+.steps li[data-result=lose]{color:var(--cream);background:var(--redD);box-shadow:var(--frame)}
+.steps svg,.needs svg{flex:none;width:16px;height:16px;fill:currentColor;shape-rendering:crispEdges}
+.needs{flex-wrap:wrap;gap:4px 20px;margin:6px 0;color:var(--pineD);font-size:1.4rem}
+.needs li{display:flex;gap:8px;align-items:center}
+.needs em{font-style:normal;font-size:.8em;color:var(--redD)}
+.inner .note{font-size:1.2rem;color:var(--redD)}
+.stack{display:flex;flex-direction:column;gap:14px;margin:16px 6px 0}
+.stack .main{min-height:56px;font-size:clamp(1.2rem,5.9vw,1.55rem);background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
+.stack .soft{min-height:44px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -6px 0 #d3a86a}
+html:lang(ja) #surpriseOpen{font-size:1rem}
+html:lang(ja) .steps{gap:10px}
+html:lang(ja) .steps li{padding:4px 5px 6px;font-size:.85rem}
+html:lang(ja) .needs{font-size:1rem}
+html:lang(ja) .inner .note{font-size:.9rem}
+html:lang(ja) .stack .main{font-size:1.05rem}
+@media(max-height:620px),(max-width:359px){
+.card .inner{padding:10px 10px 14px}
+.steps{margin:8px 0;gap:10px}
+.steps li{padding:3px 6px 5px;font-size:1.2rem}
+.inner .note{font-size:1.1rem}
+.stack{gap:12px;margin-top:12px}
+.stack .main{min-height:48px;font-size:clamp(1.2rem,5.9vw,1.4rem)}
+#opinaRow button{font-size:1.15rem}
+}
+@media(max-height:620px) and (max-width:499px){
+#surprise .sub1{display:none}
+.card .inner h2{font-size:2.2rem}
+.card .inner p{font-size:1.15rem}
+.needs{font-size:1.2rem}
+.stack button{min-height:44px}
+html:lang(ja) .card .inner h2{font-size:1.4rem}
+html:lang(ja) .card .inner p{font-size:.85rem}
+html:lang(ja) .stack .main{font-size:.9rem}
+}
 #picker{position:fixed;inset:0;height:100dvh;z-index:9995;display:flex;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:#2b1420d9}
 #picker .inner{margin:auto;width:min(100%,400px);padding:12px 10px 16px}
 #picker h2{margin:0}
@@ -176,8 +222,13 @@ html:lang(ja) .foot{margin-top:8px}
 #pickClose{margin-top:16px;min-height:44px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -6px 0 #d3a86a}
 html:lang(ja) #games button{font-size:.85rem}
 @media(max-height:540px) and (min-width:500px){
-#opinaRow{margin-top:6px}
+#opinaRow{margin-top:10px}
 #opinaStart,#over #opinaOver{min-height:32px;font-size:1.1rem;padding-top:0;padding-bottom:5px}
+#surpriseOpen{min-height:32px;font-size:1.15rem;padding-top:0;padding-bottom:5px}
+.card .inner{width:min(100%,680px)}
+.stack{flex-direction:row}
+.stack button{flex:1 1 auto;white-space:nowrap}
+.stack .main{font-size:1.4rem}
 #picker .inner{width:min(100%,680px)}
 .pickHead{flex-direction:row;justify-content:center;gap:24px}
 #games{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -219,7 +270,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <button id="invite" class="alt" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg><span data-i18n="share">Compartir</span></button>
 </div>
 </div>
-<div class="btns" id="opinaRow"><button id="opinaStart" type="button" data-i18n="opina">Opina</button></div>
+<div class="btns" id="opinaRow"><button id="surpriseOpen" type="button" data-i18n="surprise" disabled>Niveles Sorpresa</button><button id="opinaStart" type="button" data-i18n="opina">Opina</button></div>
 <div class="foot">
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 <select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="pt" lang="pt-BR">Português (BR)</option><option value="ja" lang="ja">日本語</option></select>
@@ -251,13 +302,32 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <button id="pickClose" type="button" data-i18n="pickClose">Volver al menú</button>
 </div>
 </section>
+<section id="surprise" class="card" role="dialog" aria-modal="true" aria-labelledby="surpriseTitle" hidden>
+<div class="inner">
+<h2 id="surpriseTitle" data-i18n="surprise1">Sorpresas 1</h2>
+<p class="sub1" data-i18n="surpriseSub">3 niveles que se juegan distinto</p>
+<ol class="steps" id="surpriseSteps"></ol>
+<p data-i18n="sensAsk">Al activar, pediremos permiso para:</p>
+<ul class="needs"><li><svg viewBox="0 0 10 10" aria-hidden="true"><path fill-rule="evenodd" d="M3 0h4v10H3zM4 1v7h2V1zM0 2h2v1H0zM8 2h2v1H8zM0 6h2v1H0zM8 6h2v1H8z"/></svg><span data-i18n="motion">Movimiento</span><em id="needMotion" data-i18n="unavailable" hidden>No disponible</em></li><li><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 0h4v5H3zM1 3h1v3H1zM8 3h1v3H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM4 8h2v1H4zM2 9h6v1H2z"/></svg><span data-i18n="mic">Micrófono</span><em id="needMic" data-i18n="unavailable" hidden>No disponible</em></li></ul>
+<p class="note" data-i18n="micNote">Solo se analiza en tu dispositivo; nunca se graba ni se envía.</p>
+<div class="stack"><button id="sensGo" class="main" type="button">Activar sensores y jugar</button><button id="sensSkip" type="button" data-i18n="sensSkip">Jugar sin sensores</button><button id="surpriseBack" class="soft" type="button" data-i18n="back">Volver</button></div>
+</div>
+</section>
+<section id="surpriseEnd" class="card" role="dialog" aria-modal="true" aria-labelledby="surpriseEndTitle" hidden>
+<div class="inner">
+<h2 id="surpriseEndTitle" data-i18n="surpriseEnd">¡Fin de Sorpresas 1!</h2>
+<p class="big" id="surpriseWins">0 de 3</p>
+<ol class="steps" id="surpriseResults"></ol>
+<div class="stack"><button id="surpriseAgain" class="main" type="button" data-i18n="again">Jugar otra vez</button><button id="surpriseMenu" class="soft" type="button" data-i18n="pickClose">Volver al menú</button></div>
+</div>
+</section>
 <div id="msg" role="status">Cargando…</div>
 <script>
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
 if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='pt'&&window.__lang!=='ja')window.__lang=/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。'})[window.__lang];}},15000);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
-document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker')))e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__install=e;var b=document.getElementById('install');if(b)b.hidden=false;});
@@ -265,17 +335,18 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=19';
+import {STR} from './assets/i18n.mjs?v=20';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=9';
-import {createSensors} from './assets/sensors.mjs?v=2';
+import {createSensors} from './assets/sensors.mjs?v=3';
 import {storyFile} from './assets/story.mjs?v=10';
 import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=9';
-import {createMicrogames} from './assets/microgames.mjs?v=4';
+import {createMicrogames} from './assets/microgames.mjs?v=5';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
-const APP_VERSION='0.5.5';
+import {mountSurprise} from './assets/surprise.mjs?v=1';
+const APP_VERSION='0.5.6';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -593,6 +664,7 @@ canvas.addEventListener('pointercancel',release);
 canvas.addEventListener('lostpointercapture',release);
 const KEYMAP={Space:'space',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&surprise.isOpen){e.preventDefault();surprise.close();return;}
   if(e.key==='Escape'&&(S.practice||!el.picker.hidden)){e.preventDefault();if(S.practice?.fromOver)returnToOver();else closePicker();return;}
   if(S.practice)audioInit();
   const digit=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);
@@ -611,7 +683,7 @@ function releaseControls(){
   keys.space=keys.left=keys.right=keys.up=keys.down=false;
   input.held=false;
 }
-window.addEventListener('blur',()=>{releaseControls();if(sense.micLive)sense.stopBlow();});
+window.addEventListener('blur',()=>{releaseControls();if(sense.micOpen)sense.stopBlow();});
 window.addEventListener('focus',()=>{if(!document.hidden&&S.mg?.mic&&!S.mg.result&&(S.phase==='intro'||S.phase==='play'))sense.startBlow(micContext);});
 
 let AC=null,master=null,muted=false;
@@ -823,6 +895,7 @@ function finish(r,late){
   S.left=S.t;
   const m=S.mg;m.result=r;m.end(r);
   sense.stopBlow();
+  if(S.practice?.tour){if(r==='win')S.score++;else S.lives--;}
   S.lastMicro=m.order||'';
   S.phase='result';S.res=r==='win'?0.9:1.1;
   if(r==='win'){if(!S.practice){S.score++;S.seen.add(m.order);if(m._idx!=null){S.won.add(m._idx);S.wins.push(m._idx);}}sfx.win();sense.buzz([14,40,22]);showFb(T.nice,true,m.yay);}
@@ -882,6 +955,20 @@ function returnToOver(){
   if(typeof saved==='number')S.score=saved;
   el.start.hidden=true;el.over.hidden=false;el.hud.classList.add('idle');menu.visible=true;resize();renderHud();layoutMenu();
   if(!touch.matches)el.again.focus();
+}
+function playSurprise(slug,results){
+  startPractice(SLUGS.indexOf(slug),0);
+  S.practice.tour=true;
+  S.score=results.filter(r=>r==='win').length;
+  S.lives=3-results.length+S.score;
+  renderHud();
+}
+function afterResult(){
+  if(S.practice?.tour)surprise.next(S.mg.result);
+  else if(S.practice?.fromOver)returnToOver();
+  else if(S.practice)openPicker();
+  else if(S.lives<=0)gameOver();
+  else startRound();
 }
 function startPractice(idx,lv,fromOver=false){
   el.picker.hidden=true;app.inert=false;
@@ -948,6 +1035,11 @@ async function flip(button,toggle,before){
 el.motion.hidden=!touch.matches;
 el.motion.addEventListener('click',()=>flip(el.motion,sense.toggleMotion,''));
 el.mic.addEventListener('click',()=>flip(el.mic,sense.toggleMic,sense.mic?'':T.micNote));
+const surprise=mountSurprise({$,sense,can:{motion:sense.can.motion&&touch.matches,mic:sense.can.mic},text:()=>T,host:{
+  play:playSurprise,menu:toMenu,audio:audioInit,notice:showNotice,
+  lock:on=>{if(on)hideNotice();app.inert=on;},
+  focus:button=>{if(!touch.matches)button.focus();}
+}});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){sense.stopBlow();releaseControls();return;}
   if(S.mg?.mic&&!S.mg.result&&(S.phase==='intro'||S.phase==='play'))sense.startBlow(micContext);
@@ -1053,6 +1145,7 @@ function tick(dt){
     if(S.t<=0){showIntro(m);}
     return;
   }
+  if((S.phase==='intro'||S.phase==='play')&&m.signal&&!sense[m.signal]&&m.hint!==m.alt){m.hint=m.alt;setHint(m.alt);}
   if(S.phase==='intro'){
     if(m.mic)sense.blow(dt);
     S.t-=dt;
@@ -1070,7 +1163,7 @@ function tick(dt){
   }
   if(S.phase==='result'){
     m.update(dt);S.res-=dt;
-    if(S.res<=0){if(S.practice?.fromOver)returnToOver();else if(S.practice)openPicker();else if(S.lives<=0)gameOver();else startRound();}
+    if(S.res<=0)afterResult();
   }
 }
 let prev=performance.now();
@@ -1101,7 +1194,7 @@ function paintLang(){
     const detail=i18n?T[i18n[0]](...i18n.slice(1)):String(loadError?.message||loadError||T.unknownError).slice(0,140);
     el.msg.textContent=T.loadError(detail);
   }
-  paintMute();paintSensors();renderHud();
+  paintMute();paintSensors();surprise.paint();renderHud();
 }
 langMenu($('lang'),{cls:'lm-gatitos'});
 $('lang').addEventListener('change',e=>{
@@ -1130,7 +1223,7 @@ async function boot(){
   art.pattern=ctx.createPattern(art.bg,'repeat');
   render();
   canvas.style.visibility='visible';el.mute.hidden=false;
-  el.play.disabled=false;load='ready';el.play.textContent=T.play;el.msg.hidden=true;
+  el.play.disabled=$('surpriseOpen').disabled=false;load='ready';el.play.textContent=T.play;el.msg.hidden=true;
   window.__ready=true;
   if(!touch.matches)el.play.focus();
 }

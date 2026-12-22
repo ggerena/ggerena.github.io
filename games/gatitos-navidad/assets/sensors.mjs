@@ -1,4 +1,4 @@
-const D=Math.PI/180,RANGE=26,QUIET=2.5,CALM=14;
+const D=Math.PI/180,RANGE=26,QUIET=2.5,CALM=14,STALE=1500;
 const AUDIO={audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}};
 const limit=v=>Math.max(-1,Math.min(1,v));
 const ease=(rate,dt)=>1-Math.exp(-rate*dt);
@@ -49,24 +49,67 @@ export function blowMeter({gate=.035,span=.16,ratio=3,rise=.03,fall=8,attack=10,
   };
 }
 
-const close=stream=>{for(const track of stream?.getTracks?.()||[])track.stop();};
+const tracks=stream=>stream?.getTracks?.()||[];
+const close=stream=>{for(const track of tracks(stream))track.stop();};
+function flowing(stream){
+  return tracks(stream).some(track=>track.readyState!=='ended'&&!track.muted);
+}
+function ask(S){
+  try{return Promise.resolve(S.requestPermission()).catch(()=>'denied');}
+  catch(_){return Promise.resolve('denied');}
+}
+async function allowMotion(sensors){
+  const asks=sensors.filter(S=>typeof S.requestPermission==='function');
+  if(!asks.length)return true;
+  const results=await Promise.all(asks.map(ask));
+  return results.some(res=>res==='granted');
+}
+function reading(event){
+  const bare=event.acceleration,full=event.accelerationIncludingGravity;
+  if(bare&&bare.x!=null)return {use:bare,full:false};
+  return full&&full.x!=null?{use:full,full:true}:null;
+}
+const interval=event=>event.interval>1?event.interval/1000:event.interval>0?event.interval:1/60;
+function analyse(win,context,stream){
+  let audio=typeof context==='function'?context():context,own=null;
+  if(!audio){
+    const Context=win.AudioContext||win.webkitAudioContext;
+    audio=own=new Context();
+  }
+  if(audio.state&&audio.state!=='running')audio.resume?.().catch?.(()=>{});
+  const source=audio.createMediaStreamSource(stream),analyser=audio.createAnalyser();
+  analyser.fftSize=1024;
+  source.connect(analyser);
+  const bytes=analyser.getFloatTimeDomainData?null:new Uint8Array(analyser.fftSize);
+  return {own,source,analyser,bytes,buffer:new Float32Array(analyser.fftSize),meter:blowMeter()};
+}
+function sample({analyser,bytes,buffer,meter},dt){
+  if(!bytes){analyser.getFloatTimeDomainData(buffer);return meter.feed(buffer,dt);}
+  analyser.getByteTimeDomainData(bytes);
+  for(let i=0;i<bytes.length;i++)buffer[i]=(bytes[i]-128)/128;
+  return meter.feed(buffer,dt);
+}
+function unplug(graph){
+  try{graph?.source.disconnect();}catch(_){}
+  graph?.own?.close?.().catch?.(()=>{});
+}
 
 function motionSensor(win,wait){
   const gyro={seen:false,roll:0,calm:null};
   const shaker=shakeMeter();
-  let motionOn=false,motionSeen=false,shaken=0;
+  const now=()=>win.performance?.now?.()??Date.now();
+  let motionOn=false,accelAt=null,orientAt=null,shaken=0;
+  const fresh=at=>at!==null&&now()-at<STALE;
   const onOrientation=event=>{
     if(event.beta==null||event.gamma==null)return;
-    gyro.seen=true;
+    gyro.seen=true;orientAt=now();
     gyro.roll=roll(event.beta,event.gamma,turned(win));
   };
   const onMotion=event=>{
-    const bare=event.acceleration,full=event.accelerationIncludingGravity;
-    const use=bare&&bare.x!=null?bare:full&&full.x!=null?full:null;
-    if(!use)return;
-    motionSeen=true;
-    const step=event.interval>1?event.interval/1000:event.interval>0?event.interval:1/60;
-    const added=shaker.feed(use.x,use.y??0,use.z??0,step,use===full);
+    const got=reading(event);
+    if(!got)return;
+    accelAt=now();
+    const added=shaker.feed(got.use.x,got.use.y??0,got.use.z??0,interval(event),got.full);
     if(motionOn)shaken+=added;
   };
   function unlisten(){
@@ -75,7 +118,7 @@ function motionSensor(win,wait){
   }
   function stopMotion(){
     unlisten();
-    motionOn=motionSeen=false;shaken=0;
+    motionOn=false;accelAt=orientAt=null;shaken=0;
     Object.assign(gyro,{seen:false,roll:0,calm:null});
     shaker.reset();
   }
@@ -84,12 +127,12 @@ function motionSensor(win,wait){
     if(!win.isSecureContext)return 'motionHttps';
     const sensors=[win.DeviceMotionEvent,win.DeviceOrientationEvent].filter(Boolean);
     if(!sensors.length)return 'motionNone';
-    const asks=sensors.filter(S=>typeof S.requestPermission==='function').map(S=>{try{return Promise.resolve(S.requestPermission()).catch(()=>'denied');}catch(_){return 'denied';}});
-    if(asks.length&&(await Promise.all(asks)).some(answer=>answer!=='granted'))return 'motionDenied';
+    if(!await allowMotion(sensors))return 'motionDenied';
+    stopMotion();
     win.addEventListener('deviceorientation',onOrientation);
     win.addEventListener('devicemotion',onMotion);
-    for(let i=0;i<wait/100&&!gyro.seen&&!motionSeen;i++)await new Promise(done=>setTimeout(done,100));
-    if(!gyro.seen&&!motionSeen){stopMotion();return 'motionSilent';}
+    for(let i=0;i<wait/100&&accelAt===null&&orientAt===null;i++)await new Promise(done=>setTimeout(done,100));
+    if(accelAt===null&&orientAt===null){stopMotion();return 'motionSilent';}
     motionOn=true;shaken=0;gyro.calm=null;
     return 'motionOn';
   }
@@ -105,74 +148,67 @@ function motionSensor(win,wait){
   }
   return {
     get on(){return motionOn;},
+    get accel(){return motionOn&&fresh(accelAt);},
+    get orient(){return motionOn&&gyro.seen&&fresh(orientAt);},
     toggleMotion,tilt,takeShake
   };
 }
 
 function micSensor(win,nav){
-  let micOn=false,live=null,token=0,pending=0,source=null,analyser=null,buffer=null,bytes=null,meter=null,own=null;
-  function release(){
-    try{source?.disconnect();}catch(_){}
-    source=analyser=buffer=bytes=meter=null;
-    if(own){own.close?.().catch?.(()=>{});own=null;}
-  }
+  let micOn=false,broken=false,live=null,token=0,pending=0,graph=null;
   function stopBlow(){
     token++;pending=0;
-    if(live){close(live);live=null;}
-    release();
+    close(live);live=null;
+    unplug(graph);graph=null;
+  }
+  function fail(error){
+    broken=true;
+    if(/NotAllowed|Security/.test(error?.name||''))micOn=false;
   }
   async function toggleMic(){
-    if(micOn){stopBlow();micOn=false;return 'micOff';}
+    if(micOn&&!broken){stopBlow();micOn=false;return 'micOff';}
+    stopBlow();micOn=broken=false;
     if(!win.isSecureContext)return 'micHttps';
     if(!nav?.mediaDevices?.getUserMedia)return 'micNone';
-    try{close(await nav.mediaDevices.getUserMedia(AUDIO));}
+    let stream;
+    try{stream=await nav.mediaDevices.getUserMedia(AUDIO);}
     catch(error){return /NotFound|Overconstrained|NotReadable/.test(error?.name||'')?'micNone':'micDenied';}
+    const ok=flowing(stream);
+    close(stream);
+    if(!ok)return 'micNone';
     micOn=true;
     return 'micOn';
   }
   async function startBlow(context){
-    if(!micOn||live||pending)return false;
+    if(!micOn||broken||live||pending)return false;
     const mine=pending=++token;
     let stream;
     try{stream=await nav.mediaDevices.getUserMedia(AUDIO);}
-    catch(_){if(pending===mine)pending=0;return false;}
+    catch(error){if(pending===mine){pending=0;fail(error);}return false;}
     if(mine!==token||win.document?.hidden){close(stream);if(pending===mine)pending=0;return false;}
     pending=0;
-    try{
-      let audio=typeof context==='function'?context():context;
-      if(!audio){
-        const Context=win.AudioContext||win.webkitAudioContext;
-        audio=own=new Context();
-      }
-      if(audio.state&&audio.state!=='running')audio.resume?.().catch?.(()=>{});
-      source=audio.createMediaStreamSource(stream);
-      analyser=audio.createAnalyser();
-      analyser.fftSize=1024;
-      source.connect(analyser);
-      buffer=new Float32Array(analyser.fftSize);
-      if(!analyser.getFloatTimeDomainData)bytes=new Uint8Array(analyser.fftSize);
-      meter=blowMeter();
-      live=stream;
-      for(const track of stream.getTracks?.()||[])track.addEventListener?.('ended',()=>{if(live===stream)stopBlow();});
-      return true;
-    }catch(_){
-      close(stream);release();
-      return false;
-    }
+    if(!flowing(stream)){close(stream);fail();return false;}
+    try{graph=analyse(win,context,stream);}
+    catch(_){close(stream);fail();return false;}
+    live=stream;
+    const lost=()=>{if(live===stream){stopBlow();fail();}};
+    for(const track of tracks(stream)){track.addEventListener?.('ended',lost);track.addEventListener?.('mute',lost);}
+    return true;
   }
   function blow(dt){
-    if(!live||!analyser)return 0;
-    if(bytes){
-      analyser.getByteTimeDomainData(bytes);
-      for(let i=0;i<bytes.length;i++)buffer[i]=(bytes[i]-128)/128;
-    }else analyser.getFloatTimeDomainData(buffer);
-    return meter.feed(buffer,dt);
+    return graph?sample(graph,dt):0;
   }
   return {
     get on(){return micOn;},
-    get live(){return !!live;},
+    get live(){return micOn&&!broken;},
+    get open(){return !!live;},
     toggleMic,startBlow,stopBlow,blow
   };
+}
+
+function support(win,nav){
+  if(!win.isSecureContext)return {motion:false,mic:false};
+  return {motion:!!(win.DeviceMotionEvent||win.DeviceOrientationEvent),mic:!!nav?.mediaDevices?.getUserMedia};
 }
 
 export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500}={}){
@@ -180,9 +216,13 @@ export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500
   const {toggleMotion,tilt,takeShake}=motion,{toggleMic,startBlow,stopBlow,blow}=mic;
   const api={
     quiet:false,
+    can:support(win,nav),
     get motion(){return motion.on;},
+    get accelOn(){return motion.accel;},
+    get orientOn(){return motion.orient;},
     get mic(){return mic.on;},
     get micLive(){return mic.live;},
+    get micOpen(){return mic.open;},
     toggleMotion,toggleMic,startBlow,stopBlow,tilt,takeShake,blow,
     buzz(pattern){
       if(api.quiet)return false;

@@ -1,5 +1,5 @@
 import {rnd,clamp,lerp,TAU,shuffle,challenge,silhouette,cord} from './microgames-kit.mjs?v=1';
-import {makeShake,makeRoll,makeBlow} from './microgames-lab.mjs?v=1';
+import {makeShake,makeRoll,makeBlow} from './microgames-lab.mjs?v=2';
 
 function advanceEntry(env,e,prev,dt){
   const {sfx}=env;

@@ -2,7 +2,9 @@ import {rnd,clamp,lerp,TAU,challenge} from './microgames-kit.mjs?v=1';
 
 export function makeShake(env,lv){
   const {sfx,sense,reduced,group,sprite,swap,sparks,squash,C}=env;
-  const api=challenge(env,env.T.shake.order,'shake',sense.motion?env.T.shake.motion:env.T.shake.hint,lv,7);
+  const api=challenge(env,env.T.shake.order,'shake',sense.accelOn?env.T.shake.motion:env.T.shake.hint,lv,7);
+  api.signal='accelOn';
+  api.alt=env.T.shake.hint;
   api.duration=Math.max(6,7-.25*lv);
   api.goal=env.T.shake.goal;
   api.yay=env.T.shake.yay;
@@ -116,7 +118,9 @@ export function makeShake(env,lv){
 export function makeRoll(env,lv){
   const {S,ctx,sense,input,keys,reduced,speedMul,sprite,swap,sparks,soot,squash,toUi,C,trail}=env;
   const coal=lv>=2,sp=Math.min(1.35,speedMul(lv));
-  const api=challenge(env,env.T.roll.order,'roll',sense.motion?env.T.roll.motion:env.T.roll.hint,lv,7);
+  const api=challenge(env,env.T.roll.order,'roll',sense.orientOn?env.T.roll.motion:env.T.roll.hint,lv,7);
+  api.signal='orientOn';
+  api.alt=env.T.roll.hint;
   api.goal=coal?env.T.roll.goalCoal:env.T.roll.goal;
   api.yay=env.T.roll.yay;
   const tol=lv===0?.36:lv===1?.3:.25,TOP=3.6,BOTTOM=-4.4,CATY=BOTTOM-1.5;
@@ -218,7 +222,9 @@ export function makeRoll(env,lv){
 export function makeBlow(env,lv){
   const {sfx,ctx,sense,input,keys,reduced,sprite,swap,face,sparks,squash,addPart,parts,toUi,C,SKIN,box,label}=env;
   const n=lv===0?1:lv===1?2:3,rate=lv===0?1/.75:lv===1?1/.65:1/.55;
-  const api=challenge(env,env.T.blow.order,'blow',sense.mic?env.T.blow.mic:env.T.blow.hint,lv,7);
+  const api=challenge(env,env.T.blow.order,'blow',sense.micLive?env.T.blow.mic:env.T.blow.hint,lv,7);
+  api.signal='micLive';
+  api.alt=env.T.blow.hint;
   api.duration=Math.max(6,7-.25*lv);
   api.goal=env.T.blow.goal;
   api.yay=env.T.blow.yay;
