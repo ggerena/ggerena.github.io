@@ -393,18 +393,18 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=24';
-import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=10';
+import {STR} from './assets/i18n.mjs?v=25';
+import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=11';
 import {createSensors} from './assets/sensors.mjs?v=4';
 import {storyFile} from './assets/story.mjs?v=12';
 import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=9';
-import {createMicrogames} from './assets/microgames.mjs?v=8';
+import {createMicrogames} from './assets/microgames.mjs?v=9';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
-import {mountSurprise} from './assets/surprise.mjs?v=5';
-const APP_VERSION='0.5.13';
+import {mountSurprise} from './assets/surprise.mjs?v=6';
+const APP_VERSION='0.5.14';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -544,23 +544,29 @@ function drawHud(t){
     label(ctx,T.record(S.best),x+22,y+18,13,C.cream,{align:'left',edge:C.ink});
     return;
   }
+  const stolen=S.phase==='play'&&S.mg?.stolenHeart;
   if(w<145){
-    blit(ctx,'heart',x+6,y+8);
+    blit(ctx,stolen?'heartOff':'heart',x+6,y+8);
     label(ctx,String(S.lives),x+20,y+18,13,C.cream,{align:'left',edge:C.ink});
     label(ctx,String(S.score),x+32,y+18,13,C.goldL,{align:'left',edge:C.ink,max:w-84});
-  }else drawScore(x,y,right-26,t);
+  }else drawScore(x,y,right-26,t,stolen);
   const left=S.phase==='play'?S.t:S.phase==='result'?S.left:S.dur;
   fuse(ctx,x+5,y+26,w-10,clamp(left/S.dur,0,1),Math.ceil(Math.max(0,left)),t,reduced()||S.phase!=='play',S.mg?.cold);
 }
-function drawScore(x,y,right,t){
+function drawScore(x,y,right,t,stolen){
+  const shown=stolen?Math.max(0,S.lives-1):S.lives;
   for(let i=0;i<3;i++){
-    const last=S.lives===1&&i===0&&!reduced()&&t*2%1<.5;
-    blit(ctx,i<S.lives?'heart':'heartOff',x+6+i*13,y+8-last);
+    const last=shown===1&&i===0&&!reduced()&&t*2%1<.5;
+    blit(ctx,i<shown?'heart':'heartOff',x+6+i*13,y+8-last);
   }
   const middle=(x+48+right)/2,digits=String(S.score);
   const width=14+measure(ctx,digits,18);
   blit(ctx,'star',middle-width/2,y+8);
   label(ctx,digits,middle-width/2+14,y+20,18,C.goldL,{align:'left',edge:C.ink});
+}
+function heartAt(){
+  const {x,y,w}=view.hud,i=w<145?0:clamp(S.lives-1,0,2);
+  return [x+6+i*13+5.5,y+8+5];
 }
 function sparkAt(fraction=clamp(S.t/S.dur,0,1)){
   const {x,y,w}=view.hud;
@@ -883,10 +889,10 @@ function instruction(finger,keyboard){
 
 const MG_ENV={
   get T(){return T;},get stacks(){return stacks;},
-  S,sfx,tone,meowSound,ctx,view,app,sense,input,keys,touch,instruction,reduced,speedMul,group,sprite,swap,face,sparks,soot,squash,say,addPart,parts,setHint,toUi,sparkAt,C,SKIN,mkCanvas,box,blit,label,measure,hand,trail,greetingCard,meterBar
+  S,sfx,tone,meowSound,ctx,view,app,sense,input,keys,touch,instruction,reduced,speedMul,group,sprite,swap,face,sparks,soot,squash,say,addPart,parts,setHint,toUi,sparkAt,heartAt,C,SKIN,mkCanvas,box,blit,label,measure,hand,trail,greetingCard,meterBar
 };
 const FACT=createMicrogames(MG_ENV);
-const SLUGS=['catch','balance','yarn','find','align','wind','guess','decorate','complete','stamp','photo','link','shake','roll','blow','hold','stopclock','clap','shhh','stretch','pour'];
+const SLUGS=['catch','balance','yarn','find','align','wind','guess','decorate','complete','stamp','photo','link','shake','roll','blow','hold','stopclock','clap','shhh','stretch','pour','thief','unwrap','everyone'];
 
 const menu=group();
 function decoration(key,w,x,y,order,ground,r){

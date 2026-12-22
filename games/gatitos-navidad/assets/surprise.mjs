@@ -3,7 +3,7 @@ const DAYS=[
   {id:1,date:22,levels:['shake','roll','blow'],needs:['motion','mic']},
   {id:2,date:23,levels:['hold','stopclock','clap'],needs:['mic']},
   {id:3,date:24,levels:['shhh','stretch','pour'],needs:['motion','mic']},
-  {id:4,date:25}
+  {id:4,date:25,levels:['thief','unwrap','everyone'],needs:[]}
 ];
 const SAVED='gatitosDia';
 const ready=day=>!!day.levels&&UNLOCKED_DAYS.includes(day.id);

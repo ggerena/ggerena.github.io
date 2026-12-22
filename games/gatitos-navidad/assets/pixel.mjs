@@ -511,6 +511,7 @@ const GESTURE={
   }
 };
 GESTURE.link4=GESTURE.link;
+GESTURE.pose4=GESTURE.pose;
 export function inputIcon(g,kind,x,y,scale,t){
   g.save();
   g.translate(x,y);g.scale(scale,scale);
@@ -520,7 +521,7 @@ export function inputIcon(g,kind,x,y,scale,t){
   GESTURE[kind](g,t);
   g.restore();
 }
-export const KEYS={shake:'←_→',roll:'←→',blow:'_',swipe:'←→',sides:'←→',drag:'←↑→',spin:'←→',circle:'_',choose:'←_→',targets:'_',pick:'←_→',pose:'123',link:'123',link4:'1234',hold:'_',follow:'←_→',stopclock:'←→_',clap:'_'};
+export const KEYS={shake:'←_→',roll:'←→',blow:'_',swipe:'←→',sides:'←→',drag:'←↑→',spin:'←→',circle:'_',choose:'←_→',targets:'_',pick:'←_→',pose:'123',pose4:'1234',link:'123',link4:'1234',hold:'_',follow:'←_→',stopclock:'←→_',clap:'_'};
 export function keycaps(g,kind,x,y,t,space){
   let left=x;
   [...KEYS[kind]].forEach((key,i,all)=>{
