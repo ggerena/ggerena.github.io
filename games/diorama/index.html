@@ -12,7 +12,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>Virtual Shadow Box — Diorama 3D</title>
-    <script type="module" crossorigin src="./assets/index-1HySoaWb.js"></script>
+    <script type="module" crossorigin src="./assets/index-QuQBRU-z.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BzTDDK9M.css">
   </head>
   <body>
@@ -21,10 +21,13 @@
     <div id="hud" class="hud">
       <div class="hud-pills">
         <button id="btn-sensors" class="pill primary" type="button">
-          Activar giroscopio
+          Activar sensores
         </button>
         <button id="btn-calibrate" class="pill" type="button" hidden>
           Calibrar centro
+        </button>
+        <button id="btn-blow" class="pill" type="button" aria-pressed="false" title="Activar micrófono para soplar">
+          Soplar 💨
         </button>
         <button id="btn-install" class="pill" type="button" hidden>
           Instalar
@@ -33,7 +36,7 @@
           ✕
         </button>
       </div>
-      <div id="status-text" class="status-text">
+      <div id="status-text" class="status-text" role="status">
         Mueve el mouse o inclina el celular
       </div>
     </div>
