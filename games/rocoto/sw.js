@@ -1,4 +1,4 @@
-const CACHE='rocoto-v19';
+const CACHE='rocoto-v20';
 const FILES=[
   './',
   './index.html',
@@ -30,6 +30,7 @@ const FILES=[
   './assets/kitchen.mjs',
   './assets/lang-menu.mjs',
   './assets/levels.mjs',
+  './assets/links.mjs',
   './assets/moja.png',
   './assets/note.png',
   './assets/pal0.png',

@@ -34,6 +34,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-beh
 #load[hidden]{display:none}
 #load p{margin:0;max-width:22em}
 #retry{font:inherit;min-height:48px;padding:6px 22px;border:4px solid #43213f;background:#ffc63f;color:#43213f;cursor:pointer}
+.corner{position:absolute;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;gap:8px}
+#app:not([data-screen=menu]) .corner{display:none}
+.corner button{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,22,28,.76);color:#f4f4f6;box-shadow:0 2px 8px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation}
+.corner button[hidden]{display:none}
+.corner svg{width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges;pointer-events:none}
+.corner button:focus-visible{outline:4px solid #43213f;outline-offset:3px;box-shadow:0 0 0 3px #fff6e2}
+#app[data-screen=menu] ~ #gg-fb-pill{left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);min-height:32px}
+#app[data-screen=menu] ~ #gg-fb-pill::before{content:"";position:absolute;inset:-7px 0}
+#app:not([data-screen=menu]) ~ #gg-fb-pill .gg-fb-word{display:none}
 .lm-rocoto{margin:0;padding:3px;background:#fff6e2;border:4px solid #43213f;border-radius:0;box-shadow:4px 4px 0 #43213f;font:400 1.4rem/1.2 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:#43213f;display:flex;flex-direction:column;gap:3px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .lm-rocoto .lm-opt{display:block;width:100%;min-height:42px;margin:0;padding:6px 18px;border:3px solid transparent;border-radius:0;background:#fff6e2;color:#43213f;font:inherit;font-size:1.4rem;text-align:left;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .lm-rocoto .lm-opt:lang(ja){font-family:"DotGothic16","Jersey 10",sans-serif}
@@ -49,6 +58,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-beh
 <h1 class="sr">Rocoto</h1>
 <p id="keysHelp" class="sr">Las flechas izquierda y derecha, o A y D, inclinan el mundo. Espacio salta. S divide y junta. P pausa y M silencia.</p>
 <div id="controls"></div>
+<div id="corner" class="corner">
+<button id="install" type="button" data-id="install" aria-label="Instalar" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v4h2v1H7v1H6v1H4V6H3V5H2V4h2zM0 6h1v3h8V6h1v4H0z"/></svg></button>
+<button id="share" type="button" data-id="share" aria-label="Compartir"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg></button>
+</div>
 <div id="status" class="sr" role="status" aria-live="polite"></div>
 <div id="safe"></div>
 <div id="load"><p id="loadText" role="status">Cargando…</p><button id="retry" type="button" hidden>Reintentar</button></div>
@@ -65,6 +78,6 @@ window.setTimeout(function(){var box=document.getElementById('load');if(!box.hid
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 </script>
-<script type="module" src="./assets/game.mjs?v=16"></script>
+<script type="module" src="./assets/game.mjs?v=17"></script>
 </body>
 </html>

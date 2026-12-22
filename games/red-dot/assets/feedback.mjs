@@ -4,7 +4,7 @@ const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.worker
 
 const COPY = {
   es: {
-    btn: 'Feedback',
+    btn: 'Opina',
     title: 'Enviar feedback',
     placeholder: '¿Encontraste un bug o tienes una idea para mejorar el juego?',
     privacy: 'Envío anónimo para mejorar el juego. No incluyas datos personales (nombre, correo o teléfono). Se adjuntan datos técnicos genéricos (navegador, sistema y tamaño de pantalla).',
@@ -154,7 +154,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
   pill.id = 'gg-fb-pill';
   pill.type = 'button';
   pill.className = posClass;
-  pill.innerHTML = `<span aria-hidden="true">💬</span><span>v${version}</span>`;
+  pill.innerHTML = `<span aria-hidden="true">💬</span><span class="gg-fb-word"></span><span>v${version}</span>`;
 
   const backdrop = document.createElement('div');
   backdrop.id = 'gg-fb-backdrop';
@@ -214,6 +214,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
     const t = COPY[getLang()];
     pill.setAttribute('aria-label', `${t.btn} (v${version})`);
     pill.title = `${t.btn} · v${version}`;
+    pill.querySelector('.gg-fb-word').textContent = `${t.btn} ·`;
     titleEl.textContent = t.title;
     textEl.placeholder = t.placeholder;
     privEl.textContent = t.privacy;
@@ -338,5 +339,5 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
   });
 
   syncCopy();
-  return { open: openModal };
+  return { open: openModal, sync: syncCopy };
 }

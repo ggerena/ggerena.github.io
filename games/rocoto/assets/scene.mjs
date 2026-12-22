@@ -1,4 +1,4 @@
-import {multiply,rotation,picture,cast,IDENTITY} from './voxel.mjs?v=5';
+import {multiply,rotation,picture,cast,IDENTITY} from './voxel.mjs?v=6';
 import {C,surface,noise,blit,oval} from './pixel.mjs?v=5';
 import {drawRestaurant,drawAwning} from './kitchen.mjs?v=1';
 import {drawFans,drawConductor,drawSplitSign,drawSpiral,drawDizzyStars,Butterfly} from './stage.mjs?v=1';

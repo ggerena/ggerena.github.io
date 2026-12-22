@@ -10,12 +10,14 @@ import {sfx,music,wake,sleep,setMuted} from './sound.mjs';
 import {C,SKIN,box,label,measure,wrap,blit,iconCanvas,rect} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
+import {langMenu,closeLangMenu} from './lang-menu.mjs';
 
 const NIGHT_SET={levels:NIGHT_LEVELS,done:'nightDone'},MIRROR_SET={levels:MIRROR_LEVELS,done:'mirrorDone'};
-const APP_VERSION='0.11.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.11.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
+const langBtn=langMenu($('langs'),{cls:'lm-reddot'});
 const still=window.matchMedia('(prefers-reduced-motion: reduce)');
 const coarse=window.matchMedia('(pointer: coarse)');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -74,6 +76,9 @@ function localize(){
   $('langs').value=lang;
   $('langs').setAttribute('aria-label',{es:'Idioma',en:'Language',pt:'Idioma',ja:'げんご'}[lang]);
   $('pauseBtn').setAttribute('aria-label',t('pause'));
+  $('installBtn').setAttribute('aria-label',t('install'));
+  $('shareBtn').setAttribute('aria-label',t('share'));
+  feedback?.sync();
   for(const node of document.querySelectorAll('.fb'))node.setAttribute('aria-label',t('feedback'));
   $('intro').setAttribute('aria-label',t('introSay'));
   muteButton();levelButtons();devLevelButtons();
@@ -197,7 +202,8 @@ function show(name){
   for(const id of ['menu','card','pausePanel','result','dev','intro'])$(id).classList.toggle('on',
     id===name||id==='pausePanel'&&name==='pause');
   app.dataset.screen=name;
-  $('langs').hidden=name!=='menu';
+  langBtn.hidden=name!=='menu';
+  if(name!=='menu')closeLangMenu();
   $('pauseBtn').hidden=name!=='play';
   $('skipBtn').hidden=name!=='intro';
   if(name!=='play'){S.pointer.on=false;S.keys.clear();}

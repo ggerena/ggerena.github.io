@@ -39,9 +39,9 @@ html,body{
   display:flex;align-items:center;justify-content:center;
   touch-action:manipulation;
 }
+body{padding:env(safe-area-inset-top,0px) 0 calc(env(safe-area-inset-bottom,0px) + 64px)}
 .shell{
-  width:min(96vw,540px);
-  max-height:98dvh;
+  width:min(96vw,540px,(100dvh - 391px)*1.375 + 78px);
   background:linear-gradient(165deg,var(--shell-hi) 0%,var(--shell) 45%,var(--shell-lo) 100%);
   border-radius:22px;
   padding:14px 14px 16px;
@@ -59,12 +59,12 @@ html,body{
   display:flex;flex-direction:column;gap:8px;
 }
 .brand-row{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
   border-bottom:3px solid var(--red);
   padding-bottom:6px;
 }
 .brand{
-  display:flex;align-items:baseline;gap:8px;
+  display:flex;flex-direction:column;gap:3px;min-width:0;
 }
 .brand h1{
   margin:0;font-size:clamp(18px,4.8vw,24px);font-weight:900;letter-spacing:2px;
@@ -73,11 +73,7 @@ html,body{
 .brand span{
   font-size:10px;font-weight:700;letter-spacing:1.2px;color:#4a5049;
 }
-.pill-btn.lang-select{
-  padding-right:20px;max-width:46vw;
-  text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%231a1e1a'/%3E%3C/svg%3E") no-repeat right 7px center,linear-gradient(180deg,#f0f2ee 0%,#c7ccc5 100%);
-}
+.tools{display:flex;align-items:center;gap:8px;flex:none}
 .pill-btn{
   appearance:none;border:1px solid #6b716b;
   background:linear-gradient(180deg,#f0f2ee 0%,#c7ccc5 100%);
@@ -86,6 +82,14 @@ html,body{
   box-shadow:0 2px 0 #5b615b,inset 0 1px 0 #fff;
   letter-spacing:.5px;
 }
+.pill-btn.lang-select{
+  position:relative;width:56px;height:32px;padding:0 17px 0 6px;font-size:13px;text-align:center;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%231a1e1a'/%3E%3C/svg%3E") no-repeat right 7px center,linear-gradient(180deg,#f0f2ee 0%,#c7ccc5 100%);
+}
+.pill-btn.lang-select::before{content:'';position:absolute;inset:-7px 0}
+.pill-btn.sound{display:grid;place-items:center;width:44px;height:44px;padding:0}
+.sound svg{width:24px;height:24px;fill:currentColor}
+.sound[aria-pressed="false"] .off,.sound[aria-pressed="true"] .on{display:none}
 .lm.lm-turbo{
   display:flex;flex-direction:column;gap:4px;padding:6px;max-width:calc(100vw - 12px);
   background:linear-gradient(165deg,var(--shell-hi) 0%,var(--shell) 45%,var(--shell-lo) 100%);
@@ -123,33 +127,33 @@ canvas#lcd{
   box-shadow:inset 0 0 12px rgba(25,35,20,.28);
   cursor:pointer;touch-action:none;
 }
-.util-row{
-  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+.util-row{display:flex;align-items:center;justify-content:center;gap:12px}
+.main-btn,.side-btn{
+  appearance:none;min-width:0;padding:0 6px;border:1px solid #121417;border-radius:999px;cursor:pointer;
+  font:700 11px/1 ui-monospace,monospace;letter-spacing:.5px;white-space:nowrap;
 }
-.util-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.micro-btn{
-  appearance:none;border:1px solid #121417;
-  background:linear-gradient(180deg,#555c65 0%,#2f343a 100%);
-  color:#f2f4f0;font:700 10px/1 ui-monospace,monospace;
-  padding:7px 10px;border-radius:999px;cursor:pointer;
+.main-btn{
+  flex:0 1 156px;height:52px;font-size:18px;font-weight:900;letter-spacing:1px;
+  background:linear-gradient(180deg,#ffd84d 0%,#d9a514 100%);color:#1b1e22;
+  box-shadow:0 4px 0 #6b4f08,inset 0 1px 0 rgba(255,255,255,.55);
+}
+.side-btn{
+  flex:0 1 108px;height:44px;
+  background:linear-gradient(180deg,#555c65 0%,#2f343a 100%);color:#f2f4f0;
   box-shadow:0 3px 0 #141619,inset 0 1px 0 rgba(255,255,255,.28);
-  letter-spacing:.7px;
 }
-.micro-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #141619}
-.micro-btn.active{
-  background:linear-gradient(180deg,#d8433a 0%,#9a221c 100%);
-  box-shadow:0 3px 0 #56120e,inset 0 1px 0 rgba(255,255,255,.32);
-}
-.micro-btn[aria-disabled="true"]{opacity:.42;cursor:default}
-.micro-btn[aria-disabled="true"]:active{transform:none;box-shadow:0 3px 0 #141619,inset 0 1px 0 rgba(255,255,255,.28)}
-.micro-btn.install{
-  background:linear-gradient(180deg,#3d6b47 0%,#26472d 100%);
-  box-shadow:0 3px 0 #162a1b,inset 0 1px 0 rgba(255,255,255,.25);
-}
-.micro-btn.opina{
-  background:linear-gradient(180deg,#c9a227 0%,#8a6d12 100%);color:#1b1e22;
-  box-shadow:0 3px 0 #4a3a08,inset 0 1px 0 rgba(255,255,255,.35);
-}
+.main-btn:active,.side-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #141619}
+.side-btn[aria-disabled="true"]{opacity:.42;cursor:default}
+.side-btn[aria-disabled="true"]:active{transform:none}
+[hidden]{display:none!important}
+.corner{position:fixed;z-index:10;right:calc(env(safe-area-inset-right,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;gap:8px}
+.corner button{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,22,28,.76);color:#f4f4f6;box-shadow:0 2px 8px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation}
+.corner svg{width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges;pointer-events:none}
+button:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+.faceplate button:focus-visible{outline-color:#1a1e1a}
+body > #gg-fb-pill.bl{left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);min-height:32px}
+body > #gg-fb-pill.bl::before{content:"";position:absolute;inset:-7px 0}
+.racing .corner,.racing .gg-fb-word{display:none}
 .controls{
   display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;
   padding:2px 4px 0;
@@ -181,15 +185,24 @@ canvas#lcd{
   min-height:15px;
 }
 .toast{
-  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 68px);left:50%;transform:translateX(-50%);
   background:#15181b;color:#f2f4f0;border:1px solid #4e565f;
   padding:8px 12px;border-radius:10px;font-size:12px;
   box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:20;
 }
-@media (max-height:540px) and (min-width:560px){
-  .shell{width:min(96vw,720px);padding:10px 14px;gap:6px}
-  .controls{grid-template-columns:1fr auto 1fr}
-  .pad-btn{height:52px;font-size:20px}
+@media (max-height:600px) and (min-width:560px){
+  body{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+  .shell{
+    display:grid;grid-template-columns:minmax(76px,120px) auto minmax(76px,120px);align-items:center;
+    width:auto;max-width:96vw;padding:8px 12px;gap:12px;
+  }
+  .faceplate{grid-column:2;grid-row:1;gap:6px;padding:6px 12px 10px}
+  .bezel{width:max(276px,(100dvh - 190px)*1.375);padding:6px}
+  .controls{display:contents}
+  .speaker,.foot-note{display:none}
+  .pad-btn{height:120px;grid-row:1}
+  #btnLeft{grid-column:1}
+  #btnRight{grid-column:3}
 }
 @media (max-width:360px){
   .shell{padding:10px}
@@ -206,12 +219,17 @@ canvas#lcd{
         <h1>TURBO 81</h1>
         <span id="subtitle">JUEGO LCD · 1981</span>
       </div>
+      <div class="tools">
       <select id="langSel" class="pill-btn lang-select" aria-label="Idioma / Language / 言語">
-        <option value="es" lang="es">Español</option>
-        <option value="en" lang="en">English</option>
-        <option value="pt" lang="pt-BR">Português (BR)</option>
-        <option value="ja" lang="ja">日本語</option>
+        <option value="es" lang="es" data-short="ES">Español</option>
+        <option value="en" lang="en" data-short="EN">English</option>
+        <option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option>
+        <option value="ja" lang="ja" data-short="JA">日本語</option>
       </select>
+      <button id="btnSound" class="pill-btn sound" type="button" aria-pressed="false" aria-label="Silenciar sonido">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M15.5 8.5l1.4-1.4a7 7 0 0 1 0 9.8l-1.4-1.4a5 5 0 0 0 0-7zM18.3 5.7l1.4-1.4a11 11 0 0 1 0 15.4l-1.4-1.4a9 9 0 0 0 0-12.6z"/><path class="off" d="M15 9.4 16.4 8 19 10.6 21.6 8 23 9.4 20.4 12 23 14.6 21.6 16 19 13.4 16.4 16 15 14.6 17.6 12z"/></svg>
+      </button>
+      </div>
     </header>
 
     <div class="bezel">
@@ -219,17 +237,9 @@ canvas#lcd{
     </div>
 
     <div class="util-row">
-      <div class="util-group">
-        <button id="btnDiff" class="micro-btn" type="button" aria-disabled="false">DIFICULTAD</button>
-        <button id="btnStart" class="micro-btn active" type="button">INICIO</button>
-        <button id="btnRestart" class="micro-btn" type="button" hidden>REINICIAR</button>
-      </div>
-      <div class="util-group">
-        <button id="btnSound" class="micro-btn" type="button" aria-pressed="false">♪ SONIDO</button>
-        <button id="btnOpina" class="micro-btn opina" type="button" hidden>Opina</button>
-        <button id="btnShare" class="micro-btn" type="button">COMPARTIR</button>
-        <button id="btnInstall" class="micro-btn install" type="button" hidden>INSTALAR</button>
-      </div>
+      <button id="btnStart" class="main-btn" type="button">INICIO</button>
+      <button id="btnDiff" class="side-btn" type="button" aria-disabled="false">DIFICULTAD</button>
+      <button id="btnRestart" class="side-btn" type="button" hidden>REINICIAR</button>
     </div>
   </section>
 
@@ -251,19 +261,22 @@ canvas#lcd{
 
   <div class="foot-note" id="footNote">Toca ◄ ► o usa flechas ← →</div>
 </main>
-<div id="toast" class="toast" hidden></div>
+<div class="corner">
+  <button id="btnInstall" type="button" aria-label="INSTALAR" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v4h2v1H7v1H6v1H4V6H3V5H2V4h2zM0 6h1v3h8V6h1v4H0z"/></svg></button>
+  <button id="btnShare" type="button" aria-label="COMPARTIR"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg></button>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script type="module">
-import { STR } from './assets/i18n.mjs?v=7';
+import { STR } from './assets/i18n.mjs?v=8';
 import { LANES, ROWS, NEAR_MISS, createGame } from './assets/engine.mjs?v=3';
 import { createTracker } from './assets/telemetry.mjs?v=3';
-import { mountFeedback } from './assets/feedback.mjs?v=7';
-import { langMenu } from './assets/lang-menu.mjs?v=1';
-const APP_VERSION = '0.6.1';
+import { mountFeedback } from './assets/feedback.mjs?v=8';
+import { langMenu } from './assets/lang-menu.mjs?v=2';
+const APP_VERSION = '0.6.2';
 const playContext = () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score });
 const tel = createTracker('turbo-81', { version: APP_VERSION, context: playContext });
 const feedback = mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: via => tel.track('feedback_open', { meta: { via } }), getContext: playContext });
-const openFeedback = via => feedback?.open ? feedback.open(via) : document.getElementById('gg-fb-pill')?.click();
 
 const $ = id => document.getElementById(id);
 const canvas = $('lcd');
@@ -402,20 +415,19 @@ function paintUi() {
   $('btnStart').textContent = st.paused ? T.resume : racing ? T.pause : T.start;
   $('btnRestart').textContent = T.restart;
   $('btnRestart').hidden = !st.paused;
+  $('btnDiff').hidden = st.paused;
+  document.body.classList.toggle('racing', racing && !st.paused);
   $('btnDiff').setAttribute('aria-label', `${T.diffAria}: ${T.diffNames[st.difficulty - 1]}`);
   $('btnDiff').setAttribute('aria-disabled', String(racing));
-  $('btnSound').textContent = (muted ? '✕ ' : '♪ ') + T.sound;
   $('btnSound').setAttribute('aria-pressed', String(muted));
   $('btnSound').setAttribute('aria-label', muted ? T.muteOn : T.muteOff);
-  $('btnOpina').textContent = '💬 ' + T.opina;
-  $('btnOpina').setAttribute('aria-label', T.opina);
-  $('btnOpina').hidden = racing && !st.paused;
-  $('btnShare').textContent = '↗ ' + T.share;
   $('btnShare').setAttribute('aria-label', T.share);
+  $('btnInstall').setAttribute('aria-label', T.install);
   $('lblLeft').textContent = T.left;
   $('lblRight').textContent = T.right;
   $('footNote').textContent = T.controlsNote;
   $('langSel').value = lang;
+  feedback?.sync();
 }
 
 langMenu($('langSel'), { cls: 'lm-turbo' });
@@ -440,11 +452,6 @@ $('btnStart').addEventListener('click', () => {
   else startGame();
 });
 $('btnRestart').addEventListener('click', startGame);
-$('btnOpina').addEventListener('click', e => {
-  e.stopPropagation();
-  const st = game.state;
-  openFeedback(st.paused ? 'pause' : st.phase === 'over' ? 'over' : 'title');
-});
 $('btnSound').addEventListener('click', () => {
   muted = !muted;
   try { localStorage.setItem('turbo81Mute', muted ? '1' : '0'); } catch (_) {}

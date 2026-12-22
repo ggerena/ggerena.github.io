@@ -91,7 +91,7 @@ export function langMenu(select, { cls = '' } = {}) {
   const copyLabel = () => { const l = select.getAttribute('aria-label'); if (l) btn.setAttribute('aria-label', l); };
   const sync = () => {
     const o = select.selectedOptions[0];
-    btn.textContent = o ? o.textContent : '';
+    btn.textContent = o?.dataset.short || '';
     btn.lang = o?.lang || '';
   };
   const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');

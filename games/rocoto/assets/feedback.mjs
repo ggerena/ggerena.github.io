@@ -4,7 +4,7 @@ const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.worker
 
 const COPY = {
   es: {
-    btn: 'Feedback',
+    btn: 'Opina',
     title: 'Enviar feedback',
     placeholder: '¿Encontraste un bug o tienes una idea para mejorar el juego?',
     privacy: 'Envío anónimo para mejorar el juego. No incluyas datos personales (nombre, correo o teléfono). Se adjuntan datos técnicos genéricos (navegador, sistema y tamaño de pantalla).',
@@ -73,16 +73,20 @@ function detectOS() {
   return 'Other';
 }
 
+const BROWSERS = [
+  [/Edg\//i, 'Edge'],
+  [/OPR\/|Opera/i, 'Opera'],
+  [/SamsungBrowser/i, 'Samsung'],
+  [/Firefox\/|FxiOS/i, 'Firefox'],
+  [/Chrome\/|CriOS/i, 'Chrome'],
+  [/Safari\//i, 'Safari'],
+];
+
 function detectBrowser() {
-  const ua = navigator.userAgent || '';
   if (navigator.brave) return 'Brave';
-  if (/Edg\//i.test(ua)) return 'Edge';
-  if (/OPR\/|Opera/i.test(ua)) return 'Opera';
-  if (/SamsungBrowser/i.test(ua)) return 'Samsung';
-  if (/Firefox\/|FxiOS/i.test(ua)) return 'Firefox';
-  if (/Chrome\/|CriOS/i.test(ua)) return 'Chrome';
-  if (/Safari\//i.test(ua)) return 'Safari';
-  return 'Other';
+  const ua = navigator.userAgent || '';
+  const match = BROWSERS.find(([pattern]) => pattern.test(ua));
+  return match ? match[1] : 'Other';
 }
 
 function mediaMatches(query) {
@@ -114,6 +118,8 @@ function roundedViewport() {
   const h = Math.max(10, Math.round(window.innerHeight / 10) * 10);
   return `${w}x${h}`;
 }
+
+const POS_CLASS = { 'bottom-right': 'br', 'top-left': 'tl' };
 
 export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', getContext, onOpen } = {}) {
   if (document.getElementById('gg-fb-pill')) return;
@@ -149,12 +155,12 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
   `;
   document.head.appendChild(style);
 
-  const posClass = pos === 'bottom-right' ? 'br' : pos === 'top-left' ? 'tl' : 'bl';
+  const posClass = POS_CLASS[pos] || 'bl';
   const pill = document.createElement('button');
   pill.id = 'gg-fb-pill';
   pill.type = 'button';
   pill.className = posClass;
-  pill.innerHTML = `<span aria-hidden="true">💬</span><span>v${version}</span>`;
+  pill.innerHTML = `<span aria-hidden="true">💬</span><span class="gg-fb-word"></span><span>v${version}</span>`;
 
   const backdrop = document.createElement('div');
   backdrop.id = 'gg-fb-backdrop';
@@ -210,6 +216,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
     const t = COPY[getLang()];
     pill.setAttribute('aria-label', `${t.btn} (v${version})`);
     pill.title = `${t.btn} · v${version}`;
+    pill.querySelector('.gg-fb-word').textContent = `${t.btn} ·`;
     titleEl.textContent = t.title;
     textEl.placeholder = t.placeholder;
     privEl.textContent = t.privacy;
@@ -262,16 +269,17 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
     countEl.textContent = `${textEl.value.length}/500`;
   });
 
+  function draftProblem(message) {
+    if (message.length < 3) return 'tooShort';
+    return Date.now() - lastSentAt < 15000 ? 'wait' : '';
+  }
+
   sendBtn.addEventListener('click', async () => {
     const t = COPY[getLang()];
     const message = textEl.value.trim();
-    if (message.length < 3) {
-      statusEl.textContent = t.tooShort;
-      statusEl.className = 'err';
-      return;
-    }
-    if (Date.now() - lastSentAt < 15000) {
-      statusEl.textContent = t.wait;
+    const problem = draftProblem(message);
+    if (problem) {
+      statusEl.textContent = t[problem];
       statusEl.className = 'err';
       return;
     }
@@ -315,5 +323,5 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
   });
 
   syncCopy();
-  return { open: openModal };
+  return { open: openModal, sync: syncCopy };
 }

@@ -1,16 +1,17 @@
-import {loadSprites} from './voxel.mjs?v=5';
+import {loadSprites} from './voxel.mjs?v=6';
 import {World,LEVELS,MOST} from './world.mjs?v=8';
 import {Scene} from './scene.mjs?v=7';
 import {Input} from './input.mjs?v=7';
-import {t,lang,setLang,pick} from './i18n.mjs?v=11';
+import {t,lang,setLang,pick} from './i18n.mjs?v=12';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=7';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
+import {drawLink,drawSelect} from './links.mjs?v=1';
 import {createTracker} from './telemetry.mjs?v=3';
-import {mountFeedback} from './feedback.mjs?v=7';
+import {mountFeedback} from './feedback.mjs?v=8';
 import * as intro from './intro.mjs?v=2';
 import {paintTitle,drawShareBackdrop,drawShareFrame} from './poster.mjs?v=1';
 import {openLangMenu,closeLangMenu} from './lang-menu.mjs?v=1';
-const APP_VERSION='0.7.0',URL_HOME='https://ggerena.cl/games/rocoto/';
+const APP_VERSION='0.7.1',URL_HOME='https://ggerena.cl/games/rocoto/';
 const playContext=()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null});
 const tel=createTracker('rocoto',{version:APP_VERSION,context:playContext});
 const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:via=>tel.track('feedback_open',{meta:{via}}),getContext:playContext});
@@ -41,11 +42,12 @@ const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(save));}catch{}
 const unlocked=i=>i===0||save.stars[i-1]>0;
 const hasProgress=()=>save.stars.some(s=>s>0);
 let introSeen=loadFlag(SEEN);
-const calmScreen=name=>name==='menu'||name==='intro';
+const homeScreen=name=>['menu','controls'].includes(name);
+const calmScreen=name=>['menu','controls','intro'].includes(name);
 
 const S={screen:'menu',then:'menu',level:0,world:null,t:0,since:0,buttons:[],pressed:'',freeze:0,says:[],note:'',busy:false,result:null,run:0,ran:-9,combo:0,rang:0,squashed:-9,called:-9,hint:null,moved:false,via:'play'};
 const view={};
-const LANGS=[['es','ES','Español'],['en','EN','English'],['pt','PT','Português (BR)'],['ja','日本語','日本語']];
+const LANGS=[['es','ES','Español'],['en','EN','English'],['pt','PT','Português (BR)'],['ja','JA','日本語']];
 let scene,input;
 
 function localize(){
@@ -53,6 +55,8 @@ function localize(){
   document.title=t('title');
   document.querySelector('meta[name="description"]').content=t('description');
   $('keysHelp').textContent=t('keysHelp');
+  for(const id of ['share','install'])$(id).setAttribute('aria-label',t(id));
+  feedback?.sync();
 }
 function useLang(value){
   setLang(value);
@@ -174,6 +178,8 @@ function playAction(){
 const actions={
   play:playAction,
   story(){openIntro('menu');},
+  controls(){S.note='';setScreen('controls');},
+  back(){S.note='';setScreen('menu');},
   'intro-next'(){closeIntro(false);},
   go(){sfx.start();input.center();tel.start({level:S.world.level.code,meta:{via:S.via}});setScreen('play');},
   pause(){if(S.screen==='play')setScreen('pause');},
@@ -264,22 +270,24 @@ const button=(id,title,skin,h=30,extra={})=>({kind:'button',id,title,skin,h,size
 const gap=h=>({kind:'gap',h});
 const gyroButton=()=>coarse.matches&&'DeviceOrientationEvent' in window?
   button('gyro',S.busy?t('searching'):t('gyro',{state:t(input?.gyro.on?'yes':'no')}),input?.gyro.on?'leaf':'cream',24,{size:11,on:!!input?.gyro.on}):null;
-const installButton=()=>!standalone&&(installPrompt||isIOS)?button('install',t('install'),'leaf',24,{size:12}):null;
+const canInstall=()=>!standalone&&!!(installPrompt||isIOS);
+const px=size=>size/view.css;
 const noteText=w=>S.note&&!S.busy?text(t(S.note),9.5,C.redD,w,2):null;
 
-function panelExtras(gyro,inst,note){
+function panelExtras(gyro,note){
   return [
     ...(gyro?[gap(view.side?4:6),gyro]:[]),
-    ...(inst?[gap(view.side?4:6),inst]:[]),
     ...(note?[gap(3),note]:[]),
   ];
 }
-function composeMenu(inner,gyro,inst,note){
-  const story=inst?{kind:'pair',h:inst.h,pair:[['story',t('story'),'lilac',12],['install',inst.title,inst.skin,12]]}:{kind:'pair',h:22,pair:[['story',t('story'),'lilac',12],['share',t('share'),'cream',12]]};
-  const second=inst?{kind:'pair',h:22,pair:[['share',t('share'),'cream',12],['feedback',t('feedback'),'cream',12]]}:button('feedback',t('feedback'),'cream',22,{size:12});
-  const rows=[text(t('tagline'),10.5,C.ink,inner,5),button('play',t('play'),'sun',34,{size:20}),gap(6),{kind:'levels',h:36},gap(view.side?4:6),story,gap(view.side?4:6),second,...panelExtras(gyro,null,note)];
-  if(view.side&&column(0,0,0,rows).bottom+21>view.h-view.bottom-39)rows.shift();
-  return {rows,title:'',tint:'red'};
+function composeMenu(note){
+  const size=Math.min(12,px(22)),links={kind:'pair',dot:true,h:px(44),pair:[['story',t('story'),'link',size],['controls',t('controls'),'link',size]]};
+  const play=button('play',t('play'),'sun',px(56),{size:Math.min(20,px(56)*.6)});
+  return {rows:[play,gap(px(8)),{kind:'levels',h:36},...(note?[gap(3),note]:[]),links],title:'',tint:'red'};
+}
+function composeControls(inner,gyro,note){
+  const rows=[{kind:'gesture',h:HINT.h+3},text(t(padsOn()?'touchHelp':'keysHelp'),10,C.ink,inner,2),...panelExtras(gyro,note),gap(px(8)),button('back',t('back'),'sun',px(44))];
+  return {rows,title:t('controls'),tint:'lilac'};
 }
 function composeCard(inner,gyro,extra){
   const {level}=S.world;
@@ -302,13 +310,15 @@ function composeResult(inner,note){
 function compose(){
   const {screen}=S;
   if(screen==='play'||screen==='ending'||screen==='down'||screen==='intro')return null;
-  const w=view.side?screen==='menu'?170:226:Math.min(view.w-14,186),inner=w-20;
-  const gyro=gyroButton(),inst=screen==='menu'?installButton():null,note=noteText(inner),extra=panelExtras(gyro,inst,note);
-  const spec=screen==='menu'?composeMenu(inner,gyro,inst,note):screen==='card'?composeCard(inner,gyro,extra):screen==='pause'?composePause(extra):composeResult(inner,note);
+  const w=screen==='menu'?Math.min(view.w-14,px(320),view.side?170:186):view.side?226:Math.min(view.w-14,186),inner=w-20;
+  const gyro=gyroButton(),note=noteText(inner),extra=panelExtras(gyro,note);
+  const spec={
+    menu:()=>composeMenu(note),controls:()=>composeControls(inner,gyro,note),card:()=>composeCard(inner,gyro,extra),pause:()=>composePause(extra),
+  }[screen]?.()??composeResult(inner,note);
   const {rows,title,tint}=spec,top=title?24:10,probe=column(0,0,0,rows),h=top+probe.bottom+11;
   const mid=view.left+(view.w-view.left-view.right)/2,x=view.side&&screen==='menu'?view.w-view.right-w-10:mid-w/2;
-  const floor=view.h-view.bottom-h-8,low=view.side?view.top+18:view.hud.y+view.hud.h+18;
-  const y=screen==='menu'?view.side?Math.max(34,(view.h-h)/2+10):floor:Math.min(floor,Math.max(low,(view.h-h)/2+(view.side?8:0)));
+  const floor=view.h-view.bottom-h-(screen==='menu'?px(64):8),low=view.side?view.top+18:view.hud.y+view.hud.h+18;
+  const y=screen==='menu'?view.side?Math.min(floor,Math.max(view.top+px(64),(view.h-h)/2)):floor:Math.min(floor,Math.max(low,(view.h-h)/2+(view.side?8:0)));
   return {x:Math.round(x),y:Math.round(y),w,h,title,tint,parts:column(Math.round(x)+10,Math.round(y)+top,inner,rows).parts};
 }
 const padsOn=()=>input?.used?input.used==='touch':coarse.matches;
@@ -342,8 +352,9 @@ function addChromeButtons(panel,add){
     add('intro-next',go,plan.go.x,plan.go.y,plan.go.w,plan.go.h,{skin:'sun',title:go,size:16});
   }
   if(S.screen==='play')add('pause',t('pause'),hud.x+3,hud.y+3,size,size,{skin:'sun',icon:'pause'});
-  add('mute',t(save.muted?'soundOn':'soundOff'),calmScreen(S.screen)||view.side&&panel?view.w-view.right-size-6:hud.x+hud.w-size-3,hud.y+3,size,size,{skin:save.muted?'red':'sun',icon:save.muted?'silent':'sound',on:save.muted});
-  if(S.screen==='menu'){const title=LANGS.find(([code])=>code===lang)[1];add('lang','Idioma / Language / 言語',view.left+6,hud.y,Math.round(measure(ctx,title,11)+24),20,{title,size:11,skin:'cream',select:true});}
+  const home=homeScreen(S.screen),tool=home?Math.ceil(px(44)):size,edge=home?px(12):0;
+  add('mute',t(save.muted?'soundOn':'soundOff'),home?view.w-view.right-tool-edge:calmScreen(S.screen)||view.side&&panel?view.w-view.right-size-6:hud.x+hud.w-size-3,home?view.top+edge:hud.y+3,tool,tool,{skin:save.muted?'red':'sun',icon:save.muted?'silent':'sound',on:save.muted});
+  if(S.screen==='menu'){const title=LANGS.find(([code])=>code===lang)[1];add('lang','Idioma / Language / 言語',view.w-view.right-tool-edge-px(64),view.top+edge+px(6),px(56),Math.ceil(px(32)),{title,size:11,skin:'cream',select:true});}
 }
 function makeLangButton(){
   const node=document.createElement('button');
@@ -371,6 +382,8 @@ function makeControlNode(item){
 function refresh(focus){
   if(!scene||!view.hud)return;
   closeLangMenu();
+  app.dataset.screen=S.screen;
+  $('install').hidden=!canInstall();
   const buttons=[],panel=S.panel=compose();
   const add=(id,name,x,y,w,h,more={})=>buttons.push({id,name,x:Math.round(x),y:Math.round(y),w:Math.round(w),h:Math.round(h),...more});
   addPanelButtons(panel,add);
@@ -390,9 +403,10 @@ function handleControlClick(event){
   if(id.startsWith('level')){if(unlocked(+id.slice(5))){S.via='level_pick';startLevel(+id.slice(5));}}
   else actions[id]?.();
 }
+const ESCAPE={play:'pause',pause:'resume',controls:'back'};
 function handleKeydown(event){
   if(event.repeat||!scene||event.ctrlKey||event.metaKey||event.altKey)return;
-  if(event.code==='Escape'||event.code==='KeyP'){if(S.screen==='play')actions.pause();else if(S.screen==='pause')actions.resume();}
+  if(event.code==='Escape'||event.code==='KeyP')actions[ESCAPE[S.screen]]?.();
   if(event.code==='KeyM')actions.mute();
   if(S.screen==='intro')handleIntroKey(event);
 }
@@ -409,6 +423,7 @@ function bindEvents(){
   controls.addEventListener('pointerdown',event=>{const id=event.target.dataset?.id??'';S.pressed=id==='lang'?'':id;});
   for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{S.pressed='';});
   controls.addEventListener('click',handleControlClick);
+  $('corner').addEventListener('click',handleControlClick);
   controls.addEventListener('change',event=>{if(event.target.dataset?.id==='lang')useLang(event.target.value);});
   window.addEventListener('keydown',handleKeydown);
   canvas.addEventListener('click',()=>{if(S.screen==='intro'){wake();tapIntro();}});
@@ -701,26 +716,24 @@ function drawDown(){
   label(ctx,t('backToFlag'),mid,y+h-11,10.5,C.ink,{max:w-12});
 }
 function drawTitle(){
-  const side=view.side,cx=side?view.left+(view.w-190)/2:view.w/2,y=view.top+(side?58:Math.min(92,view.h*.2));
-  paintTitle(ctx,cx,y,side?40:Math.min(50,view.w*.23),S.t,still.matches);
+  const side=view.side,cx=side?view.left+(view.w-190)/2:view.w/2,size=side?40:Math.min(50,view.w*.23);
+  const y=view.top+(side?58:Math.max(px(62)+size*.85,Math.min(92,view.h*.2)));
+  paintTitle(ctx,cx,y,size,S.t,still.matches);
 }
 function drawLevelButton(item,cx,y,light){
   if(item.off){blit(ctx,'lock',cx,y+item.h/2-1,{center:true});return;}
-  label(ctx,LEVELS[item.level].code,cx,y+18,16,light?C.white:C.ink,light?{edge:C.ink}:{});
+  label(ctx,LEVELS[item.level].code,cx,y+18,16,light?C.white:C.ink,{max:item.w-5,...(light?{edge:C.ink}:{})});
   for(let i=0;i<3;i++)blit(ctx,i<save.stars[item.level]?'starMini':'starMiniOff',cx-9+i*6.4,y+item.h-12);
 }
 function drawButton(item){
   const down=S.pressed===item.id&&!item.off,y=item.y+(down?2:0);
-  const k=S.t%3.2,x=item.x+(item.id==='story'&&!down&&!still.matches&&k<.35?Math.round(Math.sin(k*38)*2*(1-k/.35)):0);
+  const x=item.x;
+  if(item.skin==='link'){drawLink(ctx,item,y);return;}
   box(ctx,x,y,item.w,item.h-(down?2:0),SKIN[item.skin],{r:3,line:2,lip:down?1:3});
   const cx=x+item.w/2,light=item.skin==='leaf'||item.skin==='red'||item.skin==='lilac';
-  if(item.icon)blit(ctx,item.icon,cx,y+item.h/2-1,{center:true});
+  if(item.icon)blit(ctx,item.icon,cx,y+item.h/2-1,{center:true,scale:Math.min(1,item.w/20)});
   else if('level' in item)drawLevelButton(item,cx,y,light);
-  else if(item.select){
-    label(ctx,item.title,cx-5,y+item.h/2+item.size*.36-1,item.size,C.ink,{max:item.w-18});
-    const ax=x+item.w-10,ay=y+item.h/2-2;
-    ctx.fillStyle=C.ink;ctx.beginPath();ctx.moveTo(ax-3,ay);ctx.lineTo(ax+3,ay);ctx.lineTo(ax,ay+4);ctx.closePath();ctx.fill();
-  }
+  else if(item.select)drawSelect(ctx,item,cx,y);
   else label(ctx,item.title,cx,y+item.h/2+item.size*.36-1,item.size,light?C.white:C.ink,{max:item.w-8,...(light?{edge:C.ink}:{})});
 }
 function drawPanelStars(cx,y){
@@ -734,6 +747,7 @@ function drawPanelPart(part){
   const cx=part.x+part.w/2;
   if(part.kind==='text')part.lines.forEach((line,i)=>label(ctx,line,part.left?part.x+14:cx,part.y+part.size*.86+i*(part.size+2),part.size,part.color,part.left?{align:'left'}:{}));
   if(part.goal)blit(ctx,part.goal.ok?'starMini':'starMiniOff',part.x+1,part.y+2,{scale:2});
+  if(part.dot)label(ctx,'·',cx,part.y+part.h/2+4,12,C.inkL);
   if(part.kind==='gesture')gesture(ctx,hintKind(),cx-HINT.w/2,part.y+1,S.t);
   if(part.kind==='stars')drawPanelStars(cx,part.y);
 }
@@ -757,7 +771,7 @@ function draw(){
   ctx.setTransform(view.U,0,0,view.U,0,0);
   if(screen==='menu')drawTitle();
   else if(screen==='intro'&&S.intro)intro.draw(ctx,scene,view,S.intro,{t:S.t,since:S.since,calm:still.matches});
-  else if(!view.side||!S.panel)drawHud();
+  else if(screen!=='controls'&&(!view.side||!S.panel))drawHud();
   drawSays();drawPads();drawHint();drawPanel();
   S.buttons.forEach(drawButton);
   drawDown();

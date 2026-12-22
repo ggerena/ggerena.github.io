@@ -48,8 +48,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 .leaf,.red,.lilac,.sky{text-shadow:-1px 0 var(--ink),1px 0 var(--ink),0 -1px var(--ink),0 2px var(--ink)}
 .icon{width:44px;height:44px;padding:0;display:grid;place-items:center}
 .icon canvas{display:block;image-rendering:pixelated}
-#langs{pointer-events:auto;font-family:"Jersey 10",sans-serif;min-height:40px;padding:2px 28px 4px 10px;font-size:1.3rem;color:var(--ink);appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%232b1d2e'/%3E%3C/svg%3E") no-repeat right 9px center,var(--f)}
-#langs option{font-family:system-ui,sans-serif;font-size:1rem}
+#ui #langs+.btn{position:relative;font-family:"Jersey 10",sans-serif;width:56px;min-height:0;height:32px;margin-top:6px;padding:0 18px 3px 6px;font-size:1.3rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%232b1d2e'/%3E%3C/svg%3E") no-repeat right 5px center,var(--f)}
+#langs+.btn::before{content:"";position:absolute;inset:-9px -3px}
+.lm{pointer-events:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:#fff6e2;border:3px solid var(--ink);border-radius:4px;box-shadow:inset 0 -4px 0 #e9c99a,inset 0 3px 0 #fff,0 3px 0 #2b1d2e55;font-family:"Jersey 10",sans-serif;color:var(--ink);max-height:calc(100vh - 12px);overflow:auto}
+.lm-opt{--f:#fff6e2;--l:#ffffff;--d:#e9c99a;font:400 1.3rem/1 "Jersey 10",sans-serif;color:var(--ink);min-height:44px;padding:4px 14px 6px;border:3px solid var(--ink);border-radius:4px;background:var(--f);box-shadow:inset 0 -4px 0 var(--d),inset 0 3px 0 var(--l);cursor:pointer;text-align:left;white-space:nowrap;touch-action:manipulation}
+.lm-opt:lang(ja){font-family:"DotGothic16","Jersey 10",sans-serif;font-size:1.05rem}
+.lm-opt[aria-selected=true]{--f:#ffc63f;--l:#fff09a;--d:#d2801f}
+.lm-opt[aria-selected=true]::before{content:"\25B6  "}
+.lm-opt:active{transform:translateY(2px)}
+.lm-opt:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 60px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 54px) calc(env(safe-area-inset-left) + 12px)}
 .screen.on{display:flex}
 .panel{pointer-events:auto;position:relative;background:#fff6e2;border:3px solid var(--ink);border-radius:6px;box-shadow:inset 0 -5px 0 #e9c99a,inset 0 3px 0 #fff,0 5px 0 #2b1d2e55;padding:16px 14px 16px;width:min(100%,340px);margin:auto;text-align:center;display:flex;flex-direction:column;gap:10px}
@@ -60,11 +67,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 .big{font-size:2rem;min-height:54px}
 .row{display:flex;gap:8px}
 .row .btn{flex:1 1 0;min-width:0;font-size:1.15rem;padding:4px 4px 6px;overflow:hidden;text-overflow:ellipsis}
-#menu{align-items:flex-end}
+#menu{align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}
 #menu .panel{margin:auto auto 0}
-#menu .panel{padding-top:12px}
-#menu .row{flex-wrap:wrap}
-#menu .fb{flex:1 0 100%}
+#menu .panel{padding:12px;gap:8px}
+#menu .btn{min-height:44px}
+#menu .big{min-height:56px;font-size:2rem}
+.link{align-self:center;min-height:44px;padding:4px 16px;border:0;background:none;font-size:1.35rem;line-height:1;color:#a3203a!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#app[data-screen=menu] #topbar{top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px)}
+.corner{position:absolute;z-index:3;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px}
+#app:not([data-screen=menu]) .corner{display:none}
+#ui .corner button{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,22,28,.76);color:#f4f4f6;box-shadow:0 2px 8px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation}
+.corner svg{width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges;pointer-events:none}
+#app[data-screen=menu] ~ #gg-fb-pill{left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);min-height:32px}
+#app[data-screen=menu] ~ #gg-fb-pill::before{content:"";position:absolute;inset:-7px 0}
+#app:not([data-screen=menu]) ~ #gg-fb-pill .gg-fb-word{display:none}
 .tag{font-size:1.35rem;color:#6f5a6c}
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .chapters{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -2px;padding:2px 2px 5px}
@@ -83,8 +99,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 .lvl .badge{image-rendering:pixelated}
 .note{min-height:0;font-size:1.15rem;color:#a3203a}
 .note:empty{display:none}
-.wiggle{animation:wiggle 3.2s ease-in-out infinite}
-@keyframes wiggle{0%,82%,100%{transform:none}85%{transform:translateX(-3px) rotate(-3deg)}88%{transform:translateX(3px) rotate(3deg)}91%{transform:translateX(-2px) rotate(-2deg)}94%{transform:translateX(1px) rotate(1deg)}}
 .name{font-size:2rem;color:#a3203a}
 #cardGoal{font-size:1.35rem}
 .reason{font-size:1.65rem;line-height:1.1}
@@ -104,13 +118,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
   #menu{align-items:center;justify-content:flex-end;padding-right:calc(env(safe-area-inset-right) + 5vw)}
   #menu .panel{width:min(46vw,340px);margin:auto 0 auto auto}
 }
-@media (orientation:landscape) and (min-aspect-ratio:6/5) and (max-height:620px){
-  #menu .fb{flex:0 0 auto;padding-left:10px;padding-right:10px}
-  #menu .fb [data-t]{display:none}
-}
 @media (max-height:620px){
   .screen{padding-top:calc(env(safe-area-inset-top) + 52px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
-  #menu{padding-top:calc(env(safe-area-inset-top) + 58px)}
+  #menu{padding-top:calc(env(safe-area-inset-top) + 64px);padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}
   #card,#pausePanel,#result{padding-top:calc(env(safe-area-inset-top) + 98px)}
   .panel{gap:7px;padding:10px 12px 12px}
   .big{min-height:46px;font-size:1.75rem}
@@ -122,11 +132,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
   #intro{gap:6px}
 }
 @media (orientation:landscape) and (max-height:620px){
+  #menu{padding-right:calc(env(safe-area-inset-right) + 68px);padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+  .corner{flex-direction:column}
   #dev .panel{width:min(100%,460px)}
   #dev .levels{grid-template-columns:repeat(8,1fr)}
 }
 @media (orientation:portrait) and (max-height:620px){.screen{padding-bottom:calc(env(safe-area-inset-bottom) + 48px)}}
-@media (prefers-reduced-motion:reduce){.wiggle{animation:none}.btn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
 #load{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#f7ead5}
 #load[hidden]{display:none}
 #load p{margin:0;max-width:22em}
@@ -142,29 +154,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 <p id="keysHelp" class="sr">Mueve el láser con el mouse, arrastrando el dedo o con flechas y WASD. El gato lo sigue. P pausa y M silencia.</p>
 <div id="ui">
   <div id="topbar">
-    <select id="langs" class="btn" aria-label="Idioma">
-      <option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="pt" lang="pt-BR">Português (BR)</option><option value="ja" lang="ja">日本語</option>
-    </select>
     <button type="button" id="pauseBtn" class="btn sun icon" data-act="pause" hidden></button>
     <button type="button" id="skipBtn" class="btn sun" data-act="skip" data-t="skip" hidden>Saltar</button>
     <span class="grow"></span>
+    <select id="langs" class="btn" aria-label="Idioma">
+      <option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option>
+    </select>
     <button type="button" id="muteBtn" class="btn sun icon" data-act="mute"></button>
   </div>
   <section id="menu" class="screen">
     <div class="panel">
-      <p class="tag" data-t="tagline"></p>
       <button type="button" class="btn sun big" data-act="play" data-t="play"></button>
       <div class="chapters" id="chapters" role="tablist"></div>
       <div class="levels" id="levels" role="tabpanel"></div>
-      <div class="row">
-        <button type="button" class="btn lilac wiggle" data-act="story" data-t="story"></button>
-        <button type="button" class="btn leaf" id="installBtn" data-act="install" data-t="install" hidden></button>
-        <button type="button" class="btn sky" data-act="share" data-t="share"></button>
-        <button type="button" class="btn fb" data-act="feedback"><span aria-hidden="true">💬</span> <span data-t="feedback"></span></button>
-      </div>
+      <button type="button" class="link" data-act="story" data-t="story"></button>
       <p class="note" id="menuNote" role="status"></p>
     </div>
   </section>
+  <div class="corner">
+    <button type="button" id="installBtn" data-act="install" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v4h2v1H7v1H6v1H4V6H3V5H2V4h2zM0 6h1v3h8V6h1v4H0z"/></svg></button>
+    <button type="button" id="shareBtn" data-act="share"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg></button>
+  </div>
   <section id="card" class="screen">
     <div class="panel">
       <h2 class="ribbon red" id="cardTitle"></h2>
