@@ -3,7 +3,7 @@ import {ART,C,SKIN,ICON,mkCanvas,box,blit,label,measure} from './pixel.mjs?v=9';
 const W=360,H=640,SCALE=3,MID=W/2;
 const LINK='ggerena.cl/games/gatitos-navidad/';
 export const STORY_NAME='gatitos-navidad-story.png';
-const WIN_ICONS=['gift','clock','ball','ring','star','chevron','sound','tree','heart','arrow','cat','flake'];
+const WIN_ICONS=['gift','clock','ball','ring','star','chevron','sound','tree','heart','arrow','cat','flake','hand','ball','flame'];
 
 export function storyCanvas({T,stacks,score,best,rec,nick,cover,wins=[],fail=null}){
   const won=cover?[]:Array.from(new Set(wins)).filter(i=>Number.isInteger(i)&&i>=0&&i<WIN_ICONS.length);
@@ -43,7 +43,7 @@ export function storyCanvas({T,stacks,score,best,rec,nick,cover,wins=[],fail=nul
     const slot=Math.min(20,228/won.length),total=Math.round(slot*won.length);
     box(g,MID-total/2-7,320,total+14,25,SKIN.pine,{drop:2,line:2,r:3,lip:3});
     won.forEach((idx,i)=>{
-      const img=ICON[WIN_ICONS[idx]],s=Math.min(17/img.width,17/img.height);
+      const img=ICON[WIN_ICONS[idx]],side=Math.min(17,slot-1),s=Math.min(side/img.width,side/img.height);
       const w=Math.max(1,Math.round(img.width*s)),h=Math.max(1,Math.round(img.height*s));
       const cx=MID-total/2+slot*(i+.5),cy=332;
       g.drawImage(img,Math.round(cx-w/2),Math.round(cy-h/2),w,h);

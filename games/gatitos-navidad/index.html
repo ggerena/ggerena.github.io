@@ -82,7 +82,7 @@ button:focus-visible{outline:4px solid var(--red);outline-offset:6px}
 #mute:focus-visible{outline:4px solid var(--goldL);outline-offset:-4px}
 #msg{position:fixed;left:50%;transform:translateX(-50%);z-index:9996;width:max-content;max-width:86%;pointer-events:none;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;font-size:1.35rem;padding:10px 14px 12px;color:var(--cream);background:var(--redD);box-shadow:var(--frame);overflow-wrap:anywhere}
 @media (min-aspect-ratio:6/5) and (min-width:760px),(max-height:540px) and (min-width:500px){
-.screen{justify-content:flex-start;align-items:center;padding:0 0 0 clamp(16px,9vw,calc(50vw - 195px))}
+.screen{justify-content:flex-start;align-items:safe center;padding:0 0 0 clamp(16px,9vw,calc(50vw - 195px))}
 .panel{width:min(42vw,400px)}
 .panel::before{height:60vh}
 #hud.idle{margin:0;left:auto;right:12px;width:224px}
@@ -183,6 +183,17 @@ html:lang(ja) .foot{margin-top:8px}
 .stack{display:flex;flex-direction:column;gap:14px;margin:16px 6px 0}
 .stack .main{min-height:56px;font-size:clamp(1.2rem,5.9vw,1.55rem);background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
 .stack .soft{min-height:44px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -6px 0 #d3a86a}
+#days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 6px 0}
+#days button{min-width:0;display:flex;flex-direction:column;gap:3px;align-items:center;padding:6px 2px 11px;background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
+#days b{font-weight:400}
+#days small{font-size:.75em}
+#days span{display:flex;gap:6px;align-items:center;font-size:.72em;white-space:nowrap}
+#days svg{flex:none;width:14px;height:14px;fill:currentColor;shape-rendering:crispEdges}
+#days button[data-state=on]{background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -6px 0 var(--pineD)}
+#days button[data-state=locked]{background:var(--creamD);color:#6b4a45;box-shadow:var(--frame)}
+#surprise .stack{flex-flow:row wrap}
+#surprise .stack button{flex:1 1 auto;white-space:nowrap}
+#surprise .stack .main{flex-basis:100%;font-size:1.55rem}
 html:lang(ja) #surpriseOpen{font-size:1rem}
 html:lang(ja) .steps{gap:10px}
 html:lang(ja) .steps li{padding:4px 5px 6px;font-size:.85rem}
@@ -197,9 +208,16 @@ html:lang(ja) .stack .main{font-size:1.05rem}
 .stack{gap:12px;margin-top:12px}
 .stack .main{min-height:48px;font-size:clamp(1.2rem,5.9vw,1.4rem)}
 #opinaRow button{font-size:1.15rem}
+#days{gap:12px;margin-top:10px}
+#days button{font-size:1.3rem;padding-top:4px}
+#days span{gap:4px}
+html:lang(ja) #days button{font-size:.95rem}
+}
+@media(max-width:379px){
+#days span{font-size:.62em}
+html:lang(ja) #opinaRow button{font-size:.85rem}
 }
 @media(max-height:620px) and (max-width:499px){
-#surprise .sub1{display:none}
 .card .inner h2{font-size:2.2rem}
 .card .inner p{font-size:1.15rem}
 .needs{font-size:1.2rem}
@@ -208,6 +226,7 @@ html:lang(ja) .card .inner h2{font-size:1.4rem}
 html:lang(ja) .card .inner p{font-size:.85rem}
 html:lang(ja) .stack .main{font-size:.9rem}
 }
+#over{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 #picker{position:fixed;inset:0;height:100dvh;z-index:9995;display:flex;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:#2b1420d9}
 #picker .inner{margin:auto;width:min(100%,400px);padding:12px 10px 16px}
 #picker h2{margin:0}
@@ -226,14 +245,18 @@ html:lang(ja) #games button{font-size:.85rem}
 #opinaStart,#over #opinaOver{min-height:32px;font-size:1.1rem;padding-top:0;padding-bottom:5px}
 #surpriseOpen{min-height:32px;font-size:1.15rem;padding-top:0;padding-bottom:5px}
 .card .inner{width:min(100%,680px)}
+#days{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stack{flex-direction:row}
 .stack button{flex:1 1 auto;white-space:nowrap}
 .stack .main{font-size:1.4rem}
+#surprise .stack .main{flex-basis:auto}
 #picker .inner{width:min(100%,680px)}
 .pickHead{flex-direction:row;justify-content:center;gap:24px}
 #games{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(max-height:620px) and (max-aspect-ratio:1/1){
+#surprise .inner h2{font-size:1.8rem}
+#surprise .stack button{font-size:1.25rem}
 #start h1{font-size:2.3rem}
 #start .sig{display:none}
 #start .inner{padding:8px 10px 12px}
@@ -261,7 +284,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <section id="start" class="screen">
 <div class="panel"><div class="inner">
 <h1><b data-i18n="titleA">Gatitos </b><span data-i18n="titleB">de Navidad</span></h1>
-<p data-i18n="tagline">12 minijuegos · 3 vidas</p>
+<p id="tagline">12 minijuegos · 3 vidas</p>
 <p id="how">Toca o desliza para jugar.</p>
 <div class="actions">
 <div class="btns"><button id="play" type="button" disabled>Cargando…</button></div>
@@ -270,7 +293,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <button id="invite" class="alt" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg><span data-i18n="share">Compartir</span></button>
 </div>
 </div>
-<div class="btns" id="opinaRow"><button id="surpriseOpen" type="button" data-i18n="surprise" disabled>Niveles Sorpresa</button><button id="opinaStart" type="button" data-i18n="opina">Opina</button></div>
+<div class="btns" id="opinaRow"><button id="surpriseOpen" type="button" data-i18n="surprise" disabled>Obtén nuevos niveles</button><button id="opinaStart" type="button" data-i18n="opina">Opina</button></div>
 <div class="foot">
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 <select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="pt" lang="pt-BR">Português (BR)</option><option value="ja" lang="ja">日本語</option></select>
@@ -304,18 +327,25 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 </section>
 <section id="surprise" class="card" role="dialog" aria-modal="true" aria-labelledby="surpriseTitle" hidden>
 <div class="inner">
-<h2 id="surpriseTitle" data-i18n="surprise1">Sorpresas 1</h2>
-<p class="sub1" data-i18n="surpriseSub">3 niveles que se juegan distinto</p>
+<h2 id="surpriseTitle" data-i18n="surprise">Obtén nuevos niveles</h2>
+<p id="surpriseSub">Cada día trae niveles nuevos</p>
+<div id="days"></div>
+<div class="stack"><button id="dayPlay" class="main" type="button" data-i18n="play" hidden>Jugar</button><button id="dayTry" class="soft" type="button" data-i18n="dayTry" hidden>Probar los 3</button><button id="surpriseBack" class="soft" type="button" data-i18n="back">Volver</button></div>
+</div>
+</section>
+<section id="dayOne" class="card" role="dialog" aria-modal="true" aria-labelledby="dayOneTitle" hidden>
+<div class="inner">
+<h2 id="dayOneTitle" data-i18n="surprise1">Día 1</h2>
 <ol class="steps" id="surpriseSteps"></ol>
 <p data-i18n="sensAsk">Al activar, pediremos permiso para:</p>
 <ul class="needs"><li><svg viewBox="0 0 10 10" aria-hidden="true"><path fill-rule="evenodd" d="M3 0h4v10H3zM4 1v7h2V1zM0 2h2v1H0zM8 2h2v1H8zM0 6h2v1H0zM8 6h2v1H8z"/></svg><span data-i18n="motion">Movimiento</span><em id="needMotion" data-i18n="unavailable" hidden>No disponible</em></li><li><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 0h4v5H3zM1 3h1v3H1zM8 3h1v3H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM4 8h2v1H4zM2 9h6v1H2z"/></svg><span data-i18n="mic">Micrófono</span><em id="needMic" data-i18n="unavailable" hidden>No disponible</em></li></ul>
 <p class="note" data-i18n="micNote">Solo se analiza en tu dispositivo; nunca se graba ni se envía.</p>
-<div class="stack"><button id="sensGo" class="main" type="button">Activar sensores y jugar</button><button id="sensSkip" type="button" data-i18n="sensSkip">Jugar sin sensores</button><button id="surpriseBack" class="soft" type="button" data-i18n="back">Volver</button></div>
+<div class="stack"><button id="sensGo" class="main" type="button">Activar sensores</button><button id="sensSkip" type="button" data-i18n="sensSkip">Sin sensores</button><button id="dayBack" class="soft" type="button" data-i18n="back">Volver</button></div>
 </div>
 </section>
 <section id="surpriseEnd" class="card" role="dialog" aria-modal="true" aria-labelledby="surpriseEndTitle" hidden>
 <div class="inner">
-<h2 id="surpriseEndTitle" data-i18n="surpriseEnd">¡Fin de Sorpresas 1!</h2>
+<h2 id="surpriseEndTitle" data-i18n="surpriseEnd">¡Fin del Día 1!</h2>
 <p class="big" id="surpriseWins">0 de 3</p>
 <ol class="steps" id="surpriseResults"></ol>
 <div class="stack"><button id="surpriseAgain" class="main" type="button" data-i18n="again">Jugar otra vez</button><button id="surpriseMenu" class="soft" type="button" data-i18n="pickClose">Volver al menú</button></div>
@@ -327,7 +357,7 @@ try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
 if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='pt'&&window.__lang!=='ja')window.__lang=/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。'})[window.__lang];}},15000);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
-document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card')))e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card,#over')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__install=e;var b=document.getElementById('install');if(b)b.hidden=false;});
@@ -335,18 +365,18 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=20';
+import {STR} from './assets/i18n.mjs?v=21';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,greetingCard,setFontLang} from './assets/pixel.mjs?v=9';
 import {createSensors} from './assets/sensors.mjs?v=3';
-import {storyFile} from './assets/story.mjs?v=10';
+import {storyFile} from './assets/story.mjs?v=11';
 import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=9';
 import {createMicrogames} from './assets/microgames.mjs?v=5';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=1';
-import {mountSurprise} from './assets/surprise.mjs?v=1';
-const APP_VERSION='0.5.6';
+import {mountSurprise} from './assets/surprise.mjs?v=2';
+const APP_VERSION='0.5.7';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -842,7 +872,7 @@ function hideFb(){S.fb=null;el.fb.textContent='';}
 const EASY=[0,7,8];
 function nextIdx(){
   if(!S.bag.length){
-    const b=shuffle(Array.from({length:12},(_,i)=>i));
+    const b=shuffle(Array.from({length:surprise.unlocked?SLUGS.length:12},(_,i)=>i));
     if(S.last<0){
       const open=S.won.has(0)?EASY[Math.floor(rnd(EASY.length))]:0;
       b.splice(b.indexOf(open),1);b.unshift(open);
@@ -917,7 +947,7 @@ function gameOver(){
   el.newRec.hidden=!rec;
   const uniq=Array.from(new Set(S.wins));
   el.wins.hidden=!uniq.length;
-  el.wins.textContent=uniq.length?T.winsLabel+' '+uniq.map(i=>T[SLUGS[i]].order).join(' · '):'';
+  el.wins.textContent=uniq.length?T.winsLabel+' '+uniq.slice(0,6).map(i=>T[SLUGS[i]].order).join(' · ')+(uniq.length>6?' +'+(uniq.length-6):''):'';
   el.practiceLast.hidden=!S.lastFail;
   el.practiceLast.textContent=S.lastFail?T.practiceLast+' '+T[SLUGS[S.lastFail.idx]].order:T.practiceLast;
   S.rec=rec;
@@ -1036,7 +1066,8 @@ el.motion.hidden=!touch.matches;
 el.motion.addEventListener('click',()=>flip(el.motion,sense.toggleMotion,''));
 el.mic.addEventListener('click',()=>flip(el.mic,sense.toggleMic,sense.mic?'':T.micNote));
 const surprise=mountSurprise({$,sense,can:{motion:sense.can.motion&&touch.matches,mic:sense.can.mic},text:()=>T,host:{
-  play:playSurprise,menu:toMenu,audio:audioInit,notice:showNotice,
+  play:playSurprise,start:startGame,menu:toMenu,
+  count:all=>{$('tagline').textContent=T.tagline.replace('12',all?SLUGS.length:12);},audio:audioInit,notice:showNotice,
   lock:on=>{if(on)hideNotice();app.inert=on;},
   focus:button=>{if(!touch.matches)button.focus();}
 }});
