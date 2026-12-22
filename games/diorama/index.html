@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050811" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <title>Virtual Shadow Box — Diorama 3D</title>
+    <script type="module" crossorigin src="./assets/index-siAsQc5A.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DTZKZ3q-.css">
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="hud" class="hud">
+      <div class="hud-pills">
+        <button id="btn-sensors" class="pill primary" type="button">
+          Activar giroscopio
+        </button>
+        <button id="btn-calibrate" class="pill" type="button" hidden>
+          Calibrar centro
+        </button>
+        <button id="btn-install" class="pill" type="button" hidden>
+          Instalar
+        </button>
+        <button id="btn-toggle-hud" class="pill icon-only" type="button" title="Ocultar controles" aria-label="Ocultar controles">
+          ✕
+        </button>
+      </div>
+      <div id="status-text" class="status-text">
+        Mueve el mouse o inclina el celular
+      </div>
+    </div>
+
+    <button id="btn-show-hud" class="pill show-hud-btn" type="button" hidden title="Mostrar controles" aria-label="Mostrar controles">
+      ⚙
+    </button>
+
+  </body>
+</html>
