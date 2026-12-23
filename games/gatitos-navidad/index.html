@@ -279,7 +279,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 </div>
 <button id="pause" type="button" aria-keyshortcuts="Escape P"></button>
 <button id="overHome" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v1h1v1h1v1h1v1h1v1H9v5H6V7H4v3H1V5H0V4h1V3h1V2h1V1h1z"/></svg><span class="sr" data-i18n="pickClose">Volver al menú</span></button>
-<select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option><option value="zh" lang="zh-Hans" data-short="ZH">中文</option><option value="ko" lang="ko" data-short="KO">한국어</option><option value="nl" lang="nl" data-short="NL">Nederlands</option></select>
+<select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option><option value="zh" lang="zh-Hans" data-short="ZH">中文</option><option value="ko" lang="ko" data-short="KO">한국어</option><option value="nl" lang="nl" data-short="NL">Nederlands</option><option value="it" lang="it" data-short="IT">Italiano</option><option value="fr" lang="fr" data-short="FR">Français</option><option value="de" lang="de" data-short="DE">Deutsch</option></select>
 <button id="mute" type="button" aria-pressed="false" aria-label="Silenciar sonido" hidden></button>
 </div>
 <div id="order" class="sr" aria-live="polite" aria-atomic="true"></div>
@@ -358,8 +358,8 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div id="msg" role="status">Cargando…</div>
 <script>
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
-if(!/^(es|en|pt|ja|zh|ko|nl)$/.test(window.__lang||''))window.__lang=/^zh/i.test(navigator.language)?'zh':/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':/^nl/i.test(navigator.language)?'nl':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
-window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。',zh:'加载较慢，请检查网络连接。',ko:'불러오는 데 시간이 걸려요. 인터넷 연결을 확인하세요.',nl:'Laden duurt even. Controleer je verbinding.'})[window.__lang];}},15000);
+if(!/^(es|en|pt|ja|zh|ko|nl|it|fr|de)$/.test(window.__lang||''))window.__lang=/^zh/i.test(navigator.language)?'zh':/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':/^nl/i.test(navigator.language)?'nl':/^it/i.test(navigator.language)?'it':/^fr/i.test(navigator.language)?'fr':/^de/i.test(navigator.language)?'de':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
+window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。',zh:'加载较慢，请检查网络连接。',ko:'불러오는 데 시간이 걸려요. 인터넷 연결을 확인하세요.',nl:'Laden duurt even. Controleer je verbinding.',it:'Il caricamento è lento. Controlla la connessione.',fr:'Le chargement est lent. Vérifie ta connexion.',de:'Das Laden dauert. Prüfe deine Verbindung.'})[window.__lang];}},15000);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card,#over')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
@@ -369,7 +369,7 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=28';
+import {STR} from './assets/i18n.mjs?v=29';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=12';
 import {createSensors} from './assets/sensors.mjs?v=4';
 import {storyFile} from './assets/story.mjs?v=12';
@@ -380,7 +380,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=8';
-const APP_VERSION='0.5.19';
+const APP_VERSION='0.5.20';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
