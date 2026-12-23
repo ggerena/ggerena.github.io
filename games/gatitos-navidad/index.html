@@ -20,7 +20,8 @@
 <style>
 @font-face{font-family:"DotGothic16";src:url("assets/dotgothic16-ja.ttf?v=1") format("truetype");font-weight:400;font-display:swap}
 :root{--u:2px;color-scheme:only light;--ink:#2b1420;--pine:#1d6650;--pineD:#0f3b31;--pineL:#46a17f;--gold:#ffb12c;--goldL:#fff189;--goldD:#c0661b;--kraft:#dcb683;--red:#c52c36;--redD:#821d32;--redL:#fc5849;--cream:#fff6d8;--creamD:#eec68a;--paper:#ffe9bd;
---frame:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
+--frame:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink);
+--frameU:0 calc(var(--u)*-1) 0 var(--ink),0 var(--u) 0 var(--ink),calc(var(--u)*-1) 0 0 var(--ink),var(--u) 0 0 var(--ink)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--kraft);font:400 1.35rem/1.1 "Jersey 10",system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 body{position:fixed;inset:0;width:100%}
@@ -32,8 +33,8 @@ body{position:fixed;inset:0;width:100%}
 #hud{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:0;right:0;margin:auto;width:calc(100% - 16px);max-width:600px;height:88px;z-index:2}
 #hud.idle{height:56px}
 #hud.idle #pause{display:none}
-#overHome,#pause{pointer-events:auto;position:absolute;right:62px;top:calc(var(--u)*3 + 4px);width:calc(var(--u)*22 - 8px);height:calc(var(--u)*20 - 8px);min-height:0;padding:0;background:var(--cream);box-shadow:var(--frame),inset 0 -4px var(--creamD)}
-#overHome{right:134px}
+#overHome,#pause{pointer-events:auto;position:absolute;right:calc(var(--u)*30);top:calc(var(--u)*4);width:calc(var(--u)*20);height:calc(var(--u)*18);min-height:0;padding:0;background:var(--cream);box-shadow:var(--frameU),inset 0 calc(var(--u)*-2) var(--creamD)}
+#overHome{right:calc(var(--u)*66)}
 #overHome svg{display:block;width:20px;height:20px;margin:0 auto 2px;fill:var(--ink);shape-rendering:crispEdges}
 #app:has(#over[hidden]) #overHome{display:none}
 #pause::before{content:"";display:block;margin:0 auto 4px;width:4px;height:16px;box-sizing:content-box;border-inline:4px solid var(--ink)}
@@ -70,7 +71,7 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 #play{width:82%;min-height:64px;font-size:2.3rem}
 #play:enabled,#again{background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
 button:disabled{cursor:default}
-#hud button.lang{pointer-events:auto;position:absolute;right:62px;top:10px;width:56px;min-height:0;height:32px;padding:0 0 4px;white-space:nowrap;font:1.3rem/1 "Jersey 10",system-ui,sans-serif;color:var(--cream);background:var(--pineD);box-shadow:var(--frame),inset 0 3px 0 var(--pine)}
+#hud button.lang{pointer-events:auto;position:absolute;right:calc(var(--u)*30);top:calc(var(--u)*4);width:calc(var(--u)*30);min-height:0;height:calc(var(--u)*18);display:flex;align-items:center;justify-content:center;padding:0;white-space:nowrap;font:1.3rem/1 "Jersey 10",system-ui,sans-serif;color:var(--cream);background:var(--pineD);box-shadow:var(--frameU),inset 0 calc(var(--u)*1.5) 0 var(--pine)}
 #hud button.lang::before{content:"";position:absolute;inset:-8px 0}
 #hud button.lang::after{content:" ▾"}
 #hud:not(.idle) button.lang{display:none}
@@ -377,7 +378,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=7';
-const APP_VERSION='0.5.16';
+const APP_VERSION='0.5.17';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -558,31 +559,28 @@ function drawOrder(t){
   const kind=S.mg?.icon,{page,hud}=view,cx=Math.round(view.playX/view.u);
   if(o.big){
     const w=Math.min(page.w-12,196),lines=o.sub?wrap(ctx,o.sub,12,w-16):[];
-    const keys=o.sub&&!touch.matches,scale=page.h<230?1:2;
-    const h=36+(o.sub?32*scale+6+lines.length*13+(keys?20:0):0);
+    const keys=o.sub&&!touch.matches;
+    const h=36+(o.sub?8+lines.length*13+(keys?20:0):0);
     const x=clamp(cx-(w>>1),6,page.w-w-6),top=page.h<230?6:hud.y+hud.h+8;
     const y=Math.round(Math.max(top,page.h*.47-h/2)),mid=x+w/2;
     box(ctx,x,y,w,h,SKIN.red,{drop:4,line:2,r:3,lip:3});
     label(ctx,o.main,mid,y+26,24,C.cream,{edge:C.ink,drop:2,max:w-14,line:4});
     if(!o.sub)return;
-    inputIcon(ctx,kind,Math.round(mid-25*scale),y+34,scale,t);
-    let line=y+32*scale+47;
+    let line=y+46;
     for(const part of lines){label(ctx,part,mid,line,12,C.goldL,{edge:C.ink});line+=13;}
     if(keys)keycaps(ctx,kind,Math.round(mid-keysWidth(kind)/2),line-8,t,T.space);
     return;
   }
   const {x,w}=hud,y=hud.y+hud.h+FIELD.gap;
   if(view.side){
-    const lines=wrap(ctx,o.sub,10,w-10),h=54+lines.length*11;
+    const lines=wrap(ctx,o.sub,10,w-10),h=24+lines.length*11;
     box(ctx,x,y,w,h,SKIN.red,{drop:3,line:2});
     label(ctx,o.main,x+w/2,y+15,15,C.cream,{edge:C.ink,max:w-8});
-    inputIcon(ctx,kind,Math.round(x+w/2-25),y+18,1,t);
-    lines.forEach((part,i)=>label(ctx,part,x+w/2,y+60+i*11,10,C.goldL,{edge:C.ink}));
+    lines.forEach((part,i)=>label(ctx,part,x+w/2,y+28+i*11,10,C.goldL,{edge:C.ink}));
     return;
   }
   box(ctx,x,y,w,FIELD.icon+4,SKIN.red,{drop:3,line:2});
-  inputIcon(ctx,kind,x+2,y+2,1,t);
-  const keys=!touch.matches&&w>250?keysWidth(kind)+6:0,room=w-60-keys,mid=x+54+room/2;
+  const keys=!touch.matches&&w>250?keysWidth(kind)+6:0,room=w-12-keys,mid=x+6+room/2;
   label(ctx,o.main,mid,y+16,16,C.cream,{edge:C.ink,max:room});
   label(ctx,o.sub,mid,y+28.5,10.5,C.goldL,{edge:C.ink,max:room});
   if(keys)keycaps(ctx,kind,x+w-keys-1,y+10,t,T.space);
@@ -592,9 +590,6 @@ function drawCue(t){
   const m=playing();
   if(!m){if(S.phase==='result')S.mg?.resultOverlay?.(t);return;}
   m.overlay?.(t);
-  if(!S.cue||!m.cue||S.dur-S.t>(touch.matches?3:2))return;
-  const {x,y,down=true}=m.cue(reduced()?.4:t);
-  hand(ctx,...toUi(x,y),2,down,!!(down&&m.taps));
 }
 function drawSays(){
   for(const s of S.says){
