@@ -65,7 +65,7 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 #over .btns{flex-wrap:wrap;gap:14px 12px}
 #again{flex:1 0 100%}
 #share{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
-#opinaOver{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
+#opinaOver,#rateItch{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 #practiceLast{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;font-size:1.35rem}
 #over #wins{font-size:.95rem;line-height:1.15;color:var(--pine);margin:4px 0 0;overflow-wrap:anywhere}
 #play{width:82%;min-height:64px;font-size:2.3rem}
@@ -115,7 +115,7 @@ button,#play{min-height:48px;padding:4px 8px 8px}
 #over #newRec{margin-top:6px;padding:0 12px}
 #over .btns{margin-top:12px;gap:12px}
 #over button{min-height:44px}
-#over #opinaOver{min-height:34px;font-size:1.15rem;padding-top:0;padding-bottom:5px}
+#over #opinaOver,#over #rateItch{min-height:34px;font-size:1.15rem;padding-top:0;padding-bottom:5px}
 }
 @media(max-height:540px) and (min-width:500px){
 .screen{padding:0 0 0 14px}
@@ -244,7 +244,7 @@ html:lang(ja) .stack .main{font-size:.9rem}
 #pickClose{margin-top:16px;min-height:44px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -6px 0 #d3a86a}
 html:lang(ja) #games button{font-size:.85rem}
 @media(max-height:540px) and (min-width:500px){
-#over #opinaOver{min-height:32px;font-size:1.1rem;padding-top:0;padding-bottom:5px}
+#over #opinaOver,#over #rateItch{min-height:32px;font-size:1.1rem;padding-top:0;padding-bottom:5px}
 #surpriseOpen{min-height:32px;margin-top:6px;padding-top:0;padding-bottom:0;font-size:1.2rem}
 .card .inner{width:min(100%,680px)}
 #days{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -304,7 +304,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <p id="bestLine"><span data-i18n="bestLabel">Récord: </span><span id="best">0</span></p>
 <p id="newRec" data-i18n="newRec" hidden>¡Nuevo récord!</p>
 <p id="wins" hidden></p>
-<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button" data-i18n="practiceLast" hidden>Practicar último</button><button id="share" type="button" data-i18n="share">Compartir</button><button id="opinaOver" type="button" data-i18n="opina">Opina</button></div>
+<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button" data-i18n="practiceLast" hidden>Practicar último</button><button id="share" type="button" data-i18n="share">Compartir</button><button id="opinaOver" type="button" data-i18n="opina">Opina</button><button id="rateItch" type="button" data-i18n="rateItch" hidden>Calificar en itch.io</button></div>
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 </div></div>
 </section>
@@ -369,7 +369,7 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=29';
+import {STR} from './assets/i18n.mjs?v=30';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=12';
 import {createSensors} from './assets/sensors.mjs?v=4';
 import {storyFile} from './assets/story.mjs?v=12';
@@ -380,7 +380,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=8';
-const APP_VERSION='0.5.21';
+const APP_VERSION='0.5.22';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -1359,6 +1359,8 @@ el.share.addEventListener('click',()=>shareCard(false));
 el.invite.addEventListener('click',()=>shareCard(true));
 el.install.addEventListener('click',installGame);
 $('opinaOver').addEventListener('click',e=>{e.stopPropagation();openFeedback('over');});
+$('rateItch').hidden=PORTAL;
+$('rateItch').addEventListener('click',()=>{tel.track('itch_click',{meta:{via:'over'}});window.open('https://ggerena.itch.io/christmas-kittens','_blank','noopener,noreferrer');});
 
 async function boot(){
   stacks=await loadSprites();
