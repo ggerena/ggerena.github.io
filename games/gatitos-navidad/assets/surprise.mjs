@@ -1,4 +1,3 @@
-const UNLOCKED_DAYS=[1];
 const DAYS=[
   {id:1,date:22,levels:['shake','roll','blow'],needs:['motion','mic']},
   {id:2,date:23,levels:['hold','stopclock','clap'],needs:['mic']},
@@ -6,7 +5,11 @@ const DAYS=[
   {id:4,date:25,levels:['thief','unwrap','everyone'],needs:[]}
 ];
 const SAVED='gatitosDia';
-const ready=day=>!!day.levels&&UNLOCKED_DAYS.includes(day.id);
+const ready=(day,now=new Date())=>{
+  if(!day.levels)return false;
+  const y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+  return y>2026||(y===2026&&m===11&&d>=day.date);
+};
 const LOCK='M3 0h4v1H3zM2 1h2v3H2zM6 1h2v3H6zM1 4h8v6H1z';
 const MARKS={win:'M8 1h2v2H8zM6 3h2v2H6zM4 5h2v2H4zM2 7h2v2H2zM0 5h2v2H0z',lose:'M0 0h2v2H0zM8 0h2v2H8zM2 2h2v2H2zM6 2h2v2H6zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6zM0 8h2v2H0zM8 8h2v2H8z'};
 
