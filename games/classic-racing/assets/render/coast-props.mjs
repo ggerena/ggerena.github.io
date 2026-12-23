@@ -1,55 +1,67 @@
 import { px } from './eight-bit-world.mjs';
+import { createGrid, runsOf, drawRuns } from './pixel-runs.mjs';
 
-const PALM = [
-  '..........aaa......aaaa.........',
-  '.....aaaabbbaa...aabbbbaaa......',
-  '...aabbbbbbbbaa.aabbbbbbbbaa....',
-  '..abbbbcccbbbbaaabbbccccbbbba...',
-  '.abbccc..ccbbbbabbbcc...ccbbba..',
-  '.abcc..aaaabbbbbbbbaaaa...ccba..',
-  'abc..aabbbbbbbdbbbbbbbbaa...cba.',
-  'ac..abbbbccccbddbccccbbbba...ca.',
-  'c..abbcc...cbdedbc...ccbbba...c.',
-  '...abc....cbbdeddbc....ccba.....',
-  '..abc.....cb.tdt.bc......cba....',
-  '..ac......c..Tt..cb.......ca....',
-  '..c..........Tt...c........c....',
-];
-const PALM_INK = { a: '#80e030', b: '#28a838', c: '#107048', d: '#885020', e: '#e09840', t: '#d09050', T: '#805030' };
-const runs = PALM.flatMap((row, y) => [...row.matchAll(/([a-zA-Z])\1*/g)].map((m) => [m.index, y, m[0].length, m[1]]));
+const LEAF = ['#006151', '#009200', '#61c241'];
+const BARK = ['#8a6a50', '#c8a880'];
+const FRONDS = [[-0.36, -0.22], [0.36, -0.22], [-0.17, -0.3], [0.17, -0.3], [-0.46, -0.06], [0.46, -0.06], [-0.34, 0.1], [0.34, 0.1]];
 
-export function drawPalm(ctx, x, y, scale, side) {
-  const cell = 7 * scale;
-  const top = y - 44 * cell;
-  for (let i = 0; i < 16; i++) {
-    const lean = side * (1 - (i / 15)) ** 2 * -5 * cell;
-    const ty = top + (12 + i * 2) * cell;
-    px(ctx, x + lean - cell, ty, cell * 2.4, cell * 2 + 1, i % 2 ? '#805030' : '#a06838');
-    px(ctx, x + lean - cell, ty, cell, cell * 2 + 1, i % 2 ? '#c08848' : '#e0a860');
-  }
-  const left = x - side * 5 * cell - 14 * cell;
-  for (const [cx, cy, w, key] of runs) {
-    const x0 = Math.round(left + cx * cell);
-    const y0 = Math.round(top + cy * cell);
-    px(ctx, x0, y0, Math.round(left + (cx + w) * cell) - x0, Math.round(top + (cy + 1) * cell) - y0, PALM_INK[key]);
+function stampFrond(grid, n, [dx, dy], variant) {
+  const steps = Math.ceil(n * 0.9);
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const x = n * (0.5 + dx * t);
+    const y = n * (0.34 + dy * t * (1 - t) * 2.4 + 0.2 * t * t + variant * dx * t * 0.12);
+    const drop = n * 0.12 * Math.sin(Math.PI * Math.min(1, t * 0.85 + 0.1)) * (i % 3 ? 1 : 0.5);
+    for (let k = 0; k <= drop; k++) grid.put(x, y + k, LEAF[k < drop * 0.3 ? 2 : k < drop * 0.65 ? 1 : 0]);
   }
 }
 
-export function drawBush(ctx, x, y, scale) {
-  for (const [dx, h, w, color] of [[-60, 34, 120, '#107048'], [-46, 48, 70, '#28a838'], [-30, 54, 34, '#80e030'], [14, 40, 30, '#58c838']]) {
-    px(ctx, x + dx * scale, y - h * scale, w * scale, h * scale * 0.8, color);
+function stampTrunk(grid, n, variant) {
+  const width = Math.max(1, Math.round(n * 0.05));
+  for (let y = Math.round(n * 0.36); y < grid.h; y++) {
+    const t = (y - n * 0.36) / (grid.h - n * 0.36);
+    const x = n * (0.5 + variant * 0.12 * t * t);
+    for (let k = 0; k < width; k++) grid.put(x + k, y, BARK[k * 2 < width && y % 4 ? 1 : 0]);
   }
-  for (const dx of [-40, -8, 26]) px(ctx, x + dx * scale, y - 30 * scale, 9 * scale, 8 * scale, '#ff60a0');
 }
 
-export function drawBoard(ctx, x, y, scale, index) {
-  const [back, front] = [['#f03878', '#ffe068'], ['#2060d0', '#ffffff'], ['#f88020', '#fff0b0']][index % 3];
-  px(ctx, x - 70 * scale, y - 60 * scale, 8 * scale, 60 * scale, '#606078');
-  px(ctx, x + 62 * scale, y - 60 * scale, 8 * scale, 60 * scale, '#606078');
-  px(ctx, x - 90 * scale, y - 140 * scale, 180 * scale, 84 * scale, '#ffffff');
-  px(ctx, x - 84 * scale, y - 134 * scale, 168 * scale, 72 * scale, back);
-  for (let i = 0; i < 3; i++) for (let k = 0; k < 5; k++) {
-    const step = 10 * scale;
-    px(ctx, x + (-60 + i * 44) * scale + (2 - Math.abs(k - 2)) * step, y - (124 - k * 11) * scale, step * 1.8, 11 * scale + 1, front);
-  }
+function buildPalm(n, variant) {
+  const grid = createGrid(n, Math.round(n * 1.5));
+  stampTrunk(grid, n, variant);
+  for (const frond of FRONDS) stampFrond(grid, n, frond, variant);
+  return runsOf(grid);
+}
+
+const SIZES = [10, 20, 40];
+const PALMS = [-1, 1].map((variant) => SIZES.map((n) => buildPalm(n, variant)));
+const PALM_W = 230;
+
+export function drawPalm(ctx, x, y, scale, index) {
+  const width = PALM_W * scale;
+  const size = SIZES.findIndex((n) => width < n * 2.6);
+  const variant = index % 2;
+  const sprite = PALMS[variant][size < 0 ? SIZES.length - 1 : size];
+  const cell = width / sprite.w;
+  px(ctx, x - 150 * scale, y - 4 * scale, 170 * scale, 9 * scale, '#a89888');
+  drawRuns(ctx, sprite, x - (0.5 + (variant ? 0.12 : -0.12)) * width, y - sprite.h * cell, cell);
+}
+
+// Chunky bent arrow pointing left; mirrored for right-hand bends.
+const ARROW = ['....#.......', '...##.......', '..#########.', '.###########', '..##########', '...##....###', '....#....###', '.........###', '.........###'];
+const ARROW_RUNS = [-1, 1].map((dir) => {
+  const grid = createGrid(12, 9);
+  ARROW.forEach((row, y) => [...row].forEach((c, x) => c === '#' && grid.put(dir < 0 ? x : 11 - x, y, '#f30000')));
+  return runsOf(grid);
+});
+
+export function drawCurveSign(ctx, x, y, scale, dir) {
+  const box = (dx, dy, w, h, color) => px(ctx, x + dx * scale, y - dy * scale, w * scale, h * scale, color);
+  box(-6, 92, 12, 92, '#f3f3f3');
+  box(2, 92, 4, 92, '#00a2d3');
+  box(-66, 210, 132, 100, '#b2c3e3');
+  box(-61, 205, 122, 90, '#fbfbfb');
+  box(-61, 108, 122, 20, '#f30000');
+  box(-57, 105, 114, 14, '#fbfbfb');
+  for (let i = 0; i < 5; i++) box(-48 + i * 21, 102, 13, 8, '#202090');
+  drawRuns(ctx, ARROW_RUNS[dir < 0 ? 0 : 1], x - 48 * scale, y - 196 * scale, 8 * scale);
 }

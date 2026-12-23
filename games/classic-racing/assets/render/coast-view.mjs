@@ -1,7 +1,7 @@
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
 import { curveNow } from '../road-sim.mjs';
 
-export const HORIZON = 160;
+export const HORIZON = 200;
 export const GROUND_Y = 270;
 export const HALF = 272;
 export const FAR = 180;

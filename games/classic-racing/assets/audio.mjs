@@ -1,6 +1,7 @@
 // Synthesized audio for Classic Racing: piezoelectric beeps (LCD),
 // square-wave 8-bit music and FM 16-bit music, both with engine hum. No audio files.
-import { BIT_TUNE, COAST_TUNE, FM_VOICES } from './music.mjs';
+import { BIT_TUNE, COAST_TUNE } from './music.mjs';
+import { createFmBand, COAST_STEPS } from './fm-band.mjs';
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -12,7 +13,7 @@ export function createAudio() {
   let AC = null;
   let muted = false;
   let track = null;
-  let bus = null;
+  let band = null;
   let noiseBuffer = null;
   let engineTrack = null;
   const live = new Set();
@@ -53,11 +54,11 @@ export function createAudio() {
     };
   }
 
-  function silence() {
+  function silence(instant) {
     for (const source of live) {
       try { source.stop(); } catch (_) {}
     }
-    if (bus) bus.gain.value = 0;
+    if (band) band.stop(instant);
   }
 
   function setHidden(flag) {
@@ -65,7 +66,7 @@ export function createAudio() {
     if (next === hidden) return;
     hidden = next;
     if (hidden) {
-      silence();
+      silence(true);
       track = null;
       musicStep = 0;
       nextNote = 0;
@@ -147,17 +148,6 @@ export function createAudio() {
     return g;
   }
 
-  function musicBus() {
-    if (!bus) {
-      bus = AC.createGain();
-      const compressor = AC.createDynamicsCompressor();
-      bus.connect(compressor);
-      compressor.connect(AC.destination);
-    }
-    bus.gain.value = 0.8;
-    return bus;
-  }
-
   function fmTone(freq, { ratio, index, dur, vol }, t0, dest, endFreq = null) {
     if (muted || hidden || !AC) return;
     try {
@@ -226,16 +216,14 @@ export function createAudio() {
     },
     start() {
       resume();
-      track = null;
-      musicStep = 0;
-      nextNote = 0;
+      setTrack(null);
       tone({ freq: 1046, dur: 0.07, vol: 0.08, delay: 0 });
       tone({ freq: 1318, dur: 0.07, vol: 0.08, delay: 0.08 });
       tone({ freq: 1568, dur: 0.11, vol: 0.08, delay: 0.16 });
     },
     gameover() {
       resume();
-      track = null;
+      setTrack(null);
       tone({ freq: 392, dur: 0.12, vol: 0.09, delay: 0 });
       tone({ freq: 330, dur: 0.12, vol: 0.09, delay: 0.15 });
       tone({ freq: 262, dur: 0.28, vol: 0.09, delay: 0.3 });
@@ -255,7 +243,7 @@ export function createAudio() {
     },
     win() {
       resume();
-      track = null;
+      setTrack(null);
       const notes = [523, 659, 784, 1046, 1318, 1568];
       notes.forEach((f, i) => tone({ freq: f, dur: i === notes.length - 1 ? 0.32 : 0.1, vol: 0.09, delay: i * 0.11 }));
     },
@@ -313,43 +301,14 @@ export function createAudio() {
     if (b) tone({ freq: mtof(b), dur: 0.12, vol: 0.042, at, type: 'square' });
   }
 
-  function coastDrums(step, at, dest) {
-    const { kick, snare, hat } = COAST_TUNE;
-    if (kick.includes(step)) kickDrum(at, dest);
-    if (snare.includes(step)) noiseHit('highpass', 1800, 0.09, 0.035, at, dest);
-    if (hat.includes(step)) noiseHit('highpass', 7000, 0.03, 0.012, at, dest);
-  }
-
-  function kickDrum(t0, dest) {
-    if (muted || hidden || !AC) return;
-    try {
-      const osc = AC.createOscillator();
-      const g = envelope(0.09, t0, 0.11);
-      osc.frequency.setValueAtTime(150, t0);
-      osc.frequency.exponentialRampToValueAtTime(45, t0 + 0.11);
-      osc.connect(g);
-      g.connect(dest);
-      release(osc, [g]);
-      osc.start(t0);
-      osc.stop(t0 + 0.13);
-    } catch (_) {}
-  }
-
   function coastStep(at) {
-    const { roots, bass, chords, stabs, lead } = COAST_TUNE;
-    const dest = musicBus();
-    const pos = musicStep % lead.length;
-    const step = pos % 16;
-    const bar = Math.floor(pos / 16);
-    if (bass[step] !== null) fmTone(mtof(roots[bar] + bass[step]), FM_VOICES.bass, at, dest);
-    if (stabs.includes(step)) for (const note of chords[bar]) fmTone(mtof(note), FM_VOICES.chord, at, dest);
-    if (musicStep < lead.length && lead[pos]) fmTone(mtof(lead[pos]), FM_VOICES.lead, at, dest);
-    coastDrums(step, at, dest);
+    band ||= createFmBand(AC);
+    band.play(musicStep, at);
   }
 
   const PLAYERS = {
     'eight-bit': { step: BIT_TUNE.step, play: bitStep, length: BIT_TUNE.melody.length },
-    'sixteen-bit': { step: COAST_TUNE.step, play: coastStep, length: COAST_TUNE.lead.length * 2 },
+    'sixteen-bit': { step: COAST_TUNE.step, play: coastStep, length: COAST_STEPS },
   };
 
   function scheduleMusic() {
@@ -374,20 +333,20 @@ export function createAudio() {
   function engineVoice(opts) {
     const pace = enginePace(opts.speedKmh);
     if (engineTrack !== 'sixteen-bit') {
-      return { types: ['sawtooth', 'square'], base: 46 + pace * 56, cutoff: 360 + pace * 240 };
+      return { types: ['sawtooth', 'square'], base: 46 + pace * 56, cutoff: 360 + pace * 240, level: 0.024 };
     }
     const lift = opts.boost ? 1.12 : 1;
-    return { types: ['triangle', 'sawtooth'], base: (52 + pace * 62) * lift, cutoff: 520 + Math.min(1, pace) * 380 };
+    return { types: ['triangle', 'sawtooth'], base: (52 + pace * 62) * lift, cutoff: 420 + Math.min(1, pace) * 260, level: 0.016 };
   }
 
   function updateEngine(opts) {
     if (!engineGain || !engineOsc || !engineOsc2 || !AC) return;
     const now = AC.currentTime;
     const on = !!opts.engine && !opts.paused && !muted;
-    const { types, base, cutoff } = engineVoice(opts);
+    const { types, base, cutoff, level } = engineVoice(opts);
     try {
       [engineOsc.type, engineOsc2.type] = types;
-      engineGain.gain.setTargetAtTime(on ? 0.024 : 0.0001, now, 0.05);
+      engineGain.gain.setTargetAtTime(on ? level : 0.0001, now, 0.05);
       engineOsc.frequency.setTargetAtTime(base, now, 0.08);
       engineOsc2.frequency.setTargetAtTime(base * 0.5, now, 0.08);
       engineFilter.frequency.setTargetAtTime(cutoff, now, 0.25);
@@ -396,6 +355,7 @@ export function createAudio() {
 
   function setTrack(next) {
     if (next === track) return;
+    if (band) band.stop();
     track = next;
     musicStep = 0;
     nextNote = 0;

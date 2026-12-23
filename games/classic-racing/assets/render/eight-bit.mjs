@@ -20,29 +20,28 @@ function drawText(ctx, text, x, y, color, shadow, align = 'left', maxWidth = 140
   ctx.fillText(text, x, y, maxWidth);
 }
 
-function drawHeart(ctx, x, y, color) {
+export function drawHeart(ctx, x, y, color) {
   for (const [dx, dy, w, h] of [[0, 0, 4, 4], [8, 0, 4, 4], [0, 4, 12, 4], [2, 8, 8, 2], [4, 10, 4, 2]]) {
     px(ctx, x + dx, y + dy, w, h, color);
   }
 }
 
-export function drawHud(ctx, state, T, ink = INK) {
+function drawHud(ctx, state, T) {
   const points = (value) => String(Math.min(9999, Math.max(0, value)));
   const lives = state.phase === 'attract' ? 3 : state.lives;
   const speed = Math.round(state.sim?.active ? state.sim.speed : ROAD.START_KMH);
-  const fast = ink.boost && state.sim?.boost > 0 ? ink.boost : ink.white;
-  const text = (value, x, y, color, align, maxWidth) => drawText(ctx, value, x, y, color, ink.shadow || '#0a2a80', align, maxWidth);
+  const text = (value, x, y, color, align, maxWidth) => drawText(ctx, value, x, y, color, '#0a2a80', align, maxWidth);
   ctx.textBaseline = 'top';
-  text(T.top || 'TOP', 12, 12, ink.pink, 'left', 70);
-  text(points(state.best), 138, 12, ink.pink, 'right');
-  text(T.score || 'SCORE', 12, 34, ink.white, 'left', 70);
-  text(points(state.score), 138, 34, ink.white, 'right');
-  text(T.progress || 'PROGRESS', 212, 12, ink.yellow, 'center', 96);
-  text(`${Math.min(state.passed, META_PASSES)}/${META_PASSES}`, 212, 34, ink.yellow, 'center');
+  text(T.top || 'TOP', 12, 12, INK.pink, 'left', 70);
+  text(points(state.best), 138, 12, INK.pink, 'right');
+  text(T.score || 'SCORE', 12, 34, INK.white, 'left', 70);
+  text(points(state.score), 138, 34, INK.white, 'right');
+  text(T.progress || 'PROGRESS', 212, 12, INK.yellow, 'center', 96);
+  text(`${Math.min(state.passed, META_PASSES)}/${META_PASSES}`, 212, 34, INK.yellow, 'center');
   for (let i = 0; i < 3; i++) drawHeart(ctx, 290 + i * 17, 13, i < lives ? '#ff4060' : '#1848b0');
-  text(`●${state.pickups}`, 428, 12, ink.green, 'right');
-  text(T.speed || 'SPEED', 290, 34, ink.white, 'left', 58);
-  text(`${speed}km/h`, 428, 34, fast, 'right', 76);
+  text(`●${state.pickups}`, 428, 12, INK.green, 'right');
+  text(T.speed || 'SPEED', 290, 34, INK.white, 'left', 58);
+  text(`${speed}km/h`, 428, 34, INK.white, 'right', 76);
 }
 
 export function drawEightBitIcon(ctx, x, y, size = 72) {
