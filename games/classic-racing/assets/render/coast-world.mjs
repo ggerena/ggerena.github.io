@@ -1,41 +1,21 @@
-import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
+import { SCREEN_W as W } from '../transition.mjs';
 import { curveNow } from '../road-sim.mjs';
 import { px } from './eight-bit-world.mjs';
-import { HORIZON, ROW_H, FAR, createCoastView, project } from './coast-view.mjs';
+import { ROW_H, FAR, createCoastView, project } from './coast-view.mjs';
 import { drawSky, drawTreeline } from './coast-sky.mjs';
-import { drawPalm, drawCurveSign } from './coast-props.mjs';
+import { drawSea, drawLand } from './coast-shore.mjs';
+import { drawPalm, drawCurveSign, drawParasol, drawBush } from './coast-props.mjs';
 
-const SEA = [[0, '#0092d3'], [5, '#30b8dc'], [13, '#61d3dc'], [26, '#71e3d3'], [48, '#92ecdc']];
-const SHORE = 1.24;
 const cyc = (at, period) => ((at % period) + period) % period;
-
-function drawSea(ctx, clock) {
-  for (const [y, color] of SEA) px(ctx, 0, HORIZON + y, W, H - HORIZON - y, color);
-  for (let i = 0; i < 80; i++) {
-    const depth = 2 + ((i * 29) % 62);
-    const x = (i * 97 + Math.floor(clock * 3 + i) * 5) % W;
-    px(ctx, x, HORIZON + depth, 6 + depth * 0.4, 1 + depth * 0.03, i % 3 ? '#c8f4ff' : '#48b0e8');
-  }
-}
-
-function drawLand(ctx, view, { y, z }, clock) {
-  const at = view.scroll + z;
-  const { x, half } = project(view, z);
-  const light = cyc(at, 24) < 12;
-  const coast = x - half * (SHORE + 0.07 * Math.sin(at / 17));
-  const swell = half * (0.1 + 0.05 * Math.sin(at / 5 + clock * 2.2));
-  px(ctx, coast - swell * 2.6, y, swell, ROW_H, '#d3f3e3');
-  px(ctx, coast - swell, y, swell + 1, ROW_H, '#fbfbfb');
-  px(ctx, coast, y, half * 0.05, ROW_H, '#c8b49c');
-  px(ctx, coast + half * 0.05, y, W - coast, ROW_H, light ? '#ebdbcb' : '#e3d3c3');
-}
 
 const DASHES = [-0.5, 0, 0.5];
 
 function drawAsphalt(ctx, view, { y, z }) {
   const at = view.scroll + z;
   const { x, half } = project(view, z);
-  const band = (from, to, color) => px(ctx, x + from * half, y, Math.max(1, (to - from) * half), ROW_H, color);
+  const band = (from, to, color) => {
+    if (x + to * half > 0 && x + from * half < W) px(ctx, x + from * half, y, Math.max(1, (to - from) * half), ROW_H, color);
+  };
   band(-1.1, 1.1, cyc(at, 12) < 6 ? '#fbfbfb' : '#b4b4bc');
   band(-1.04, 1.04, cyc(at, 24) < 12 ? '#9a9a9a' : '#929292');
   band(-0.98, -0.955, '#f3f3f3');
@@ -63,6 +43,8 @@ const SIGN_AHEAD = 45;
 function propAt(state, view, k, z) {
   const bend = curveNow(state.sim, state.sim.distance + z + SIGN_AHEAD);
   if (k % SIGN_EVERY === 0 && Math.abs(bend) > 0.3) return { z, side: 1.42, draw: drawCurveSign, arg: Math.sign(bend) };
+  if (k % 5 === 2) return { z, side: 1.75, draw: drawParasol };
+  if (k % 5 === 4) return { z, side: 1.55 + (k % 2) * 0.6, draw: drawBush };
   return { z, side: 1.5 + (k % 3) * 0.32, draw: drawPalm, arg: k };
 }
 

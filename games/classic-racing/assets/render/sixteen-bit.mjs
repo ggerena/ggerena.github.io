@@ -65,7 +65,8 @@ function drawPlayer(ctx, state, x) {
   if ((state.phase === 'over' && !state.won) || blinksOut(state)) return;
   const { sim } = state;
   const y = BASE_Y + shake(state);
-  drawConvertible(ctx, x, y, { pose: poseFor(state), braking: isBraking(sim) });
+  const wind = state.reducedMotion ? 0 : Math.floor(state.clock * 7) % 2;
+  drawConvertible(ctx, x, y, { pose: poseFor(state), braking: isBraking(sim), wind });
   if (sim.skid) drawTyreSmoke(ctx, state, x);
   if (sim.boost > 0) drawBoost(ctx, state, x);
 }

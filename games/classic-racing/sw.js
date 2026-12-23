@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v8';
+const CACHE = 'classic-racing-v9';
 const FILES = [
   './',
   './index.html',
@@ -24,11 +24,13 @@ const FILES = [
   './assets/render/sixteen-bit.mjs',
   './assets/render/coast-view.mjs',
   './assets/render/coast-world.mjs',
+  './assets/render/coast-shore.mjs',
   './assets/render/coast-sky.mjs',
   './assets/render/coast-hud.mjs',
   './assets/render/pixel-runs.mjs',
   './assets/render/coast-props.mjs',
   './assets/render/coast-cars.mjs',
+  './assets/render/coast-car-art.mjs',
   './assets/render/evolution-gate.mjs',
   './assets/render/transition-view.mjs',
   './assets/icon-192.png',
