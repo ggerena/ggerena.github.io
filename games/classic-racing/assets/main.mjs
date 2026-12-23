@@ -6,14 +6,15 @@ import { createTracker } from './telemetry.mjs';
 import { mountFeedback } from './feedback.mjs';
 import { bindInput } from './input.mjs';
 import { drawLcd, drawLcdIcon, drawLcdPlayer, rowMetrics } from './render/lcd.mjs';
-import { drawEightBit, drawEightBitIcon } from './render/eight-bit.mjs';
+import { drawEightBit, drawEightBitIcon, traceRoad } from './render/eight-bit.mjs';
 import {
   EVOLVE_AT, META_PASSES,
   SCREEN_W as W, SCREEN_H as H, HORIZON_Y,
-  arcY, wipeY, roadHalfAtY, isTransitioning,
+  arcY, wipeY, roadHalfAtY, isTransitioning, ARC_END_Y,
 } from './transition.mjs';
+import { tickMsForEra } from './eras.mjs';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.1.1';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_BEST = 'classicRacingBest';
@@ -79,10 +80,14 @@ function saveBest() {
 // ------------------------------------------------------------
 // Events (audio, telemetry, persistence)
 // ------------------------------------------------------------
+const GOLD_BAND_S = 0.25;
+let goldUntil = 0;
+
 function handleEvents(events) {
   for (const ev of events) {
     const st = game.state;
     if (ev.type === 'start') {
+      goldUntil = 0;
       audio.sfx.start();
       tel.start({ era: st.era });
     } else if (ev.type === 'move') {
@@ -119,6 +124,7 @@ function handleEvents(events) {
       audio.sfx.evolveIgnite();
       tel.track('evolve_cross', { era: ev.from, meta: { to: ev.to, passed: ev.passed } });
     } else if (ev.type === 'evolve_done') {
+      goldUntil = st.clock + GOLD_BAND_S;
       audio.sfx.evolveDone();
       tel.track('era_reached', { era: ev.era, meta: { from: ev.from, passed: ev.passed, lives: ev.lives } });
     }
@@ -301,54 +307,58 @@ function drawPauseVeil(g) {
   g.restore();
 }
 
+function renderAnnounce(st) {
+  const ay = arcY(st.transitionProgress);
+  drawLcd(ctx, st, { T, muted });
+  drawEightBit(nextCtx, st, { T, hidePlayer: true });
+  ctx.save();
+  ctx.beginPath();
+  traceRoad(ctx, ay);
+  ctx.clip();
+  ctx.drawImage(nextCanvas, 0, 0);
+  ctx.restore();
+  drawLcdPlayer(ctx, st);
+  drawArch(ctx, ay, st, st.reducedMotion);
+}
+
+function revealDownTo(wy) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W, wy);
+  traceRoad(ctx, ARC_END_Y);
+  ctx.clip();
+  ctx.drawImage(nextCanvas, 0, 0);
+  ctx.restore();
+}
+
+function renderWipe(st) {
+  const reduced = st.reducedMotion;
+  const wy = wipeY(st.transitionProgress);
+  const playerUnrevealed = wy < CAR_ZONE_BOTTOM;
+  drawLcd(ctx, st, { T, muted });
+  drawEightBit(nextCtx, st, { T, hidePlayer: playerUnrevealed, goldBand: !playerUnrevealed });
+  revealDownTo(wy);
+  if (reduced) {
+    // Reduced motion: short console power-on with a calm dim veil, no flashing.
+    const alpha = (1 - st.transitionProgress) * 0.28;
+    ctx.fillStyle = `rgba(10, 16, 44, ${alpha.toFixed(3)})`;
+    ctx.fillRect(0, 0, W, wy);
+    ctx.fillStyle = '#0c1230';
+    ctx.fillRect(0, Math.max(0, wy - 2), W, 3);
+  } else if (playerUnrevealed) {
+    drawSweepBand(ctx, wy, st.transitionProgress);
+  }
+  if (playerUnrevealed) drawLcdPlayer(ctx, st);
+}
+
 function render() {
   const st = game.state;
-  const reduced = st.reducedMotion;
-  if (st.transitionPhase === 'announce' || st.transitionPhase === 'wipe') {
-    const wiping = st.transitionPhase === 'wipe';
-    const wy = wiping ? wipeY(st.transitionProgress) : 0;
-    const playerUnrevealed = !wiping || wy < CAR_ZONE_BOTTOM;
-    drawLcd(ctx, st, { T, muted });
-    drawEightBit(nextCtx, st, { T, hidePlayer: playerUnrevealed });
-    if (st.transitionPhase === 'announce') {
-      const ay = arcY(st.transitionProgress);
-      const halfTop = 48;
-      const halfBot = roadHalfAtY(ay) + 8;
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(CX - halfTop, HORIZON_Y);
-      ctx.lineTo(CX + halfTop, HORIZON_Y);
-      ctx.lineTo(CX + halfBot, ay);
-      ctx.lineTo(CX - halfBot, ay);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(nextCanvas, 0, 0);
-      ctx.restore();
-      if (playerUnrevealed) drawLcdPlayer(ctx, st);
-      drawArch(ctx, ay, st, reduced);
-    } else {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, W, wy);
-      ctx.clip();
-      ctx.drawImage(nextCanvas, 0, 0);
-      ctx.restore();
-      if (reduced) {
-        // Reduced motion: short console power-on with a calm dim veil, no flashing.
-        const alpha = (1 - st.transitionProgress) * 0.28;
-        ctx.fillStyle = `rgba(10, 16, 44, ${alpha.toFixed(3)})`;
-        ctx.fillRect(0, 0, W, wy);
-        ctx.fillStyle = '#0c1230';
-        ctx.fillRect(0, Math.max(0, wy - 2), W, 3);
-        if (playerUnrevealed) drawLcdPlayer(ctx, st);
-      } else {
-        // Keep the player car whole on top of the sweep line until the line clears it.
-        if (playerUnrevealed) drawLcdPlayer(ctx, st);
-        drawSweepBand(ctx, wy, st.transitionProgress);
-      }
-    }
+  if (st.transitionPhase === 'announce') {
+    renderAnnounce(st);
+  } else if (st.transitionPhase === 'wipe') {
+    renderWipe(st);
   } else if (st.era === 'eight-bit' || st.transitionPhase === 'done') {
-    drawEightBit(ctx, st, { T });
+    drawEightBit(ctx, st, { T, goldBand: st.clock < goldUntil });
   } else {
     drawLcd(ctx, st, { T, muted });
   }
@@ -496,7 +506,7 @@ function loop(now) {
   const racing = st.phase === 'play' || st.phase === 'crash';
   const music = !tabHidden && !st.paused && racing && (st.era === 'eight-bit' || (st.transitionPhase === 'wipe' && st.transitionProgress > 0.25));
   const engine = !tabHidden && !st.paused && racing && st.era === 'eight-bit';
-  audio.update(dt, { music, engine, passed: st.passed, paused: st.paused });
+  audio.update(dt, { music, engine, tickMs: tickMsForEra(st.era, st.passed), paused: st.paused });
 
   render();
   if (events.length || st.passed !== lastPassed || isTransitioning(st)) {

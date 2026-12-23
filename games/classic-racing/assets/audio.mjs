@@ -1,6 +1,8 @@
 // Synthesized audio for Classic Racing: piezoelectric beeps (LCD) and
 // square-wave 8-bit music + engine hum (8-bit). No audio files.
 
+import { ERAS } from './eras.mjs';
+
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 const MELODY = [76, 79, 83, 84, 83, 79, 76, 74, 72, 76, 79, 81, 79, 76, 72, 0,
@@ -8,6 +10,11 @@ const MELODY = [76, 79, 83, 84, 83, 79, 76, 74, 72, 76, 79, 81, 79, 76, 72, 0,
 const BASS = [52, 0, 52, 0, 55, 0, 52, 0, 48, 0, 48, 0, 50, 0, 50, 0,
   50, 0, 50, 0, 55, 0, 55, 0, 52, 0, 52, 0, 48, 0, 48, 0];
 const STEP_S = 0.135;
+
+function enginePace(tickMs = ERAS['eight-bit'].baseTickMs) {
+  const { baseTickMs, minTickMs } = ERAS['eight-bit'];
+  return Math.max(0, Math.min(1, (baseTickMs - tickMs) / (baseTickMs - minTickMs)));
+}
 
 export function createAudio() {
   let AC = null;
@@ -175,6 +182,7 @@ export function createAudio() {
       tone({ freq: 990, dur: 0.06, vol: 0.05, delay: 0.3 });
     },
     evolveDone() {
+      tone({ freq: 330, endFreq: 495, dur: 0.35, vol: 0.05, type: 'triangle' });
       const notes = [659, 784, 988, 1319];
       notes.forEach((f, i) => tone({ freq: f, dur: i === 3 ? 0.2 : 0.08, vol: 0.075, delay: i * 0.08 }));
     },
@@ -238,10 +246,11 @@ export function createAudio() {
       const targetGain = on ? 0.024 : 0.0001;
       try {
         engineGain.gain.setTargetAtTime(targetGain, now, 0.05);
-        const base = 62 + Math.min(40, (opts.passed || 0) * 1.4);
-        engineOsc.frequency.setTargetAtTime(base, now, 0.08);
-        engineOsc2.frequency.setTargetAtTime(base * 0.5, now, 0.08);
-        engineFilter.frequency.setTargetAtTime(360 + (opts.passed || 0) * 10, now, 0.1);
+        const pace = enginePace(opts.tickMs);
+        const base = 62 + pace * 40;
+        engineOsc.frequency.setTargetAtTime(base, now, 0.25);
+        engineOsc2.frequency.setTargetAtTime(base * 0.5, now, 0.25);
+        engineFilter.frequency.setTargetAtTime(360 + pace * 240, now, 0.25);
       } catch (_) {}
     }
     if (wantMusic) scheduleMusic();
