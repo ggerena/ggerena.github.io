@@ -5,13 +5,32 @@ import { drawLcd, drawLcdPlayer, rowMetrics } from './lcd.mjs';
 import { drawEightBit, drawEightBitPlayer } from './eight-bit.mjs';
 import { traceRoad } from './eight-bit-world.mjs';
 import { createView } from './road-projection.mjs';
-import { drawSixteenBit } from './sixteen-bit.mjs';
-import { gateRect, drawGate } from './evolution-gate.mjs';
+import { drawSixteenBit, drawSixteenBitPlayer } from './sixteen-bit.mjs';
+import { createCoastView, project } from './coast-view.mjs';
+import { drawThirtyTwoBit } from './thirty-two-bit.mjs';
+import { GATE_SKINS, gateRect, drawGate } from './evolution-gate.mjs';
 
 const CX = W / 2;
 // Lowest pixel of either player car sprite on the last row; once the sweep passes it the 8-bit car is whole.
 const CAR_ZONE_BOTTOM = rowMetrics(4).y + 26;
 const COAST_CAR_BOTTOM = 296;
+
+const GATES = {
+  'eight-bit': {
+    drawOld: drawEightBit,
+    drawNew: drawSixteenBit,
+    drawCar: drawEightBitPlayer,
+    gate: (st, progress) => gateRect(createView(st), progress, st.reducedMotion),
+    skin: GATE_SKINS.pixel,
+  },
+  'sixteen-bit': {
+    drawOld: drawSixteenBit,
+    drawNew: drawThirtyTwoBit,
+    drawCar: drawSixteenBitPlayer,
+    gate: (st, progress) => gateRect(createCoastView(st), progress, st.reducedMotion, project),
+    skin: GATE_SKINS.metal,
+  },
+};
 
 function drawArch(g, ay, T, reduced) {
   const half = roadHalfAtY(ay) + 10;
@@ -124,13 +143,14 @@ export function createTransitionView(ctx, nextCanvas, nextCtx) {
     drawArch(ctx, ay, T, st.reducedMotion);
   }
 
-  function announceCoast(st, { T }) {
-    drawEightBit(ctx, st, { T, hidePlayer: true });
-    drawSixteenBit(nextCtx, st, { T, hidePlayer: true });
-    const gate = gateRect(createView(st), st.transitionProgress, st.reducedMotion);
-    copyClipped(() => ctx.rect(gate.x, gate.y, gate.w, gate.h));
-    drawGate(ctx, gate, '16 BIT');
-    drawEightBitPlayer(ctx, st);
+  function announceGate(st, { T }) {
+    const { drawOld, drawNew, drawCar, gate, skin } = GATES[st.era];
+    drawOld(ctx, st, { T, hidePlayer: true });
+    drawNew(nextCtx, st, { T, hidePlayer: true });
+    const arch = gate(st, st.transitionProgress);
+    copyClipped(() => ctx.rect(arch.x, arch.y, arch.w, arch.h));
+    drawGate(ctx, arch, skin);
+    drawCar(ctx, st);
     drawBanner(ctx, T.evolveBanner);
   }
 
@@ -148,23 +168,24 @@ export function createTransitionView(ctx, nextCanvas, nextCtx) {
     if (playerUnrevealed) drawLcdPlayer(ctx, st);
   }
 
-  function wipeCoast(st, { T }) {
+  function wipeGate(st, { T }) {
+    const { drawOld, drawNew, drawCar, gate } = GATES[st.era];
     const wy = st.transitionProgress * H;
     const playerUnrevealed = wy < COAST_CAR_BOTTOM;
-    drawEightBit(ctx, st, { T, hidePlayer: true });
-    drawSixteenBit(nextCtx, st, { T, hidePlayer: playerUnrevealed, goldBand: !playerUnrevealed });
-    const gate = gateRect(createView(st), 1, st.reducedMotion);
+    drawOld(ctx, st, { T, hidePlayer: true });
+    drawNew(nextCtx, st, { T, hidePlayer: playerUnrevealed, goldBand: !playerUnrevealed });
+    const arch = gate(st, 1);
     copyClipped(() => {
       ctx.rect(0, 0, W, wy);
-      ctx.rect(gate.x, gate.y, gate.w, gate.h);
+      ctx.rect(arch.x, arch.y, arch.w, arch.h);
     });
     if (st.reducedMotion) drawDimVeil(ctx, st.transitionProgress, wy);
     else if (playerUnrevealed) drawSweepBand(ctx, wy, st.transitionProgress, 0);
-    if (playerUnrevealed) drawEightBitPlayer(ctx, st);
+    if (playerUnrevealed) drawCar(ctx, st);
   }
 
   return {
-    renderAnnounce: (st, opts) => (st.era === 'lcd' ? announceLcd : announceCoast)(st, opts),
-    renderWipe: (st, opts) => (st.era === 'lcd' ? wipeLcd : wipeCoast)(st, opts),
+    renderAnnounce: (st, opts) => (st.era === 'lcd' ? announceLcd : announceGate)(st, opts),
+    renderWipe: (st, opts) => (st.era === 'lcd' ? wipeLcd : wipeGate)(st, opts),
   };
 }

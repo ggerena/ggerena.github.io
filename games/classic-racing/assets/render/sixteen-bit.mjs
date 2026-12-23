@@ -3,7 +3,7 @@ import { cruiseSpeed } from '../road-sim.mjs';
 import { px } from './eight-bit-world.mjs';
 import { drawPixelCoin, drawExplosion } from './eight-bit-cars.mjs';
 import { poseFor, blinksOut, shake, showsCue, drawCue } from './eight-bit.mjs';
-import { project, lateralOf, FAR } from './coast-view.mjs';
+import { createCoastView, project, lateralOf, FAR } from './coast-view.mjs';
 import { drawCoast } from './coast-world.mjs';
 import { drawCoastHud } from './coast-hud.mjs';
 import { drawConvertible, drawTrafficCar } from './coast-cars.mjs';
@@ -34,7 +34,7 @@ function trafficSprites(state) {
     .map((item) => ({ z: item.z - FOOT, draw: (ctx) => drawItem(ctx, state, view, item) }));
 }
 
-function isBraking(sim) {
+export function isBraking(sim) {
   return sim.offroad || sim.calming || (sim.boost <= 0 && sim.speed > cruiseSpeed(sim) + 0.5);
 }
 
@@ -77,12 +77,20 @@ function drawGoldBand(ctx, view) {
   px(ctx, W / 2 - half, 266, half * 2, 16, '#ffd23f');
 }
 
+export function coastPlayerX(state, view = createCoastView(state)) {
+  return project(view, 0, lateralOf(state.sim)).x;
+}
+
+export function drawSixteenBitPlayer(ctx, state) {
+  drawPlayer(ctx, state, coastPlayerX(state));
+}
+
 export function drawSixteenBit(ctx, state, { T = {}, hidePlayer = false, goldBand = false } = {}) {
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   const view = drawCoast(ctx, state, trafficSprites(state));
   if (goldBand) drawGoldBand(ctx, view);
-  const x = project(view, 0, lateralOf(state.sim)).x;
+  const x = coastPlayerX(state, view);
   if (!hidePlayer) drawPlayer(ctx, state, x);
   if (showsCue(state)) drawCue(ctx, x);
   drawCoastHud(ctx, state, T);

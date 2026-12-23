@@ -54,3 +54,38 @@ export const FM_VOICES = {
   lead: { ratio: 1, index: 3.4, settle: 1.7, attack: 0.018, vol: 0.16 },
   edge: { ratio: 3, index: 1.6, settle: 0.7, attack: 0.012, vol: 0.055, detune: 9 },
 };
+
+// Original sixteen-bar techno tune at 142 BPM. Lead notes are [step, midi, length in sixteenths].
+const HOOK = [[0, 76, 2], [3, 79, 2], [6, 83, 2], [8, 81, 2], [11, 79, 2], [14, 74, 2]];
+const REPLY = [[0, 76, 3], [4, 74, 2], [6, 71, 4], [11, 74, 1], [12, 76, 2], [14, 78, 2]];
+const CLIMB = [[0, 79, 2], [3, 79, 2], [6, 83, 2], [8, 84, 2], [11, 83, 2], [14, 79, 2]];
+const PEAK = [[0, 81, 3], [4, 78, 2], [6, 81, 2], [8, 86, 4], [12, 83, 2], [14, 81, 2]];
+const SOAR = [[0, 88, 6], [6, 86, 2], [8, 83, 4], [12, 86, 2], [14, 83, 2]];
+const FALL = [[0, 84, 6], [6, 83, 2], [8, 79, 4], [12, 83, 2], [14, 86, 2]];
+
+export const RAVE_TUNE = {
+  step: 60 / 142 / 4,
+  // Bass root followed by the stab voicing: Em, C, G and D colours.
+  chords: [
+    [40, 64, 67, 71, 74], [40, 64, 67, 71, 74], [36, 64, 67, 71, 72], [38, 62, 66, 69, 74],
+    [40, 64, 67, 71, 74], [40, 64, 67, 71, 74], [36, 64, 67, 71, 72], [38, 62, 66, 69, 74],
+    [36, 64, 67, 71, 72], [38, 62, 66, 69, 74], [40, 64, 67, 71, 74], [43, 62, 67, 71, 74],
+    [36, 64, 67, 71, 72], [38, 62, 66, 69, 74], [40, 64, 67, 71, 74], [38, 62, 66, 69, 74],
+  ],
+  lead: [
+    HOOK, REPLY, CLIMB, PEAK, HOOK, REPLY, CLIMB, PEAK,
+    FALL, PEAK, SOAR, REPLY, FALL, PEAK, SOAR, [[0, 86, 4], [4, 84, 4], [8, 81, 4], [12, 78, 4]],
+  ],
+  // [step, semitones over the root]
+  bass: [[0, 0], [2, 0], [3, 12], [5, 0], [6, 0], [7, 12], [10, 0], [11, 12], [13, 0], [14, 10], [15, 12]],
+  stabs: ['x..x..x...x.x...', 'x..x..x..x..x.x.'],
+  arp: [0, 2, 3, 1, 2, 3, 1, 2],
+  drums: {
+    kick: 'x...x...x...x...',
+    clap: '....x.......x...',
+    open: '..x...x...x...x.',
+    hat: 'xoxoxoxoxoxoxoxo',
+    snare: '.......o.o.....o',
+    fill: '........x.xxxxxx',
+  },
+};

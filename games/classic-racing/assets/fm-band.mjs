@@ -1,68 +1,15 @@
 // Sixteen-bit band: FM lead, electric piano, slap bass and low-rate sampled-style drums.
 import { COAST_TUNE, FM_VOICES } from './music.mjs';
+import { createBandKit, mtof } from './band-kit.mjs';
 
-const mtof = (m) => 440 * 2 ** ((m - 69) / 12);
 const BAR = 16;
 const { step: STEP, chords, lead, bass, piano, drums } = COAST_TUNE;
 export const COAST_STEPS = chords.length * BAR;
 const LEVEL = 0.34;
 
-function crunchyNoise(AC) {
-  const buffer = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.5), AC.sampleRate);
-  const data = buffer.getChannelData(0);
-  const hold = Math.max(1, Math.round(AC.sampleRate / 16000));
-  for (let i = 0; i < data.length; i++) {
-    data[i] = i % hold ? data[i - 1] : Math.round((Math.random() * 2 - 1) * 32) / 32;
-  }
-  return buffer;
-}
-
 export function createFmBand(AC) {
-  const live = new Set();
-  const noise = crunchyNoise(AC);
+  const { open, track, pluck, hiss, drop, stop } = createBandKit(AC, { level: LEVEL, echo: STEP * 3 });
   let desk = null;
-
-  function openDesk() {
-    const out = AC.createGain();
-    const glue = AC.createDynamicsCompressor();
-    const echo = AC.createDelay(1);
-    const repeat = AC.createGain();
-    out.gain.value = LEVEL;
-    glue.threshold.value = -14;
-    glue.ratio.value = 3;
-    echo.delayTime.value = STEP * 3;
-    repeat.gain.value = 0.24;
-    echo.connect(repeat);
-    repeat.connect(echo);
-    repeat.connect(out);
-    out.connect(glue);
-    glue.connect(AC.destination);
-    const pans = Object.fromEntries([['left', -0.45], ['right', 0.45]].map(([name, pan]) => {
-      const node = AC.createStereoPanner();
-      node.pan.value = pan;
-      node.connect(out);
-      return [name, node];
-    }));
-    return { out, glue, echo, repeat, ...pans };
-  }
-
-  function track(source, nodes, t0, end) {
-    live.add(source);
-    source.onended = () => {
-      live.delete(source);
-      for (const node of [source, ...nodes]) node.disconnect();
-    };
-    source.start(t0);
-    source.stop(end);
-  }
-
-  function pluck(vol, attack, t0, end) {
-    const g = AC.createGain();
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(vol, t0 + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, end);
-    return g;
-  }
 
   function sustain(vol, attack, t0, end) {
     const g = AC.createGain();
@@ -103,29 +50,6 @@ export function createFmBand(AC) {
     if (shape === sustain && dur > 0.4) vibrato([carrier.detune, mod.detune], t0, end + 0.05);
     track(carrier, [g], t0, end + 0.05);
     track(mod, [depth], t0, end + 0.05);
-  }
-
-  function hiss(type, freq, dur, vol, t0, out) {
-    const source = AC.createBufferSource();
-    const filter = AC.createBiquadFilter();
-    const g = pluck(vol, 0.002, t0, t0 + dur);
-    source.buffer = noise;
-    filter.type = type;
-    filter.frequency.value = freq;
-    source.connect(filter);
-    filter.connect(g);
-    g.connect(out);
-    track(source, [filter, g], t0, t0 + dur + 0.02);
-  }
-
-  function drop(from, to, dur, vol, t0, out) {
-    const osc = AC.createOscillator();
-    const g = pluck(vol, 0.002, t0, t0 + dur);
-    osc.frequency.setValueAtTime(from, t0);
-    osc.frequency.exponentialRampToValueAtTime(to, t0 + dur * 0.6);
-    osc.connect(g);
-    g.connect(out);
-    track(osc, [g], t0, t0 + dur + 0.02);
   }
 
   const KIT = {
@@ -181,36 +105,13 @@ export function createFmBand(AC) {
   }
 
   function play(step, t0) {
-    desk ||= openDesk();
+    desk = open();
     const bar = Math.floor(step / BAR) % chords.length;
     const pos = step % BAR;
     playLead(bar, pos, t0);
     playPiano(bar, pos, t0);
     playBass(bar, pos, t0);
     playDrums(bar, pos, t0);
-  }
-
-  function stop(instant = false) {
-    if (!desk) return;
-    const closing = desk;
-    const close = () => Object.values(closing).forEach((node) => node.disconnect());
-    const now = AC.currentTime;
-    desk = null;
-    for (const source of live) source.stop(now + 0.05);
-    if (instant) {
-      close();
-      return;
-    }
-    const timer = AC.createConstantSource();
-    timer.offset.value = 0;
-    timer.connect(closing.out);
-    timer.onended = () => {
-      timer.disconnect();
-      close();
-    };
-    closing.out.gain.setTargetAtTime(0, now, 0.008);
-    timer.start(now);
-    timer.stop(now + 0.06);
   }
 
   return { play, stop };

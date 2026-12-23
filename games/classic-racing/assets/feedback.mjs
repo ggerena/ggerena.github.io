@@ -115,7 +115,7 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-export function mountFeedback({ game, version = '0.3.2', getContext, onOpen } = {}) {
+export function mountFeedback({ game, version = '0.4.0', getContext, onOpen } = {}) {
   if (document.getElementById('gg-fb-backdrop')) return null;
 
   const style = document.createElement('style');

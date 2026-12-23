@@ -1,7 +1,8 @@
 // Synthesized audio for Classic Racing: piezoelectric beeps (LCD),
-// square-wave 8-bit music and FM 16-bit music, both with engine hum. No audio files.
-import { BIT_TUNE, COAST_TUNE } from './music.mjs';
+// square-wave 8-bit music, FM 16-bit music and 32-bit techno, all with engine hum. No audio files.
+import { BIT_TUNE, COAST_TUNE, RAVE_TUNE } from './music.mjs';
 import { createFmBand, COAST_STEPS } from './fm-band.mjs';
+import { createRaveBand, RAVE_STEPS } from './rave-band.mjs';
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -9,11 +10,20 @@ function enginePace(speedKmh = 100) {
   return Math.max(0, Math.min(1.2, (speedKmh - 60) / 120));
 }
 
+const BANDS = { 'sixteen-bit': createFmBand, 'thirty-two-bit': createRaveBand };
+
+// How each engine sounds and what its tyres do when sliding.
+const ENGINES = {
+  'eight-bit': { types: ['sawtooth', 'square'], base: 46, range: 56, cutoff: 360, bright: 240, level: 0.024 },
+  'sixteen-bit': { types: ['triangle', 'sawtooth'], base: 52, range: 62, cutoff: 420, bright: 260, level: 0.016, lift: 1.12, skid: [1400, 0.02] },
+  'thirty-two-bit': { types: ['sawtooth', 'sawtooth'], base: 58, range: 76, cutoff: 480, bright: 420, level: 0.013, lift: 1.15, skid: [2100, 0.04] },
+};
+
 export function createAudio() {
   let AC = null;
   let muted = false;
   let track = null;
-  let band = null;
+  const bands = {};
   let noiseBuffer = null;
   let engineTrack = null;
   const live = new Set();
@@ -54,11 +64,15 @@ export function createAudio() {
     };
   }
 
+  function stopBands(instant) {
+    for (const band of Object.values(bands)) band.stop(instant);
+  }
+
   function silence(instant) {
     for (const source of live) {
       try { source.stop(); } catch (_) {}
     }
-    if (band) band.stop(instant);
+    stopBands(instant);
   }
 
   function setHidden(flag) {
@@ -237,6 +251,9 @@ export function createAudio() {
       fmTone(440, { ratio: 2, index: 2, dur: 0.22, vol: 0.06 }, now, AC.destination, 1320);
       tone({ freq: 1760, dur: 0.09, vol: 0.05, delay: 0.2 });
     },
+    drift(chain) {
+      tone({ freq: 880 * 2 ** ((chain * 2) / 12), dur: 0.07, vol: 0.05, type: 'triangle' });
+    },
     coin() {
       tone({ freq: 1318, dur: 0.045, vol: 0.07, delay: 0 });
       tone({ freq: 1760, dur: 0.09, vol: 0.07, delay: 0.05 });
@@ -301,14 +318,15 @@ export function createAudio() {
     if (b) tone({ freq: mtof(b), dur: 0.12, vol: 0.042, at, type: 'square' });
   }
 
-  function coastStep(at) {
-    band ||= createFmBand(AC);
-    band.play(musicStep, at);
+  function bandStep(at) {
+    bands[track] ||= BANDS[track](AC);
+    bands[track].play(musicStep, at);
   }
 
   const PLAYERS = {
     'eight-bit': { step: BIT_TUNE.step, play: bitStep, length: BIT_TUNE.melody.length },
-    'sixteen-bit': { step: COAST_TUNE.step, play: coastStep, length: COAST_STEPS },
+    'sixteen-bit': { step: COAST_TUNE.step, play: bandStep, length: COAST_STEPS },
+    'thirty-two-bit': { step: RAVE_TUNE.step, play: bandStep, length: RAVE_STEPS },
   };
 
   function scheduleMusic() {
@@ -326,17 +344,19 @@ export function createAudio() {
   function screech() {
     if (!AC || AC.currentTime < nextSkid) return;
     nextSkid = AC.currentTime + 0.11;
-    if (engineTrack === 'sixteen-bit') noiseHit('bandpass', 1400, 0.1, 0.02, AC.currentTime, AC.destination);
+    const { skid } = engineOf();
+    if (skid) noiseHit('bandpass', skid[0], 0.12, skid[1], AC.currentTime, AC.destination);
     else tone({ freq: 1750, endFreq: 1450, dur: 0.1, vol: 0.018, type: 'sawtooth' });
+  }
+
+  function engineOf() {
+    return ENGINES[engineTrack] || ENGINES['eight-bit'];
   }
 
   function engineVoice(opts) {
     const pace = enginePace(opts.speedKmh);
-    if (engineTrack !== 'sixteen-bit') {
-      return { types: ['sawtooth', 'square'], base: 46 + pace * 56, cutoff: 360 + pace * 240, level: 0.024 };
-    }
-    const lift = opts.boost ? 1.12 : 1;
-    return { types: ['triangle', 'sawtooth'], base: (52 + pace * 62) * lift, cutoff: 420 + Math.min(1, pace) * 260, level: 0.016 };
+    const { types, base, range, cutoff, bright, level, lift = 1 } = engineOf();
+    return { types, base: (base + pace * range) * (opts.boost ? lift : 1), cutoff: cutoff + Math.min(1, pace) * bright, level };
   }
 
   function updateEngine(opts) {
@@ -355,7 +375,7 @@ export function createAudio() {
 
   function setTrack(next) {
     if (next === track) return;
-    if (band) band.stop();
+    stopBands();
     track = next;
     musicStep = 0;
     nextNote = 0;

@@ -3,7 +3,8 @@
 
 export const EVOLVE_AT = 8;
 export const EVOLVE_16_AT = 24;
-export const META_PASSES = 48;
+export const EVOLVE_32_AT = 48;
+export const META_PASSES = 80;
 
 export const SCREEN_W = 440;
 export const SCREEN_H = 320;

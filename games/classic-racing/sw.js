@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v9';
+const CACHE = 'classic-racing-v10';
 const FILES = [
   './',
   './index.html',
@@ -14,6 +14,8 @@ const FILES = [
   './assets/audio.mjs',
   './assets/music.mjs',
   './assets/fm-band.mjs',
+  './assets/rave-band.mjs',
+  './assets/band-kit.mjs',
   './assets/main.mjs',
   './assets/telemetry.mjs',
   './assets/feedback.mjs',
@@ -31,6 +33,15 @@ const FILES = [
   './assets/render/coast-props.mjs',
   './assets/render/coast-cars.mjs',
   './assets/render/coast-car-art.mjs',
+  './assets/render/thirty-two-bit.mjs',
+  './assets/render/raster.mjs',
+  './assets/render/apex-view.mjs',
+  './assets/render/apex-textures.mjs',
+  './assets/render/apex-sky.mjs',
+  './assets/render/apex-world.mjs',
+  './assets/render/apex-fx.mjs',
+  './assets/render/apex-hud.mjs',
+  './assets/render/poly-car.mjs',
   './assets/render/evolution-gate.mjs',
   './assets/render/transition-view.mjs',
   './assets/icon-192.png',

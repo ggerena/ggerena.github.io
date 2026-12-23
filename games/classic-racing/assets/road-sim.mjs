@@ -1,5 +1,5 @@
 // Continuous road simulation (no DOM). It only reports facts: the engine owns lives, score and record.
-import { CIRCUIT, COAST_ROAD } from './track.mjs';
+import { CIRCUIT, COAST_ROAD, APEX_ROAD } from './track.mjs';
 
 export const ROAD = {
   MAX_STEP: 1 / 60,
@@ -69,7 +69,32 @@ export const COAST_CFG = {
   opening: () => [-0.25, 0.25].map((x) => pad(x, 75)),
 };
 
+export const APEX_CFG = {
+  ...COAST_CFG,
+  START_KMH: 240,
+  CRUISE_KMH: 300,
+  CRUISE_S: 12,
+  RESPAWN_KMH: 120,
+  RECOVER: 95,
+  CRASH_BRAKE: 750,
+  ROW_S: 1.8,
+  FIRST_ROW_S: 1,
+  SPAWN_Z: 72,
+  COLORS: 6,
+  CLOSING: { base: 72, extra: 12, from: 48, span: 32 },
+  COIN_CHANCE: 0.35,
+  PAD_S: 7,
+  PAD_Z: 200,
+  track: APEX_ROAD,
+  twoCarChance: (passed) => (passed >= 64 ? 0.6 : 0.45),
+  opening: () => [-0.25, 0.25].map((x) => pad(x, 90)),
+  DRIFT: { curve: 0.5, hold: 0.12, keep: 0.28, ease: 0.22, kmh: 12, lateral: 0.9, push: 0.2, tick: 0.4, max: 6, show: 0.9 },
+};
+
 export const LANE_X = ROAD.LANE_X;
+
+// drift: side being held (-1, 0, 1); slide: eased angle for the renderer; driftPaid: points of this drift; driftShow: seconds left on screen.
+const NO_DRIFT = { drift: 0, slide: 0, driftHold: 0, driftTime: 0, driftPaid: 0, driftShow: 0 };
 
 export function createRoad(cfg = ROAD) {
   return {
@@ -90,6 +115,7 @@ export function createRoad(cfg = ROAD) {
     rowIn: cfg.FIRST_ROW_S,
     offroad: false,
     skid: false,
+    ...NO_DRIFT,
     touched: true,
     objects: [],
   };
@@ -169,7 +195,8 @@ function updateSpeed(road, h, passed) {
     road.boost = Math.max(0, road.boost - h);
     road.speed = approach(road.speed, cruise + road.cfg.BOOST_KMH, road.cfg.BOOST_ACCEL * h);
   } else {
-    road.speed = approach(road.speed, cruise, road.cfg.RECOVER * h);
+    const extra = road.drift ? road.cfg.DRIFT.kmh : 0;
+    road.speed = approach(road.speed, cruise + extra, road.cfg.RECOVER * h);
   }
 }
 
@@ -179,16 +206,52 @@ function setFlag(road, facts, type, on) {
   facts.push({ type, on });
 }
 
+function startsDrift(road, curve, h) {
+  const { DRIFT } = road.cfg;
+  const pressing = Math.abs(curve) > DRIFT.curve && road.steer * Math.sign(curve) > 0.9;
+  road.driftHold = pressing ? road.driftHold + h : 0;
+  return road.driftHold >= DRIFT.hold;
+}
+
+function keepsDrift(road, curve) {
+  return !road.offroad && !road.calming && curve * road.drift > road.cfg.DRIFT.keep && road.steer * road.drift > -0.5;
+}
+
+// Holding into a fast curve starts the slide; it lasts until the curve ends or the player steers out.
+function updateDrift(road, h, facts) {
+  const { DRIFT } = road.cfg;
+  if (!DRIFT) return;
+  const curve = curveNow(road);
+  if (road.drift && !keepsDrift(road, curve)) Object.assign(road, { drift: 0, driftHold: 0 });
+  else if (!road.drift && !road.calming && !road.offroad && startsDrift(road, curve, h)) {
+    Object.assign(road, { drift: Math.sign(curve), driftTime: 0, driftPaid: 0 });
+  }
+  road.driftShow = Math.max(0, road.driftShow - h);
+  road.slide = approach(road.slide, road.drift, h / DRIFT.ease);
+  if (!road.drift) return;
+  road.driftTime += h;
+  if (road.driftPaid >= DRIFT.max || road.driftTime < (road.driftPaid + 1) * DRIFT.tick) return;
+  road.driftPaid++;
+  road.driftShow = DRIFT.show;
+  facts.push({ type: 'drift', chain: road.driftPaid });
+}
+
+function gripOf(road) {
+  const { cfg } = road;
+  return road.drift ? [cfg.DRIFT.lateral, cfg.DRIFT.push] : [cfg.LATERAL, cfg.PUSH];
+}
+
 function movePlayer(road, h, facts) {
   const { cfg } = road;
   const curve = curveNow(road);
   const pace = Math.min(1.08, road.speed / cfg.CRUISE_KMH);
-  const x = road.playerX + (road.steer * cfg.LATERAL - curve * cfg.PUSH * pace * pace) * h;
+  const [lateral, push] = gripOf(road);
+  const x = road.playerX + (road.steer * lateral - curve * push * pace * pace) * h;
   const limit = road.calming ? Math.max(0.9, Math.abs(road.playerX) - h) : cfg.X_LIMIT;
   road.playerX = Math.max(-limit, Math.min(limit, x));
   road.heading += (curve * road.speed * h) / 3.6;
   setFlag(road, facts, 'offroad', Math.abs(road.playerX) > cfg.GRASS_X);
-  setFlag(road, facts, 'skid', Math.abs(road.steer) > 0.8 && Math.abs(curve) > 0.6 && pace > 0.8);
+  setFlag(road, facts, 'skid', road.drift !== 0 || Math.abs(road.steer) > 0.8 && Math.abs(curve) > 0.6 && pace > 0.8);
 }
 
 function nearestLane(lanes, x) {
@@ -288,6 +351,7 @@ function stepOnce(road, h, input, passed, rng, facts) {
   updateSteer(road, h, input);
   updateSpeed(road, h, passed);
   road.distance += (road.speed / 3.6) * h;
+  updateDrift(road, h, facts);
   movePlayer(road, h, facts);
   if (road.calming) {
     road.calm = Math.min(1, road.calm + h / 0.5);
@@ -317,7 +381,7 @@ export function stepRoad(road, dt, input, passed, rng) {
 export function brakeRoad(road, dt) {
   road.speed = Math.max(0, road.speed - road.cfg.CRASH_BRAKE * dt);
   road.distance += (road.speed / 3.6) * dt;
-  road.skid = false;
+  Object.assign(road, NO_DRIFT, { skid: false });
 }
 
 export function respawnRoad(road) {
@@ -331,6 +395,7 @@ export function respawnRoad(road) {
     boost: 0,
     offroad: false,
     skid: false,
+    ...NO_DRIFT,
     touched: true,
     objects: [],
   });

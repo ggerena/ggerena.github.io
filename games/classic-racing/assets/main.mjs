@@ -1,6 +1,7 @@
 // Classic Racing — main loop, DOM wiring, evolution compositing and audio/telemetry.
 import { STR, formatStr } from './i18n.mjs';
 import { createGame } from './engine.mjs';
+import { APEX_CFG, createRoad } from './road-sim.mjs';
 import { createAudio } from './audio.mjs';
 import { createTracker } from './telemetry.mjs';
 import { mountFeedback } from './feedback.mjs';
@@ -8,13 +9,15 @@ import { bindInput } from './input.mjs';
 import { drawLcd, drawLcdIcon } from './render/lcd.mjs';
 import { drawEightBit, drawEightBitIcon } from './render/eight-bit.mjs';
 import { drawSixteenBit, drawSixteenBitIcon } from './render/sixteen-bit.mjs';
+import { drawThirtyTwoBit, drawThirtyTwoBitIcon } from './render/thirty-two-bit.mjs';
+import { prepareSky } from './render/apex-sky.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import {
-  EVOLVE_AT, EVOLVE_16_AT, META_PASSES,
+  EVOLVE_AT, EVOLVE_16_AT, EVOLVE_32_AT, META_PASSES,
   SCREEN_W as W, SCREEN_H as H, isTransitioning,
 } from './transition.mjs';
 
-const APP_VERSION = '0.3.2';
+const APP_VERSION = '0.4.0';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_BEST = 'classicRacingBest';
@@ -101,6 +104,8 @@ function handleEvents(events) {
       audio.sfx.coin();
     } else if (ev.type === 'boost') {
       audio.sfx.boost();
+    } else if (ev.type === 'drift') {
+      audio.sfx.drift(ev.chain);
     } else if (ev.type === 'crash') {
       audio.sfx.crash();
       tel.track('crash', { era: st.era, score: st.score, meta: { lives: st.lives, passed: st.passed } });
@@ -110,7 +115,7 @@ function handleEvents(events) {
         era: st.era,
         score: st.score,
         duration_s: tel.elapsed(),
-        meta: { won: false, passed: st.passed, pickups: st.pickups, boosts: st.boosts, best: st.best },
+        meta: { won: false, passed: st.passed, pickups: st.pickups, boosts: st.boosts, drifts: st.drifts, best: st.best },
       });
     } else if (ev.type === 'win') {
       audio.sfx.win();
@@ -118,7 +123,7 @@ function handleEvents(events) {
         era: st.era,
         score: st.score,
         duration_s: tel.elapsed(),
-        meta: { won: true, passed: st.passed, pickups: st.pickups, boosts: st.boosts, best: st.best },
+        meta: { won: true, passed: st.passed, pickups: st.pickups, boosts: st.boosts, drifts: st.drifts, best: st.best },
       });
     } else if (ev.type === 'evolve_announce') {
       audio.sfx.evolveAnnounce();
@@ -148,17 +153,19 @@ const RESULT_CARS = [
   ['carLcd', drawLcdIcon],
   ['carBit', drawEightBitIcon],
   ['carCoast', drawSixteenBitIcon],
+  ['carApex', (g, x, y, size) => drawThirtyTwoBitIcon(g, x, y, size, createRoad(APEX_CFG))],
 ];
 const ERA_GOALS = {
   lcd: { at: EVOLVE_AT, label: 'eraLcd', line: 'needEvolve', reached: 1 },
   'eight-bit': { at: EVOLVE_16_AT, label: 'era8', line: 'needEvolve', reached: 2 },
-  'sixteen-bit': { at: META_PASSES, label: 'era16', line: 'needMeta', reached: 3 },
+  'sixteen-bit': { at: EVOLVE_32_AT, label: 'era16', line: 'needEvolve', reached: 3 },
+  'thirty-two-bit': { at: META_PASSES, label: 'era32', line: 'needMeta', reached: 4 },
 };
 
 function paintCars(count) {
   RESULT_CARS.forEach(([id, draw], i) => {
     const el = $(id);
-    el.hidden = i >= count;
+    el.parentElement.hidden = i >= count;
     const g = el.getContext('2d');
     g.clearRect(0, 0, 60, 60);
     if (i < count) draw(g, 1, 1, 58);
@@ -172,11 +179,12 @@ function paintResult() {
   if (!show) return;
   saveBest();
   const goal = ERA_GOALS[st.era];
+  $('result').classList.toggle('postcard', st.won);
   paintCars(st.won ? RESULT_CARS.length : goal.reached);
   if (st.won) {
     $('resultTitle').textContent = T.winTitle;
     $('resultSub').textContent = T.winSub;
-    $('resultLine').textContent = `${T.score} ${pad4(st.score)} · ${T.coins} ${st.pickups}${st.newBest ? ' · ' + T.newHi : ''}`;
+    $('resultLine').textContent = `${T.score} ${pad4(st.score)} · ${T.coins} ${st.pickups} · DRIFT ${st.driftPoints}${st.newBest ? ' · ' + T.newHi : ''}`;
   } else {
     $('resultTitle').textContent = T.gameOver;
     $('resultSub').textContent = formatStr(T.reachedEra, { era: T[goal.label] });
@@ -196,9 +204,10 @@ function paintEra(st) {
     lastEraClass = era;
     document.body.classList.toggle('era-eight-bit', era === 'eight-bit');
     document.body.classList.toggle('era-sixteen-bit', era === 'sixteen-bit');
+    document.body.classList.toggle('era-thirty-two-bit', era === 'thirty-two-bit');
   }
-  const badge = { lcd: T.eraLcd, 'eight-bit': T.era8, 'sixteen-bit': T.era16 };
-  const progress = { lcd: T.evolve, 'eight-bit': T.evolve16, 'sixteen-bit': '16 BIT' };
+  const badge = { lcd: T.eraLcd, 'eight-bit': T.era8, 'sixteen-bit': T.era16, 'thirty-two-bit': T.era32 };
+  const progress = { lcd: T.evolve, 'eight-bit': T.evolve16, 'sixteen-bit': T.evolve32, 'thirty-two-bit': '32 BIT' };
   const { at } = ERA_GOALS[era];
   $('eraBadge').textContent = badge[era];
   $('eraProgress').textContent = `${progress[era]} · ${Math.min(st.passed, at)}/${at}`;
@@ -252,11 +261,10 @@ function drawPauseVeil(g) {
   g.restore();
 }
 
+const ERA_DRAW = { lcd: drawLcd, 'eight-bit': drawEightBit, 'sixteen-bit': drawSixteenBit, 'thirty-two-bit': drawThirtyTwoBit };
+
 function renderEra(st) {
-  const goldBand = st.clock < goldUntil;
-  if (st.era === 'sixteen-bit') drawSixteenBit(ctx, st, { T, goldBand });
-  else if (st.era === 'eight-bit') drawEightBit(ctx, st, { T, goldBand });
-  else drawLcd(ctx, st, { T, muted });
+  ERA_DRAW[st.era](ctx, st, { T, muted, goldBand: st.clock < goldUntil });
 }
 
 function render() {
@@ -416,6 +424,7 @@ function loop(now) {
   audio.update(dt, { track, engine, speedKmh, boost: st.sim.boost > 0, skid: racing && st.sim.skid, paused: st.paused });
 
   render();
+  prepareSky(1);
   if (events.length || st.passed !== lastPassed || isTransitioning(st)) {
     lastPassed = st.passed;
     paintUi();

@@ -30,7 +30,7 @@ function pill(ctx, text, x, width, color) {
 const SEGMENTS = [[2, 0, 8, 3], [9, 2, 3, 7], [9, 11, 3, 7], [2, 17, 8, 3], [0, 11, 3, 7], [0, 2, 3, 7], [2, 8, 8, 3]];
 const DIGITS = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
 
-function drawDigit(ctx, digit, x, y, color) {
+export function drawDigit(ctx, digit, x, y, color) {
   SEGMENTS.forEach(([dx, dy, w, h], i) => {
     if (DIGITS[digit] & (1 << i)) px(ctx, x + dx + Math.round((20 - dy) / 6), y + dy, w, h, color);
   });

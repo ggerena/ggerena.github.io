@@ -1,13 +1,16 @@
 // Pure game core for Classic Racing (no DOM access, simulatable in Node).
-import { EVOLVE_AT, EVOLVE_16_AT, META_PASSES, transitionTimings, isTransitioning } from './transition.mjs';
-import { COAST_CFG, createRoad, activateRoad, changeRoad, calmRoad, stepRoad, brakeRoad, respawnRoad } from './road-sim.mjs';
+import { EVOLVE_AT, EVOLVE_16_AT, EVOLVE_32_AT, META_PASSES, transitionTimings, isTransitioning } from './transition.mjs';
+import { COAST_CFG, APEX_CFG, createRoad, activateRoad, changeRoad, calmRoad, stepRoad, brakeRoad, respawnRoad } from './road-sim.mjs';
 import { ERAS, START_ERA, eraInfo, nextEraOf, tickMsForEra, twoCarChanceFor, speedFor } from './eras.mjs';
 
 export const LANES = 3;
 export const ROWS = 5; // 0 (horizon) .. 4 (player row)
 export const COIN_BONUS = 2;
 export const BOOST_BONUS = 3;
+export const DRIFT_BONUS = 1;
 export const LANE_SPEED = 9; // lanes per second for lanePosition animation
+
+const ROAD_CFGS = { 'sixteen-bit': COAST_CFG, 'thirty-two-bit': APEX_CFG };
 
 export function createGame(rng = Math.random) {
   const state = {
@@ -29,6 +32,8 @@ export function createGame(rng = Math.random) {
     passed: 0,
     pickups: 0,
     boosts: 0,
+    drifts: 0,
+    driftPoints: 0,
     playerLane: 1,
     lanePosition: 1,
     distance: 0,
@@ -79,6 +84,13 @@ export function createGame(rng = Math.random) {
     state.boosts++;
     addScore(BOOST_BONUS);
     return { type: 'boost', total: state.boosts, bonus: BOOST_BONUS };
+  }
+
+  function rewardDrift({ chain }) {
+    if (chain === 1) state.drifts++;
+    state.driftPoints += DRIFT_BONUS;
+    addScore(DRIFT_BONUS);
+    return { type: 'drift', chain, bonus: DRIFT_BONUS };
   }
 
   function room() {
@@ -145,6 +157,8 @@ export function createGame(rng = Math.random) {
     state.passed = 0;
     state.pickups = 0;
     state.boosts = 0;
+    state.drifts = 0;
+    state.driftPoints = 0;
     state.playerLane = 1;
     state.lanePosition = 1;
     state.distance = 0;
@@ -302,6 +316,7 @@ export function createGame(rng = Math.random) {
     passed: (events, fact) => gainPasses(events, fact.count),
     coin: (events) => events.push(collectCoin()),
     boost: (events) => events.push(collectBoost()),
+    drift: (events, fact) => events.push(rewardDrift(fact)),
     hit: (events) => events.push(...triggerCrash()),
   };
 
@@ -351,7 +366,7 @@ export function createGame(rng = Math.random) {
       state.tickAcc = 0;
       state.banner = '';
       state.bannerT = 0;
-      if (state.sim.active) changeRoad(state.sim, COAST_CFG);
+      if (state.sim.active) changeRoad(state.sim, ROAD_CFGS[state.era]);
       else activateRoad(state.sim, state.lanePosition, state.distance);
       events.push({ type: 'evolve_done', from: prev, era: state.era, passed: state.passed, lives: state.lives });
     }
@@ -425,4 +440,4 @@ export function createGame(rng = Math.random) {
   return { state, start, move, steer, update, togglePause, setReducedMotion };
 }
 
-export { EVOLVE_AT, EVOLVE_16_AT, META_PASSES, ERAS };
+export { EVOLVE_AT, EVOLVE_16_AT, EVOLVE_32_AT, META_PASSES, ERAS };

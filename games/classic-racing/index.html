@@ -54,6 +54,20 @@ body.era-sixteen-bit{
   --btn-ink:#ffffff;
   --btn-shadow:#6c0c34;
 }
+body.era-thirty-two-bit{
+  --body:#0c1018;
+  --shell:#8c949e;
+  --shell-hi:#dfe4ea;
+  --shell-lo:#5a626c;
+  --plate:#eef1f5;
+  --plate-lo:#b4bcc6;
+  --red:#e01820;
+  --red-lo:#900c14;
+  --bezel:#14161c;
+  --ink:#14161c;
+  --btn-ink:#ffffff;
+  --btn-shadow:#4c0408;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 [hidden]{display:none!important}
 html,body{
@@ -175,7 +189,16 @@ canvas#screen{
 .result .sub{font-size:12px;font-weight:700;color:#cfe4ff;max-width:94%}
 .result .line{font-size:11px;font-weight:700;color:#f2f4f0;max-width:94%;line-height:1.45}
 .result .cars{display:flex;gap:10px;align-items:center;justify-content:center}
+.result .cars figure{margin:0}
+.result .cars figcaption{font-size:11px;font-weight:800;color:#ffe14d;margin-top:2px}
 .result .cars canvas{width:54px;height:54px;display:block;border-radius:4px}
+.result.postcard{background:linear-gradient(180deg,rgba(6,36,124,.94) 0%,rgba(36,104,192,.92) 58%,rgba(20,22,28,.95) 58.5%,rgba(20,22,28,.95) 100%)}
+.result.postcard{gap:4px;padding:5px 8px}
+.result.postcard .line{line-height:1.25}
+.result.postcard button{padding:7px 16px;margin-top:0}
+.result.postcard .cars{background:#f4f1e6;padding:6px 7px 3px;border-radius:3px;gap:6px;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(-1.5deg)}
+.result.postcard .cars figcaption{color:#1c2c60}
+.result.postcard .cars canvas{width:58px;height:58px}
 .result button{
   appearance:none;margin-top:2px;border:2px solid #0c1230;
   background:linear-gradient(180deg,#ffd23f 0%,#c99800 100%);
@@ -262,6 +285,12 @@ body.era-sixteen-bit .micro-btn.opina{
   box-shadow:0 3px 0 #0c4c60,inset 0 1px 0 rgba(255,255,255,.4);
 }
 body.era-sixteen-bit .foot-note{color:#30304a}
+body.era-thirty-two-bit{background:radial-gradient(circle at 50% 18%,#1c4cb0 0%,#080c18 80%)}
+body.era-thirty-two-bit .shell{border-color:#eef1f5}
+body.era-thirty-two-bit .brand h1,body.era-thirty-two-bit .brand span,body.era-thirty-two-bit .ver,body.era-thirty-two-bit .era-progress{color:#14161c}
+body.era-thirty-two-bit .era-badge{background:#14161c;color:#ffd23f}
+body.era-thirty-two-bit .bezel{background:linear-gradient(180deg,#0a0c12 0%,#2c323c 100%);border-color:#6c747e}
+body.era-thirty-two-bit .foot-note{color:#14161c}
 .speaker{
   display:grid;grid-template-columns:repeat(3,6px);gap:5px;
   padding:6px;opacity:.75;
@@ -304,8 +333,8 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
     <header class="brand-row">
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
-        <span id="subtitle">HISTORY OF RACING · 1981 → 1991</span>
-        <span class="ver" id="appVersion">v0.3.2</span>
+        <span id="subtitle">HISTORY OF RACING · 1981 → 1993</span>
+        <span class="ver" id="appVersion">v0.4.0</span>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>
@@ -326,9 +355,10 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
         <h2 id="resultTitle"></h2>
         <div class="sub" id="resultSub"></div>
         <div class="cars" id="resultCars">
-          <canvas id="carLcd" width="60" height="60" aria-hidden="true"></canvas>
-          <canvas id="carBit" width="60" height="60" aria-hidden="true"></canvas>
-          <canvas id="carCoast" width="60" height="60" aria-hidden="true"></canvas>
+          <figure><canvas id="carLcd" width="60" height="60" aria-hidden="true"></canvas><figcaption>1981</figcaption></figure>
+          <figure><canvas id="carBit" width="60" height="60" aria-hidden="true"></canvas><figcaption>1985</figcaption></figure>
+          <figure><canvas id="carCoast" width="60" height="60" aria-hidden="true"></canvas><figcaption>1991</figcaption></figure>
+          <figure><canvas id="carApex" width="60" height="60" aria-hidden="true"></canvas><figcaption>1993</figcaption></figure>
         </div>
         <div class="line" id="resultLine"></div>
         <button id="btnAgain" type="button">RESTART</button>
