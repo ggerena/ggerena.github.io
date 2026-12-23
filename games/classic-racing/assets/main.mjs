@@ -5,15 +5,16 @@ import { createAudio } from './audio.mjs';
 import { createTracker } from './telemetry.mjs';
 import { mountFeedback } from './feedback.mjs';
 import { bindInput } from './input.mjs';
-import { drawLcd, drawLcdIcon, drawLcdPlayer, rowMetrics } from './render/lcd.mjs';
-import { drawEightBit, drawEightBitIcon, traceRoad } from './render/eight-bit.mjs';
+import { drawLcd, drawLcdIcon } from './render/lcd.mjs';
+import { drawEightBit, drawEightBitIcon } from './render/eight-bit.mjs';
+import { drawSixteenBit, drawSixteenBitIcon } from './render/sixteen-bit.mjs';
+import { createTransitionView } from './render/transition-view.mjs';
 import {
-  EVOLVE_AT, META_PASSES,
-  SCREEN_W as W, SCREEN_H as H, HORIZON_Y,
-  arcY, wipeY, roadHalfAtY, isTransitioning, ARC_END_Y,
+  EVOLVE_AT, EVOLVE_16_AT, META_PASSES,
+  SCREEN_W as W, SCREEN_H as H, isTransitioning,
 } from './transition.mjs';
 
-const APP_VERSION = '0.2.1';
+const APP_VERSION = '0.3.0';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_BEST = 'classicRacingBest';
@@ -26,6 +27,7 @@ const nextCanvas = document.createElement('canvas');
 nextCanvas.width = W;
 nextCanvas.height = H;
 const nextCtx = nextCanvas.getContext('2d');
+const transitionView = createTransitionView(ctx, nextCanvas, nextCtx);
 
 function detectLang() {
   try {
@@ -97,6 +99,8 @@ function handleEvents(events) {
       audio.sfx.pause(ev.paused);
     } else if (ev.type === 'coin') {
       audio.sfx.coin();
+    } else if (ev.type === 'boost') {
+      audio.sfx.boost();
     } else if (ev.type === 'crash') {
       audio.sfx.crash();
       tel.track('crash', { era: st.era, score: st.score, meta: { lives: st.lives, passed: st.passed } });
@@ -106,7 +110,7 @@ function handleEvents(events) {
         era: st.era,
         score: st.score,
         duration_s: tel.elapsed(),
-        meta: { won: false, passed: st.passed, pickups: st.pickups, best: st.best },
+        meta: { won: false, passed: st.passed, pickups: st.pickups, boosts: st.boosts, best: st.best },
       });
     } else if (ev.type === 'win') {
       audio.sfx.win();
@@ -114,7 +118,7 @@ function handleEvents(events) {
         era: st.era,
         score: st.score,
         duration_s: tel.elapsed(),
-        meta: { won: true, passed: st.passed, pickups: st.pickups, best: st.best },
+        meta: { won: true, passed: st.passed, pickups: st.pickups, boosts: st.boosts, best: st.best },
       });
     } else if (ev.type === 'evolve_announce') {
       audio.sfx.evolveAnnounce();
@@ -140,39 +144,64 @@ function pad4(n) {
   return String(Math.min(9999, Math.max(0, n))).padStart(4, '0');
 }
 
+const RESULT_CARS = [
+  ['carLcd', drawLcdIcon],
+  ['carBit', drawEightBitIcon],
+  ['carCoast', drawSixteenBitIcon],
+];
+const ERA_GOALS = {
+  lcd: { at: EVOLVE_AT, label: 'eraLcd', line: 'needEvolve', reached: 1 },
+  'eight-bit': { at: EVOLVE_16_AT, label: 'era8', line: 'needEvolve', reached: 2 },
+  'sixteen-bit': { at: META_PASSES, label: 'era16', line: 'needMeta', reached: 3 },
+};
+
+function paintCars(count) {
+  RESULT_CARS.forEach(([id, draw], i) => {
+    const el = $(id);
+    el.hidden = i >= count;
+    const g = el.getContext('2d');
+    g.clearRect(0, 0, 60, 60);
+    if (i < count) draw(g, 1, 1, 58);
+  });
+}
+
 function paintResult() {
   const st = game.state;
   const show = st.phase === 'over';
   $('result').hidden = !show;
   if (!show) return;
-  const lcdCtx = $('carLcd').getContext('2d');
-  const bitCtx = $('carBit').getContext('2d');
-  const hasBit = st.era === 'eight-bit' || st.evolutions > 0;
-  $('carBit').hidden = !hasBit && !st.won;
   saveBest();
+  const goal = ERA_GOALS[st.era];
+  paintCars(st.won ? RESULT_CARS.length : goal.reached);
   if (st.won) {
     $('resultTitle').textContent = T.winTitle;
     $('resultSub').textContent = T.winSub;
     $('resultLine').textContent = `${T.score} ${pad4(st.score)} · ${T.coins} ${st.pickups}${st.newBest ? ' · ' + T.newHi : ''}`;
-    lcdCtx.clearRect(0, 0, 60, 60);
-    bitCtx.clearRect(0, 0, 60, 60);
-    drawLcdIcon(lcdCtx, 1, 1, 58);
-    drawEightBitIcon(bitCtx, 1, 1, 58);
-    $('carBit').hidden = false;
   } else {
     $('resultTitle').textContent = T.gameOver;
-    $('resultSub').textContent = formatStr(T.reachedEra, { era: hasBit ? T.era8 : T.eraLcd });
-    const missing = hasBit ? Math.max(0, META_PASSES - st.passed) : Math.max(0, EVOLVE_AT - st.passed);
-    const line = hasBit ? formatStr(T.needMeta, { n: missing }) : formatStr(T.needEvolve, { n: missing });
+    $('resultSub').textContent = formatStr(T.reachedEra, { era: T[goal.label] });
+    const line = formatStr(T[goal.line], { n: Math.max(0, goal.at - st.passed) });
     $('resultLine').textContent = `${line} · ${T.score} ${pad4(st.score)}`;
-    lcdCtx.clearRect(0, 0, 60, 60);
-    drawLcdIcon(lcdCtx, 1, 1, 58);
-    if (hasBit) {
-      bitCtx.clearRect(0, 0, 60, 60);
-      drawEightBitIcon(bitCtx, 1, 1, 58);
-    }
   }
   $('btnAgain').textContent = T.restart;
+}
+
+function visualEra(st) {
+  return st.transitionPhase === 'wipe' && st.transitionProgress >= 0.55 ? st.nextEra : st.era;
+}
+
+function paintEra(st) {
+  const era = visualEra(st);
+  if (lastEraClass !== era) {
+    lastEraClass = era;
+    document.body.classList.toggle('era-eight-bit', era === 'eight-bit');
+    document.body.classList.toggle('era-sixteen-bit', era === 'sixteen-bit');
+  }
+  const badge = { lcd: T.eraLcd, 'eight-bit': T.era8, 'sixteen-bit': T.era16 };
+  const progress = { lcd: T.evolve, 'eight-bit': T.evolve16, 'sixteen-bit': '16 BIT' };
+  const { at } = ERA_GOALS[era];
+  $('eraBadge').textContent = badge[era];
+  $('eraProgress').textContent = `${progress[era]} · ${Math.min(st.passed, at)}/${at}`;
 }
 
 function paintUi() {
@@ -200,96 +229,13 @@ function paintUi() {
   $('footNote').textContent = T.controlsNote;
   $('langSel').value = lang;
 
-  const bitLook = st.era === 'eight-bit' || (st.transitionPhase === 'wipe' && st.transitionProgress >= 0.55);
-  if (lastEraClass !== bitLook) {
-    lastEraClass = bitLook;
-    document.body.classList.toggle('era-eight-bit', bitLook);
-  }
-  $('eraBadge').textContent = bitLook ? T.era8 : T.eraLcd;
-  $('eraProgress').textContent = bitLook
-    ? `${T.era8} · ${Math.min(st.passed, META_PASSES)}/${META_PASSES}`
-    : `${T.evolve} · ${Math.min(st.passed, EVOLVE_AT)}/${EVOLVE_AT}`;
+  paintEra(st);
   paintResult();
 }
 
 // ------------------------------------------------------------
-// Evolution compositing (LCD -> 8 BIT)
+// Rendering
 // ------------------------------------------------------------
-const CX = W / 2;
-// Lowest pixel of either player car sprite on the last row; once the sweep passes it the 8-bit car is whole.
-const CAR_ZONE_BOTTOM = rowMetrics(4).y + 26;
-
-function drawArch(g, ay, st, reduced) {
-  const half = roadHalfAtY(ay) + 10;
-  const bandH = 13;
-  const top = ay - bandH / 2;
-  g.save();
-  // Support posts on both sides (span the 3 lanes)
-  g.fillStyle = reduced ? '#1e2a5c' : '#141a3a';
-  g.fillRect(CX - half - 5, ay - 4, 5, 20);
-  g.fillRect(CX + half, ay - 4, 5, 20);
-  // Colored band (magenta / cyan / yellow, never white)
-  const stripes = reduced ? ['#c23a8a', '#3a8fc2', '#c2a23a'] : ['#ff3ea5', '#39d7ff', '#ffe14d'];
-  g.fillStyle = stripes[0];
-  g.fillRect(CX - half, top, half * 2, bandH);
-  g.fillStyle = stripes[1];
-  g.fillRect(CX - half, top + bandH * 0.36, half * 2, bandH * 0.3);
-  g.fillStyle = stripes[2];
-  g.fillRect(CX - half, top + bandH - 3, half * 2, 3);
-  g.fillStyle = '#0c1230';
-  g.fillRect(CX - half, top, half * 2, 2);
-  g.fillRect(CX - half + half * 0.33, top + 3, 2, bandH - 3);
-  g.fillRect(CX + half - half * 0.33, top + 3, 2, bandH - 3);
-  // Checkered pixels along the band
-  for (let i = 0; i < 14; i++) {
-    g.fillStyle = i % 2 === 0 ? '#101a3a' : '#ffe14d';
-    g.fillRect(CX - half + 4 + i * ((half * 2 - 8) / 14), top + bandH - 6, 5, 3);
-  }
-  // Era label plate centered on the arch band (never overlaps the LCD banner above)
-  const label = `${T.era8}`;
-  g.font = '900 11px ui-monospace, monospace';
-  const tw = g.measureText(label).width;
-  const bh = 15;
-  const bw = Math.min(half * 2 - 8, tw + 14);
-  const by = ay - bh / 2;
-  g.fillStyle = '#101a3a';
-  g.fillRect(CX - bw / 2, by, bw, bh);
-  g.strokeStyle = stripes[2];
-  g.lineWidth = 2;
-  g.strokeRect(CX - bw / 2 + 1, by + 1, bw - 2, bh - 2);
-  g.fillStyle = stripes[2];
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(label, CX, by + bh / 2 + 0.5, bw - 6);
-  // Small arrow hinting the crossing
-  g.fillStyle = stripes[1];
-  g.beginPath();
-  g.moveTo(CX - 7, ay + bandH / 2 + 2);
-  g.lineTo(CX + 7, ay + bandH / 2 + 2);
-  g.lineTo(CX, ay + bandH / 2 + 11);
-  g.closePath();
-  g.fill();
-  g.restore();
-}
-
-function drawSweepBand(g, wy, progress) {
-  // Colored horizontal sweep line, no white flash.
-  const bandH = 14;
-  const y = Math.max(HORIZON_Y, Math.min(H, wy));
-  g.save();
-  g.fillStyle = 'rgba(8, 12, 34, 0.55)';
-  g.fillRect(0, y - bandH / 2 - 3, W, bandH + 6);
-  for (let x = 0; x < W; x += 20) {
-    const k = Math.floor(x / 20) + Math.floor(progress * 20);
-    g.fillStyle = k % 3 === 0 ? '#ff3ea5' : k % 3 === 1 ? '#39d7ff' : '#ffe14d';
-    g.fillRect(x, y - bandH / 2, 16, bandH);
-  }
-  g.fillStyle = '#0c1230';
-  g.fillRect(0, y - bandH / 2 - 3, W, 2);
-  g.fillRect(0, y + bandH / 2 + 1, W, 2);
-  g.restore();
-}
-
 function drawPauseVeil(g) {
   g.save();
   g.fillStyle = 'rgba(8, 12, 20, 0.62)';
@@ -306,61 +252,18 @@ function drawPauseVeil(g) {
   g.restore();
 }
 
-function renderAnnounce(st) {
-  const ay = arcY(st.transitionProgress);
-  drawLcd(ctx, st, { T, muted });
-  drawEightBit(nextCtx, st, { T, hidePlayer: true });
-  ctx.save();
-  ctx.beginPath();
-  traceRoad(ctx, ay);
-  ctx.clip();
-  ctx.drawImage(nextCanvas, 0, 0);
-  ctx.restore();
-  drawLcdPlayer(ctx, st);
-  drawArch(ctx, ay, st, st.reducedMotion);
-}
-
-function revealDownTo(wy) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, W, wy);
-  traceRoad(ctx, ARC_END_Y);
-  ctx.clip();
-  ctx.drawImage(nextCanvas, 0, 0);
-  ctx.restore();
-}
-
-function renderWipe(st) {
-  const reduced = st.reducedMotion;
-  const wy = wipeY(st.transitionProgress);
-  const playerUnrevealed = wy < CAR_ZONE_BOTTOM;
-  drawLcd(ctx, st, { T, muted });
-  drawEightBit(nextCtx, st, { T, hidePlayer: playerUnrevealed, goldBand: !playerUnrevealed });
-  revealDownTo(wy);
-  if (reduced) {
-    // Reduced motion: short console power-on with a calm dim veil, no flashing.
-    const alpha = (1 - st.transitionProgress) * 0.28;
-    ctx.fillStyle = `rgba(10, 16, 44, ${alpha.toFixed(3)})`;
-    ctx.fillRect(0, 0, W, wy);
-    ctx.fillStyle = '#0c1230';
-    ctx.fillRect(0, Math.max(0, wy - 2), W, 3);
-  } else if (playerUnrevealed) {
-    drawSweepBand(ctx, wy, st.transitionProgress);
-  }
-  if (playerUnrevealed) drawLcdPlayer(ctx, st);
+function renderEra(st) {
+  const goldBand = st.clock < goldUntil;
+  if (st.era === 'sixteen-bit') drawSixteenBit(ctx, st, { T, goldBand });
+  else if (st.era === 'eight-bit') drawEightBit(ctx, st, { T, goldBand });
+  else drawLcd(ctx, st, { T, muted });
 }
 
 function render() {
   const st = game.state;
-  if (st.transitionPhase === 'announce') {
-    renderAnnounce(st);
-  } else if (st.transitionPhase === 'wipe') {
-    renderWipe(st);
-  } else if (st.era === 'eight-bit' || st.transitionPhase === 'done') {
-    drawEightBit(ctx, st, { T, goldBand: st.clock < goldUntil });
-  } else {
-    drawLcd(ctx, st, { T, muted });
-  }
+  if (st.transitionPhase === 'announce') transitionView.renderAnnounce(st, { T, muted });
+  else if (st.transitionPhase === 'wipe') transitionView.renderWipe(st, { T, muted });
+  else renderEra(st);
 
   if (st.paused) drawPauseVeil(ctx);
 }
@@ -505,10 +408,12 @@ function loop(now) {
 
   const st = game.state;
   const racing = st.phase === 'play' || st.phase === 'crash';
-  const music = !tabHidden && !st.paused && racing && (st.era === 'eight-bit' || (st.transitionPhase === 'wipe' && st.transitionProgress > 0.25));
-  const engine = !tabHidden && !st.paused && racing && st.era === 'eight-bit';
+  const live = !tabHidden && !st.paused && racing;
+  const era = st.transitionPhase === 'wipe' && st.transitionProgress > 0.25 ? st.nextEra : st.era;
+  const track = live && era !== 'lcd' ? era : null;
+  const engine = live && st.era !== 'lcd';
   const speedKmh = st.sim.active ? st.sim.speed : undefined;
-  audio.update(dt, { music, engine, speedKmh, skid: racing && st.sim.skid, paused: st.paused });
+  audio.update(dt, { track, engine, speedKmh, boost: st.sim.boost > 0, skid: racing && st.sim.skid, paused: st.paused });
 
   render();
   if (events.length || st.passed !== lastPassed || isTransitioning(st)) {

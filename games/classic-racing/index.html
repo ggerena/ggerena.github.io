@@ -40,6 +40,20 @@ body.era-eight-bit{
   --btn-ink:#0c1230;
   --btn-shadow:#8a6a00;
 }
+body.era-sixteen-bit{
+  --body:#30304a;
+  --shell:#f4f0e8;
+  --shell-hi:#ffffff;
+  --shell-lo:#d8d2c4;
+  --plate:#e4e0f0;
+  --plate-lo:#c8c4dc;
+  --red:#f03878;
+  --red-lo:#b81c58;
+  --bezel:#30304a;
+  --ink:#30304a;
+  --btn-ink:#ffffff;
+  --btn-shadow:#6c0c34;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 [hidden]{display:none!important}
 html,body{
@@ -228,6 +242,26 @@ body.era-eight-bit .micro-btn.opina{
   transform:translateY(4px);
   box-shadow:0 2px 0 var(--btn-shadow),0 3px 6px rgba(0,0,0,.45),inset 0 2px 2px rgba(0,0,0,.25);
 }
+body.era-sixteen-bit{background:radial-gradient(circle at 50% 18%,#30b8d8 0%,#30304a 75%)}
+body.era-sixteen-bit .shell{border-color:#30304a}
+body.era-sixteen-bit .faceplate{border-color:#30304a}
+body.era-sixteen-bit .brand h1{color:#30304a}
+body.era-sixteen-bit .brand span,body.era-sixteen-bit .ver,body.era-sixteen-bit .era-progress{color:#30304a}
+body.era-sixteen-bit .era-badge{background:#30304a;color:#30e0ff}
+body.era-sixteen-bit .bezel{background:linear-gradient(180deg,#20203a 0%,#30304a 100%);border-color:#30b8d8}
+body.era-sixteen-bit .micro-btn{
+  background:linear-gradient(180deg,#4a4a6c 0%,#30304a 100%);border-color:#181830;
+  box-shadow:0 3px 0 #181830,inset 0 1px 0 rgba(255,255,255,.3);
+}
+body.era-sixteen-bit .micro-btn.active{
+  background:linear-gradient(180deg,#f03878 0%,#b81c58 100%);
+  box-shadow:0 3px 0 #6c0c34,inset 0 1px 0 rgba(255,255,255,.3);
+}
+body.era-sixteen-bit .micro-btn.opina{
+  background:linear-gradient(180deg,#30b8d8 0%,#1c88a8 100%);color:#10102a;
+  box-shadow:0 3px 0 #0c4c60,inset 0 1px 0 rgba(255,255,255,.4);
+}
+body.era-sixteen-bit .foot-note{color:#30304a}
 .speaker{
   display:grid;grid-template-columns:repeat(3,6px);gap:5px;
   padding:6px;opacity:.75;
@@ -270,8 +304,8 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
     <header class="brand-row">
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
-        <span id="subtitle">HISTORY OF RACING · 1981 → 1985</span>
-        <span class="ver" id="appVersion">v0.2.1</span>
+        <span id="subtitle">HISTORY OF RACING · 1981 → 1991</span>
+        <span class="ver" id="appVersion">v0.3.0</span>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>
@@ -294,6 +328,7 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
         <div class="cars" id="resultCars">
           <canvas id="carLcd" width="60" height="60" aria-hidden="true"></canvas>
           <canvas id="carBit" width="60" height="60" aria-hidden="true"></canvas>
+          <canvas id="carCoast" width="60" height="60" aria-hidden="true"></canvas>
         </div>
         <div class="line" id="resultLine"></div>
         <button id="btnAgain" type="button">RESTART</button>

@@ -1,13 +1,8 @@
-// Synthesized audio for Classic Racing: piezoelectric beeps (LCD) and
-// square-wave 8-bit music + engine hum (8-bit). No audio files.
+// Synthesized audio for Classic Racing: piezoelectric beeps (LCD),
+// square-wave 8-bit music and FM 16-bit music, both with engine hum. No audio files.
+import { BIT_TUNE, COAST_TUNE, FM_VOICES } from './music.mjs';
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-
-const MELODY = [76, 79, 83, 84, 83, 79, 76, 74, 72, 76, 79, 81, 79, 76, 72, 0,
-  74, 76, 79, 83, 84, 83, 79, 76, 74, 76, 79, 84, 83, 79, 76, 0];
-const BASS = [52, 0, 52, 0, 55, 0, 52, 0, 48, 0, 48, 0, 50, 0, 50, 0,
-  50, 0, 50, 0, 55, 0, 55, 0, 52, 0, 52, 0, 48, 0, 48, 0];
-const STEP_S = 0.135;
 
 function enginePace(speedKmh = 100) {
   return Math.max(0, Math.min(1.2, (speedKmh - 60) / 120));
@@ -16,7 +11,11 @@ function enginePace(speedKmh = 100) {
 export function createAudio() {
   let AC = null;
   let muted = false;
-  let musicOn = false;
+  let track = null;
+  let bus = null;
+  let noiseBuffer = null;
+  let engineTrack = null;
+  const live = new Set();
   let nextNote = 0;
   let musicStep = 0;
   let engineOsc = null;
@@ -46,12 +45,28 @@ export function createAudio() {
     }
   }
 
+  function release(source, nodes) {
+    live.add(source);
+    source.onended = () => {
+      live.delete(source);
+      for (const node of [source, ...nodes]) node.disconnect();
+    };
+  }
+
+  function silence() {
+    for (const source of live) {
+      try { source.stop(); } catch (_) {}
+    }
+    if (bus) bus.gain.value = 0;
+  }
+
   function setHidden(flag) {
     const next = !!flag;
     if (next === hidden) return;
     hidden = next;
     if (hidden) {
-      musicOn = false;
+      silence();
+      track = null;
       musicStep = 0;
       nextNote = 0;
       if (engineGain && AC) {
@@ -75,6 +90,7 @@ export function createAudio() {
 
   function setMuted(flag) {
     muted = !!flag;
+    if (muted) silence();
   }
 
   function isMuted() {
@@ -95,6 +111,7 @@ export function createAudio() {
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g);
       g.connect(AC.destination);
+      release(osc, [g]);
       osc.start(t0);
       osc.stop(t0 + dur + 0.02);
     } catch (_) {}
@@ -117,7 +134,78 @@ export function createAudio() {
       src.connect(f);
       f.connect(g);
       g.connect(AC.destination);
+      release(src, [f, g]);
       src.start();
+    } catch (_) {}
+  }
+
+  function envelope(vol, t0, dur) {
+    const g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    return g;
+  }
+
+  function musicBus() {
+    if (!bus) {
+      bus = AC.createGain();
+      const compressor = AC.createDynamicsCompressor();
+      bus.connect(compressor);
+      compressor.connect(AC.destination);
+    }
+    bus.gain.value = 0.8;
+    return bus;
+  }
+
+  function fmTone(freq, { ratio, index, dur, vol }, t0, dest, endFreq = null) {
+    if (muted || hidden || !AC) return;
+    try {
+      const carrier = AC.createOscillator();
+      const mod = AC.createOscillator();
+      const depth = AC.createGain();
+      const g = envelope(vol, t0, dur);
+      carrier.frequency.setValueAtTime(freq, t0);
+      mod.frequency.setValueAtTime(freq * ratio, t0);
+      if (endFreq) {
+        carrier.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+        mod.frequency.exponentialRampToValueAtTime(endFreq * ratio, t0 + dur);
+      }
+      depth.gain.setValueAtTime(freq * index, t0);
+      depth.gain.exponentialRampToValueAtTime(0.01, t0 + dur);
+      mod.connect(depth);
+      depth.connect(carrier.frequency);
+      carrier.connect(g);
+      g.connect(dest);
+      release(carrier, [g]);
+      release(mod, [depth]);
+      for (const osc of [carrier, mod]) {
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+      }
+    } catch (_) {}
+  }
+
+  function noiseHit(type, freq, dur, vol, t0, dest) {
+    if (muted || hidden || !AC) return;
+    try {
+      if (!noiseBuffer) {
+        noiseBuffer = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.25), AC.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      const src = AC.createBufferSource();
+      const f = AC.createBiquadFilter();
+      const g = envelope(vol, t0, dur);
+      src.buffer = noiseBuffer;
+      f.type = type;
+      f.frequency.value = freq;
+      src.connect(f);
+      f.connect(g);
+      g.connect(dest);
+      release(src, [f, g]);
+      src.start(t0);
+      src.stop(t0 + dur + 0.02);
     } catch (_) {}
   }
 
@@ -138,7 +226,7 @@ export function createAudio() {
     },
     start() {
       resume();
-      musicOn = false;
+      track = null;
       musicStep = 0;
       nextNote = 0;
       tone({ freq: 1046, dur: 0.07, vol: 0.08, delay: 0 });
@@ -147,7 +235,7 @@ export function createAudio() {
     },
     gameover() {
       resume();
-      musicOn = false;
+      track = null;
       tone({ freq: 392, dur: 0.12, vol: 0.09, delay: 0 });
       tone({ freq: 330, dur: 0.12, vol: 0.09, delay: 0.15 });
       tone({ freq: 262, dur: 0.28, vol: 0.09, delay: 0.3 });
@@ -155,13 +243,19 @@ export function createAudio() {
     pause(on) {
       tone({ freq: on ? 520 : 780, dur: 0.045, vol: 0.06 });
     },
+    boost() {
+      if (!AC) return;
+      const now = AC.currentTime;
+      fmTone(440, { ratio: 2, index: 2, dur: 0.22, vol: 0.06 }, now, AC.destination, 1320);
+      tone({ freq: 1760, dur: 0.09, vol: 0.05, delay: 0.2 });
+    },
     coin() {
       tone({ freq: 1318, dur: 0.045, vol: 0.07, delay: 0 });
       tone({ freq: 1760, dur: 0.09, vol: 0.07, delay: 0.05 });
     },
     win() {
       resume();
-      musicOn = false;
+      track = null;
       const notes = [523, 659, 784, 1046, 1318, 1568];
       notes.forEach((f, i) => tone({ freq: f, dur: i === notes.length - 1 ? 0.32 : 0.1, vol: 0.09, delay: i * 0.11 }));
     },
@@ -211,54 +305,114 @@ export function createAudio() {
     }
   }
 
+  function bitStep(at) {
+    const { melody, bass } = BIT_TUNE;
+    const m = melody[musicStep % melody.length];
+    if (m) tone({ freq: mtof(m), dur: 0.115, vol: 0.05, at, type: 'square' });
+    const b = bass[musicStep % bass.length];
+    if (b) tone({ freq: mtof(b), dur: 0.12, vol: 0.042, at, type: 'square' });
+  }
+
+  function coastDrums(step, at, dest) {
+    const { kick, snare, hat } = COAST_TUNE;
+    if (kick.includes(step)) kickDrum(at, dest);
+    if (snare.includes(step)) noiseHit('highpass', 1800, 0.09, 0.035, at, dest);
+    if (hat.includes(step)) noiseHit('highpass', 7000, 0.03, 0.012, at, dest);
+  }
+
+  function kickDrum(t0, dest) {
+    if (muted || hidden || !AC) return;
+    try {
+      const osc = AC.createOscillator();
+      const g = envelope(0.09, t0, 0.11);
+      osc.frequency.setValueAtTime(150, t0);
+      osc.frequency.exponentialRampToValueAtTime(45, t0 + 0.11);
+      osc.connect(g);
+      g.connect(dest);
+      release(osc, [g]);
+      osc.start(t0);
+      osc.stop(t0 + 0.13);
+    } catch (_) {}
+  }
+
+  function coastStep(at) {
+    const { roots, bass, chords, stabs, lead } = COAST_TUNE;
+    const dest = musicBus();
+    const pos = musicStep % lead.length;
+    const step = pos % 16;
+    const bar = Math.floor(pos / 16);
+    if (bass[step] !== null) fmTone(mtof(roots[bar] + bass[step]), FM_VOICES.bass, at, dest);
+    if (stabs.includes(step)) for (const note of chords[bar]) fmTone(mtof(note), FM_VOICES.chord, at, dest);
+    if (musicStep < lead.length && lead[pos]) fmTone(mtof(lead[pos]), FM_VOICES.lead, at, dest);
+    coastDrums(step, at, dest);
+  }
+
+  const PLAYERS = {
+    'eight-bit': { step: BIT_TUNE.step, play: bitStep, length: BIT_TUNE.melody.length },
+    'sixteen-bit': { step: COAST_TUNE.step, play: coastStep, length: COAST_TUNE.lead.length * 2 },
+  };
+
   function scheduleMusic() {
-    if (!AC || muted || !musicOn || AC.state !== 'running') return;
+    if (!AC || muted || !track || AC.state !== 'running') return;
+    const player = PLAYERS[track];
     const now = AC.currentTime;
     if (nextNote < now || nextNote > now + 0.4) nextNote = now + 0.03;
     while (nextNote < now + 0.16) {
-      const m = MELODY[musicStep % MELODY.length];
-      if (m) tone({ freq: mtof(m), dur: 0.115, vol: 0.05, at: nextNote, type: 'square' });
-      const b = BASS[musicStep % BASS.length];
-      if (b) tone({ freq: mtof(b), dur: 0.12, vol: 0.042, at: nextNote, type: 'square' });
-      nextNote += STEP_S;
-      musicStep = (musicStep + 1) % MELODY.length;
+      player.play(nextNote);
+      nextNote += player.step;
+      musicStep = (musicStep + 1) % player.length;
     }
   }
 
   function screech() {
     if (!AC || AC.currentTime < nextSkid) return;
     nextSkid = AC.currentTime + 0.11;
-    tone({ freq: 1750, endFreq: 1450, dur: 0.1, vol: 0.018, type: 'sawtooth' });
+    if (engineTrack === 'sixteen-bit') noiseHit('bandpass', 1400, 0.1, 0.02, AC.currentTime, AC.destination);
+    else tone({ freq: 1750, endFreq: 1450, dur: 0.1, vol: 0.018, type: 'sawtooth' });
+  }
+
+  function engineVoice(opts) {
+    const pace = enginePace(opts.speedKmh);
+    if (engineTrack !== 'sixteen-bit') {
+      return { types: ['sawtooth', 'square'], base: 46 + pace * 56, cutoff: 360 + pace * 240 };
+    }
+    const lift = opts.boost ? 1.12 : 1;
+    return { types: ['triangle', 'sawtooth'], base: (52 + pace * 62) * lift, cutoff: 520 + Math.min(1, pace) * 380 };
+  }
+
+  function updateEngine(opts) {
+    if (!engineGain || !engineOsc || !engineOsc2 || !AC) return;
+    const now = AC.currentTime;
+    const on = !!opts.engine && !opts.paused && !muted;
+    const { types, base, cutoff } = engineVoice(opts);
+    try {
+      [engineOsc.type, engineOsc2.type] = types;
+      engineGain.gain.setTargetAtTime(on ? 0.024 : 0.0001, now, 0.05);
+      engineOsc.frequency.setTargetAtTime(base, now, 0.08);
+      engineOsc2.frequency.setTargetAtTime(base * 0.5, now, 0.08);
+      engineFilter.frequency.setTargetAtTime(cutoff, now, 0.25);
+    } catch (_) {}
+  }
+
+  function setTrack(next) {
+    if (next === track) return;
+    track = next;
+    musicStep = 0;
+    nextNote = 0;
   }
 
   function update(dt, opts = {}) {
     void dt;
     if (hidden) return;
-    const wantMusic = !!opts.music && !opts.paused;
-    if (wantMusic !== musicOn) {
-      musicOn = wantMusic;
-      nextNote = 0;
-      if (!musicOn) musicStep = 0;
-    }
-    if (AC && (wantMusic || opts.engine)) {
+    setTrack((!opts.paused && opts.track) || null);
+    engineTrack = opts.track || engineTrack;
+    if (AC && (track || opts.engine)) {
       ensureEngine();
       resume();
     }
-    if (engineGain && engineOsc && engineOsc2 && AC) {
-      const now = AC.currentTime;
-      const on = !!opts.engine && !opts.paused && !muted && musicOn !== null;
-      const targetGain = on ? 0.024 : 0.0001;
-      try {
-        engineGain.gain.setTargetAtTime(targetGain, now, 0.05);
-        const pace = enginePace(opts.speedKmh);
-        const base = 46 + pace * 56;
-        engineOsc.frequency.setTargetAtTime(base, now, 0.08);
-        engineOsc2.frequency.setTargetAtTime(base * 0.5, now, 0.08);
-        engineFilter.frequency.setTargetAtTime(360 + pace * 240, now, 0.25);
-      } catch (_) {}
-    }
+    updateEngine(opts);
     if (opts.skid && !opts.paused) screech();
-    if (wantMusic) scheduleMusic();
+    scheduleMusic();
   }
 
   return { ensure, resume, setHidden, setMuted, isMuted, sfx, update };

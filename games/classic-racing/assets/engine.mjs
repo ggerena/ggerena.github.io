@@ -1,11 +1,12 @@
 // Pure game core for Classic Racing (no DOM access, simulatable in Node).
-import { EVOLVE_AT, META_PASSES, transitionTimings, isTransitioning } from './transition.mjs';
-import { createRoad, activateRoad, stepRoad, brakeRoad, respawnRoad } from './road-sim.mjs';
+import { EVOLVE_AT, EVOLVE_16_AT, META_PASSES, transitionTimings, isTransitioning } from './transition.mjs';
+import { COAST_CFG, createRoad, activateRoad, changeRoad, calmRoad, stepRoad, brakeRoad, respawnRoad } from './road-sim.mjs';
 import { ERAS, START_ERA, eraInfo, nextEraOf, tickMsForEra, twoCarChanceFor, speedFor } from './eras.mjs';
 
 export const LANES = 3;
 export const ROWS = 5; // 0 (horizon) .. 4 (player row)
 export const COIN_BONUS = 2;
+export const BOOST_BONUS = 3;
 export const LANE_SPEED = 9; // lanes per second for lanePosition animation
 
 export function createGame(rng = Math.random) {
@@ -27,6 +28,7 @@ export function createGame(rng = Math.random) {
     lives: 3,
     passed: 0,
     pickups: 0,
+    boosts: 0,
     playerLane: 1,
     lanePosition: 1,
     distance: 0,
@@ -73,7 +75,24 @@ export function createGame(rng = Math.random) {
     return { type: 'coin', total: state.pickups, bonus: COIN_BONUS };
   }
 
-  function gainPasses(events, gained) {
+  function collectBoost() {
+    state.boosts++;
+    addScore(BOOST_BONUS);
+    return { type: 'boost', total: state.boosts, bonus: BOOST_BONUS };
+  }
+
+  function room() {
+    const { evolveAt } = eraInfo(state.era);
+    return (state.nextEra && state.passed <= evolveAt ? Math.min(evolveAt, META_PASSES) : META_PASSES) - state.passed;
+  }
+
+  function evolveIfReady() {
+    const ready = !!state.nextEra && !isTransitioning(state) && state.passed >= eraInfo(state.era).evolveAt;
+    return ready ? startTransition() : [];
+  }
+
+  function gainPasses(events, wanted) {
+    const gained = Math.min(wanted, room());
     if (gained <= 0) return;
     state.passed += gained;
     addScore(gained);
@@ -99,6 +118,7 @@ export function createGame(rng = Math.random) {
     state.banner = 'EVOLVE';
     state.bannerT = timings.announce + timings.wipe;
     clearGrid();
+    if (state.sim.active) calmRoad(state.sim);
     return [{
       type: 'evolve_announce',
       from: state.era,
@@ -124,6 +144,7 @@ export function createGame(rng = Math.random) {
     state.lives = 3;
     state.passed = 0;
     state.pickups = 0;
+    state.boosts = 0;
     state.playerLane = 1;
     state.lanePosition = 1;
     state.distance = 0;
@@ -272,24 +293,15 @@ export function createGame(rng = Math.random) {
 
     // Count rivals leaving the player row safely. If two rivals pass on the same
     // tick and one of them is the 8th overtake, the evolution arch absorbs the extra.
-    let gained = passedNow;
-    const evolving = state.evolutions === 0 && !!state.nextEra && state.passed < EVOLVE_AT;
-    if (evolving && state.passed + passedNow >= EVOLVE_AT) {
-      gained = Math.max(0, EVOLVE_AT - state.passed);
-    }
-    gainPasses(events, gained);
-    if (finishIfWon(events)) return events;
-
-    if (state.passed >= EVOLVE_AT && state.evolutions === 0 && state.nextEra) {
-      events.push(...startTransition());
-    }
-
+    gainPasses(events, passedNow);
+    if (!finishIfWon(events)) events.push(...evolveIfReady());
     return events;
   }
 
   const roadFacts = {
-    passed: (events, fact) => gainPasses(events, Math.min(fact.count, META_PASSES - state.passed)),
+    passed: (events, fact) => gainPasses(events, fact.count),
     coin: (events) => events.push(collectCoin()),
+    boost: (events) => events.push(collectBoost()),
     hit: (events) => events.push(...triggerCrash()),
   };
 
@@ -298,8 +310,9 @@ export function createGame(rng = Math.random) {
     if (state.held) state.movedOnce = true;
     for (const fact of stepRoad(state.sim, dt, state.held, state.passed, rng)) {
       roadFacts[fact.type]?.(events, fact);
-      if (state.phase !== 'play' || finishIfWon(events)) break;
+      if (state.phase !== 'play' || finishIfWon(events)) return events;
     }
+    events.push(...evolveIfReady());
     return events;
   }
 
@@ -326,7 +339,7 @@ export function createGame(rng = Math.random) {
     if (state.transitionT >= state.transitionDur) {
       const prev = state.era;
       state.era = state.nextEra || state.era;
-      state.nextEra = null;
+      state.nextEra = nextEraOf(state.era);
       state.evolutions++;
       state.transitionPhase = 'done';
       state.transitionProgress = 1;
@@ -338,7 +351,8 @@ export function createGame(rng = Math.random) {
       state.tickAcc = 0;
       state.banner = '';
       state.bannerT = 0;
-      activateRoad(state.sim, state.lanePosition, state.distance);
+      if (state.sim.active) changeRoad(state.sim, COAST_CFG);
+      else activateRoad(state.sim, state.lanePosition, state.distance);
       events.push({ type: 'evolve_done', from: prev, era: state.era, passed: state.passed, lives: state.lives });
     }
     return events;
@@ -384,25 +398,16 @@ export function createGame(rng = Math.random) {
         state.phase = 'play';
         state.tickAcc = 0;
         if (state.sim.active) respawnRoad(state.sim);
-        const events = [{ type: 'resume' }];
         // Pending crash resolved: only now can the evolution arch appear.
-        if (state.passed >= EVOLVE_AT && state.evolutions === 0 && state.nextEra && !isTransitioning(state)) {
-          events.push(...startTransition());
-        }
-        return events;
+        return [{ type: 'resume' }, ...evolveIfReady()];
       }
       return [];
     }
 
     if (state.phase !== 'play') return [];
     state.cueT += dt;
-    if (state.sim.active) return stepDriving(dt);
-
-    const events = [];
-    if (isTransitioning(state)) {
-      events.push(...stepTransitionTimer(dt));
-      // Keep the transition clock advancing even if a tick boundary was crossed.
-    }
+    const events = isTransitioning(state) ? stepTransitionTimer(dt) : [];
+    if (state.sim.active) return [...events, ...stepDriving(dt)];
 
     const stepMs = tickMsForEra(state.era, state.passed);
     state.tickAcc += dt * 1000;
@@ -420,4 +425,4 @@ export function createGame(rng = Math.random) {
   return { state, start, move, steer, update, togglePause, setReducedMotion };
 }
 
-export { EVOLVE_AT, META_PASSES, ERAS };
+export { EVOLVE_AT, EVOLVE_16_AT, META_PASSES, ERAS };

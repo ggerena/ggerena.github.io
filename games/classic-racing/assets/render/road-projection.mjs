@@ -29,11 +29,11 @@ export function curbWidth(y) {
   return 0.16 * roadHalf(y);
 }
 
-function bendTable(distance) {
+function bendTable(distance, gain) {
   const table = [0];
   let slope = 0;
   for (let z = 1; z <= Z_FAR; z++) {
-    slope += curvatureAt(distance + z) * CURVE_GAIN;
+    slope += curvatureAt(distance + z) * gain;
     table.push(table[z - 1] + slope);
   }
   return table;
@@ -58,7 +58,7 @@ export function createView(state) {
     return { bend: null, camX: CAMERA_START * laneOffset(state.lanePosition), scroll: state.distance * 0.2, shift: 0 };
   }
   return {
-    bend: bendTable(road.distance),
+    bend: bendTable(road.distance, CURVE_GAIN * (1 - road.calm)),
     camX: road.playerX * cameraBlend(road),
     scroll: road.scrollBase * 0.2 + road.distance,
     shift: skyShift(road, state.reducedMotion),

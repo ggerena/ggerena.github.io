@@ -1,9 +1,11 @@
 // Era catalogue and pacing for Classic Racing.
 // Phase 1 ships LCD (1981) and 8-bit (1985).
 
-export const ERA_ORDER = ['lcd', 'eight-bit'];
+import { EVOLVE_AT, EVOLVE_16_AT } from './transition.mjs';
+
+export const ERA_ORDER = ['lcd', 'eight-bit', 'sixteen-bit'];
 export const START_ERA = 'lcd';
-export const FINAL_ERA = 'eight-bit';
+export const FINAL_ERA = 'sixteen-bit';
 
 export const ERAS = {
   lcd: {
@@ -12,6 +14,7 @@ export const ERAS = {
     label: 'LCD',
     title: 'LCD · 1981',
     next: 'eight-bit',
+    evolveAt: EVOLVE_AT,
     hasCoins: false,
     minGap: 2,
     twoCarChance: 0.1,
@@ -26,12 +29,29 @@ export const ERAS = {
     year: 1985,
     label: '8 BIT',
     title: '8 BIT · 1985',
-    next: null,
+    next: 'sixteen-bit',
+    evolveAt: EVOLVE_16_AT,
     hasCoins: true,
     coinChance: 0.62,
     minGap: 1,
     twoCarChance: 0.3,
     speed: 190,
+    baseTickMs: 560,
+    minTickMs: 430,
+    tickStepMs: 10,
+    tickEvery: 2,
+  },
+  'sixteen-bit': {
+    id: 'sixteen-bit',
+    year: 1991,
+    label: '16 BIT',
+    title: '16 BIT · 1991',
+    next: null,
+    evolveAt: Infinity,
+    hasCoins: true,
+    minGap: 1,
+    twoCarChance: 0.3,
+    speed: 240,
     baseTickMs: 560,
     minTickMs: 430,
     tickStepMs: 10,
