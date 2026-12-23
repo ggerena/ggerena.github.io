@@ -1,22 +1,13 @@
-import { LANES, ROWS } from '../engine.mjs';
 import { EVOLVE_AT, META_PASSES, SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
-import { px, project, tickFraction, laneCenter, drawWorld, traceRoad, PLAYER_Y } from './eight-bit-world.mjs';
-import { drawPixelPlayer, drawPixelRival, drawPixelCoin, drawExplosion } from './eight-bit-cars.mjs';
+import { px, drawWorld, traceRoad } from './eight-bit-world.mjs';
+import { PLAYER_Y, VANISH_X, roadHalf, createView, projectPoint, Z_FAR } from './road-projection.mjs';
+import { drawPixelPlayer, drawPixelRival, drawPixelCoin, drawExplosion, drawSmoke } from './eight-bit-cars.mjs';
 
 const HUD_H = 44;
-const STEER_RELEASE = 5;
-const steerMemory = new WeakMap();
 
-function steerFor(state) {
-  const memo = steerMemory.get(state) || { value: 0, clock: state.clock };
-  const dt = state.clock - memo.clock;
-  const target = Math.sign(state.playerLane - state.lanePosition);
-  if (target) memo.value = target;
-  else if (dt < 0) memo.value = 0;
-  else memo.value = Math.sign(memo.value) * Math.max(0, Math.abs(memo.value) - dt * STEER_RELEASE);
-  memo.clock = state.clock;
-  steerMemory.set(state, memo);
-  return memo.value;
+function poseFor(state) {
+  if (!state.sim?.active) return Math.sign(state.playerLane - state.lanePosition);
+  return Math.abs(state.sim.steer) > 0.35 ? Math.sign(state.sim.steer) : 0;
 }
 
 function drawHud(ctx, state, T) {
@@ -96,42 +87,46 @@ export function drawEightBitIcon(ctx, x, y, size = 72) {
   ctx.restore();
 }
 
-function drawCell(ctx, state, cell, row, lane, at) {
-  const x = laneCenter(lane, at.half);
-  if (cell.kind === 'coin') {
-    drawPixelCoin(ctx, x, at.y, at.scale, state.clock);
+function drawObject(ctx, state, view, item) {
+  const at = projectPoint(view, item.z, item.x);
+  if (item.kind === 'coin') drawPixelCoin(ctx, at.x, at.y, at.scale, state.clock);
+  else drawPixelRival(ctx, at.x, at.y, at.scale, item.color);
+}
+
+function drawTraffic(ctx, state, view) {
+  if (!state.sim?.active) return;
+  const visible = state.sim.objects.filter((item) => item.z < Z_FAR && item.z > -2.5);
+  visible.sort((a, b) => b.z - a.z);
+  for (const item of visible) drawObject(ctx, state, view, item);
+}
+
+export function playerScreenX(state, view = createView(state)) {
+  if (state.sim?.active) return projectPoint(view, 0, state.sim.playerX).x;
+  const lane = Math.max(0, Math.min(2, state.lanePosition));
+  return VANISH_X + ((lane - 1) * roadHalf(PLAYER_Y) * 2) / 3;
+}
+
+function blinksOut(state) {
+  return state.sim?.invulnerable > 0 && state.blinkPhase === 1 && !state.reducedMotion;
+}
+
+function shake(state) {
+  if (!state.sim?.offroad || state.reducedMotion || state.phase !== 'play') return 0;
+  return (Math.floor(state.clock * 30) % 2) * 2;
+}
+
+function drawPlayerCar(ctx, state, x) {
+  if (state.phase === 'crash') {
+    drawExplosion(ctx, x, PLAYER_Y - 6, 1.05, state.blinkPhase);
     return;
   }
-  if (row === ROWS - 1 && lane === state.playerLane && state.phase === 'crash') return;
-  drawPixelRival(ctx, x, at.y, at.scale, cell.color);
-}
-
-function drawTraffic(ctx, state) {
-  const f = tickFraction(state);
-  for (let r = 0; r < ROWS; r++) {
-    const at = project(r, f);
-    for (let l = 0; l < LANES; l++) {
-      const cell = state.grid[r][l];
-      if (cell) drawCell(ctx, state, cell, r, l, at);
-    }
-  }
-}
-
-function playerX(lane) {
-  const clamped = Math.max(0, Math.min(LANES - 1, lane));
-  return laneCenter(clamped, project(ROWS - 1, 0).half);
-}
-
-function drawPlayerCar(ctx, state, steer) {
-  if (state.phase === 'crash') {
-    drawExplosion(ctx, playerX(state.crashLane ?? state.playerLane), PLAYER_Y - 6, 1.05, state.blinkPhase);
-  } else if (state.phase !== 'over' || state.won) {
-    drawPixelPlayer(ctx, playerX(state.lanePosition), PLAYER_Y, steer);
-  }
+  if ((state.phase === 'over' && !state.won) || blinksOut(state)) return;
+  if (state.sim?.skid) drawSmoke(ctx, x, PLAYER_Y + 16, state.clock);
+  drawPixelPlayer(ctx, x, PLAYER_Y + shake(state), poseFor(state));
 }
 
 function drawGoldBand(ctx) {
-  const half = project(ROWS - 1, 0).half;
+  const half = roadHalf(PLAYER_Y);
   px(ctx, W / 2 - half, PLAYER_Y - 10, half * 2, 24, '#e0a500');
   px(ctx, W / 2 - half, PLAYER_Y - 6, half * 2, 16, '#ffd23f');
 }
@@ -154,17 +149,17 @@ function drawCue(ctx, x) {
 
 export function drawEightBit(ctx, state, opts = {}) {
   const T = opts.T || {};
-  const steer = steerFor(state);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   px(ctx, 0, 0, W, H, '#101a3a');
-  drawWorld(ctx, state, steer);
-  drawTraffic(ctx, state);
+  const view = drawWorld(ctx, state);
+  drawTraffic(ctx, state, view);
   if (opts.goldBand) drawGoldBand(ctx);
+  const x = playerScreenX(state, view);
   if (!opts.hidePlayer) {
-    drawPlayerCar(ctx, state, steer);
+    drawPlayerCar(ctx, state, x);
   }
-  if (showsCue(state)) drawCue(ctx, playerX(state.lanePosition));
+  if (showsCue(state)) drawCue(ctx, x);
   drawHud(ctx, state, T);
   ctx.restore();
 }

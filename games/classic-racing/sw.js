@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v4';
+const CACHE = 'classic-racing-v5';
 const FILES = [
   './',
   './index.html',
@@ -7,6 +7,9 @@ const FILES = [
   './assets/eras.mjs',
   './assets/transition.mjs',
   './assets/engine.mjs',
+  './assets/track.mjs',
+  './assets/road-sim.mjs',
+  './assets/render/road-projection.mjs',
   './assets/input.mjs',
   './assets/audio.mjs',
   './assets/main.mjs',

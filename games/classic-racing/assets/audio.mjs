@@ -1,8 +1,6 @@
 // Synthesized audio for Classic Racing: piezoelectric beeps (LCD) and
 // square-wave 8-bit music + engine hum (8-bit). No audio files.
 
-import { ERAS } from './eras.mjs';
-
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 const MELODY = [76, 79, 83, 84, 83, 79, 76, 74, 72, 76, 79, 81, 79, 76, 72, 0,
@@ -11,9 +9,8 @@ const BASS = [52, 0, 52, 0, 55, 0, 52, 0, 48, 0, 48, 0, 50, 0, 50, 0,
   50, 0, 50, 0, 55, 0, 55, 0, 52, 0, 52, 0, 48, 0, 48, 0];
 const STEP_S = 0.135;
 
-function enginePace(tickMs = ERAS['eight-bit'].baseTickMs) {
-  const { baseTickMs, minTickMs } = ERAS['eight-bit'];
-  return Math.max(0, Math.min(1, (baseTickMs - tickMs) / (baseTickMs - minTickMs)));
+function enginePace(speedKmh = 100) {
+  return Math.max(0, Math.min(1.2, (speedKmh - 60) / 120));
 }
 
 export function createAudio() {
@@ -27,6 +24,7 @@ export function createAudio() {
   let engineGain = null;
   let engineFilter = null;
   let hidden = false;
+  let nextSkid = 0;
 
   function ensure() {
     if (AC) return AC;
@@ -227,6 +225,12 @@ export function createAudio() {
     }
   }
 
+  function screech() {
+    if (!AC || AC.currentTime < nextSkid) return;
+    nextSkid = AC.currentTime + 0.11;
+    tone({ freq: 1750, endFreq: 1450, dur: 0.1, vol: 0.018, type: 'sawtooth' });
+  }
+
   function update(dt, opts = {}) {
     void dt;
     if (hidden) return;
@@ -246,13 +250,14 @@ export function createAudio() {
       const targetGain = on ? 0.024 : 0.0001;
       try {
         engineGain.gain.setTargetAtTime(targetGain, now, 0.05);
-        const pace = enginePace(opts.tickMs);
-        const base = 62 + pace * 40;
-        engineOsc.frequency.setTargetAtTime(base, now, 0.25);
-        engineOsc2.frequency.setTargetAtTime(base * 0.5, now, 0.25);
+        const pace = enginePace(opts.speedKmh);
+        const base = 46 + pace * 56;
+        engineOsc.frequency.setTargetAtTime(base, now, 0.08);
+        engineOsc2.frequency.setTargetAtTime(base * 0.5, now, 0.08);
         engineFilter.frequency.setTargetAtTime(360 + pace * 240, now, 0.25);
       } catch (_) {}
     }
+    if (opts.skid && !opts.paused) screech();
     if (wantMusic) scheduleMusic();
   }
 

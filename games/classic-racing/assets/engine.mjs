@@ -1,5 +1,6 @@
 // Pure game core for Classic Racing (no DOM access, simulatable in Node).
 import { EVOLVE_AT, META_PASSES, transitionTimings, isTransitioning } from './transition.mjs';
+import { createRoad, activateRoad, stepRoad, brakeRoad, respawnRoad } from './road-sim.mjs';
 import { ERAS, START_ERA, eraInfo, nextEraOf, tickMsForEra, twoCarChanceFor, speedFor } from './eras.mjs';
 
 export const LANES = 3;
@@ -46,6 +47,8 @@ export function createGame(rng = Math.random) {
     clock: 0,
     cueT: 0,
     paused: false,
+    held: 0, // continuous steering input: -1 | 0 | 1
+    sim: createRoad(),
   };
 
   function clearGrid() {
@@ -56,8 +59,34 @@ export function createGame(rng = Math.random) {
     return !!(cell && cell.kind === 'car');
   }
 
-  function isCoin(cell) {
-    return !!(cell && cell.kind === 'coin');
+  function addScore(points) {
+    state.score += points;
+    if (state.score > state.best) {
+      state.best = state.score;
+      state.newBest = true;
+    }
+  }
+
+  function collectCoin() {
+    state.pickups++;
+    addScore(COIN_BONUS);
+    return { type: 'coin', total: state.pickups, bonus: COIN_BONUS };
+  }
+
+  function gainPasses(events, gained) {
+    if (gained <= 0) return;
+    state.passed += gained;
+    addScore(gained);
+    events.push({ type: 'passed', passed: state.passed, gained });
+  }
+
+  function finishIfWon(events) {
+    if (state.passed < META_PASSES) return false;
+    state.phase = 'over';
+    state.won = true;
+    state.best = Math.max(state.best, state.score);
+    events.push({ type: 'win', score: state.score, best: state.best, pickups: state.pickups });
+    return true;
   }
 
   function startTransition() {
@@ -113,6 +142,8 @@ export function createGame(rng = Math.random) {
     state.clock = 0;
     state.cueT = 0;
     state.paused = false;
+    state.held = 0;
+    state.sim = createRoad();
     clearGrid();
     return [{ type: 'start', era: state.era }];
   }
@@ -139,7 +170,7 @@ export function createGame(rng = Math.random) {
     if (state.phase === 'attract') {
       return start();
     }
-    if (state.phase !== 'play' || state.paused) return [];
+    if (state.phase !== 'play' || state.paused || state.sim.active) return [];
     const oldLane = state.playerLane;
     const next = Math.max(0, Math.min(LANES - 1, oldLane + dir));
     if (next === oldLane) return [{ type: 'bump' }];
@@ -150,20 +181,12 @@ export function createGame(rng = Math.random) {
     // Steering into a rival already at the player row crashes, except while evolving.
     if (!isTransitioning(state) && isCar(state.grid[ROWS - 1][state.playerLane])) {
       events.push(...triggerCrash());
-      return events;
-    }
-    // A coin already waiting in the destination lane is collected immediately.
-    if (!isTransitioning(state) && isCoin(state.grid[ROWS - 1][state.playerLane])) {
-      state.grid[ROWS - 1][state.playerLane] = null;
-      state.pickups++;
-      state.score += COIN_BONUS;
-      if (state.score > state.best) {
-        state.best = state.score;
-        state.newBest = true;
-      }
-      events.push({ type: 'coin', total: state.pickups, bonus: COIN_BONUS });
     }
     return events;
+  }
+
+  function steer(dir) {
+    state.held = Math.sign(dir);
   }
 
   function spawnRow(forAttract = false) {
@@ -196,11 +219,6 @@ export function createGame(rng = Math.random) {
       let target = otherLanes[Math.floor(rng() * otherLanes.length)];
       if (antiAfk && otherLanes.includes(state.playerLane)) target = state.playerLane;
       row[target] = { kind: 'car', color: Math.floor(rng() * 3) };
-    }
-
-    // Optional coins in the safe lane once the 8-bit era is active.
-    if (info.hasCoins && !forAttract && rng() < (info.coinChance || 0)) {
-      row[safeLane] = { kind: 'coin' };
     }
 
     state.lastSafeLane = safeLane;
@@ -259,38 +277,29 @@ export function createGame(rng = Math.random) {
     if (evolving && state.passed + passedNow >= EVOLVE_AT) {
       gained = Math.max(0, EVOLVE_AT - state.passed);
     }
-    if (gained > 0) {
-      state.passed += gained;
-      events.push({ type: 'passed', passed: state.passed, gained });
-    }
-
-    const atPlayer = state.grid[ROWS - 1][state.playerLane];
-    if (isCoin(atPlayer)) {
-      state.pickups++;
-      gained += COIN_BONUS;
-      events.push({ type: 'coin', total: state.pickups, bonus: COIN_BONUS });
-    }
-
-    if (gained > 0) {
-      state.score += gained;
-      if (state.score > state.best) {
-        state.best = state.score;
-        state.newBest = true;
-      }
-    }
-
-    if (state.passed >= META_PASSES) {
-      state.phase = 'over';
-      state.won = true;
-      state.best = Math.max(state.best, state.score);
-      events.push({ type: 'win', score: state.score, best: state.best, pickups: state.pickups });
-      return events;
-    }
+    gainPasses(events, gained);
+    if (finishIfWon(events)) return events;
 
     if (state.passed >= EVOLVE_AT && state.evolutions === 0 && state.nextEra) {
       events.push(...startTransition());
     }
 
+    return events;
+  }
+
+  const roadFacts = {
+    passed: (events, fact) => gainPasses(events, Math.min(fact.count, META_PASSES - state.passed)),
+    coin: (events) => events.push(collectCoin()),
+    hit: (events) => events.push(...triggerCrash()),
+  };
+
+  function stepDriving(dt) {
+    const events = [];
+    if (state.held) state.movedOnce = true;
+    for (const fact of stepRoad(state.sim, dt, state.held, state.passed, rng)) {
+      roadFacts[fact.type]?.(events, fact);
+      if (state.phase !== 'play' || finishIfWon(events)) break;
+    }
     return events;
   }
 
@@ -329,6 +338,7 @@ export function createGame(rng = Math.random) {
       state.tickAcc = 0;
       state.banner = '';
       state.bannerT = 0;
+      activateRoad(state.sim, state.lanePosition, state.distance);
       events.push({ type: 'evolve_done', from: prev, era: state.era, passed: state.passed, lives: state.lives });
     }
     return events;
@@ -362,6 +372,7 @@ export function createGame(rng = Math.random) {
 
     if (state.phase === 'crash') {
       state.crashT -= dt;
+      if (state.sim.active) brakeRoad(state.sim, dt);
       if (state.crashT <= 0) {
         if (state.lives <= 0) {
           state.phase = 'over';
@@ -372,6 +383,7 @@ export function createGame(rng = Math.random) {
         state.grid[ROWS - 2] = [null, null, null];
         state.phase = 'play';
         state.tickAcc = 0;
+        if (state.sim.active) respawnRoad(state.sim);
         const events = [{ type: 'resume' }];
         // Pending crash resolved: only now can the evolution arch appear.
         if (state.passed >= EVOLVE_AT && state.evolutions === 0 && state.nextEra && !isTransitioning(state)) {
@@ -384,6 +396,7 @@ export function createGame(rng = Math.random) {
 
     if (state.phase !== 'play') return [];
     state.cueT += dt;
+    if (state.sim.active) return stepDriving(dt);
 
     const events = [];
     if (isTransitioning(state)) {
@@ -404,7 +417,7 @@ export function createGame(rng = Math.random) {
     state.reducedMotion = !!flag;
   }
 
-  return { state, start, move, update, togglePause, setReducedMotion };
+  return { state, start, move, steer, update, togglePause, setReducedMotion };
 }
 
 export { EVOLVE_AT, META_PASSES, ERAS };

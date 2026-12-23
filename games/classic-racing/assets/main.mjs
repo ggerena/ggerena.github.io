@@ -12,9 +12,8 @@ import {
   SCREEN_W as W, SCREEN_H as H, HORIZON_Y,
   arcY, wipeY, roadHalfAtY, isTransitioning, ARC_END_Y,
 } from './transition.mjs';
-import { tickMsForEra } from './eras.mjs';
 
-const APP_VERSION = '0.1.1';
+const APP_VERSION = '0.2.0';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_BEST = 'classicRacingBest';
@@ -371,6 +370,7 @@ function render() {
 // ------------------------------------------------------------
 function startOrPause() {
   audio.resume();
+  input.release();
   const st = game.state;
   if (st.phase === 'attract' || st.phase === 'over') {
     handleEvents(game.start());
@@ -393,16 +393,14 @@ $('langSel').addEventListener('change', (e) => {
 });
 
 $('btnStart').addEventListener('click', startOrPause);
-$('btnRestart').addEventListener('click', () => {
+function restart() {
   audio.resume();
+  input.release();
   handleEvents(game.start());
   paintUi();
-});
-$('btnAgain').addEventListener('click', () => {
-  audio.resume();
-  handleEvents(game.start());
-  paintUi();
-});
+}
+$('btnRestart').addEventListener('click', restart);
+$('btnAgain').addEventListener('click', restart);
 $('btnOpina').addEventListener('click', (e) => {
   e.stopPropagation();
   const st = game.state;
@@ -417,16 +415,19 @@ $('btnSound').addEventListener('click', () => {
   paintUi();
 });
 
-bindInput({
+const input = bindInput({
   canvas,
   btnLeft: $('btnLeft'),
   btnRight: $('btnRight'),
   getPhase: () => game.state.phase,
+  isRoad: () => game.state.sim.active,
   onMove,
+  onHold: (dir) => game.steer(dir),
   onStart: startOrPause,
   onPause: () => {
     const st = game.state;
     if (st.phase === 'play' || st.phase === 'crash') {
+      input.release();
       handleEvents(game.togglePause());
       paintUi();
     }
@@ -506,7 +507,8 @@ function loop(now) {
   const racing = st.phase === 'play' || st.phase === 'crash';
   const music = !tabHidden && !st.paused && racing && (st.era === 'eight-bit' || (st.transitionPhase === 'wipe' && st.transitionProgress > 0.25));
   const engine = !tabHidden && !st.paused && racing && st.era === 'eight-bit';
-  audio.update(dt, { music, engine, tickMs: tickMsForEra(st.era, st.passed), paused: st.paused });
+  const speedKmh = st.sim.active ? st.sim.speed : undefined;
+  audio.update(dt, { music, engine, speedKmh, skid: racing && st.sim.skid, paused: st.paused });
 
   render();
   if (events.length || st.passed !== lastPassed || isTransitioning(st)) {

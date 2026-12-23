@@ -1,7 +1,30 @@
 // Input wiring for Classic Racing: big on-screen pads, canvas tap/swipe and keyboard.
 // Works for both eras and while the evolution arch is on screen.
 
-export function bindInput({ canvas, btnLeft, btnRight, getPhase, onMove, onStart, onPause }) {
+// Ordered held sources: the latest press wins and releasing it restores the previous one.
+export function createHeld(onHold = () => {}) {
+  const sources = new Map();
+  const emit = () => onHold([...sources.values()].pop() || 0);
+  return {
+    press(key, dir) {
+      sources.delete(key);
+      sources.set(key, dir);
+      emit();
+    },
+    release(key) {
+      if (sources.delete(key)) emit();
+    },
+    clear() {
+      sources.clear();
+      emit();
+    },
+  };
+}
+
+const KEY_DIRS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+
+export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, onMove, onHold, onStart, onPause }) {
+  const held = createHeld(onHold);
   const SWIPE_MIN = 34;
   let swipeId = null;
   let startX = null;
@@ -30,15 +53,32 @@ export function bindInput({ canvas, btnLeft, btnRight, getPhase, onMove, onStart
     return (clientX - rect.left) / Math.max(1, rect.width) < 0.5 ? -1 : 1;
   }
 
+  function hold(el, e, dir) {
+    held.press(`p${e.pointerId}`, dir);
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  }
+
+  for (const el of [btnLeft, btnRight, canvas]) {
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      el.addEventListener(type, (e) => held.release(`p${e.pointerId}`));
+    }
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
   for (const [btn, dir] of [[btnLeft, -1], [btnRight, 1]]) {
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      hold(btn, e, dir);
       fire(dir, btn);
     });
   }
 
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    if (isRoad() && inRun()) {
+      hold(canvas, e, tapDir(e.clientX));
+      return;
+    }
     if (swipeId !== null) return;
     swipeId = e.pointerId;
     startX = e.clientX;
@@ -89,18 +129,21 @@ export function bindInput({ canvas, btnLeft, btnRight, getPhase, onMove, onStart
   canvas.addEventListener('pointerup', (e) => endSwipe(e, false));
   canvas.addEventListener('pointercancel', (e) => endSwipe(e, true));
 
+  function pressArrow(e) {
+    const dir = KEY_DIRS[e.code];
+    e.preventDefault();
+    held.press(e.code, dir);
+    fire(dir, dir < 0 ? btnLeft : btnRight);
+  }
+
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target && e.target.tagName;
     if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-      e.preventDefault();
-      fire(-1, btnLeft);
-    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-      e.preventDefault();
-      fire(1, btnRight);
+    if (Object.hasOwn(KEY_DIRS, e.code)) {
+      pressArrow(e);
     } else if (e.code === 'Space' || e.code === 'Enter') {
-      if (e.target && e.target.tagName === 'BUTTON') return;
+      if (tag === 'BUTTON') return;
       e.preventDefault();
       onStart();
     } else if (e.code === 'KeyP' || e.code === 'Escape') {
@@ -109,5 +152,9 @@ export function bindInput({ canvas, btnLeft, btnRight, getPhase, onMove, onStart
     }
   });
 
-  return () => {};
+  window.addEventListener('keyup', (e) => held.release(e.code));
+  window.addEventListener('blur', () => held.clear());
+  document.addEventListener('visibilitychange', () => held.clear());
+
+  return { release: () => held.clear() };
 }

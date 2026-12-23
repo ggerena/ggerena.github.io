@@ -59,6 +59,13 @@ export function drawPixelPlayer(ctx, x, y, steer = 0) {
   px(ctx, x - 3, y + 13, 6, 3, TIRE);
 }
 
+export function drawSmoke(ctx, x, y, clock) {
+  const puff = Math.floor(clock * 14) % 3;
+  for (const side of [-1, 1]) {
+    px(ctx, x + side * (30 + puff * 4) - 5, y - puff * 3, 10 + puff * 2, 7 + puff, '#d8dce4');
+  }
+}
+
 export function drawPixelCoin(ctx, x, y, sc, clock) {
   const spin = Math.abs(Math.cos(clock * 7 + x * 0.02));
   const h = Math.max(7, 18 * sc);

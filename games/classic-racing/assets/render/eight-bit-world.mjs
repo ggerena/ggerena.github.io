@@ -1,11 +1,9 @@
-import { SCREEN_W as W, SCREEN_H as H, clamp01 } from '../transition.mjs';
-import { tickMsForEra } from '../eras.mjs';
+import { SCREEN_W as W, clamp01 } from '../transition.mjs';
+import {
+  VIEW_HORIZON_Y, VANISH_X, STRIP_H, STRIPS, Z_TABLE, roadHalf, curbWidth, createView, projectPoint,
+} from './road-projection.mjs';
 
-export const VIEW_HORIZON_Y = 104;
-export const PLAYER_Y = 270;
-export const VANISH_X = W / 2;
-
-const DEPTH = H - VIEW_HORIZON_Y;
+const SIGN_GAP = 30;
 const SIGN_WORDS = ['TURBO', '81', 'CLASSIC', 'GG'];
 const GLYPHS = {
   1: '010110010010111',
@@ -29,40 +27,6 @@ export function px(ctx, x, y, w, h, color) {
   ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
 }
 
-function roadHalf(y) {
-  return 26 + (184 * (y - VIEW_HORIZON_Y)) / DEPTH;
-}
-
-function curbWidth(y) {
-  return 2 + (10 * (y - VIEW_HORIZON_Y)) / DEPTH;
-}
-
-export function laneCenter(lane, half) {
-  return VANISH_X + ((lane - 1) * half * 2) / 3;
-}
-
-export function tickFraction(state) {
-  return clamp01(state.tickAcc / tickMsForEra(state.era, state.passed));
-}
-
-export function project(row, f) {
-  const t = Math.min(1, (row + f) / 4);
-  const p = 0.06 + 0.94 * t ** 1.8;
-  const y = VIEW_HORIZON_Y + 166 * p;
-  return { y, half: roadHalf(y), scale: 0.16 + 0.84 * p };
-}
-
-function quad(ctx, color, y0, y1, left0, right0, left1, right1) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(left0, y0);
-  ctx.lineTo(right0, y0);
-  ctx.lineTo(right1, y1);
-  ctx.lineTo(left1, y1);
-  ctx.closePath();
-  ctx.fill();
-}
-
 export function traceRoad(ctx, bottomY) {
   const y1 = Math.max(VIEW_HORIZON_Y, bottomY);
   const top = roadHalf(VIEW_HORIZON_Y) + curbWidth(VIEW_HORIZON_Y);
@@ -74,20 +38,6 @@ export function traceRoad(ctx, bottomY) {
   ctx.closePath();
 }
 
-function depthY(t) {
-  return VIEW_HORIZON_Y + t ** 1.8 * DEPTH;
-}
-
-function bandLoop(phase, count, cb) {
-  const base = Math.floor(phase);
-  const frac = phase - base;
-  for (let i = 0; i <= count; i++) {
-    const t0 = Math.max(0, (i - 1 + frac) / count);
-    const t1 = Math.min(1, (i + frac) / count);
-    if (t1 > t0) cb(depthY(t0), depthY(t1), Math.abs(i - base) % 2 === 0);
-  }
-}
-
 function drawCloud(ctx, x, y, w) {
   px(ctx, x + w * 0.3, y - 8, w * 0.35, 5, '#ffffff');
   px(ctx, x + w * 0.15, y - 4, w * 0.65, 5, '#ffffff');
@@ -95,11 +45,11 @@ function drawCloud(ctx, x, y, w) {
   px(ctx, x + 6, y + 7, w - 12, 3, '#cfeaff');
 }
 
-function drawSky(ctx, state, shift) {
+function drawSky(ctx, scroll, shift) {
   px(ctx, 0, 0, W, VIEW_HORIZON_Y, '#6CC8FC');
   px(ctx, 0, VIEW_HORIZON_Y - 16, W, 16, '#9CDCFC');
   const span = W + 90;
-  const drift = state.distance * 0.04;
+  const drift = scroll * 0.2;
   for (let k = 0; k < 3; k++) {
     const x = ((((k * 165 + 420 - drift) % span) + span) % span) - 50;
     drawCloud(ctx, x + shift * 0.5, 62 + (k % 2) * 10, 34 + k * 8);
@@ -126,43 +76,24 @@ function drawHorizon(ctx, shift) {
   px(ctx, cx + 11, 70, 13, 5, '#f4f8fc');
 }
 
-function drawGrass(ctx, state) {
-  px(ctx, 0, VIEW_HORIZON_Y, W, DEPTH, '#38B838');
-  bandLoop(state.distance * 0.04, 8, (y0, y1, even) => {
-    if (even) px(ctx, 0, y0, W, y1 - y0 + 1, '#58D038');
-  });
+function stripe(at, length) {
+  return Math.floor(at / length) % 2 === 0;
 }
 
-function drawCurbs(ctx, state) {
-  bandLoop(state.distance * 0.06, 14, (y0, y1, even) => {
-    const color = even ? '#E03028' : '#f4f4f4';
-    for (const side of [-1, 1]) {
-      const in0 = VANISH_X + side * roadHalf(y0);
-      const in1 = VANISH_X + side * roadHalf(y1);
-      quad(ctx, color, y0, y1, in0, in0 + side * curbWidth(y0), in1, in1 + side * curbWidth(y1));
-    }
-  });
+function drawDashes(ctx, y, center, half) {
+  const width = 1 + (y - VIEW_HORIZON_Y) / 90;
+  for (const side of [-1, 1]) px(ctx, center + (side * half) / 3 - width / 2, y, width, STRIP_H, '#f4f4f4');
 }
 
-function drawDashes(ctx, state) {
-  bandLoop(state.distance * 0.05, 10, (y0, y1, even) => {
-    if (!even) return;
-    const w0 = 1 + (y0 - VIEW_HORIZON_Y) / 90;
-    const w1 = 1 + (y1 - VIEW_HORIZON_Y) / 90;
-    for (const side of [-1, 1]) {
-      const x0 = VANISH_X + (side * roadHalf(y0)) / 3;
-      const x1 = VANISH_X + (side * roadHalf(y1)) / 3;
-      quad(ctx, '#f4f4f4', y0, y1, x0 - w0 / 2, x0 + w0 / 2, x1 - w1 / 2, x1 + w1 / 2);
-    }
-  });
-}
-
-function drawRoad(ctx, state) {
-  const top = roadHalf(VIEW_HORIZON_Y);
-  const bottom = roadHalf(H);
-  quad(ctx, '#74747C', VIEW_HORIZON_Y, H, VANISH_X - top, VANISH_X + top, VANISH_X - bottom, VANISH_X + bottom);
-  drawDashes(ctx, state);
-  drawCurbs(ctx, state);
+function drawStrip(ctx, view, i) {
+  const y = VIEW_HORIZON_Y + i * STRIP_H;
+  const at = view.scroll + Z_TABLE[i];
+  const { x, half } = projectPoint(view, Z_TABLE[i]);
+  const curb = curbWidth(y);
+  px(ctx, 0, y, W, STRIP_H, stripe(at, 10) ? '#58D038' : '#38B838');
+  px(ctx, x - half - curb, y, (half + curb) * 2, STRIP_H, stripe(at, 4) ? '#E03028' : '#f4f4f4');
+  px(ctx, x - half, y, half * 2, STRIP_H, '#74747C');
+  if (stripe(at, 6)) drawDashes(ctx, y, x, half);
 }
 
 function drawWord(ctx, word, cx, cy, cell) {
@@ -176,11 +107,12 @@ function drawWord(ctx, word, cx, cy, cell) {
   }
 }
 
-function drawSign(ctx, word, side, baseY) {
+function drawSign(ctx, word, side, at) {
+  const baseY = at.y;
   const size = clamp01((baseY - VIEW_HORIZON_Y) / 166);
   const w = 10 + 62 * size;
   const h = 5 + 27 * size;
-  const inner = VANISH_X + side * (roadHalf(baseY) + curbWidth(baseY) + 4);
+  const inner = at.x + side * (at.half + curbWidth(baseY) + 4);
   const x = side < 0 ? inner - w : inner;
   const post = Math.max(1, 4 * size);
   const top = baseY - h * 1.7;
@@ -192,18 +124,20 @@ function drawSign(ctx, word, side, baseY) {
   if (cell >= 1) drawWord(ctx, word, x + w / 2, top + h / 2, cell);
 }
 
-function drawSigns(ctx, state) {
-  const scroll = state.distance * 0.0045;
-  const signs = SIGN_WORDS.map((word, k) => ({ word, side: k % 2 === 0 ? -1 : 1, t: (scroll + k / 4) % 1 }));
-  signs.sort((a, b) => a.t - b.t);
-  for (const s of signs) drawSign(ctx, s.word, s.side, depthY(s.t));
+function drawSigns(ctx, view) {
+  const first = Math.floor(view.scroll / SIGN_GAP);
+  for (let k = first + 4; k > first; k--) {
+    const word = SIGN_WORDS[k % SIGN_WORDS.length];
+    drawSign(ctx, word, k % 2 === 0 ? -1 : 1, projectPoint(view, k * SIGN_GAP - view.scroll));
+  }
 }
 
-export function drawWorld(ctx, state, steer) {
-  const shift = Math.round(-steer * 5);
-  drawSky(ctx, state, shift);
+export function drawWorld(ctx, state) {
+  const view = createView(state);
+  const shift = Math.round(view.shift);
+  drawSky(ctx, view.scroll, shift);
   drawHorizon(ctx, shift);
-  drawGrass(ctx, state);
-  drawRoad(ctx, state);
-  drawSigns(ctx, state);
+  for (let i = 0; i < STRIPS; i++) drawStrip(ctx, view, i);
+  drawSigns(ctx, view);
+  return view;
 }
