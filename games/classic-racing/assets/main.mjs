@@ -13,7 +13,7 @@ import {
   arcY, wipeY, roadHalfAtY, isTransitioning, ARC_END_Y,
 } from './transition.mjs';
 
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.2.1';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_BEST = 'classicRacingBest';

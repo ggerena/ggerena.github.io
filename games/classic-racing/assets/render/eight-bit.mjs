@@ -1,84 +1,58 @@
 import { EVOLVE_AT, META_PASSES, SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
 import { px, drawWorld, traceRoad } from './eight-bit-world.mjs';
-import { PLAYER_Y, VANISH_X, roadHalf, createView, projectPoint, Z_FAR } from './road-projection.mjs';
+import { ROAD } from '../road-sim.mjs';
+import { PLAYER_Y, roadHalf, createView, projectPoint, laneOffset, turnAt, Z_FAR } from './road-projection.mjs';
 import { drawPixelPlayer, drawPixelRival, drawPixelCoin, drawExplosion, drawSmoke } from './eight-bit-cars.mjs';
-
-const HUD_H = 44;
 
 function poseFor(state) {
   if (!state.sim?.active) return Math.sign(state.playerLane - state.lanePosition);
   return Math.abs(state.sim.steer) > 0.35 ? Math.sign(state.sim.steer) : 0;
 }
 
-function drawHud(ctx, state, T) {
-  px(ctx, 0, 0, W, HUD_H, '#101a3a');
-  px(ctx, 0, HUD_H, W, 3, '#ffd23f');
-  px(ctx, 0, HUD_H + 3, W, 1, '#0a1230');
+const INK = { pink: '#ff8cb4', white: '#ffffff', yellow: '#ffff78', green: '#8cff78' };
 
-  ctx.textBaseline = 'top';
-  ctx.textAlign = 'left';
-  // Score
-  ctx.font = '700 11px ui-monospace, monospace';
-  ctx.fillStyle = '#8fbcff';
-  ctx.fillText(T.score || 'SCR', 10, 4);
-  ctx.font = '900 20px ui-monospace, monospace';
-  ctx.fillStyle = '#ffe14d';
-  ctx.fillText(String(Math.min(9999, Math.max(0, state.score))).padStart(4, '0'), 10, 15);
-  // Best
-  ctx.font = '700 11px ui-monospace, monospace';
-  ctx.fillStyle = '#8fbcff';
-  ctx.fillText(T.hi || 'HI', 104, 4);
-  ctx.font = '900 14px ui-monospace, monospace';
-  ctx.fillStyle = '#9fe0ff';
-  ctx.fillText(String(Math.min(9999, Math.max(0, state.best))).padStart(4, '0'), 104, 18);
-  // Lives (pixel hearts)
-  ctx.font = '700 11px ui-monospace, monospace';
-  ctx.fillStyle = '#8fbcff';
-  ctx.fillText(T.lives || 'LIVES', 162, 4);
-  for (let i = 0; i < 3; i++) {
-    const alive = state.phase === 'attract' ? true : i < state.lives;
-    const hx = 162 + i * 17;
-    const c = alive ? '#ff5a6e' : '#2a3a66';
-    px(ctx, hx, 21, 4, 4, c);
-    px(ctx, hx + 8, 21, 4, 4, c);
-    px(ctx, hx, 25, 12, 4, c);
-    px(ctx, hx + 2, 29, 8, 2, c);
-    px(ctx, hx + 4, 31, 4, 2, c);
-    if (alive) px(ctx, hx + 2, 21, 3, 3, '#ffb3bd');
+function drawText(ctx, text, x, y, color, align = 'left', maxWidth = 140) {
+  ctx.font = '900 15px ui-monospace, monospace';
+  ctx.textAlign = align;
+  ctx.fillStyle = '#0a2a80';
+  ctx.fillText(text, x + 1, y + 1, maxWidth);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y, maxWidth);
+}
+
+function drawHeart(ctx, x, y, color) {
+  for (const [dx, dy, w, h] of [[0, 0, 4, 4], [8, 0, 4, 4], [0, 4, 12, 4], [2, 8, 8, 2], [4, 10, 4, 2]]) {
+    px(ctx, x + dx, y + dy, w, h, color);
   }
-  // Coins
-  ctx.font = '700 11px ui-monospace, monospace';
-  ctx.fillStyle = '#8fbcff';
-  ctx.fillText(T.coins || 'COINS', 222, 4);
-  px(ctx, 222, 18, 12, 12, '#8a5a00');
-  px(ctx, 223, 19, 10, 10, '#ffd23f');
-  px(ctx, 225, 21, 3, 6, '#fff6b0');
-  ctx.font = '900 13px ui-monospace, monospace';
-  ctx.fillStyle = '#ffe14d';
-  ctx.fillText('x' + String(state.pickups), 240, 18);
-  // Era progress
-  ctx.font = '700 11px ui-monospace, monospace';
-  ctx.fillStyle = '#8fbcff';
-  ctx.fillText(`${T.era8 || '8 BIT'} · ${Math.min(state.passed, META_PASSES)}/${META_PASSES}`, 286, 4, 146);
-  const barX = 286, barY = 20, barW = 142, barH = 10;
-  px(ctx, barX, barY, barW, barH, '#22315e');
-  px(ctx, barX, barY, barW, 1, '#5b78c9');
-  px(ctx, barX, barY + barH - 1, barW, 1, '#0a1230');
-  const ratio = Math.max(0, Math.min(1, state.passed / META_PASSES));
-  if (ratio > 0) px(ctx, barX + 2, barY + 2, Math.max(2, (barW - 4) * ratio), barH - 4, '#ffd23f');
-  px(ctx, barX + 2, barY + 2, Math.max(2, (barW - 4) * ratio), 2, '#fff6b0');
+}
+
+function drawHud(ctx, state, T) {
+  const points = (value) => String(Math.min(9999, Math.max(0, value)));
+  const lives = state.phase === 'attract' ? 3 : state.lives;
+  const speed = Math.round(state.sim?.active ? state.sim.speed : ROAD.START_KMH);
+  ctx.textBaseline = 'top';
+  drawText(ctx, T.top || 'TOP', 12, 12, INK.pink, 'left', 70);
+  drawText(ctx, points(state.best), 138, 12, INK.pink, 'right');
+  drawText(ctx, T.score || 'SCORE', 12, 34, INK.white, 'left', 70);
+  drawText(ctx, points(state.score), 138, 34, INK.white, 'right');
+  drawText(ctx, T.progress || 'PROGRESS', 212, 12, INK.yellow, 'center', 96);
+  drawText(ctx, `${Math.min(state.passed, META_PASSES)}/${META_PASSES}`, 212, 34, INK.yellow, 'center');
+  for (let i = 0; i < 3; i++) drawHeart(ctx, 290 + i * 17, 13, i < lives ? '#ff4060' : '#1848b0');
+  drawText(ctx, `●${state.pickups}`, 428, 12, INK.green, 'right');
+  drawText(ctx, T.speed || 'SPEED', 290, 34, INK.white, 'left', 58);
+  drawText(ctx, `${speed}km/h`, 428, 34, INK.white, 'right', 76);
 }
 
 export function drawEightBitIcon(ctx, x, y, size = 72) {
   ctx.save();
   const s = size;
-  px(ctx, x, y, s, s * 0.5, '#6CC8FC');
-  px(ctx, x, y + s * 0.5, s, s * 0.5, '#38B838');
-  px(ctx, x + s * 0.3, y + s * 0.5, s * 0.44, s * 0.5, '#74747C');
+  px(ctx, x, y, s, s * 0.5, '#2E72FF');
+  px(ctx, x, y + s * 0.5, s, s * 0.5, '#419E0C');
+  px(ctx, x + s * 0.3, y + s * 0.5, s * 0.44, s * 0.5, '#525252');
   px(ctx, x + s * 0.5, y + s * 0.52, s * 0.04, s * 0.1, '#f4f7fb');
   ctx.save();
   ctx.translate(x + s * 0.52, y + s * 0.72);
-  ctx.scale(s / 84, s / 84);
+  ctx.scale(s / 126, s / 126);
   drawPixelPlayer(ctx, 0, 0);
   ctx.restore();
   ctx.strokeStyle = '#101a3a';
@@ -90,7 +64,7 @@ export function drawEightBitIcon(ctx, x, y, size = 72) {
 function drawObject(ctx, state, view, item) {
   const at = projectPoint(view, item.z, item.x);
   if (item.kind === 'coin') drawPixelCoin(ctx, at.x, at.y, at.scale, state.clock);
-  else drawPixelRival(ctx, at.x, at.y, at.scale, item.color);
+  else drawPixelRival(ctx, at.x, at.y, at.scale, item.color, turnAt(view, item.z));
 }
 
 function drawTraffic(ctx, state, view) {
@@ -101,9 +75,7 @@ function drawTraffic(ctx, state, view) {
 }
 
 export function playerScreenX(state, view = createView(state)) {
-  if (state.sim?.active) return projectPoint(view, 0, state.sim.playerX).x;
-  const lane = Math.max(0, Math.min(2, state.lanePosition));
-  return VANISH_X + ((lane - 1) * roadHalf(PLAYER_Y) * 2) / 3;
+  return projectPoint(view, 0, state.sim?.active ? state.sim.playerX : laneOffset(state.lanePosition)).x;
 }
 
 function blinksOut(state) {
@@ -141,7 +113,7 @@ function drawCue(ctx, x) {
   ctx.fillStyle = '#ffe14d';
   ctx.strokeStyle = '#101a3a';
   ctx.lineWidth = 3;
-  for (const [glyph, dx] of [['◄', -58], ['►', 44]]) {
+  for (const [glyph, dx] of [['◄', -76], ['►', 62]]) {
     ctx.strokeText(glyph, x + dx, PLAYER_Y - 6);
     ctx.fillText(glyph, x + dx, PLAYER_Y - 6);
   }
@@ -151,7 +123,6 @@ export function drawEightBit(ctx, state, opts = {}) {
   const T = opts.T || {};
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  px(ctx, 0, 0, W, H, '#101a3a');
   const view = drawWorld(ctx, state);
   drawTraffic(ctx, state, view);
   if (opts.goldBand) drawGoldBand(ctx);
@@ -164,4 +135,4 @@ export function drawEightBit(ctx, state, opts = {}) {
   ctx.restore();
 }
 
-export { EVOLVE_AT, HUD_H, traceRoad };
+export { EVOLVE_AT, traceRoad };

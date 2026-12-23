@@ -9,7 +9,7 @@ export const ROAD = {
   X_LIMIT: 1.2,
   GRASS_X: 0.95,
   SIGN_X: 1.1,
-  PUSH: 0.6,
+  PUSH: 0.8,
   START_KMH: 100,
   CRUISE_KMH: 180,
   CRUISE_S: 12,

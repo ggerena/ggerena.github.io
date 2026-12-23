@@ -1,68 +1,109 @@
 import { px } from './eight-bit-world.mjs';
 
-const RIVAL_PALETTES = [
-  { body: '#2870F0', light: '#90c0ff' },
-  { body: '#ffd23f', light: '#fff3b0' },
-  { body: '#9850e8', light: '#d8b8ff' },
+export const CAR_W = 54;
+export const CAR_H = 25;
+const CELL = 2;
+
+// k tyre, w/h tyre shine, o body, y helmet, r/d wing, b/p/t/c details, s gearbox
+const CAR_STRAIGHT = [
+  '.........................bbbb.........................',
+  '.......................bbbbbbbb.......................',
+  '.......................bbbbbbbb.......................',
+  '.......kkkkkk........ccbyyyyyybcc........kkkkkk.......',
+  '.......kkkkkk.......rccbyyyyyybccr.......kkkkkk.......',
+  '.......kwwwwkppooooorccbyyyyyybccroooooppkwwwwk.......',
+  '.......kkkkkkppooooorccbyyyyyybccroooooppkkkkkk.......',
+  '.......kkkkorrooooooroooyyyyyyoooroooooorrokkkk.......',
+  '.......kkkkorroooooooooooooooooooooooooorrokkkk.......',
+  '.......koooorrrrrrrrrrrrrrrrrrrrrrrrrrrrrrooook.......',
+  '........oooorrddddddddddddddddddddddddddrroooo........',
+  'kkkkkkkkkkkkrrddddddddddddddddddddddddddrrkkkkkkkkkkkk',
+  'kkkkkkkkkkkkrrdddddddddddrrrrdddddddddddrrkkkkkkkkkkkk',
+  'kwwwwwwwwwwkrrdddddddddddrrrrdddddddddddrrkwwwwwwwwwwk',
+  'kkkkkkkkkkkkrrppppppppppprrrrppppppppppprrkkkkkkkkkkkk',
+  'kkkkkkkkkkkkpttttttppttpprrrrppttppttttttpkkkkkkkkkkkk',
+  'kkkkkkkkkkkkpttttttppttpprrrrppttppttttttpkkkkkkkkkkkk',
+  'kkkkkkkkkkkkpttttttppttssssssssttppttttttpkkkkkkkkkkkk',
+  'kkkkkkkkkkkkpppppppppttssssssssttpppppppppkkkkkkkkkkkk',
+  'kkkkkkkkkkkkpppppppppttsttttttsttpppppppppkkkkkkkkkkkk',
+  'khhhhhhhhhhkpttttttppttsttbbttsttppttttttpkhhhhhhhhhhk',
+  'kkkkkkkkkkkkpttbbbbbbttsttbbttsttbbbbbbttpkkkkkkkkkkkk',
+  'kkkkkkkkkkkkpttbbbbbbttsttttttsttbbbbbbttpkkkkkkkkkkkk',
+  'kkkkkkkkkkkkpppbbbbbbttssssssssttbbbbbbpppkkkkkkkkkkkk',
+  'kkkkkkkkkkkk..............................kkkkkkkkkkkk',
 ];
-const TIRE = '#111318';
 
-export function drawPixelRival(ctx, x, y, sc, color) {
-  const pal = RIVAL_PALETTES[(color || 0) % RIVAL_PALETTES.length];
-  const w = Math.max(12, 64 * sc);
-  const h = Math.max(7, 36 * sc);
-  const left = x - w / 2;
-  const top = y - h / 2;
-  px(ctx, left, top + h * 0.88, w, h * 0.18, 'rgba(8,14,24,0.3)');
-  px(ctx, left + w * 0.14, top + h * 0.05, w * 0.12, h * 0.28, TIRE);
-  px(ctx, left + w * 0.74, top + h * 0.05, w * 0.12, h * 0.28, TIRE);
-  px(ctx, left + w * 0.32, top + h * 0.2, w * 0.36, h * 0.7, pal.body);
-  px(ctx, left + w * 0.42, top, w * 0.16, h * 0.28, pal.light);
-  px(ctx, left, top + h * 0.38, w * 0.25, h * 0.6, TIRE);
-  px(ctx, left + w * 0.75, top + h * 0.38, w * 0.25, h * 0.6, TIRE);
-  px(ctx, left + w * 0.14, top + h * 0.46, w * 0.72, h * 0.17, pal.body);
-  px(ctx, left + w * 0.14, top + h * 0.46, w * 0.72, h * 0.05, pal.light);
+const CAR_RIGHT = [
+  '..........................bbbb........................',
+  '........................bbbbbbbb......................',
+  '........................bbbbbbbb......................',
+  '........................byyyyyybccccc.................',
+  '...............kkkkkk...byyyyyyyycccc.................',
+  '...............kkkkkkpppbyyyyyyyyccccpppp....kkkkkkkk.',
+  '...............kwwwwoooobyyyyyyyyccccorrrrrrrkkkkkktt.',
+  '...............kkkkkooooooooooooooorrrrrrrrrrkwwwwktt.',
+  '..........rrr..kkkkkooooooooooooooorrrrrrooo.kkkkkktt.',
+  '..........rrr.......ooooooooooooooorrrrrrooo.kkkkkktt.',
+  '..........rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrooo.kkkkkktt.',
+  '..........rrrddddddddddddddddddddddrrrrrr....kkkkkkkk.',
+  'kkkkkkkkkkkkrdddddddddrrrrdddddddddrrrrkkkkkkkkkkkkkkk',
+  'kkkkkkkkkkkkrdddddddddrrrrdddddddddrrrrkkkkkkkkkkkkttt',
+  'kwwwwwwwwwwkrppppppppprrrrppppppppprrrrkwwwwwwwwwwkttt',
+  'kkkkkkkkkkkkppptttttpprrrrpppppttttrrrrkkkkkkkkkkkkttt',
+  'kkkkkkkkkkkkppptttttpprrrrpppppttttttppkkkkkkkkkkkkttt',
+  'kkkkkkkkkkkkppptttttsssssssssppttttttppkkkkkkkkkkkkttt',
+  'kkkkkkkkkkkkppppppppsssssssssppppppppppkkkkkkkkkkkkttt',
+  'kkkkkkkkkkkkppppppppsttttttssppppppppppkkkkkkkkkkkkttt',
+  'khhhhhhhhhhkppppppppsttbbttssppttttttppkhhhhhhhhhhkttt',
+  'kkkkkkkkkkkkppbbbbbbsttbbttssppbbbbbbbpkkkkkkkkkkkkttt',
+  'kkkkkkkkkkkkppbbbbbbsttttttssppbbbbbbbpkkkkkkkkkkkkttt',
+  'kkkkkkkkkkkkppbbbbbbsssssssssppbbbbbbbpkkkkkkkkkkkkttt',
+  'kkkkkkkkkkkk........sssssssss..........kkkkkkkkkkkkkkk',
+];
+
+const BASE = {
+  k: '#000000', w: '#f0f0f0', h: '#6a6a6a', o: '#ff8c00', y: '#fff000', r: '#ff1010', d: '#980000',
+  b: '#0818ff', p: '#7010a0', t: '#009090', c: '#00c8d8', s: '#a8a8a8',
+};
+const PLAYER = { ...BASE, r: '#e63946', d: '#b32330' };
+const RIVALS = [
+  { ...BASE, o: '#ffd23f', r: '#ff8c00', d: '#b04800' },
+  { ...BASE, o: '#2870f0', y: '#ffffff', r: '#ffd23f', d: '#a07800', b: '#e01818' },
+  { ...BASE, o: '#e8e8e8', y: '#ff3030', r: '#18b050', d: '#0a6a30' },
+];
+
+function toRuns(rows) {
+  return rows.flatMap((row, y) => [...row.matchAll(/([a-z])\1*/g)].map((m) => ({ x: m.index, y, w: m[0].length, key: m[1] })));
 }
 
-function drawFrontWheel(ctx, x, y, turn) {
-  px(ctx, x + turn, y, 9, 6, TIRE);
-  px(ctx, x + turn / 3, y + 6, 9, 6, TIRE);
+const mirror = (rows) => rows.map((row) => [...row].reverse().join(''));
+const POSES = { '-1': toRuns(mirror(CAR_RIGHT)), 0: toRuns(CAR_STRAIGHT), 1: toRuns(CAR_RIGHT) };
+
+function drawCar(ctx, x, y, scale, pose, palette) {
+  const cell = CELL * scale;
+  const left = x - (CAR_W * cell) / 2;
+  const top = y - (CAR_H * cell) / 2;
+  px(ctx, left + cell, top + (CAR_H - 1) * cell, (CAR_W - 2) * cell, 2 * cell, '#303030');
+  for (const run of POSES[pose]) {
+    const x0 = Math.round(left + run.x * cell);
+    const y0 = Math.round(top + run.y * cell);
+    const w = Math.round(left + (run.x + run.w) * cell) - x0;
+    px(ctx, x0, y0, w, Math.round(top + (run.y + 1) * cell) - y0, palette[run.key]);
+  }
 }
 
-function drawRearWheel(ctx, x, y) {
-  px(ctx, x, y, 17, 27, TIRE);
-  px(ctx, x + 3, y + 5, 11, 2, '#3a3f4a');
-  px(ctx, x + 3, y + 13, 11, 2, '#3a3f4a');
-  px(ctx, x + 3, y + 21, 11, 2, '#3a3f4a');
+export function drawPixelRival(ctx, x, y, scale, color, pose = 0) {
+  drawCar(ctx, x, y, scale, pose, RIVALS[(color || 0) % RIVALS.length]);
 }
 
-export function drawPixelPlayer(ctx, x, y, steer = 0) {
-  const turn = Math.round(steer * 3);
-  const lean = Math.round(steer * 2);
-  px(ctx, x - 37, y + 17, 74, 6, 'rgba(8,14,24,0.32)');
-  drawFrontWheel(ctx, x - 27, y - 20, turn);
-  drawFrontWheel(ctx, x + 18, y - 20, turn);
-  px(ctx, x - 18 + lean, y - 11, 36, 3, '#30303c');
-  px(ctx, x - 4 + turn, y - 21, 8, 10, '#e63946');
-  px(ctx, x - 10 + turn, y - 11, 20, 10, '#e63946');
-  px(ctx, x - 7 + turn, y - 17, 14, 8, '#ffd23f');
-  px(ctx, x - 5 + turn, y - 15, 10, 2, TIRE);
-  drawRearWheel(ctx, x - 36, y - 6);
-  drawRearWheel(ctx, x + 19, y - 6);
-  px(ctx, x - 17 + lean, y - 2, 34, 12, '#e63946');
-  px(ctx, x - 12, y + 10, 24, 8, '#b32330');
-  px(ctx, x - 27 + turn, y - 5 - lean / 2, 27, 8, '#b32330');
-  px(ctx, x + turn, y - 5 + lean / 2, 27, 8, '#b32330');
-  px(ctx, x - 27 + turn, y - 5 - lean / 2, 27, 2, '#f4f7fb');
-  px(ctx, x + turn, y - 5 + lean / 2, 27, 2, '#f4f7fb');
-  px(ctx, x - 5, y + 11, 10, 7, '#c9ced6');
-  px(ctx, x - 3, y + 13, 6, 3, TIRE);
+export function drawPixelPlayer(ctx, x, y, pose = 0) {
+  drawCar(ctx, x, y, 1, pose, PLAYER);
 }
 
 export function drawSmoke(ctx, x, y, clock) {
   const puff = Math.floor(clock * 14) % 3;
   for (const side of [-1, 1]) {
-    px(ctx, x + side * (30 + puff * 4) - 5, y - puff * 3, 10 + puff * 2, 7 + puff, '#d8dce4');
+    px(ctx, x + side * (46 + puff * 4) - 5, y - puff * 3, 10 + puff * 2, 7 + puff, '#d8dce4');
   }
 }
 
