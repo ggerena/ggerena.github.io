@@ -30,7 +30,11 @@ const nextCtx = nextCanvas.getContext('2d');
 function detectLang() {
   try {
     const saved = localStorage.getItem(LS_LANG);
-    if (saved && STR[saved]) return saved;
+    if (saved && Object.hasOwn(STR, saved)) return saved;
+  } catch (_) {}
+  try {
+    const nav = String(navigator.language || '').slice(0, 2).toLowerCase();
+    if (nav && Object.hasOwn(STR, nav)) return nav;
   } catch (_) {}
   return 'en';
 }
