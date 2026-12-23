@@ -54,7 +54,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: 1rem; }
+html { scroll-padding-top: 1rem; scrollbar-gutter: stable; }
 body {
   font-family: var(--body);
   font-size: clamp(1rem, calc(0.9rem + 0.3vw), 1.125rem);
@@ -671,12 +671,14 @@ html:lang(ja) h3 { line-height: 1.2; }
 .lost { max-width: 40rem; margin-block: 3rem; }
 .lost .dialog { margin-bottom: 1.5rem; }
 .tab { padding: 1rem; }
-@media (max-width: 359px) {
-  .hud, main, .foot { width: calc(100% - 1.5rem); }
-  .hud nav { font-size: 1.125rem; gap: 0.5rem; }
+@media (max-width: 379px) {
   html:lang(ja) .hud nav { gap: 0.25rem; }
   html:lang(ja) .hud nav button { margin-left: 0; padding: 0 0.25rem; }
   html:lang(ja) .lang-btn { gap: 0.25rem; padding: 0 0.125rem; }
+}
+@media (max-width: 359px) {
+  .hud, main, .foot { width: calc(100% - 1.5rem); }
+  .hud nav { font-size: 1.125rem; gap: 0.5rem; }
   .cart { font-size: 1.125rem; }
   .slide .btn { padding: 0 0.5rem; }
 }
@@ -747,7 +749,8 @@ html:lang(ja) h3 { line-height: 1.2; }
   .menu { position: sticky; top: 2rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
+  @keyframes show-content { from { opacity: 0; } }
+  main { animation: show-content 150ms ease-out; }
   .cart { transition: transform 0.15s; }
   .cart[aria-current] { transform: translateY(-3px); }
 }
