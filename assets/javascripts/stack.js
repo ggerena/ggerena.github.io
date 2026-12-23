@@ -319,13 +319,7 @@
   cards.forEach((card, index) => {
     card.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse') return;
-      preview = index;
-      animate();
-    });
-    card.addEventListener('pointerleave', () => {
-      if (preview === null) return;
-      preview = null;
-      animate();
+      select(index);
     });
     card.addEventListener('focus', () => select(index));
     card.addEventListener('click', event => {

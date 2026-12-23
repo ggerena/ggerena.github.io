@@ -396,7 +396,7 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
   border: 6px solid transparent;
   border-right: 10px solid white;
 }
-.cart[aria-current], .cart:focus-visible {
+.cart[aria-current], .cart:hover, .cart:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 5px;
 }
