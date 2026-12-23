@@ -1,4 +1,4 @@
-const SITE_VERSION = '3.02';
+const SITE_VERSION = '3.03';
 const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 const COPY = {
   en: {
