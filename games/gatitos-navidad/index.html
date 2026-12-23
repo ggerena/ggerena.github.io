@@ -82,6 +82,7 @@ button:disabled{cursor:default}
 .lm .lm-opt:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 .lm .lm-opt[lang=ja]{font-family:"DotGothic16","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;font-size:1.1rem}
 .lm .lm-opt[lang=zh-Hans]{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",sans-serif;font-size:1.1rem}
+.lm .lm-opt[lang=ko]{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:1.1rem}
 .sens{display:flex;gap:12px;justify-content:center;margin:10px 4px 2px}
 .sens button{flex:0 1 auto;min-width:0;min-height:36px;display:flex;gap:6px;align-items:center;padding:2px 10px 6px;font-size:1.25rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 .sens svg{flex:none;width:16px;height:16px;fill:currentColor;shape-rendering:crispEdges}
@@ -128,14 +129,15 @@ h1,h2{font-size:2.4rem}
 }
 html:lang(ja) body{font:400 1.05rem/1.25 "DotGothic16","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
 html:lang(zh-Hans) body{font:400 1.05rem/1.25 "PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",sans-serif}
-html:lang(zh-Hans) .inner{word-break:keep-all;overflow-wrap:anywhere}
-html:lang(zh-Hans) h1,html:lang(zh-Hans) h2,html:lang(zh-Hans) h1 b{font-weight:700}
-html:lang(zh-Hans) h1{font-size:clamp(1.9rem,10vw,2.7rem);line-height:1.15}
-html:lang(zh-Hans) h2,html:lang(zh-Hans) #over h2{font-size:clamp(1.5rem,7vw,2rem);line-height:1.2}
-html:lang(zh-Hans) .inner p{font-size:1.05rem}
-html:lang(zh-Hans) .inner .big{font-size:clamp(3.2rem,16vw,4.6rem);line-height:1}
-html:lang(zh-Hans) button{font-size:1.1rem}
-html:lang(zh-Hans) #play{font-size:1.6rem}
+html:lang(ko) body{font:400 1.05rem/1.25 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+html:lang(zh-Hans) .inner,html:lang(ko) .inner{word-break:keep-all;overflow-wrap:anywhere}
+html:lang(zh-Hans) h1,html:lang(zh-Hans) h2,html:lang(zh-Hans) h1 b,html:lang(ko) h1,html:lang(ko) h2,html:lang(ko) h1 b{font-weight:700}
+html:lang(zh-Hans) h1,html:lang(ko) h1{font-size:clamp(1.9rem,10vw,2.7rem);line-height:1.15}
+html:lang(zh-Hans) h2,html:lang(zh-Hans) #over h2,html:lang(ko) h2,html:lang(ko) #over h2{font-size:clamp(1.5rem,7vw,2rem);line-height:1.2}
+html:lang(zh-Hans) .inner p,html:lang(ko) .inner p{font-size:1.05rem}
+html:lang(zh-Hans) .inner .big,html:lang(ko) .inner .big{font-size:clamp(3.2rem,16vw,4.6rem);line-height:1}
+html:lang(zh-Hans) button,html:lang(ko) button{font-size:1.1rem}
+html:lang(zh-Hans) #play,html:lang(ko) #play{font-size:1.6rem}
 html:lang(ja) .inner{word-break:keep-all;overflow-wrap:anywhere}
 html:lang(ja) h1,html:lang(ja) h2,html:lang(ja) h1 b{font-weight:400}
 html:lang(ja) h1{font-size:clamp(1.9rem,10vw,2.7rem);line-height:1.15}
@@ -197,7 +199,7 @@ html:lang(ja) .btns{margin-top:8px}
 #surprise .stack{flex-flow:row wrap}
 #surprise .stack button{flex:1 1 auto;white-space:nowrap}
 #surprise .stack .main{flex-basis:100%;font-size:1.55rem}
-html:lang(ja) #surpriseOpen,html:lang(zh-Hans) #surpriseOpen{font-size:1.05rem}
+html:lang(ja) #surpriseOpen,html:lang(zh-Hans) #surpriseOpen,html:lang(ko) #surpriseOpen{font-size:1.05rem}
 html:lang(ja) .steps{gap:10px}
 html:lang(ja) .steps li{padding:4px 5px 6px;font-size:.85rem}
 html:lang(ja) .needs{font-size:1rem}
@@ -277,7 +279,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 </div>
 <button id="pause" type="button" aria-keyshortcuts="Escape P"></button>
 <button id="overHome" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v1h1v1h1v1h1v1h1v1H9v5H6V7H4v3H1V5H0V4h1V3h1V2h1V1h1z"/></svg><span class="sr" data-i18n="pickClose">Volver al menú</span></button>
-<select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option><option value="zh" lang="zh-Hans" data-short="ZH">中文</option></select>
+<select class="lang" id="lang" aria-label="Idioma"><option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option><option value="zh" lang="zh-Hans" data-short="ZH">中文</option><option value="ko" lang="ko" data-short="KO">한국어</option><option value="nl" lang="nl" data-short="NL">Nederlands</option></select>
 <button id="mute" type="button" aria-pressed="false" aria-label="Silenciar sonido" hidden></button>
 </div>
 <div id="order" class="sr" aria-live="polite" aria-atomic="true"></div>
@@ -356,8 +358,8 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div id="msg" role="status">Cargando…</div>
 <script>
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
-if(window.__lang!=='es'&&window.__lang!=='en'&&window.__lang!=='pt'&&window.__lang!=='ja'&&window.__lang!=='zh')window.__lang=/^zh/i.test(navigator.language)?'zh':/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
-window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。',zh:'加载较慢，请检查网络连接。'})[window.__lang];}},15000);
+if(!/^(es|en|pt|ja|zh|ko|nl)$/.test(window.__lang||''))window.__lang=/^zh/i.test(navigator.language)?'zh':/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':/^nl/i.test(navigator.language)?'nl':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
+window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。',zh:'加载较慢，请检查网络连接。',ko:'불러오는 데 시간이 걸려요. 인터넷 연결을 확인하세요.',nl:'Laden duurt even. Controleer je verbinding.'})[window.__lang];}},15000);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card,#over')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
@@ -367,8 +369,8 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=27';
-import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=11';
+import {STR} from './assets/i18n.mjs?v=28';
+import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=12';
 import {createSensors} from './assets/sensors.mjs?v=4';
 import {storyFile} from './assets/story.mjs?v=12';
 import {createTracker} from './assets/telemetry.mjs?v=3';
@@ -378,7 +380,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=8';
-const APP_VERSION='0.5.18';
+const APP_VERSION='0.5.19';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -1319,7 +1321,7 @@ function frame(now){
 }
 
 let load='loading',loadError;
-const localTag=()=>stacks?.set('tag',stacks.get('tag-'+lang));
+const localTag=()=>stacks?.set('tag',stacks.get('tag-'+lang)||stacks.get('tag-en'));
 function paintLang(){
   document.documentElement.lang=T.htmlLang;
   document.title=T.title;
