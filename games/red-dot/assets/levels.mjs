@@ -296,7 +296,7 @@ export const LEVELS=[
       {id:'b2',kind:'box',x:96,w:30,y:-256},
       {id:'c2',kind:'cushion',x:150,w:32,y:-270},
       {id:'side',kind:'shelf',x:176,w:24,y:-300},
-      {id:'s3',kind:'shelf',x:90,w:40,y:-332},
+      {id:'s3',kind:'shelf',x:92,w:40,y:-332},
       {id:'t2',kind:'slide',x:40,w:32,y:-366,slide:28,period:4.6,phase:1.2},
       {id:'l2',kind:'lamp',x:110,w:30,y:-400,swing:24,period:4,phase:2},
       {id:'b3',kind:'box',x:40,w:30,y:-434},

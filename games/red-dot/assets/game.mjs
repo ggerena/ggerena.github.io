@@ -13,7 +13,7 @@ import {mountFeedback} from './feedback.mjs';
 import {langMenu,closeLangMenu} from './lang-menu.mjs';
 
 const NIGHT_SET={levels:NIGHT_LEVELS,done:'nightDone'},MIRROR_SET={levels:MIRROR_LEVELS,done:'mirrorDone'};
-const APP_VERSION='0.11.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.11.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
