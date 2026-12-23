@@ -1,0 +1,56 @@
+const CACHE = 'classic-racing-v2';
+const FILES = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './assets/i18n.mjs',
+  './assets/eras.mjs',
+  './assets/transition.mjs',
+  './assets/engine.mjs',
+  './assets/input.mjs',
+  './assets/audio.mjs',
+  './assets/main.mjs',
+  './assets/telemetry.mjs',
+  './assets/feedback.mjs',
+  './assets/render/lcd.mjs',
+  './assets/render/eight-bit.mjs',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+];
+
+const key = url => url.split(/[?#]/)[0];
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(FILES))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k.startsWith('classic-racing-') && k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const scope = new URL(self.registration.scope);
+  const url = new URL(e.request.url);
+  // Only handle this game's own files; leave every other game on ggerena.cl untouched.
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
+  e.respondWith(
+    fetch(e.request).then(res => {
+      if (res.status === 200 && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(key(e.request.url), copy));
+      }
+      return res;
+    }).catch(() => caches.open(CACHE)
+      .then(c => c.match(key(e.request.url)))
+      .then(r => r || Response.error()))
+  );
+});

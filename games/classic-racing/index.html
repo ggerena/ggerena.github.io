@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#202326">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<title>Classic Racing — History of Racing Games</title>
+<style>
+:root{
+  --body:#181a1d;
+  --shell:#2b2f34;
+  --shell-hi:#3d434a;
+  --shell-lo:#16181b;
+  --plate:#cfd3ce;
+  --plate-lo:#aeb4ad;
+  --red:#c9332b;
+  --red-lo:#8b1e19;
+  --bezel:#191c18;
+  --ink:#1a1e18;
+  --btn-ink:#ffffff;
+  --btn-shadow:#4d100d;
+}
+body.era-eight-bit{
+  --body:#0d1b3a;
+  --shell:#1f4fb8;
+  --shell-hi:#3a78f0;
+  --shell-lo:#12337c;
+  --plate:#bfe4ff;
+  --plate-lo:#8ec7f7;
+  --red:#ffd23f;
+  --red-lo:#c99800;
+  --bezel:#0c1230;
+  --ink:#0c1230;
+  --btn-ink:#0c1230;
+  --btn-shadow:#8a6a00;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+[hidden]{display:none!important}
+html,body{
+  margin:0;padding:0;height:100%;width:100%;overflow:hidden;
+  background:radial-gradient(circle at 50% 20%,#2c3138 0%,#141619 100%);
+  color:#eceee9;
+  font-family:ui-monospace,'Cascadia Mono','Consolas','Courier New',monospace;
+  display:flex;align-items:center;justify-content:center;
+  touch-action:manipulation;
+}
+body.era-eight-bit{
+  background:radial-gradient(circle at 50% 18%,#2d63d8 0%,#0b1633 100%);
+}
+.shell{
+  width:min(96vw,540px);
+  max-height:98dvh;
+  background:linear-gradient(165deg,var(--shell-hi) 0%,var(--shell) 45%,var(--shell-lo) 100%);
+  border-radius:22px;
+  padding:14px 14px 16px;
+  box-shadow:0 22px 50px rgba(0,0,0,.65),inset 0 2px 1px rgba(255,255,255,.22),inset 0 -3px 6px rgba(0,0,0,.6);
+  border:2px solid #484f57;
+  display:flex;flex-direction:column;gap:10px;
+  transition:background .4s linear,border-color .4s linear;
+}
+body.era-eight-bit .shell{
+  border-color:#7db8ff;
+  box-shadow:0 22px 50px rgba(0,0,0,.65),inset 0 2px 1px rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.45);
+}
+.faceplate{
+  background:linear-gradient(180deg,var(--plate) 0%,var(--plate-lo) 100%);
+  border-radius:14px;
+  padding:10px 12px 12px;
+  color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 3px rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.35);
+  border:1px solid #8a9189;
+  display:flex;flex-direction:column;gap:8px;
+  transition:background .4s linear;
+}
+body.era-eight-bit .faceplate{
+  border-color:#3c78c8;
+}
+.brand-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  border-bottom:3px solid var(--red);
+  padding-bottom:6px;
+}
+.brand{
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+}
+.brand h1{
+  margin:0;font-size:clamp(17px,4.6vw,23px);font-weight:900;letter-spacing:2px;
+  color:#151815;text-shadow:0 1px 0 rgba(255,255,255,.65);
+}
+.brand span{
+  font-size:11px;font-weight:700;letter-spacing:1.2px;color:#4a5049;
+}
+body.era-eight-bit .brand h1{color:#0c1230;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+body.era-eight-bit .brand span{color:#173a70}
+.ver{
+  font-size:11px;font-weight:700;letter-spacing:.8px;color:#5a6059;
+  border:1px solid rgba(30,40,30,.32);border-radius:5px;padding:2px 6px;
+}
+body.era-eight-bit .ver{color:#173a70;border-color:rgba(12,18,48,.4)}
+.era-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:11px;font-weight:800;letter-spacing:.8px;
+}
+.era-badge{
+  background:var(--ink);color:#e9efe6;border-radius:5px;padding:3px 7px;
+  letter-spacing:1px;
+}
+body.era-eight-bit .era-badge{background:#0c1230;color:#ffe14d}
+.era-progress{
+  color:#2f382f;font-weight:700;text-align:right;
+}
+body.era-eight-bit .era-progress{color:#123264}
+.pill-btn.lang-select{
+  padding-right:20px;max-width:42vw;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%231a1e1a'/%3E%3C/svg%3E") no-repeat right 7px center,linear-gradient(180deg,#f0f2ee 0%,#c7ccc5 100%);
+}
+.pill-btn{
+  appearance:none;border:1px solid #6b716b;
+  background:linear-gradient(180deg,#f0f2ee 0%,#c7ccc5 100%);
+  color:#1a1e1a;font:700 11px/1 ui-monospace,monospace;
+  padding:5px 7px;border-radius:6px;cursor:pointer;
+  box-shadow:0 2px 0 #5b615b,inset 0 1px 0 #fff;
+  letter-spacing:.5px;
+}
+.pill-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #5b615b}
+.bezel{
+  position:relative;
+  background:linear-gradient(180deg,#121512 0%,#232822 100%);
+  border-radius:10px;padding:8px;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.55);
+  border:2px solid #2c312b;
+  transition:background .4s linear;
+}
+body.era-eight-bit .bezel{
+  background:linear-gradient(180deg,#081026 0%,#15265a 100%);
+  border-color:#28509c;
+}
+canvas#screen{
+  display:block;width:100%;height:auto;aspect-ratio:440/320;
+  border-radius:4px;
+  box-shadow:inset 0 0 12px rgba(25,35,20,.28);
+  cursor:pointer;touch-action:none;
+}
+.result{
+  position:absolute;inset:8px;border-radius:4px;
+  background:rgba(8,12,24,.84);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;padding:10px;text-align:center;color:#f2f4f0;
+  overflow:auto;
+}
+.result h2{
+  margin:0;font-size:clamp(18px,5vw,26px);letter-spacing:2px;color:#ffe14d;
+  text-shadow:0 2px 0 #0c1230;
+}
+.result .sub{font-size:12px;font-weight:700;color:#cfe4ff;max-width:94%}
+.result .line{font-size:11px;font-weight:700;color:#f2f4f0;max-width:94%;line-height:1.45}
+.result .cars{display:flex;gap:10px;align-items:center;justify-content:center}
+.result .cars canvas{width:54px;height:54px;display:block;border-radius:4px}
+.result button{
+  appearance:none;margin-top:2px;border:2px solid #0c1230;
+  background:linear-gradient(180deg,#ffd23f 0%,#c99800 100%);
+  color:#0c1230;font:900 13px/1 ui-monospace,monospace;
+  padding:10px 18px;border-radius:12px;cursor:pointer;letter-spacing:1px;
+  box-shadow:0 4px 0 #7a5c00;
+}
+.result button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a5c00}
+.util-row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  min-height:32px;
+}
+.util-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#btnStart,#btnRestart{min-width:80px}
+#btnRestart[hidden],#btnOpina[hidden]{
+  display:inline-block!important;visibility:hidden;pointer-events:none;
+}
+.micro-btn{
+  appearance:none;border:1px solid #121417;
+  background:linear-gradient(180deg,#555c65 0%,#2f343a 100%);
+  color:#f2f4f0;font:700 11px/1 ui-monospace,monospace;
+  padding:7px 10px;border-radius:999px;cursor:pointer;
+  box-shadow:0 3px 0 #141619,inset 0 1px 0 rgba(255,255,255,.28);
+  letter-spacing:.7px;
+}
+.micro-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #141619}
+.micro-btn.active{
+  background:linear-gradient(180deg,#d8433a 0%,#9a221c 100%);
+  box-shadow:0 3px 0 #56120e,inset 0 1px 0 rgba(255,255,255,.32);
+}
+body.era-eight-bit .micro-btn{
+  background:linear-gradient(180deg,#3f74e0 0%,#1e469e 100%);
+  color:#ffffff;border-color:#0c1c46;
+  box-shadow:0 3px 0 #0a1a42,inset 0 1px 0 rgba(255,255,255,.3);
+}
+body.era-eight-bit .micro-btn.opina{
+  background:linear-gradient(180deg,#ffd23f 0%,#c99800 100%);color:#0c1230;
+  box-shadow:0 3px 0 #7a5c00,inset 0 1px 0 rgba(255,255,255,.4);
+}
+.micro-btn.install{
+  background:linear-gradient(180deg,#3d6b47 0%,#26472d 100%);
+  box-shadow:0 3px 0 #162a1b,inset 0 1px 0 rgba(255,255,255,.25);
+}
+.micro-btn.opina{
+  background:linear-gradient(180deg,#c9a227 0%,#8a6d12 100%);color:#1b1e22;
+  box-shadow:0 3px 0 #4a3a08,inset 0 1px 0 rgba(255,255,255,.35);
+}
+.controls{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;
+  padding:2px 4px 0;
+}
+.pad-btn{
+  appearance:none;border:2px solid #121417;
+  background:linear-gradient(180deg,var(--red) 0%,var(--red-lo) 100%);
+  color:var(--btn-ink);font:900 clamp(22px,6vw,28px)/1 ui-monospace,monospace;
+  min-height:64px;height:clamp(68px,14vh,88px);border-radius:16px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 6px 0 var(--btn-shadow),0 10px 18px rgba(0,0,0,.45),inset 0 2px 1px rgba(255,255,255,.35);
+  touch-action:none;
+  transition:background .4s linear,color .4s linear;
+}
+.pad-btn span.lbl{font-size:11px;letter-spacing:1.4px;font-weight:700;opacity:.92}
+.pad-btn:active,.pad-btn.down{
+  transform:translateY(4px);
+  box-shadow:0 2px 0 var(--btn-shadow),0 3px 6px rgba(0,0,0,.45),inset 0 2px 2px rgba(0,0,0,.25);
+}
+.speaker{
+  display:grid;grid-template-columns:repeat(3,6px);gap:5px;
+  padding:6px;opacity:.75;
+}
+.speaker i{
+  display:block;width:6px;height:6px;border-radius:50%;
+  background:#0f1113;box-shadow:inset 0 1px 1px #000,0 1px 0 rgba(255,255,255,.15);
+}
+.foot-note{
+  text-align:center;font-size:11px;color:#aeb4b9;letter-spacing:.4px;
+  min-height:15px;
+}
+body.era-eight-bit .foot-note{color:#cfe4ff}
+.toast{
+  position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+  background:#15181b;color:#f2f4f0;border:1px solid #4e565f;
+  padding:8px 12px;border-radius:10px;font-size:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:20;
+}
+@media (max-width:430px){
+  .shell{padding:10px 10px 12px}
+  .faceplate{padding:9px 10px 10px}
+  .micro-btn{padding:7px 7px;letter-spacing:.3px}
+  .util-row{gap:4px}
+  .util-group{gap:4px}
+}
+@media (max-width:360px){
+  .shell{padding:10px}
+  .faceplate{padding:8px}
+  .pad-btn{height:66px}
+}
+@media (prefers-reduced-motion:reduce){
+  .shell,.faceplate,.bezel,.pad-btn{transition:none}
+}
+</style>
+</head>
+<body>
+<main class="shell" aria-label="Classic Racing">
+  <section class="faceplate">
+    <header class="brand-row">
+      <div class="brand">
+        <h1 id="brand">CLASSIC RACING</h1>
+        <span id="subtitle">HISTORY OF RACING · 1981 → 1985</span>
+        <span class="ver" id="appVersion">v0.1.0</span>
+      </div>
+      <select id="langSel" class="pill-btn lang-select" aria-label="Language">
+        <option value="es" lang="es">Español</option>
+        <option value="en" lang="en">English</option>
+        <option value="pt" lang="pt-BR">Português (BR)</option>
+        <option value="ja" lang="ja">日本語</option>
+      </select>
+    </header>
+
+    <div class="era-row">
+      <span class="era-badge" id="eraBadge">LCD · 1981</span>
+      <span class="era-progress" id="eraProgress">LCD → 8 BIT · 0/8</span>
+    </div>
+
+    <div class="bezel">
+      <canvas id="screen" width="440" height="320" role="img" aria-label="Classic Racing screen"></canvas>
+      <div id="result" class="result" hidden>
+        <h2 id="resultTitle"></h2>
+        <div class="sub" id="resultSub"></div>
+        <div class="cars" id="resultCars">
+          <canvas id="carLcd" width="60" height="60" aria-hidden="true"></canvas>
+          <canvas id="carBit" width="60" height="60" aria-hidden="true"></canvas>
+        </div>
+        <div class="line" id="resultLine"></div>
+        <button id="btnAgain" type="button">RESTART</button>
+      </div>
+    </div>
+
+    <div class="util-row">
+      <div class="util-group">
+        <button id="btnStart" class="micro-btn active" type="button">START</button>
+        <button id="btnRestart" class="micro-btn" type="button" hidden>RESTART</button>
+      </div>
+      <div class="util-group">
+        <button id="btnSound" class="micro-btn" type="button" aria-pressed="false">♪ SOUND</button>
+        <button id="btnOpina" class="micro-btn opina" type="button">💬 Feedback</button>
+        <button id="btnInstall" class="micro-btn install" type="button" hidden>INSTALL</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button id="btnLeft" class="pad-btn" type="button" aria-label="Left">
+      <span>◄</span>
+      <span class="lbl" id="lblLeft">LEFT</span>
+    </button>
+    <div class="speaker" aria-hidden="true">
+      <i></i><i></i><i></i>
+      <i></i><i></i><i></i>
+      <i></i><i></i><i></i>
+    </div>
+    <button id="btnRight" class="pad-btn" type="button" aria-label="Right">
+      <span>►</span>
+      <span class="lbl" id="lblRight">RIGHT</span>
+    </button>
+  </div>
+
+  <div class="foot-note" id="footNote">Tap ◄ ► or use ← → keys</div>
+</main>
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="./assets/main.mjs"></script>
+</body>
+</html>
