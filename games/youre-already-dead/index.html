@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>You're Already Dead · v0.1.0</title>
+  <meta name="description" content="You're Already Dead: a PS1-style crypt escape. Guide a soul through the dark to the portal of light before the hands drag you under.">
+  <meta name="theme-color" content="#04050b">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Play area: guide the soul to the portal of light"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <p id="attempt"></p>
+      <p id="timer"></p>
+    </div>
+    <div id="energy-wrap">
+      <span id="energy-label" data-i18n="hud.energy">Soul</span>
+      <div id="energy-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div id="energy-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <p id="hint" role="status" aria-live="polite"></p>
+  <button id="mute" type="button" aria-label="Mute" data-i18n-aria="a11y.mute" aria-pressed="false">🔊</button>
+  <div id="stick" aria-hidden="true"><div id="stick-knob"></div></div>
+
+  <section id="title" class="overlay">
+    <div class="panel">
+      <p class="kicker" data-i18n="title.room"></p>
+      <h1>YOU'RE ALREADY DEAD</h1>
+      <p class="sub" data-i18n="title.sub"></p>
+      <p class="tagline" data-i18n="title.tagline"></p>
+      <div class="langs" role="group" data-i18n-aria="a11y.langs">
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+      </div>
+      <button id="play" class="primary" type="button" data-i18n="title.play"></button>
+      <p class="controls" data-i18n="title.controls"></p>
+      <div class="meta">
+        <span id="version">v0.1.0</span>
+        <button id="feedback-btn" type="button" aria-label="Feedback">💬</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="dead" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dead-title">
+    <div class="panel compact">
+      <h2 id="dead-title" data-i18n="dead.title"></h2>
+      <p class="body" data-i18n="dead.body"></p>
+      <button id="retry" class="primary" type="button" data-i18n="dead.retry"></button>
+    </div>
+  </section>
+
+  <section id="win" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="panel compact">
+      <h2 id="win-title" data-i18n="win.title"></h2>
+      <dl class="stats">
+        <div><dt data-i18n="win.time"></dt><dd id="win-time">0.0 s</dd></div>
+        <div><dt data-i18n="win.attempts"></dt><dd id="win-attempts">1</dd></div>
+      </dl>
+      <p id="win-fallen" class="body"></p>
+      <button id="again" class="primary" type="button" data-i18n="win.again"></button>
+    </div>
+  </section>
+
+  <script type="module" src="main.mjs"></script>
+</body>
+</html>
