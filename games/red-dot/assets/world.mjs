@@ -10,7 +10,7 @@ import {night,AMBUSH,BED,ZOOM} from './night.mjs';
 import {mirror} from './mirror.mjs';
 import {fishing} from './fish.mjs';
 export {LEVELS,CHAPTERS,W};
-export {G,RUN,ACCEL,JUMP_H,JUMP_H_BOOST,JUMP_X,BAND,REACH_X,START_HP,MAX_HP,BOX,SLIP,ROOMBA,DOG,RULES,POINTS,ORNAMENTS,quakes} from './rules.mjs';
+export {G,RUN,ACCEL,JUMP_H,JUMP_H_BOOST,JUMP_X,BAND,REACH_X,START_HP,MAX_HP,BOX,FALL,SLIP,ROOMBA,DOG,RULES,POINTS,ORNAMENTS,quakes} from './rules.mjs';
 
 const makePlat=(p,i)=>({...p,i,base:p.x,dx:0,visited:p.kind==='floor',state:'rest',timer:0,shakeFor:BOX.shake,hitT:-9,changed:-9});
 const makeItem=(it,plats)=>{
@@ -153,6 +153,7 @@ export class World{
 
   temper(){
     if(this.laser.memory)return {mood:'chase',drain:0,why:''};
+    if(this.cozy()&&this.cat.plat.reserve<=0)return {mood:'wait',drain:0,why:''};
     const on=this.laser.on;
     if(this.farT>0)return this.farT>RULES.farGrace?{mood:'far',drain:RULES.drainFar,why:'far'}:{mood:'confused',drain:0,why:''};
     const idle=on?this.stillT-RULES.stillGrace:this.offT-RULES.offGrace;

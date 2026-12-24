@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-import {RUN,ACCEL,SLIP,BOX} from './rules.mjs';
+import {G,RUN,ACCEL,SLIP,BOX,FALL} from './rules.mjs';
 import {clamp} from './util.mjs';
 import {ZOOM} from './night.mjs';
 
@@ -55,6 +55,16 @@ export const feet={
     events.push({type:'land',x:cat.x,y:p.y,vy:cat.hit,kind:p.kind});
     this.press(p,events);
     if(!p.visited){p.visited=true;this.catchCount=0;this.stats.shelves++;this.reward(events,'shelf',cat.x,p.y-12);}
+    this.fallDamage(p,events);
+  },
+
+  fallDamage(p,events){
+    const cat=this.cat,dmg=FALL.soft[p.kind]??FALL.dmg;
+    if(this.demo||!dmg||cat.hit*cat.hit<2*G*FALL.height)return;
+    this.hp-=dmg;
+    events.push({type:'fall_hit',x:cat.x,y:p.y-16,dmg});
+    if(this.hp>0)return;
+    this.hp=0;this.reason='fall';this.status='lost';events.push({type:'lose',reason:'fall'});
   },
 
   press(p,events){

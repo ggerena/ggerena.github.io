@@ -78,8 +78,10 @@ export const night={
   },
 
   runUp(){
-    const cat=this.cat,P=cat.plat,T=this.target,edge=T.x+T.w/2>P.x+P.w/2?P.x+P.w-3:P.x+3;
-    cat.goal=Math.abs(edge-cat.x)>2?edge:null;
+    const cat=this.cat,P=cat.plat,left=P.x+3,right=P.x+P.w-3;
+    if(cat.x<=left+2)cat.goal=right;
+    else if(cat.x>=right-2)cat.goal=left;
+    else cat.goal=cat.face>0?right:left;
   },
 
   dashStep(dt,events){
@@ -93,16 +95,22 @@ export const night={
     if(fresh)events.push({type:'zoomies',x:cat.x,y:cat.y-20});
   },
 
+  cozy(){
+    const P=this.cat.plat;
+    return P?.kind==='blanket'&&(!this.laser.on||this.target===P);
+  },
+
   knead(dt,events){
-    const cat=this.cat,P=cat.plat,L=this.laser;
-    const ready=P.kind==='blanket'&&P.reserve>0&&L.on&&this.target===P&&Math.abs(cat.vx)<20&&Math.abs(L.x-cat.x)<16;
+    const cat=this.cat,P=cat.plat;
+    const ready=this.cozy()&&P.reserve>0&&Math.abs(cat.vx)<20;
+    if(this.cozy()&&P.reserve<=0)this.offT=0;
     cat.kneadT=ready?cat.kneadT+dt:0;
     const on=cat.kneadT>KNEAD.delay;
     if(on&&!cat.kneading)events.push({type:'knead',x:cat.x,y:cat.y-20});
     cat.kneading=on;
     if(!on)return;
     const gain=Math.min(P.reserve,KNEAD.rate*dt);
-    P.reserve-=gain;this.stillT=0;
+    P.reserve-=gain;this.stillT=0;this.offT=0;
     if(!this.demo)this.hp=Math.min(MAX_HP,this.hp+gain);
   },
 
