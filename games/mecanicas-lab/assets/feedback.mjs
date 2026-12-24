@@ -1,6 +1,6 @@
 // c Gery Gerena - https://ggerena.cl
 // Modal de feedback anónimo + píldora de versión SemVer para el laboratorio de mecánicas.
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.1.1';
 const GAME = 'mecanicas-lab';
 const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 const COOLDOWN_MS = 15000;

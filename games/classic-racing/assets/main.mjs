@@ -17,7 +17,7 @@ import {
   SCREEN_W as W, SCREEN_H as H, isTransitioning,
 } from './transition.mjs';
 
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.4.1';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_BEST = 'classicRacingBest';
@@ -316,6 +316,10 @@ $('btnOpina').addEventListener('click', (e) => {
   e.stopPropagation();
   const st = game.state;
   openFeedback(st.paused ? 'pause' : st.phase === 'over' ? 'over' : 'title');
+});
+$('appVersion').addEventListener('click', (e) => {
+  e.stopPropagation();
+  openFeedback('version');
 });
 $('btnSound').addEventListener('click', () => {
   muted = !muted;

@@ -1,4 +1,4 @@
-const FEEDBACK_ENDPOINT = '';
+const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 
 const COPY = {
   es: {

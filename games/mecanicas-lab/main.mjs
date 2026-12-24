@@ -4,7 +4,8 @@ import { createCamera, createParticles, drawFloor } from './render25d.mjs';
 import { createSensors } from './sensors.mjs';
 import { createSensorUi } from './sensor-ui.mjs';
 import { CATEGORIES } from './registry.mjs';
-import { initFeedback } from './assets/feedback.mjs';
+import { APP_VERSION, initFeedback } from './assets/feedback.mjs';
+import { createTracker } from './assets/telemetry.mjs';
 
 const STORE_KEY = 'mecanicas-lab-v1';
 
@@ -249,6 +250,7 @@ const start = () => {
   resize();
   bindUi();
   select(...savedPick(saved));
+  createTracker('mecanicas-lab', { version: APP_VERSION });
   initFeedback();
   startLoop();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

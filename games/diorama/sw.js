@@ -1,4 +1,4 @@
-const CACHE = 'diorama-v5';
+const CACHE = 'diorama-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
