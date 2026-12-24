@@ -50,9 +50,27 @@ function drop(st,id){
   st.best=measure(st);
 }
 
-function paintBricks({C},g,half){
-  const left=Math.round(-half*U),width=-2*left;
-  g.fillStyle=C.ink;g.fillRect(left-1,0,width+2,43);
+function paintDepth({C},g,right){
+  g.fillStyle=C.ink;g.fillRect(right,2,4,43);
+  g.fillStyle=C.redD;g.fillRect(right,3,3,39);
+  g.fillStyle=C.wine;
+  g.fillRect(right+2,4,1,38);
+  for(let y=9;y<42;y+=7)g.fillRect(right,y,2,1);
+}
+
+function paintSnow({C},g,left,width){
+  g.fillStyle=C.ink;g.fillRect(left-3,-3,width+9,8);
+  g.fillStyle=C.creamD;g.fillRect(left-2,-2,width+7,6);
+  g.fillStyle=C.cream;g.fillRect(left-2,-2,width+7,5);
+  for(let x=left+3;x<left+width-4;x+=9){
+    g.fillStyle=C.creamD;g.fillRect(x,4,4,3);
+    g.fillStyle=C.cream;g.fillRect(x,2,4,4);
+  }
+}
+
+function paintBricks(env,g,half){
+  const {C}=env,left=Math.round(-half*U),width=-2*left;
+  g.fillStyle=C.ink;g.fillRect(left-1,0,width+2,45);
   g.fillStyle=C.red;g.fillRect(left,1,width,41);
   g.fillStyle=C.redD;
   for(let row=0;row<6;row++){
@@ -60,23 +78,29 @@ function paintBricks({C},g,half){
     g.fillRect(left,y,width,1);
     for(let x=left+(row%2?5:11);x<left+width;x+=12)g.fillRect(x,y-6,1,6);
   }
-  g.fillStyle=C.cream;g.fillRect(left-2,-1,width+4,5);
-  for(let x=left+3;x<left+width-4;x+=9)g.fillRect(x,4,4,2);
+  g.fillStyle=C.wine;g.fillRect(left,42,width+3,2);
+  paintDepth(env,g,left+width);
+  paintSnow(env,g,left,width);
 }
 
 function paintHandle({box,C,SKIN},g,side,at){
   const x=Math.round(side*at*U);
-  box(g,x-5,-7,10,14,SKIN.gold);
+  box(g,x-3,-11,6,6,SKIN.gold,{r:1});
+  box(g,x-7,-7,15,15,SKIN.gold,{r:4});
   g.fillStyle=C.ink;
-  g.fillRect(x-3,-1,4,2);
-  for(let i=0;i<4;i++)g.fillRect(x+side*i-(side<0?1:0),i-3,1,6-2*i);
+  g.fillRect(x-(side<0?0:4),-1,5,3);
+  for(let i=0;i<4;i++)g.fillRect(x+side*(i+1),i-3,1,7-2*i);
 }
 
-function paintNotches({box,SKIN},g,st){
-  const step=72/st.goal;
+function paintNotches({C},g,st){
+  const step=72/st.goal,w=Math.min(8,Math.floor(step)-1),lit=Math.floor(st.points+EPS);
+  g.fillStyle=C.ink;g.fillRect(-39,47,78,2);
+  g.fillStyle=C.pine;g.fillRect(-38,47,76,1);
   for(let i=0;i<st.goal;i++){
-    const lit=i<Math.floor(st.points+EPS);
-    box(g,Math.round(-36+i*step),46,Math.floor(step)-1,7,lit?SKIN.gold:SKIN.cream,{r:1,lip:1});
+    const x=Math.round(-36+(i+.5)*step-w/2),on=i<lit;
+    g.fillStyle=C.ink;g.fillRect(x,48,w,8);g.fillRect(x+1,56,w-2,1);
+    g.fillStyle=on?[C.hot,C.gold,C.lime][i%3]:C.pineD;g.fillRect(x+1,50,w-2,6);
+    g.fillStyle=on?C.cream:C.pine;g.fillRect(x+1,50,1,3);
   }
 }
 
@@ -84,8 +108,6 @@ function paintChimney(env,st,g){
   const at=reach(st);
   g.scale(1/U,1/U);
   paintBricks(env,g,at+.7);
-  g.fillStyle=env.C.ink;
-  for(const x of [-34,33])for(let y=-22;y<-7;y+=5)g.fillRect(x,y,2,3);
   for(const side of [-1,1])paintHandle(env,g,side,at);
   paintNotches(env,g,st);
 }
@@ -115,7 +137,8 @@ export function makeStretch(env,lv){
   const api=challenge(env,text.order,'sides',text.hint,lv,7);
   Object.assign(api,{duration:SECONDS[step],goal:text.goal,yay:text.yay});
   const st={api,points:0,goal:GOALS[step],age:0,tapped:-1,best:0,fingers:new Map()};
-  st.cat=api.add('catHat',3,0,0,2);
+  for(const side of [-1,1])api.add('fir',2,side*3.45,-1.9,1);
+  st.cat=api.add('catHat',3,0,.65,2);
   api.group.add({order:3,visible:true,paint:g=>paintChimney(env,st,g)});
   bindStretch(env,st);
   if(!lv)api.cue=t=>{const at=t%1.2;return {x:lerp(1,2.8,Math.min(1,at/.9)),y:0,down:at<.9};};
