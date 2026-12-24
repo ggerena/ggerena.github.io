@@ -1,8 +1,11 @@
 // © Gery Gerena — https://ggerena.cl
 import {World,LEVELS,CHAPTERS,W,POINTS,quakes} from './world.mjs';
-import {NIGHT_LEVELS,NIGHT_CHAPTER} from './night-levels.mjs';
 import {MIRROR_LEVELS,MIRROR_CHAPTER} from './mirror-levels.mjs';
 import {mirrorTip} from './mirror.mjs';
+import {DREAM_LEVELS} from './dream-levels.mjs';
+import {cleanFish,perks,gained,owns,dreamOf} from './rewards.mjs';
+import {extrasRow,closetOptions,lookName} from './extras.mjs';
+import {fishShape} from './fish-art.mjs';
 import {Scene,drawCat,drawDot,drawShelf,drawItem,drawPlat,wallStrip,floorStrip} from './scene.mjs';
 import {Intro,REVEAL} from './intro.mjs';
 import {t,lang,setLang,pick} from './i18n.mjs';
@@ -12,8 +15,8 @@ import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 import {langMenu,closeLangMenu} from './lang-menu.mjs';
 
-const NIGHT_SET={levels:NIGHT_LEVELS,done:'nightDone'},MIRROR_SET={levels:MIRROR_LEVELS,done:'mirrorDone'};
-const APP_VERSION='0.12.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.13.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -23,11 +26,11 @@ const coarse=window.matchMedia('(pointer: coarse)');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TOUCH_LIFT=92;
 
-const playContext=()=>S.night!==null?{screen:'menu',level:null,score:null,hp:null}:{screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null};
+const playContext=()=>S.mirror!==null?{screen:'menu',level:null,score:null,hp:null}:{screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null};
 const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
-const S={screen:'menu',then:'menu',level:0,night:null,set:NIGHT_SET,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
+const S={screen:'menu',then:'menu',level:0,mirror:null,dream:null,perks:[],chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
   pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0,cut:false},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
-const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
+const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
   onVersionSecret:()=>{openDev();return true;},
   getContext:playContext});
 const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
@@ -35,8 +38,14 @@ const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementByI
 function sanitizeBest(v){
   return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.trunc(v)):0;
 }
+const cleanLook=(look,fish)=>({cat:owns(fish,'cat',look?.cat)?look.cat:'',laser:owns(fish,'laser',look?.laser)?look.laser:''});
+function loadExtras(s,old){
+  s.fish=cleanFish(old.fish);
+  s.dream=Object.fromEntries(CHAPTERS.filter(ch=>old.dream?.[ch.id]===true).map(ch=>[ch.id,true]));
+  s.look=cleanLook(old.look,s.fish);
+}
 function loadSave(){
-  const s={done:LEVELS.map(()=>false),best:LEVELS.map(()=>0),bestLegacy:null,muted:false,rulesVer:2};
+  const s={done:LEVELS.map(()=>false),best:LEVELS.map(()=>0),bestLegacy:null,muted:false,rulesVer:2,fish:{},dream:{},look:{cat:'',laser:''}};
   try{
     const old=JSON.parse(localStorage.getItem(STORE))??{};
     s.muted=old.muted===true;
@@ -47,6 +56,7 @@ function loadSave(){
       s.done[i]=old.done?.[i]===true;
       s.best[i]=sanitizeBest(fresh?old.best?.[i]:0);
     });
+    loadExtras(s,old);
   }catch{}
   return s;
 }
@@ -85,6 +95,7 @@ function localize(){
   if(S.screen==='menu'&&!unlocked(CHAPTERS[S.chapter].levels[0]))chapterNote();
   if(S.screen==='card')fillCard();
   if(S.screen==='result')fillResult();
+  if(S.screen==='closet')fillCloset();
 }
 function useLang(value){
   setLang(value);
@@ -138,6 +149,30 @@ function levelButton(i){
 function levelButtons(){
   chapterTabs();
   $('levels').replaceChildren(...CHAPTERS[S.chapter].levels.map(levelButton));
+  $('extras').replaceChildren(...extrasRow(save.fish,S.chapter));
+}
+function applyLook(){
+  save.look=cleanLook(save.look,save.fish);
+  scene.look={...save.look};
+}
+function fillCloset(){
+  const {cat,laser}=closetOptions(save.fish,save.look);
+  $('closetCat').replaceChildren(...cat);
+  $('closetLaser').replaceChildren(...laser);
+}
+function openCloset(){
+  fillCloset();
+  show('closet');
+}
+function wear(kind,id){
+  if(id&&!owns(save.fish,kind,id))return;
+  save.look[kind]=id;persist();applyLook();fillCloset();
+  say(t('wearSet',{name:lookName(kind,id)}));
+}
+function openDoor(n){
+  const p=perks(save.fish,n);
+  if(p.door){S.via='door';startDream(n);return;}
+  $('menuNote').textContent=t('doorNote');say(t('doorNote'));
 }
 function devLevelButton(i){
   const level=LEVELS[i],done=save.done[i];
@@ -153,20 +188,25 @@ function devLevelButton(i){
 }
 function devLevelButtons(){
   $('devLevels').replaceChildren(...LEVELS.map((_,i)=>devLevelButton(i)));
-  experimentalButtons('night',NIGHT_CHAPTER,NIGHT_LEVELS,'lilac');
-  experimentalButtons('mirror',MIRROR_CHAPTER,MIRROR_LEVELS,'sun');
+  $('dreamTitle').textContent=t('devDream');
+  $('dreamLevels').replaceChildren(...DREAM_LEVELS.map(dreamButton));
+  $('mirrorTitle').textContent=t('devNight',{code:MIRROR_CHAPTER.code,name:pick(MIRROR_CHAPTER.name)});
+  $('mirrorLevels').replaceChildren(...MIRROR_LEVELS.map(mirrorButton));
 }
-function experimentalButtons(id,chapter,levels,color){
-  $(id+'Title').textContent=t('devNight',{code:chapter.code,name:pick(chapter.name)});
-  $(id+'Levels').replaceChildren(...levels.map((level,i)=>experimentalButton(level,i,id+'-level',color)));
+function dreamButton(level){
+  const code=CHAPTERS[level.dream].code;
+  return specialButton(level,'lilac',{act:'dev-dream',n:String(level.dream)},`★${code}`,t('levelOpenDream',{code}));
 }
-function experimentalButton(level,i,act,color){
+function mirrorButton(level,i){
+  return specialButton(level,'sun',{act:'mirror-level',i:String(i)},String(level.code),t('levelOpenNight',{code:level.code,name:pick(level.name)}));
+}
+function specialButton(level,color,data,text,aria){
   const b=document.createElement('button');
   b.type='button';b.className='btn lvl '+color;
-  b.dataset.act=act;b.dataset.i=String(i);
-  const num=document.createElement('span');num.className='num';num.textContent=String(level.code);
+  Object.assign(b.dataset,data);
+  const num=document.createElement('span');num.className='num';num.textContent=text;
   b.append(num);
-  b.setAttribute('aria-label',t('levelOpenNight',{code:level.code,name:pick(level.name)}));
+  b.setAttribute('aria-label',aria);
   b.title=pick(level.name);
   return b;
 }
@@ -180,7 +220,7 @@ function resetProgress(){
   try{localStorage.removeItem(STORE);localStorage.removeItem(SEEN);}catch{}
   Object.assign(save,loadSave());
   introSeen=false;S.level=0;S.chapter=0;
-  setMuted(save.muted);muteButton();
+  setMuted(save.muted);muteButton();applyLook();
   levelButtons();devLevelButtons();
   $('devNote').textContent=t('devResetDone');
   say(t('devResetDone'));
@@ -199,7 +239,7 @@ function layout(){
 
 function show(name){
   S.screen=name;S.since=0;
-  for(const id of ['menu','card','pausePanel','result','dev','intro'])$(id).classList.toggle('on',
+  for(const id of ['menu','card','pausePanel','result','dev','closet','intro'])$(id).classList.toggle('on',
     id===name||id==='pausePanel'&&name==='pause');
   app.dataset.screen=name;
   langBtn.hidden=name!=='menu';
@@ -208,7 +248,7 @@ function show(name){
   $('skipBtn').hidden=name!=='intro';
   if(name!=='play'){S.pointer.on=false;S.keys.clear();}
   else S.pointer.cut=false;
-  const focus={menu:'[data-act="play"]',card:'[data-act="go"]',pause:'[data-act="resume"]',result:'#resMain',dev:'[data-act="dev-close"]',intro:'#skipBtn'}[name];
+  const focus={menu:'[data-act="play"]',card:'[data-act="go"]',pause:'[data-act="resume"]',result:'#resMain',dev:'[data-act="dev-close"]',closet:'#closetClose',intro:'#skipBtn'}[name];
   if(focus)requestAnimationFrame(()=>document.querySelector(focus)?.focus({preventScroll:true}));
 }
 
@@ -217,9 +257,11 @@ function resetSceneFX(){
   scene.follow(S.world,0,true);
 }
 function showMenu(){
-  S.chapter=chapterAt(S.world&&!S.world.demo&&S.night===null?S.level:nextLevel());
-  S.night=null;
+  const played=S.world&&!S.world.demo;
+  S.chapter=played&&S.dream!==null?S.dream:chapterAt(played&&S.mirror===null?S.level:nextLevel());
+  S.dream=null;S.mirror=null;
   S.world=new World(0,{demo:true});
+  scene.fishOwned=!!save.fish[S.world.level.code];
   S.demoNext=0;
   resetSceneFX();
   levelButtons();
@@ -228,23 +270,28 @@ function showMenu(){
 }
 function fillCard(){
   const level=S.world.level;
-  $('cardTitle').textContent=t('level',{code:level.code});
+  $('cardTitle').textContent=level.dream===undefined?t('level',{code:level.code}):t('dreamTitle');
   $('cardName').textContent=pick(level.name);
   $('cardGoal').textContent=pick(level.goal);
 }
 function trackStart(){
-  if(S.night===null)tel.start({level:S.world.level.code,meta:{via:S.via}});
+  if(S.mirror===null)tel.start({level:S.world.level.code,meta:{via:S.via}});
 }
 function startLevel(index,skipCard=false){
-  S.level=index;S.night=null;
+  S.level=index;S.dream=null;S.mirror=null;
   begin(new World(index),skipCard);
 }
-function startNight(index,skipCard=false,set=S.set){
-  S.night=index;S.set=set;
-  begin(new World(set.levels[index]),skipCard);
+function startDream(n,skipCard=false){
+  S.dream=n;S.mirror=null;
+  begin(new World(dreamOf(n)),skipCard);
+}
+function startMirror(index,skipCard=false){
+  S.mirror=index;S.dream=null;
+  begin(new World(MIRROR_LEVELS[index]),skipCard);
 }
 function begin(world,skipCard){
   S.world=world;S.ended=false;S.kl.on=false;S.pointer.cut=false;
+  scene.fishOwned=!!save.fish[world.level.code];
   resetSceneFX();
   if(skipCard){
     sfx.start();
@@ -275,52 +322,64 @@ function closeIntro(skipped){
   else showMenu();
 }
 
+function keepFish(world){
+  const code=world.level.code;
+  if(!world.stats.fish||save.fish[code])return [];
+  const before={...save.fish};
+  save.fish[code]=true;
+  return ['fish',...gained(before,save.fish,chapterAt(S.level))];
+}
+function winLevel(world){
+  if(S.dream!==null)save.dream[CHAPTERS[S.dream].id]=true;
+  else{
+    S.best=world.score>save.best[S.level];
+    save.done[S.level]=true;save.best[S.level]=Math.max(save.best[S.level],world.score);
+    S.perks=keepFish(world);
+  }
+  persist();applyLook();
+  tel.track('level_complete',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{via:S.via,shelves:world.stats.shelves,knocks:world.stats.knocks,treats:world.stats.treats,combo:world.stats.maxCombo,stealth:world.stats.stealth,fish:world.stats.fish}});
+  sfx.win();
+  if(S.dream!==null)sfx.snore();
+}
 function finish(win){
   const world=S.world;
-  S.ended=true;S.since=0;
-  if(S.night!==null){
-    S.best=false;
-    (win?sfx.win:sfx.lose)();
+  S.ended=true;S.since=0;S.best=false;S.perks=[];
+  if(S.mirror!==null){
+    if(win)sfx.win();else sfx.lose();
     return;
   }
-  if(win){
-    S.best=world.score>save.best[S.level];
-    save.done[S.level]=true;save.best[S.level]=Math.max(save.best[S.level],world.score);persist();
-    tel.track('level_complete',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{via:S.via,shelves:world.stats.shelves,knocks:world.stats.knocks,treats:world.stats.treats,combo:world.stats.maxCombo,stealth:world.stats.stealth}});
-    sfx.win();
-  }else{
-    S.best=false;
-    tel.track('game_over',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{reason:world.reason,via:S.via}});
-    sfx.lose();
-  }
+  if(win)return winLevel(world);
+  tel.track('game_over',{level:world.level.code,score:world.score,duration_s:tel.elapsed(),meta:{reason:world.reason,via:S.via}});
+  sfx.lose();
 }
 const REASONS={far:'reasonFar',noise:'reasonNoise'};
+const PERK_TEXT={fish:'perkFish',door:'perkDoor',look:'perkLook',trophy:'perkTrophy'};
 function reasonText(world){return world.status==='won'?pick(world.level.win):t(REASONS[world.reason]??'reasonBored');}
-function fillNightResult(){
-  const world=S.world,won=world.status==='won',last=S.night===S.set.levels.length-1;
-  $('resTitle').textContent=won?last?t(S.set.done):t('wonTitle'):t(world.reason==='noise'?'wokeTitle':'lostTitle');
-  $('resTitle').className='ribbon '+(won?'leaf':'red');
-  $('resReason').textContent=reasonText(world);
-  $('resReason').className='reason '+(won?'good':'bad');
-  $('resStats').textContent=t('stats',{score:world.score,...world.stats});
-  $('resBest').textContent=t('devNoSave');
-  const main=$('resMain');
-  main.textContent=won?last?t('menu'):t('next'):t('again');
-  main.dataset.act=won?last?'menu':'next':'again';
-  $('resAgain').hidden=!won;
-  $('resMenu').hidden=won&&last;
-  $('resFb').hidden=won;
+const isLast=()=>S.mirror!==null?S.mirror===MIRROR_LEVELS.length-1:S.dream!==null||S.level===LEVELS.length-1;
+function wonTitle(){
+  if(S.mirror!==null)return t(isLast()?'mirrorDone':'wonTitle');
+  if(S.dream!==null)return t('dreamDone');
+  if(isLast())return t('allDone');
+  const ch=CHAPTERS[chapterAt(S.level)];
+  return ch.levels.at(-1)===S.level?t('chapterDone',{code:ch.code}):t('wonTitle');
+}
+function resultTitle(world){
+  return world.status==='won'?wonTitle():t(world.reason==='noise'?'wokeTitle':'lostTitle');
+}
+function bestText(){
+  if(S.mirror!==null)return t('devNoSave');
+  if(S.dream!==null)return '';
+  return S.best?t('newBest'):t('best',{best:save.best[S.level]});
 }
 function fillResult(){
-  if(S.night!==null)return fillNightResult();
-  const world=S.world,won=world.status==='won',last=S.level===LEVELS.length-1,ch=CHAPTERS[chapterAt(S.level)];
-  const end=ch.levels[ch.levels.length-1]===S.level;
-  $('resTitle').textContent=won?last?t('allDone'):end?t('chapterDone',{code:ch.code}):t('wonTitle'):t('lostTitle');
+  const world=S.world,won=world.status==='won',last=isLast();
+  $('resTitle').textContent=resultTitle(world);
   $('resTitle').className='ribbon '+(won?'leaf':'red');
   $('resReason').textContent=reasonText(world);
   $('resReason').className='reason '+(won?'good':'bad');
   $('resStats').textContent=t('stats',{score:world.score,...world.stats})+(world.stats.stealth?' · '+t('stealthBonus',{pts:POINTS.stealth}):'');
-  $('resBest').textContent=S.best?t('newBest'):t('best',{best:save.best[S.level]});
+  $('resBest').textContent=bestText();
+  $('resPerk').textContent=S.perks.map(k=>t(PERK_TEXT[k])).join(' ');
   const main=$('resMain');
   main.textContent=won?last?t('menu'):t('next'):t('again');
   main.dataset.act=won?last?'menu':'next':'again';
@@ -338,7 +397,7 @@ function showResult(){
 let installPrompt=null;
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-const installState=()=>{$('installBtn').hidden=standalone||!(installPrompt||isIOS);};
+const installState=()=>{$('installBtn').hidden=PORTAL||standalone||!(installPrompt||isIOS);$('shareBtn').hidden=PORTAL;};
 
 let shareArt=null;
 function loadShareArt(){
@@ -445,12 +504,13 @@ const actions={
   resume(){if(S.screen!=='pause')return;wake();show('play');},
   again(){
     const lost=S.screen==='result'&&S.world?.status==='lost';S.via='again';
-    if(S.night!==null)startNight(S.night,lost);
+    if(S.mirror!==null)startMirror(S.mirror,lost);
+    else if(S.dream!==null)startDream(S.dream,lost);
     else startLevel(S.level,lost);
   },
   next(){
     S.via='next';
-    if(S.night!==null)startNight(Math.min(S.set.levels.length-1,S.night+1));
+    if(S.mirror!==null)startMirror(Math.min(MIRROR_LEVELS.length-1,S.mirror+1));
     else startLevel(Math.min(LEVELS.length-1,S.level+1));
   },
   menu(){showMenu();},
@@ -459,8 +519,11 @@ const actions={
   install:doInstall,
   share:doShare,
   'dev-level'(node){S.via='dev';startLevel(+node.dataset.i);},
-  'night-level'(node){S.via='dev';startNight(+node.dataset.i,false,NIGHT_SET);},
-  'mirror-level'(node){S.via='dev';startNight(+node.dataset.i,false,MIRROR_SET);},
+  'mirror-level'(node){S.via='dev';startMirror(+node.dataset.i);},
+  'dev-dream'(node){S.via='dev';startDream(+node.dataset.n);},
+  door(node){openDoor(+node.dataset.n);},
+  closet:openCloset,
+  wear(node){wear(node.dataset.kind,node.dataset.id);},
   'dev-reset':resetProgress,
   'dev-close'(){showMenu();},
 };
@@ -504,7 +567,7 @@ function onKeyDown(event){
     if(event.code==='Escape'){event.preventDefault();closeIntro(true);}
     return;
   }
-  if(S.screen==='dev'&&!event.repeat){
+  if((S.screen==='dev'||S.screen==='closet')&&!event.repeat){
     if(event.code==='Escape'){event.preventDefault();showMenu();}
     return;
   }
@@ -620,6 +683,8 @@ const REACTORS={
   collapse:e=>{sfx.collapse();scene.spark(e.x,e.y+6,e.kind==='box'?['#d9a560','#a8743a','#f3e3b8']:['#f2c48a','#c98b4f','#8f5a32'],8,.7);},
   respawn:()=>sfx.respawn(),
   drop:(_e,w)=>{if(!w.demo)sfx.confused();},
+  fish:(e,w)=>{if(w.demo)return;sfx.fish();scene.cheer(e.x,e.y-14);scene.pop(e.x,e.y-6,t('fishPop'),'#ffc63f');},
+  tempt:(_e,w)=>{if(!w.demo)sfx.tempt();},
   slip:()=>sfx.slip(),
   roomba_hit:e=>{sfx.scare();scene.pop(e.x,e.y,t('scare',{dmg:e.dmg}),'#ff6f95');scene.spark(e.x,e.y+10,['#ffffff','#ff6f95','#c9ccd8'],8,.6);},
   dog_warn:()=>sfx.growl(),
@@ -677,6 +742,7 @@ function drawHud(){
   const sw=measure(ctx,String(world.score),11);
   label(ctx,String(world.score),x+w-5,y+11,11,C.ink,{align:'right'});
   blit(ctx,'paw',x+w-sw-13,y+4);
+  if(world.stats.fish)fishShape(ctx,x+w-sw-23,y+7.5,S.t,still.matches);
   const bx=x+5,by=y+13,bw=w-10,bh=8,n=Math.max(8,Math.floor(bw/5)),seg=bw/n,fill=Math.ceil(world.hp/100*n);
   const low=world.hp<25,blink=low&&!still.matches&&S.t%.5<.25;
   rect(ctx,bx,by,bw,bh,C.ink);
@@ -806,11 +872,12 @@ function draw(){
   if(S.screen==='play')drawGesture();
 }
 
-let last=0;
+const STEP=1/60;
+let last=0,acc=0;
 function frame(now){
-  const dt=Math.min(.05,Math.max(0,(now-last)/1000));
+  acc=Math.min(.05,acc+Math.max(0,(now-last)/1000));
   last=now;
-  update(dt);
+  while(acc>=STEP-1e-6){update(STEP);acc-=STEP;}
   draw();
   requestAnimationFrame(frame);
 }
@@ -824,6 +891,7 @@ async function boot(){
     $('pauseBtn').setAttribute('aria-label',t('pause'));
     await Promise.all([document.fonts.load('32px "Jersey 10"').catch(()=>{}),document.fonts.load('32px "DotGothic16"','あ').catch(()=>{})]);
     setMuted(save.muted);
+    applyLook();
     localize();
     installState();
     layout();

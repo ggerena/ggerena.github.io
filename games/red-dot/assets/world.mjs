@@ -8,6 +8,7 @@ import {feet} from './feet.mjs';
 import {things} from './things.mjs';
 import {night,AMBUSH,BED,ZOOM} from './night.mjs';
 import {mirror} from './mirror.mjs';
+import {fishing} from './fish.mjs';
 export {LEVELS,CHAPTERS,W};
 export {G,RUN,ACCEL,JUMP_H,JUMP_H_BOOST,JUMP_X,BAND,REACH_X,START_HP,MAX_HP,BOX,SLIP,ROOMBA,DOG,RULES,POINTS,ORNAMENTS,quakes} from './rules.mjs';
 
@@ -42,6 +43,7 @@ export class World{
     this.dog=makeDog(level.dog);
     this.stats={shelves:0,knocks:0,treats:0,catches:0,maxCombo:0,chaos:false,stealth:false,slips:0,scares:0,stuns:0};
     this.nightInit();
+    this.fishInit();
     this.swing(0);
   }
 
@@ -88,8 +90,10 @@ export class World{
     this.nightStep(dt);
     this.carry();
     this.think(dt,events);
+    this.lure();
     this.move(dt,events);
     this.nightAct(dt,events);
+    this.fishStep(events);
     this.touch(events);
     if(this.status!=='play')return events;
     this.bump(events);
@@ -170,4 +174,4 @@ export class World{
     if(this.hp<=0){this.hp=0;this.status='lost';events.push({type:'lose',reason:this.reason});}
   }
 }
-Object.assign(World.prototype,hazards,brain,feet,things,night,mirror);
+Object.assign(World.prototype,hazards,brain,feet,things,night,mirror,fishing);
