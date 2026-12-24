@@ -3,6 +3,7 @@ import {W} from './levels.mjs';
 import {G,BAND,REACH_X,JUMP_X,MAX_HP} from './rules.mjs';
 import {clamp} from './util.mjs';
 import {AMBUSH} from './night.mjs';
+import {shutterOpen} from './mirror.mjs';
 
 export const brain={
   lookAtLaser(){
@@ -24,9 +25,19 @@ export const brain={
     if(cat.land>0)cat.land-=dt;
   },
 
+  shutterAllows(to){
+    const s=this.level.shutter;
+    return !s||to?.id!==s||shutterOpen(this);
+  },
+
+  blockedByShutter(){
+    const T=this.target,P=this.cat.plat;
+    return !!(T&&P&&!this.shutterAllows(T)&&this.canReach(P,T));
+  },
+
   checkReach(){
     const P=this.cat.plat,T=this.target,on=this.laser.on;
-    this.reach=!!(on&&T&&this.canReach(P,T));
+    this.reach=!!(on&&T&&this.shutterAllows(T)&&this.canReach(P,T));
     this.need=!this.reach&&this.needsZoom()?'zoom':'';
     if(this.need)this.reach=true;
     if(!this.reach&&on&&this.level.risky&&this.nearMiss(P,T))this.reach=this.short=true;
@@ -113,7 +124,7 @@ export const brain={
   },
 
   canLaunch(plan,from){
-    return plan.pounce!==undefined||plan.short||this.canReach(from,plan.to);
+    return (plan.pounce!==undefined||plan.short||this.canReach(from,plan.to))&&this.shutterAllows(plan.to);
   },
 
   launch(events){

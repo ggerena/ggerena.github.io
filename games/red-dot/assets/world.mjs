@@ -143,7 +143,7 @@ export class World{
   comboLive(){return this.combo>1&&this.time-this.comboT<=RULES.comboWindow;}
 
   countFar(dt){
-    if(!this.laser.on||this.laser.memory||this.reach||this.ghost)this.farT=0;
+    if(!this.laser.on||this.laser.memory||this.reach||this.ghost||this.blockedByShutter())this.farT=0;
     else if(!this.cat.air)this.farT+=dt;
   }
 

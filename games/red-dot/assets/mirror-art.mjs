@@ -1,6 +1,6 @@
 // © Gery Gerena — https://ggerena.cl
 import {oval,rect} from './pixel.mjs';
-import {MEMORY} from './mirror.mjs';
+import {MEMORY,shutterOpen} from './mirror.mjs';
 
 const INK='#2b1d2e',RED='#ff3b4e';
 
@@ -38,10 +38,32 @@ function stripe(g,r,t){
   g.globalAlpha=1;
 }
 
+function shutter(g,world,shelf){
+  const L=world.laser,x=shelf.x,w=shelf.w,top=shelf.y-28,h=26,open=shutterOpen(world);
+  const lit=L.on&&!L.memory&&!L.blocked&&Math.abs(L.x-(x+w/2))<=w/2+6&&L.y>=top-4&&L.y<=shelf.y+8;
+  rect(g,x-2,top-2,w+4,h+4,INK);
+  rect(g,x-1,top-1,w+2,h+2,'#f2c48a');
+  if(open){
+    g.globalAlpha=.55;rect(g,x,top,w,h,'#bdeaf7');g.globalAlpha=1;
+    rect(g,x,top,w,7,'#c98b4f');rect(g,x,top+1,w,1,'#f2c48a');
+    for(let i=x+3;i<x+w-3;i+=7)rect(g,i,top+3,3,2,'#8f5a32');
+    rect(g,x,top+7,w,1,INK);
+  }else{
+    rect(g,x,top,w,h,'#4a3a48');
+    for(let i=top+1;i<top+h-1;i+=4){rect(g,x+1,i,w-2,2,'#2b2330');rect(g,x+1,i,w-2,1,'#6b5a68');}
+  }
+  const ex=x+w/2,ey=top+(open?14:12);
+  oval(g,ex,ey,8,5,INK);oval(g,ex,ey,7,4,'#fff6e2');
+  if(lit){oval(g,ex,ey,3,3,INK);rect(g,ex-1,ey-2,1,1,'#ffffff');}
+  else{rect(g,ex-5,ey,10,1,INK);rect(g,ex-3,ey+1,6,1,INK);}
+}
+
 export function drawMirrorBack(g,world,t){
   const m=world.level.mirror;
   if(m){looking(g,m);reflection(g,m,world.plats.find(p=>p.id===m.to));}
   for(const r of world.level.stripes??[])stripe(g,r,t);
+  const sh=world.level.shutter&&world.plats.find(p=>p.id===world.level.shutter);
+  if(sh)shutter(g,world,sh);
 }
 
 function pane(g,r){

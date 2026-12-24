@@ -15,14 +15,23 @@ export function mirrorSource(m,shelf,x){
   return {x:m.x+m.skew/2+u*m.w,y:m.y+m.h/2};
 }
 
-export function mirrorTip({laser}){
-  if(laser.blocked)return 'tipGlass';
-  if(laser.memory)return 'tipMemory';
-  return laser.raw?'tipMirror':'';
+export function shutterOpen(world){
+  const {level,laser:L}=world;
+  return !level.shutter||!!world.shutterDone||!!(L.memory&&world.mark);
+}
+
+export function mirrorTip(world){
+  const L=world.laser;
+  if(L.blocked)return 'tipGlass';
+  if(L.memory)return 'tipMemory';
+  if(!L.raw)return '';
+  return world.level.shutter&&!shutterOpen(world)?'tipShutter':'tipMirror';
 }
 
 export const mirror={
   mirrorStep(){
+    const id=this.level.shutter;
+    if(id&&!this.shutterDone&&!this.cat.air&&this.cat.plat?.id===id)this.shutterDone=true;
     if(this.level.mirror)this.reflect(this.level.mirror);
     if(this.level.stripes)this.remember(this.level.stripes);
   },
@@ -48,8 +57,8 @@ export const mirror={
   },
 
   imprint(stripes,relit){
-    const {x,y}=this.laser;
-    if(stripes.some(r=>within(r,x,y)))this.mark={x,y,until:this.time+MEMORY};
-    else if(relit)this.mark=null;
+    const L=this.laser;
+    if(!L.blocked&&stripes.some(r=>within(r,L.x,L.y)))this.mark={x:L.x,y:L.y,until:this.time+MEMORY};
+    else if(relit||L.blocked)this.mark=null;
   },
 };

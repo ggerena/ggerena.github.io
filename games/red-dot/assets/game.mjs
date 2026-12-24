@@ -13,7 +13,7 @@ import {mountFeedback} from './feedback.mjs';
 import {langMenu,closeLangMenu} from './lang-menu.mjs';
 
 const NIGHT_SET={levels:NIGHT_LEVELS,done:'nightDone'},MIRROR_SET={levels:MIRROR_LEVELS,done:'mirrorDone'};
-const APP_VERSION='0.11.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.12.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const STORE='redDot:v1',LANG='redDotLang',SEEN='redDotIntroSeen';
 const $=id=>document.getElementById(id);
 const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status');
@@ -26,7 +26,7 @@ const TOUCH_LIFT=92;
 const playContext=()=>S.night!==null?{screen:'menu',level:null,score:null,hp:null}:{screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null};
 const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
 const S={screen:'menu',then:'menu',level:0,night:null,set:NIGHT_SET,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
-  pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
+  pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0,cut:false},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
   onVersionSecret:()=>{openDev();return true;},
   getContext:playContext});
@@ -207,6 +207,7 @@ function show(name){
   $('pauseBtn').hidden=name!=='play';
   $('skipBtn').hidden=name!=='intro';
   if(name!=='play'){S.pointer.on=false;S.keys.clear();}
+  else S.pointer.cut=false;
   const focus={menu:'[data-act="play"]',card:'[data-act="go"]',pause:'[data-act="resume"]',result:'#resMain',dev:'[data-act="dev-close"]',intro:'#skipBtn'}[name];
   if(focus)requestAnimationFrame(()=>document.querySelector(focus)?.focus({preventScroll:true}));
 }
@@ -243,7 +244,7 @@ function startNight(index,skipCard=false,set=S.set){
   begin(new World(set.levels[index]),skipCard);
 }
 function begin(world,skipCard){
-  S.world=world;S.ended=false;S.kl.on=false;
+  S.world=world;S.ended=false;S.kl.on=false;S.pointer.cut=false;
   resetSceneFX();
   if(skipCard){
     sfx.start();
@@ -493,6 +494,9 @@ function startKeyLaser(){
   const c=S.world.cat,L=S.world.laser;
   Object.assign(S.kl,L.on?{on:true,x:L.x,y:L.y}:{on:true,x:c.x+c.face*20,y:c.y-6});
 }
+function turnOff(){
+  S.kl.on=false;S.pointer.on=false;S.pointer.cut=true;
+}
 function onKeyDown(event){
   if(event.ctrlKey||event.metaKey||event.altKey)return;
   if(event.code==='KeyM'&&!event.repeat){wake();actions.mute();return;}
@@ -509,8 +513,12 @@ function onKeyDown(event){
     else if(S.screen==='pause')actions.resume();
     return;
   }
+  if(S.screen==='play'&&event.code==='Space'&&!event.repeat){
+    event.preventDefault();wake();turnOff();return;
+  }
   if(S.screen==='play'&&MOVE[event.code]){
     event.preventDefault();wake();
+    if(event.repeat)return;
     startKeyLaser();
     S.mode='keys';S.pointer.on=false;S.keys.add(event.code);
   }
@@ -519,16 +527,21 @@ function onKeyDown(event){
 function bindCanvasEvents(){
   canvas.addEventListener('pointerdown',event=>{
     if(S.screen!=='play')return;
-    wake();pointAt(event);S.pointer.on=true;
+    wake();
+    if(event.pointerType==='mouse'&&event.button===2){turnOff();S.mode='mouse';return;}
+    if(event.pointerType==='mouse'&&event.button!==0)return;
+    pointAt(event);S.pointer.cut=false;S.pointer.on=true;
     try{canvas.setPointerCapture(event.pointerId);}catch{}
   });
   canvas.addEventListener('pointermove',event=>{
     if(S.screen!=='play')return;
-    if(event.pointerType==='mouse'){pointAt(event);S.pointer.on=true;}
-    else if(S.pointer.on)pointAt(event);
+    if(event.pointerType==='mouse'){
+      if(S.pointer.cut)return;
+      pointAt(event);S.pointer.on=true;
+    }else if(S.pointer.on)pointAt(event);
   });
   for(const type of ['pointerup','pointercancel'])canvas.addEventListener(type,event=>{if(event.pointerType!=='mouse')S.pointer.on=false;});
-  canvas.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse')S.pointer.on=false;});
+  canvas.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'){S.pointer.on=false;S.pointer.cut=false;}});
 }
 
 function bindEvents(){
