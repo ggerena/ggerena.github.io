@@ -77,14 +77,13 @@ export const APEX_CFG = {
   RESPAWN_KMH: 120,
   RECOVER: 95,
   CRASH_BRAKE: 750,
-  ROW_S: 1.8,
-  FIRST_ROW_S: 1,
+  ROW_S: 1.7,
+  FIRST_ROW_S: 6.5,
   SPAWN_Z: 72,
   COLORS: 6,
   CLOSING: { base: 72, extra: 12, from: 48, span: 32 },
   COIN_CHANCE: 0.35,
   PAD_S: 7,
-  PAD_Z: 200,
   track: APEX_ROAD,
   twoCarChance: (passed) => (passed >= 64 ? 0.6 : 0.45),
   opening: () => [-0.25, 0.25].map((x) => pad(x, 90)),
@@ -112,6 +111,8 @@ export function createRoad(cfg = ROAD) {
     playerX: 0,
     steer: 0,
     invulnerable: 0,
+    drifts: 0,
+    respawned: false,
     rowIn: cfg.FIRST_ROW_S,
     offroad: false,
     skid: false,
@@ -232,6 +233,7 @@ function updateDrift(road, h, facts) {
   road.driftTime += h;
   if (road.driftPaid >= DRIFT.max || road.driftTime < (road.driftPaid + 1) * DRIFT.tick) return;
   road.driftPaid++;
+  if (road.driftPaid === 1) road.drifts++;
   road.driftShow = DRIFT.show;
   facts.push({ type: 'drift', chain: road.driftPaid });
 }
@@ -247,8 +249,11 @@ function movePlayer(road, h, facts) {
   const pace = Math.min(1.08, road.speed / cfg.CRUISE_KMH);
   const [lateral, push] = gripOf(road);
   const x = road.playerX + (road.steer * lateral - curve * push * pace * pace) * h;
+  const side = Math.sign(curve);
+  const gentle = road.distance >= 220 && road.distance <= 420 && side
+    && x * side > 0.88 && road.playerX * side <= 0.88;
   const limit = road.calming ? Math.max(0.9, Math.abs(road.playerX) - h) : cfg.X_LIMIT;
-  road.playerX = Math.max(-limit, Math.min(limit, x));
+  road.playerX = Math.max(-limit, Math.min(limit, gentle ? side * 0.88 : x));
   road.heading += (curve * road.speed * h) / 3.6;
   setFlag(road, facts, 'offroad', Math.abs(road.playerX) > cfg.GRASS_X);
   setFlag(road, facts, 'skid', road.drift !== 0 || Math.abs(road.steer) > 0.8 && Math.abs(curve) > 0.6 && pace > 0.8);
@@ -390,6 +395,7 @@ export function respawnRoad(road) {
     steer: 0,
     speed: road.cfg.RESPAWN_KMH,
     invulnerable: ROAD.INVULN_S,
+    respawned: true,
     rowIn: ROAD.QUIET_S,
     padIn: road.cfg.PAD_S,
     boost: 0,

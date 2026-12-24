@@ -368,6 +368,7 @@ export function createGame(rng = Math.random) {
       state.bannerT = 0;
       if (state.sim.active) changeRoad(state.sim, ROAD_CFGS[state.era]);
       else activateRoad(state.sim, state.lanePosition, state.distance);
+      state.sim.invulnerable = state.transitionGrace;
       events.push({ type: 'evolve_done', from: prev, era: state.era, passed: state.passed, lives: state.lives });
     }
     return events;

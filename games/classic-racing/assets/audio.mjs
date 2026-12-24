@@ -6,17 +6,17 @@ import { createRaveBand, RAVE_STEPS } from './rave-band.mjs';
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-function enginePace(speedKmh = 100) {
-  return Math.max(0, Math.min(1.2, (speedKmh - 60) / 120));
+function enginePace(speedKmh = 100, [lo, hi] = [60, 204]) {
+  return Math.max(0, Math.min(1.2, ((speedKmh - lo) / (hi - lo)) * 1.2));
 }
 
 const BANDS = { 'sixteen-bit': createFmBand, 'thirty-two-bit': createRaveBand };
 
 // How each engine sounds and what its tyres do when sliding.
 const ENGINES = {
-  'eight-bit': { types: ['sawtooth', 'square'], base: 46, range: 56, cutoff: 360, bright: 240, level: 0.024 },
-  'sixteen-bit': { types: ['triangle', 'sawtooth'], base: 52, range: 62, cutoff: 420, bright: 260, level: 0.016, lift: 1.12, skid: [1400, 0.02] },
-  'thirty-two-bit': { types: ['sawtooth', 'sawtooth'], base: 58, range: 76, cutoff: 480, bright: 420, level: 0.013, lift: 1.15, skid: [2100, 0.04] },
+  'eight-bit': { types: ['sawtooth', 'square'], base: 46, range: 56, cutoff: 360, bright: 240, level: 0.024, speed: [60, 204] },
+  'sixteen-bit': { types: ['triangle', 'sawtooth'], base: 52, range: 62, cutoff: 420, bright: 260, level: 0.016, lift: 1.12, speed: [90, 295], skid: [1400, 0.02] },
+  'thirty-two-bit': { types: ['sawtooth', 'sawtooth'], base: 58, range: 76, cutoff: 480, bright: 420, level: 0.013, lift: 1.15, speed: [120, 355], skid: [2100, 0.04] },
 };
 
 export function createAudio() {
@@ -223,10 +223,18 @@ export function createAudio() {
     },
     crash() {
       resume();
-      noise(0.22, 0.08);
-      tone({ freq: 240, dur: 0.13, vol: 0.11, delay: 0 });
-      tone({ freq: 180, dur: 0.14, vol: 0.11, delay: 0.16 });
-      tone({ freq: 130, dur: 0.22, vol: 0.11, delay: 0.34 });
+      noise(0.12, 0.08);
+      tone({ freq: 240, dur: 0.08, vol: 0.11, delay: 0 });
+      tone({ freq: 180, dur: 0.09, vol: 0.11, delay: 0.07 });
+      tone({ freq: 130, dur: 0.11, vol: 0.11, delay: 0.14 });
+    },
+    tick(overtake) {
+      if (overtake) {
+        tone({ freq: 1568, dur: 0.035, vol: 0.055 });
+        tone({ freq: 2093, dur: 0.05, vol: 0.055, delay: 0.04 });
+      } else {
+        tone({ freq: 988, dur: 0.025, vol: 0.035 });
+      }
     },
     start() {
       resume();
@@ -313,9 +321,9 @@ export function createAudio() {
   function bitStep(at) {
     const { melody, bass } = BIT_TUNE;
     const m = melody[musicStep % melody.length];
-    if (m) tone({ freq: mtof(m), dur: 0.115, vol: 0.05, at, type: 'square' });
+    if (m) tone({ freq: mtof(m), dur: 0.115, vol: 0.035, at, type: 'square' });
     const b = bass[musicStep % bass.length];
-    if (b) tone({ freq: mtof(b), dur: 0.12, vol: 0.042, at, type: 'square' });
+    if (b) tone({ freq: mtof(b), dur: 0.12, vol: 0.029, at, type: 'square' });
   }
 
   function bandStep(at) {
@@ -354,7 +362,8 @@ export function createAudio() {
   }
 
   function engineVoice(opts) {
-    const pace = enginePace(opts.speedKmh);
+    const { speed } = engineOf();
+    const pace = enginePace(opts.speedKmh, speed);
     const { types, base, range, cutoff, bright, level, lift = 1 } = engineOf();
     return { types, base: (base + pace * range) * (opts.boost ? lift : 1), cutoff: cutoff + Math.min(1, pace) * bright, level };
   }
@@ -369,7 +378,8 @@ export function createAudio() {
       engineGain.gain.setTargetAtTime(on ? level : 0.0001, now, 0.05);
       engineOsc.frequency.setTargetAtTime(base, now, 0.08);
       engineOsc2.frequency.setTargetAtTime(base * 0.5, now, 0.08);
-      engineFilter.frequency.setTargetAtTime(cutoff, now, 0.25);
+      engineFilter.frequency.setTargetAtTime(cutoff * (opts.tunnel ? 1.35 : 1), now, 0.25);
+      engineFilter.Q.setTargetAtTime(opts.tunnel ? 10 : 1, now, 0.25);
     } catch (_) {}
   }
 

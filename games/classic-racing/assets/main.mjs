@@ -17,7 +17,7 @@ import {
   SCREEN_W as W, SCREEN_H as H, isTransitioning,
 } from './transition.mjs';
 
-const APP_VERSION = '0.4.1';
+const APP_VERSION = '0.5.0';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_BEST = 'classicRacingBest';
@@ -45,6 +45,7 @@ function detectLang() {
 }
 let lang = detectLang();
 let T = STR[lang];
+document.documentElement.lang = T.htmlLang;
 
 const audio = createAudio();
 let muted = false;
@@ -67,7 +68,13 @@ const tel = createTracker(GAME_ID, { version: APP_VERSION, context: playContext 
 const feedback = mountFeedback({
   game: GAME_ID,
   version: APP_VERSION,
-  onOpen: (via) => tel.track('feedback_open', { era: game.state.era, meta: { via } }),
+  onOpen: (via) => {
+    input.release();
+    const st = game.state;
+    if ((st.phase === 'play' || st.phase === 'crash') && !st.paused) handleEvents(game.togglePause());
+    paintUi();
+    tel.track('feedback_open', { era: st.era, meta: { via } });
+  },
   getContext: playContext,
 });
 function openFeedback(via) {
@@ -88,9 +95,12 @@ const GOLD_BAND_S = 0.25;
 let goldUntil = 0;
 
 function handleEvents(events) {
+  const overtaking = events.some((ev) => ev.type === 'passed' && ev.gained > 0);
   for (const ev of events) {
     const st = game.state;
-    if (ev.type === 'start') {
+    if (ev.type === 'tick') {
+      if (ev.era === 'lcd') audio.sfx.tick(overtaking);
+    } else if (ev.type === 'start') {
       goldUntil = 0;
       audio.sfx.start();
       tel.start({ era: st.era });
@@ -363,6 +373,8 @@ else if (motionQuery.addListener) motionQuery.addListener(applyReducedMotion);
 let deferredPrompt = null;
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const ownHost = location.hostname === 'localhost' || location.hostname === 'ggerena.cl' || location.hostname.endsWith('.ggerena.cl');
+const canPwa = window.self === window.top && ownHost;
 let toastTimer = null;
 function showToast(msg) {
   const el = $('toast');
@@ -371,25 +383,27 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
 }
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  if (!standalone) $('btnInstall').hidden = false;
-});
-if (isIOS && !standalone) $('btnInstall').hidden = false;
-$('btnInstall').addEventListener('click', async () => {
-  tel.track('install_click', { meta: { ios: !deferredPrompt } });
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    $('btnInstall').hidden = true;
-  } else if (isIOS) {
-    showToast(T.installIos);
-  }
-});
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (canPwa) {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!standalone) $('btnInstall').hidden = false;
+  });
+  if (isIOS && !standalone) $('btnInstall').hidden = false;
+  $('btnInstall').addEventListener('click', async () => {
+    tel.track('install_click', { meta: { ios: !deferredPrompt } });
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      $('btnInstall').hidden = true;
+    } else if (isIOS) {
+      showToast(T.installIos);
+    }
+  });
+  try {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  } catch (_) {}
 }
 
 // ------------------------------------------------------------
@@ -425,7 +439,9 @@ function loop(now) {
   const track = live && era !== 'lcd' ? era : null;
   const engine = live && st.era !== 'lcd';
   const speedKmh = st.sim.active ? st.sim.speed : undefined;
-  audio.update(dt, { track, engine, speedKmh, boost: st.sim.boost > 0, skid: racing && st.sim.skid, paused: st.paused });
+  const tunnel = engine && era === 'thirty-two-bit' && st.sim.cfg === APEX_CFG
+    && APEX_CFG.track.sceneAt(st.sim.distance) === 'tunnel';
+  audio.update(dt, { track, engine, speedKmh, boost: st.sim.boost > 0, skid: racing && st.sim.skid, tunnel, paused: st.paused });
 
   render();
   prepareSky(1);

@@ -112,8 +112,14 @@ function drawDrift(ctx, { sim, drifts, blinkPhase, phase }, T) {
     text(ctx, `DRIFT +${sim.driftPaid}`, 220, 74, { font: BIG, fill: metal(ctx, FIRE, 63, 22), align: 'center', max: 200, edge: 5 });
     return;
   }
+  if (phase !== 'play' || drifts) return;
+  const arrow = sim.steer < 0 ? '◄' : '►';
+  if (sim.drift) {
+    text(ctx, formatStr(T.driftRelease || '{arrow}', { arrow }), 220, 74, { font: LABEL.replace('13px', '17px'), fill: '#ffe040', align: 'center', max: 300, edge: 4 });
+    return;
+  }
   const ahead = sim.cfg === APEX_CFG ? curveNow(sim, sim.distance + 30) : 0;
-  if (phase !== 'play' || drifts || sim.time > CUE_S || Math.abs(ahead) < 0.4 || blinkPhase) return;
+  if (sim.time > CUE_S || Math.abs(ahead) < 0.4 || blinkPhase) return;
   text(ctx, formatStr(T.driftCue || '{arrow}', { arrow: ahead < 0 ? '◄' : '►' }), 220, 74, { font: LABEL.replace('13px', '17px'), fill: '#ffe040', align: 'center', max: 300, edge: 4 });
 }
 

@@ -80,7 +80,7 @@ export function playerScreenX(state, view = createView(state)) {
 }
 
 export function blinksOut(state) {
-  return state.sim?.invulnerable > 0 && state.blinkPhase === 1 && !state.reducedMotion;
+  return !!state.sim?.respawned && state.sim.invulnerable > 0 && state.blinkPhase === 1 && !state.reducedMotion;
 }
 
 export function shake(state) {
