@@ -1,4 +1,4 @@
-const CACHE='gatitos-v44';
+const CACHE='gatitos-v45';
 const FILES=[
   './',
   './index.html',
@@ -18,14 +18,14 @@ const FILES=[
   './assets/coal.png',
   './assets/dotgothic16-OFL.txt',
   './assets/dotgothic16-ja.ttf',
-  './assets/feedback.mjs',
+  './assets/feedback.mjs?v=12',
   './assets/fir.png',
   './assets/firBare.png',
   './assets/gift.png',
   './assets/gift2.png',
   './assets/giftFlat.png',
   './assets/heart.png',
-  './assets/i18n.mjs',
+  './assets/i18n.mjs?v=31',
   './assets/lang-menu.mjs',
   './assets/icon-192.png',
   './assets/icon-512.png',

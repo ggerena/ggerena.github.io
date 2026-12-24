@@ -198,7 +198,7 @@ ja:{
   htmlLang:'ja',title:'クリスマス ねこ',titleA:'クリスマス ',titleB:'ねこ',
   tagline:'ミニゲーム 12こ・ライフ 3こ',
   play:'あそぶ',loading:'よみこみちゅう…',retry:'もう いちど',greet:'メリークリスマス！',langGroup:'ことば',
-  points:'てん',bestLabel:'さいこう：',newRec:'しんきろく！',again:'もう いちど',share:'シェア',opina:'ご意見',rateItch:'itch.ioで ひょうか',
+  points:'てん',bestLabel:'さいこう：',newRec:'しんきろく！',again:'もう いちど',share:'シェア',opina:'かんそう',rateItch:'itch.ioで ひょうか',
   imageSaved:'がぞうが できたよ！',imageSavedCopied:'がぞうが できて リンクも コピーしたよ！',cardInvite:['12この','ミニゲーム'],imageError:'がぞうを つくれなかったよ',
   install:'インストール',inviteText:'クリスマス ねこで あそぼう！ ミニゲームが 12こ あるよ。',
   installIOS:'シェア → 「ホームがめんに ついか」を タッチしてね',linkCopied:'リンクを コピーしたよ！',

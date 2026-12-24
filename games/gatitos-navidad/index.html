@@ -241,6 +241,7 @@ html:lang(ja) .stack .main{font-size:.9rem}
 #games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:0 4px}
 #games button{min-width:0;min-height:48px;padding:2px 1px 6px;font-size:clamp(17px,5vw,23px);background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -6px 0 var(--pineD)}
 #games button[data-exp="1"]{background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
+#games button[data-last="1"]{outline:3px solid var(--red);outline-offset:3px}
 #pickClose{margin-top:16px;min-height:44px;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -6px 0 #d3a86a}
 html:lang(ja) #games button{font-size:.85rem}
 @media(max-height:540px) and (min-width:500px){
@@ -304,7 +305,7 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <p id="bestLine"><span data-i18n="bestLabel">Récord: </span><span id="best">0</span></p>
 <p id="newRec" data-i18n="newRec" hidden>¡Nuevo récord!</p>
 <p id="wins" hidden></p>
-<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button" data-i18n="practiceLast" hidden>Practicar último</button><button id="share" type="button" data-i18n="share">Compartir</button><button id="opinaOver" type="button" data-i18n="opina">Opina</button><button id="rateItch" type="button" data-i18n="rateItch" hidden>Calificar en itch.io</button></div>
+<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button" data-i18n="pickTitle">Práctica</button><button id="share" type="button" data-i18n="share">Compartir</button><button id="opinaOver" type="button" data-i18n="opina">Opina</button><button id="rateItch" type="button" data-i18n="rateItch" hidden>Calificar en itch.io</button></div>
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 </div></div>
 </section>
@@ -369,22 +370,22 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
-import {STR} from './assets/i18n.mjs?v=30';
+import {STR} from './assets/i18n.mjs?v=31';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=12';
 import {createSensors} from './assets/sensors.mjs?v=4';
 import {storyFile} from './assets/story.mjs?v=12';
 import {createTracker} from './assets/telemetry.mjs?v=3';
-import {mountFeedback} from './assets/feedback.mjs?v=11';
+import {mountFeedback} from './assets/feedback.mjs?v=12';
 import {createMicrogames} from './assets/microgames.mjs?v=9';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=8';
-const APP_VERSION='0.5.22';
+const APP_VERSION='0.5.23';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
-const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>tel.track('feedback_open',{meta:{via}}),onVersionSecret:()=>{if(load!=='ready')return false;openPicker();return true;},getContext:playContext});
+const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>tel.track('feedback_open',{meta:{via}}),onVersionSecret:()=>{if(load!=='ready')return false;openPicker(true);return true;},getContext:playContext});
 const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 let lang=window.__lang,T=STR[lang];
@@ -1040,8 +1041,7 @@ function gameOver(){
   const uniq=Array.from(new Set(S.wins));
   el.wins.hidden=!uniq.length;
   el.wins.textContent=uniq.length?T.winsLabel+' '+uniq.slice(0,6).map(i=>T[SLUGS[i]].order).join(' · ')+(uniq.length>6?' +'+(uniq.length-6):''):'';
-  el.practiceLast.hidden=!S.lastFail;
-  el.practiceLast.textContent=S.lastFail?T.practiceLast+' '+T[SLUGS[S.lastFail.idx]].order:T.practiceLast;
+  el.practiceLast.hidden=false;
   S.rec=rec;
   S.conf=rec?4:0;S.confT=0;
   el.hud.classList.add('idle');el.over.hidden=false;menu.visible=true;resize();
@@ -1060,10 +1060,25 @@ function toMenu(){
   el.over.hidden=true;
   el.start.hidden=false;el.hud.classList.add('idle');menu.visible=true;resize();renderHud();layoutMenu();
 }
-function openPicker(){
-  toMenu();hideNotice();paintLevels();
+function openPicker(dev=false){
+  const fromOver=!dev&&S.phase==='over';
+  const f=fromOver?S.lastFail:null;
+  toMenu();hideNotice();
+  if(f){pickLv=f.lv;pickLast=f.idx;}
+  paintLevels();
+  const unlocked=new Set(surprise.levels.map(slug=>SLUGS.indexOf(slug)));
+  let target=null;
+  [...el.games.children].forEach((b,i)=>{
+    const show=dev||i<BASE||unlocked.has(i);
+    b.hidden=!show;
+    const mark=!!f&&f.idx===i&&show;
+    if(mark){b.dataset.last='1';target=b;}
+    else b.removeAttribute('data-last');
+    if(show&&i===pickLast&&!mark)target=target||b;
+  });
+  if(!target)target=[...el.games.children].find(b=>!b.hidden)||null;
   app.inert=true;el.picker.hidden=false;
-  if(!touch.matches)el.games.children[pickLast].focus();
+  if(!touch.matches&&target)target.focus();
 }
 function closePicker(){
   toMenu();
@@ -1354,7 +1369,7 @@ paintLang();
 
 el.play.addEventListener('click',startGame);
 el.again.addEventListener('click',startGame);
-el.practiceLast.addEventListener('click',()=>{const f=S.lastFail;if(!f)return;audioInit();startPractice(f.idx,f.lv,true);});
+el.practiceLast.addEventListener('click',()=>{audioInit();openPicker(false);});
 el.share.addEventListener('click',()=>shareCard(false));
 el.invite.addEventListener('click',()=>shareCard(true));
 el.install.addEventListener('click',installGame);
