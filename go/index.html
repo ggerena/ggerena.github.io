@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>GG System — Redirecting…</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#f5f5f5;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}
+    a{color:#ffd54f}
+  </style>
+</head>
+<body>
+  <main>
+    <p id="msg">Opening game…</p>
+    <p><a id="lnk" href="https://ggerena.cl/">Continue</a></p>
+  </main>
+  <script>
+    (function () {
+      const ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
+      const TARGETS = {
+        'gatitos-navidad': {
+          itch: 'https://ggerena.itch.io/christmas-kittens',
+          web: 'https://ggerena.cl/games/gatitos-navidad/'
+        },
+        'red-dot': {
+          web: 'https://ggerena.cl/games/red-dot/'
+        },
+        'classic-racing': {
+          web: 'https://ggerena.cl/games/classic-racing/'
+        },
+        'rocoto': {
+          web: 'https://ggerena.cl/games/rocoto/'
+        }
+      };
+      const ALIASES = {
+        gatitos: 'gatitos-navidad',
+        kittens: 'gatitos-navidad',
+        reddot: 'red-dot',
+        racing: 'classic-racing',
+        auto: 'classic-racing'
+      };
+      const q = new URLSearchParams(location.search);
+      const rawGame = (q.get('g') || '').toLowerCase().trim();
+      const game = TARGETS[rawGame] ? rawGame : (ALIASES[rawGame] || 'gatitos-navidad');
+      const map = TARGETS[game];
+      const rawTo = (q.get('to') || '').toLowerCase().trim();
+      const to = (rawTo && map[rawTo]) ? rawTo : (map.itch ? 'itch' : 'web');
+      const dest = map[to];
+      const utm = (q.get('r') || '').trim().slice(0, 32) || null;
+      const camp = (q.get('c') || '').trim().slice(0, 48) || null;
+
+      document.getElementById('lnk').href = dest;
+
+      const payload = JSON.stringify({
+        game: game,
+        event: 'go_click',
+        sid: 'go_' + Math.random().toString(36).slice(2, 10),
+        device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop',
+        lang: (navigator.language || 'en').slice(0, 16),
+        meta: {
+          host: location.hostname,
+          to: to,
+          utm: utm,
+          camp: camp,
+          ref: document.referrer ? document.referrer.slice(0, 120) : null
+        }
+      });
+
+      try {
+        const sent = navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'text/plain' }));
+        if (!sent) {
+          fetch(ENDPOINT, { method: 'POST', mode: 'cors', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: payload }).catch(function () {});
+        }
+      } catch (_) {}
+
+      setTimeout(function () { location.replace(dest); }, 150);
+    })();
+  </script>
+</body>
+</html>
