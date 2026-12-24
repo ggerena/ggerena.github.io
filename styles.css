@@ -482,9 +482,11 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
 .portal-itch { --portal: var(--err); }
 .portal-ng { --portal: #e3b341; }
 .portal-gj { --portal: #bc8cff; }
+.portal-plicy { --portal: #58a6ff; }
 @media (prefers-color-scheme: light) {
   .portal-ng { --portal: #9a6700; }
   .portal-gj { --portal: #8250df; }
+  .portal-plicy { --portal: #0969da; }
 }
 .sr-only {
   position: absolute;
