@@ -1,7 +1,10 @@
 import {clamp,lerp,challenge} from './microgames-kit.mjs?v=1';
 
 const SECONDS=[7,6.7,6.4,6.1,5.8],GOALS=[5,6,8,10,12];
-const GAP=.1,PER_UNIT=3,EPS=1e-9,U=12;
+const GAP=.1,PER_UNIT=3,EPS=1e-9,U=12,RIM=5,FLOOR=44,BASE=31;
+const JAG=[0,1,2,1,-1,-2];
+const CORD=[[-5,-9,11,2],[-7,-8,3,2],[5,-8,3,2],[-9,-6,2,14],[8,-6,2,14]];
+const BACK_FOLDS=[[-.85,15],[.8,17],[-.45,20],[.4,19]],FRONT_FOLDS=[[-.95,13],[.95,12],[.65,10],[-.65,11]];
 const reach=st=>1+1.8*Math.min(1,st.points/st.goal);
 
 function measure(st){
@@ -50,43 +53,125 @@ function drop(st,id){
   st.best=measure(st);
 }
 
-function paintDepth({C},g,right){
-  g.fillStyle=C.ink;g.fillRect(right,2,4,43);
-  g.fillStyle=C.redD;g.fillRect(right,3,3,39);
-  g.fillStyle=C.wine;
-  g.fillRect(right+2,4,1,38);
-  for(let y=9;y<42;y+=7)g.fillRect(right,y,2,1);
-}
+const opening=st=>(reach(st)-1)/1.8;
+const bagHalf=(st,y)=>Math.round(lerp(reach(st)*U+3,BASE,Math.min(1,(y-RIM)/(FLOOR-RIM))**.6));
 
-function paintSnow({C},g,left,width){
-  g.fillStyle=C.ink;g.fillRect(left-3,-3,width+9,8);
-  g.fillStyle=C.creamD;g.fillRect(left-2,-2,width+7,6);
-  g.fillStyle=C.cream;g.fillRect(left-2,-2,width+7,5);
-  for(let x=left+3;x<left+width-4;x+=9){
-    g.fillStyle=C.creamD;g.fillRect(x,4,4,3);
-    g.fillStyle=C.cream;g.fillRect(x,2,4,4);
+function paintBody(g,st,color,dx,pad=0){
+  g.fillStyle=color;
+  for(let y=RIM-pad;y<FLOOR+pad;y++){
+    const half=bagHalf(st,clamp(y,RIM,FLOOR))+pad;
+    g.fillRect(dx-half,y,2*half,1);
   }
 }
 
-function paintBricks(env,g,half){
-  const {C}=env,left=Math.round(-half*U),width=-2*left;
-  g.fillStyle=C.ink;g.fillRect(left-1,0,width+2,45);
-  g.fillStyle=C.red;g.fillRect(left,1,width,41);
-  g.fillStyle=C.redD;
-  for(let row=0;row<6;row++){
-    const y=7+row*7;
-    g.fillRect(left,y,width,1);
-    for(let x=left+(row%2?5:11);x<left+width;x+=12)g.fillRect(x,y-6,1,6);
+function paintGusset({C},g,st){
+  const depth=3+Math.round(4*opening(st));
+  for(let dx=depth;dx>=0;dx--)paintBody(g,st,C.ink,dx,1);
+  for(let dx=depth;dx>0;dx--)paintBody(g,st,dx%3===1?C.wine:C.redD,dx);
+}
+
+function paintFront({C},g,st){
+  paintBody(g,st,C.redD,0);
+  paintBody(g,st,C.red,-2);
+  g.fillStyle=C.redL;
+  for(let y=RIM;y<FLOOR-3;y++)g.fillRect(-bagHalf(st,y),y,y<RIM+2?2*bagHalf(st,y):1,1);
+  g.fillStyle=C.redD;g.fillRect(-BASE,FLOOR-3,2*BASE,3);
+  g.fillStyle=C.gold;
+  for(const [x,y] of [[13,18],[21,28],[10,34],[-6,37]]){g.fillRect(x,y-1,1,3);g.fillRect(x-1,y,3,1);}
+}
+
+function paintTag({C},g){
+  for(const [color,x,y,w,h] of [
+    [C.ink,-17,8,1,13],[C.ink,-23,20,13,18],[C.creamD,-22,21,11,16],[C.cream,-22,21,11,14],[C.ink,-17,22,1,1],
+    [C.pine,-17,24,1,2],[C.pine,-18,26,3,2],[C.pine,-19,28,5,2],[C.pine,-20,30,7,2],[C.goldD,-17,32,1,2]
+  ]){g.fillStyle=color;g.fillRect(x,y,w,h);}
+}
+
+function ripRows(st){
+  const won=st.api.result==='win',open=opening(st),rows=[];
+  const depth=won?32:Math.round(26*open),wide=won?18:2+9*open;
+  for(let i=0;i<depth;i++){
+    const half=Math.round(wide*(1-i/depth))+JAG[i%JAG.length];
+    if(half>0)rows.push([JAG[(i+2)%JAG.length],RIM+i,half]);
   }
-  g.fillStyle=C.wine;g.fillRect(left,42,width+3,2);
-  paintDepth(env,g,left+width);
-  paintSnow(env,g,left,width);
+  return rows;
+}
+
+function paintRip({C},g,st){
+  const rows=ripRows(st);
+  for(const [color,pad] of [[C.ink,2],[C.cream,1]]){
+    g.fillStyle=color;
+    for(const [x,y,half] of rows)g.fillRect(x-half-pad,y,2*(half+pad),1+pad);
+  }
+  for(const [x,y,half] of rows)g.clearRect(x-half,y-1,2*half,2);
+}
+
+function paintFlaps({C},g){
+  for(const side of [-1,1])for(const [color,pad] of [[C.ink,1],[C.redL,0],[C.redD,-1]]){
+    g.fillStyle=color;
+    for(let i=-pad;i<16+pad;i++){
+      const w=Math.max(1,16-Math.max(0,i))+2*pad;
+      g.fillRect(side*28-(side<0?w-8-pad:8+pad),RIM+i,w,1);
+    }
+  }
+}
+
+function paintFold(g,[light,dark,ink],x,base,size){
+  for(const [color,pad] of [[ink,1],[dark,0]]){
+    g.fillStyle=color;
+    for(let i=-pad;i<size;i++){
+      const half=(Math.max(0,i)>>1)+pad;
+      g.fillRect(x-half,base-size+i,2*half+1,1);
+    }
+  }
+  g.fillStyle=light;
+  for(let i=1;i<size;i++)g.fillRect(x-(i>>1),base-size+i,(i>>1)+1,1);
+}
+
+function paintTissue({C},g,st,folds){
+  const half=reach(st)*U,skins=[[C.cream,C.creamD,C.ink],[C.goldL,C.gold,C.ink]];
+  folds.forEach(([at,size],i)=>paintFold(g,skins[i%2],Math.round(at*half),RIM+3,size));
+}
+
+function paintInside(env,st,g){
+  const {C}=env;
+  g.fillStyle='#2b142055';
+  g.fillRect(-BASE-3,FLOOR-1,2*BASE+12,4);
+  paintTissue(env,g,st,BACK_FOLDS);
+  paintBody(g,st,C.ink,0,1);
+  paintBody(g,st,C.wine,0);
+}
+
+function paintOutside(env,st,g){
+  paintTissue(env,g,st,FRONT_FOLDS);
+  paintGusset(env,g,st);
+  paintFront(env,g,st);
+  paintTag(env,g);
+  if(st.points>0)paintRip(env,g,st);
+  if(st.api.result==='win')paintFlaps(env,g);
+  for(const side of [-1,1])paintHandle(env,g,side,reach(st));
+  paintNotches(env,g,st);
+}
+
+function pixelLayer(env,st,order,paint){
+  const sheet=env.mkCanvas(128,112),pen=sheet.getContext('2d');
+  pen.translate(64,48);
+  return {order,visible:true,paint(g){
+    pen.clearRect(-64,-48,128,112);
+    paint(env,st,pen);
+    g.drawImage(sheet,-64/U,-48/U,128/U,112/U);
+  }};
 }
 
 function paintHandle({box,C,SKIN},g,side,at){
   const x=Math.round(side*at*U);
-  box(g,x-3,-11,6,6,SKIN.gold,{r:1});
-  box(g,x-7,-7,15,15,SKIN.gold,{r:4});
+  for(const [color,pad] of [[C.ink,1],[C.gold,0]]){
+    g.fillStyle=color;
+    for(const [dx,y,w,h] of CORD)g.fillRect(x+dx-pad,y-pad,w+2*pad,h+2*pad);
+  }
+  g.fillStyle=C.goldL;g.fillRect(x-5,-9,10,1);
+  for(let y=-5;y<8;y+=3){g.fillRect(x-9,y,2,1);g.fillRect(x+8,y,2,1);}
+  box(g,x-7,-5,15,11,SKIN.gold,{r:2,lip:1});
   g.fillStyle=C.ink;
   g.fillRect(x-(side<0?0:4),-1,5,3);
   for(let i=0;i<4;i++)g.fillRect(x+side*(i+1),i-3,1,7-2*i);
@@ -104,20 +189,12 @@ function paintNotches({C},g,st){
   }
 }
 
-function paintChimney(env,st,g){
-  const at=reach(st);
-  g.scale(1/U,1/U);
-  paintBricks(env,g,at+.7);
-  for(const side of [-1,1])paintHandle(env,g,side,at);
-  paintNotches(env,g,st);
-}
-
 function finishStretch({swap,sparks,squash,reduced},st,result){
   const {cat}=st,won=result==='win';
   swap(cat,won?'catHatHappy':'catHatSad');
   if(!won){squash(cat,-.14,.6);return;}
-  cat.position.y=1.6;
-  if(!reduced())sparks(0,1.6,16);
+  cat.position.y=2.1;
+  if(!reduced())sparks(0,2.1,16);
   squash(cat,.2,.5);
 }
 
@@ -137,9 +214,9 @@ export function makeStretch(env,lv){
   const api=challenge(env,text.order,'sides',text.hint,lv,7);
   Object.assign(api,{duration:SECONDS[step],goal:text.goal,yay:text.yay});
   const st={api,points:0,goal:GOALS[step],age:0,tapped:-1,best:0,fingers:new Map()};
-  for(const side of [-1,1])api.add('fir',2,side*3.45,-1.9,1);
-  st.cat=api.add('catHat',3,0,.65,2);
-  api.group.add({order:3,visible:true,paint:g=>paintChimney(env,st,g)});
+  st.cat=api.add('catHat',3,0,1.2,2);
+  api.group.add(pixelLayer(env,st,1,paintInside));
+  api.group.add(pixelLayer(env,st,3,paintOutside));
   bindStretch(env,st);
   if(!lv)api.cue=t=>{const at=t%1.2;return {x:lerp(1,2.8,Math.min(1,at/.9)),y:0,down:at<.9};};
   return api;
