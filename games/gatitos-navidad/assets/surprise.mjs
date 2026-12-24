@@ -131,10 +131,14 @@ export function mountSurprise({$,sense,can,text,host}){
     paintPending($('surpriseOpen'),unlock,T);
   }
   function paintNeeds(){
-    const {motion,mic}=usable();
-    $('rowMotion').hidden=!day.needs.includes('motion');
+    const {motion,mic}=usable(),needs=day.needs,ask=needs.length>0;
+    $('sensAsk').hidden=!ask;
+    $('needsList').hidden=!ask;
+    $('rowMotion').hidden=!needs.includes('motion');
+    $('rowMic').hidden=!needs.includes('mic');
     $('needMotion').hidden=motion;
     $('needMic').hidden=mic;
+    $('micNote').hidden=!needs.includes('mic');
     go.hidden=!motion&&!mic;
   }
   function paint(){

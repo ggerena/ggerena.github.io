@@ -31,7 +31,7 @@ function updateCats(env,cats,bell,state,dt){
   let focused=0;
   for(const c of cats){
     const dist=Math.hypot(bell.position.x-c.x,bell.position.y-(-4.2));
-    const hit=dist<1.75||(state.pulse>0.35&&dist<3.6);
+    const hit=dist<1.75||(state.pulse>0.35&&dist<2.1);
     if(hit){
       if(c.focus<=0){
         swap(c.m,'catHatHappy');

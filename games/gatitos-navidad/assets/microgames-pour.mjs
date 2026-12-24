@@ -1,5 +1,5 @@
 import {clamp,challenge} from './microgames-kit.mjs?v=1';
-import {holdControl} from './microgames-shhh.mjs?v=1';
+import {holdControl} from './microgames-shhh.mjs?v=2';
 
 const SECONDS=[7,6.7,6.4,6.1,5.8],FLOW=[.32,.34,.36,.38,.4],LOW=[.5,.54,.58,.62,.66];
 const HIGH=.8,SETTLE=.25,LEVEL=.12,CALIBRATE=.2,START=.35,STOP=.15,EPS=1e-9,U=12;

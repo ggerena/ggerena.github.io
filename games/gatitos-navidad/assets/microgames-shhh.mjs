@@ -1,6 +1,6 @@
 import {clamp,lerp,challenge} from './microgames-kit.mjs?v=1';
 
-const SECONDS=[8,7.5,7,6.5,6],WALK=[2.4,2.5,2.6,2.65,2.7];
+const SECONDS=[8,7.5,7,6.5,6],WALK=[2.4,2.5,2.6,2.65,2.35];
 const SPANS={sleep:[1.6,1.5,1.25,1.1,1],warn:[.6,.55,.5,.45,.4],look:[.8,.85,.9,.95,1]};
 const NEXT={sleep:'warn',warn:'look',look:'sleep'};
 const POSE={sleep:'catSleep',warn:'catUp',look:'cat'};

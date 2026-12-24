@@ -342,9 +342,9 @@ html:lang(ja) #start .inner p{font-size:.9rem}
 <div class="inner">
 <h2 id="dayOneTitle">Día 1</h2>
 <ol class="steps" id="surpriseSteps"></ol>
-<p data-i18n="sensAsk">Al activar, pediremos permiso para:</p>
-<ul class="needs"><li id="rowMotion"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill-rule="evenodd" d="M3 0h4v10H3zM4 1v7h2V1zM0 2h2v1H0zM8 2h2v1H8zM0 6h2v1H0zM8 6h2v1H8z"/></svg><span data-i18n="motion">Movimiento</span><em id="needMotion" data-i18n="unavailable" hidden>No disponible</em></li><li><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 0h4v5H3zM1 3h1v3H1zM8 3h1v3H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM4 8h2v1H4zM2 9h6v1H2z"/></svg><span data-i18n="mic">Micrófono</span><em id="needMic" data-i18n="unavailable" hidden>No disponible</em></li></ul>
-<p class="note" data-i18n="micNote">Solo se analiza en tu dispositivo; nunca se graba ni se envía.</p>
+<p id="sensAsk" data-i18n="sensAsk">Al activar, pediremos permiso para:</p>
+<ul id="needsList" class="needs"><li id="rowMotion"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill-rule="evenodd" d="M3 0h4v10H3zM4 1v7h2V1zM0 2h2v1H0zM8 2h2v1H8zM0 6h2v1H0zM8 6h2v1H8z"/></svg><span data-i18n="motion">Movimiento</span><em id="needMotion" data-i18n="unavailable" hidden>No disponible</em></li><li id="rowMic"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 0h4v5H3zM1 3h1v3H1zM8 3h1v3H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM4 8h2v1H4zM2 9h6v1H2z"/></svg><span data-i18n="mic">Micrófono</span><em id="needMic" data-i18n="unavailable" hidden>No disponible</em></li></ul>
+<p id="micNote" class="note" data-i18n="micNote">Solo se analiza en tu dispositivo; nunca se graba ni se envía.</p>
 <div class="stack"><button id="sensGo" class="main" type="button">Activar sensores</button><button id="sensSkip" type="button" data-i18n="sensSkip">Sin sensores</button><button id="dayBack" class="soft" type="button" data-i18n="back">Volver</button></div>
 </div>
 </section>
@@ -362,7 +362,7 @@ try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
 if(!/^(es|en|pt|ja|zh|ko|nl|it|fr|de)$/.test(window.__lang||''))window.__lang=/^zh/i.test(navigator.language)?'zh':/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':/^nl/i.test(navigator.language)?'nl':/^it/i.test(navigator.language)?'it':/^fr/i.test(navigator.language)?'fr':/^de/i.test(navigator.language)?'de':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。',zh:'加载较慢，请检查网络连接。',ko:'불러오는 데 시간이 걸려요. 인터넷 연결을 확인하세요.',nl:'Laden duurt even. Controleer je verbinding.',it:'Il caricamento è lento. Controlla la connessione.',fr:'Le chargement est lent. Vérifie ta connexion.',de:'Das Laden dauert. Prüfe deine Verbindung.'})[window.__lang];}},15000);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
-document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card,#over')))e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card,#over,#gg-fb-backdrop')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__install=e;var b=document.getElementById('install');if(b)b.hidden=false;});
@@ -372,20 +372,21 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 import {loadSprites,voxels} from './assets/stack.mjs?v=7';
 import {STR} from './assets/i18n.mjs?v=31';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=12';
-import {createSensors} from './assets/sensors.mjs?v=4';
+import {createSensors} from './assets/sensors.mjs?v=5';
 import {storyFile} from './assets/story.mjs?v=12';
 import {createTracker} from './assets/telemetry.mjs?v=3';
-import {mountFeedback} from './assets/feedback.mjs?v=12';
-import {createMicrogames} from './assets/microgames.mjs?v=9';
-import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
+import {mountFeedback} from './assets/feedback.mjs?v=13';
+import {createMicrogames} from './assets/microgames.mjs?v=10';
+import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
-import {mountSurprise} from './assets/surprise.mjs?v=8';
-const APP_VERSION='0.5.24';
+import {mountSurprise} from './assets/surprise.mjs?v=9';
+const APP_VERSION='0.5.25';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
-const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>tel.track('feedback_open',{meta:{via}}),onVersionSecret:()=>{if(load!=='ready')return false;openPicker(true);return true;},getContext:playContext});
+let fbPause=false;
+const feedback=mountFeedback({game:'gatitos-navidad',version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{fbPause=true;releaseControls();sense.stopBlow();if(master)master.gain.value=0;tel.track('feedback_open',{meta:{via}});},onClose:()=>{fbPause=false;if(paused.open)return;prev=performance.now();paintMute();audioInit();resumeMic();},onVersionSecret:()=>{if(load!=='ready')return false;openPicker(true);return true;},getContext:playContext});
 const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 let lang=window.__lang,T=STR[lang];
@@ -703,7 +704,7 @@ function pauseGame(){
   paused.showModal();
 }
 function resumeMic(){
-  if(!paused.open&&!document.hidden&&S.mg?.mic&&!S.mg.result&&(S.phase==='intro'||S.phase==='play'))sense.startBlow(micContext);
+  if(!paused.open&&!fbPause&&!document.hidden&&S.mg?.mic&&!S.mg.result&&(S.phase==='intro'||S.phase==='play'))sense.startBlow(micContext);
 }
 function goHome(){
   if(runEnded())gameOver();
@@ -728,7 +729,7 @@ $('pauseHome').addEventListener('click',()=>leavePause(true));
 $('overHome').addEventListener('click',goHome);
 paused.addEventListener('cancel',e=>{e.preventDefault();leavePause(false);});
 function playing(){
-  return !paused.open&&S.phase==='play'&&S.mg&&!S.mg.result?S.mg:null;
+  return !paused.open&&!fbPause&&S.phase==='play'&&S.mg&&!S.mg.result?S.mg:null;
 }
 canvas.addEventListener('pointerdown',e=>{
   e.preventDefault();
@@ -1015,6 +1016,7 @@ function beginGame(){
   renderHud();startRound();
 }
 function finish(r,late){
+  const playedLv=level();
   S.left=S.t;
   const m=S.mg;m.result=r;m.end(r);
   sense.stopBlow();
@@ -1024,7 +1026,7 @@ function finish(r,late){
   if(r==='win'){if(!S.practice){S.score++;S.seen.add(m.order);if(m._idx!=null){S.won.add(m._idx);S.wins.push(m._idx);}}sfx.win();sense.buzz([14,40,22]);showFb(T.nice,true,m.yay);}
   else if(r==='boss_chaos'){S.photobomb=true;sfx.meow();sense.buzz([16,30]);showFb(T.nice,true,m.why||'');}
   else{if(!S.practice){S.lives--;S.lastFail={idx:m._idx,lv:m._lv??level()};}sfx.lose();sense.buzz(80);showFb(T.oops,false,m.why||(late?T.timeUp:''));}
-  if(!S.practice)tel.track(r==='win'?'micro_win':'micro_fail',{level:S.lastMicro,score:S.score,meta:{idx:m._idx,lv:level(),lives:S.lives,late:!!late,motion:sense.motion,mic:sense.mic}});
+  if(!S.practice)tel.track(r==='win'?'micro_win':r==='boss_chaos'?'micro_chaos':'micro_fail',{level:S.lastMicro,score:S.score,meta:{idx:m._idx,lv:playedLv,lives:S.lives,late:!!late,motion:sense.motion,mic:sense.mic,result:r}});
   renderHud();
 }
 function nick(n){return T.nicks[n<=3?0:n<=7?1:n<=12?2:3];}
@@ -1201,7 +1203,11 @@ const surprise=mountSurprise({$,sense,can:{motion:sense.can.motion&&touch.matche
   focus:button=>{if(!touch.matches)button.focus();}
 }});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){sense.stopBlow();releaseControls();return;}
+  if(document.hidden){
+    sense.stopBlow();releaseControls();
+    if(!paused.open&&!fbPause&&S.mg&&(S.phase==='intro'||S.phase==='play'))pauseGame();
+    return;
+  }
   resumeMic();
 });
 window.addEventListener('pagehide',()=>sense.stop());
@@ -1329,7 +1335,7 @@ function tick(dt){
 let prev=performance.now();
 function frame(now){
   const dt=Math.min(0.05,Math.max(0,(now-prev)/1000));prev=now;
-  if(paused.open){requestAnimationFrame(frame);return;}
+  if(paused.open||fbPause){requestAnimationFrame(frame);return;}
   tick(dt);updateFx(dt);music.update();
   render();
   requestAnimationFrame(frame);

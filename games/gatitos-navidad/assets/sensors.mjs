@@ -160,14 +160,15 @@ function motionSensor(win,wait){
     win.addEventListener('devicemotion',onMotion);
     for(let i=0;i<wait/100&&accelAt===null&&orientAt===null;i++)await new Promise(done=>setTimeout(done,100));
     if(accelAt===null&&orientAt===null){stopMotion();return 'motionSilent';}
-    motionOn=true;shaken=0;gyro.calm=null;
+    motionOn=true;shaken=0;gyro.calm=null;gyro.base=0;
     return 'motionOn';
   }
   function tilt(dt){
-    if(!motionOn||!gyro.seen)return 0;
+    if(!motionOn||!gyro.seen||!fresh(orientAt))return 0;
     gyro.calm=gyro.calm===null?gyro.roll:gyro.calm+(gyro.roll-gyro.calm)*ease(CALM,dt);
-    return lean(gyro.calm);
+    return lean(gyro.calm-(gyro.base||0));
   }
+  function zeroTilt(){gyro.base=gyro.seen?gyro.roll:0;gyro.calm=gyro.base;}
   function takeShake(){
     const amount=motionOn?shaken:0;
     shaken=0;
@@ -177,7 +178,7 @@ function motionSensor(win,wait){
     get on(){return motionOn;},
     get accel(){return motionOn&&fresh(accelAt);},
     get orient(){return motionOn&&gyro.seen&&fresh(orientAt);},
-    toggleMotion,tilt,takeShake
+    toggleMotion,tilt,zeroTilt,takeShake
   };
 }
 
@@ -243,7 +244,7 @@ function support(win,nav){
 
 export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500}={}){
   const motion=motionSensor(win,wait),mic=micSensor(win,nav);
-  const {toggleMotion,tilt,takeShake}=motion,{toggleMic,startBlow,stopBlow,blow,clap}=mic;
+  const {toggleMotion,tilt,zeroTilt,takeShake}=motion,{toggleMic,startBlow,stopBlow,blow,clap}=mic;
   const api={
     quiet:false,
     can:support(win,nav),
@@ -253,7 +254,7 @@ export function createSensors({win=globalThis,nav=globalThis.navigator,wait=1500
     get mic(){return mic.on;},
     get micLive(){return mic.live;},
     get micOpen(){return mic.open;},
-    toggleMotion,toggleMic,startBlow,stopBlow,tilt,takeShake,blow,clap,
+    toggleMotion,toggleMic,startBlow,stopBlow,tilt,zeroTilt,takeShake,blow,clap,
     buzz(pattern){
       if(api.quiet)return false;
       try{return !!nav?.vibrate?.(pattern);}catch(_){return false;}

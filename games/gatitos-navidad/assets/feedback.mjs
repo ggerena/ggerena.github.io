@@ -193,7 +193,101 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = true, getContext, onOpen, onVersionSecret } = {}) {
+function fbStatus(st,text,cls){
+  st.statusEl.textContent=text;
+  st.statusEl.className=cls;
+}
+function fbLock(st){
+  st.inerted=[...document.body.children].filter(el=>el!==st.backdrop&&!el.inert);
+  st.inerted.forEach(el=>{el.inert=true;});
+}
+function fbUnlock(st){
+  st.inerted.forEach(el=>{el.inert=false;});
+  st.inerted=[];
+}
+function fbSync(st){
+  const t=COPY[getLang()];
+  st.pill.setAttribute('aria-label',`${t.btn} (v${st.version})`);
+  st.pill.title=`${t.btn} · v${st.version}`;
+  st.pill.querySelector('.gg-fb-word').textContent=`${t.btn} ·`;
+  st.titleEl.textContent=t.title;
+  st.textEl.placeholder=t.placeholder;
+  st.privEl.textContent=t.privacy;
+  st.cancelBtn.textContent=t.cancel;
+  st.sendBtn.textContent=st.sending?t.sending:t.send;
+}
+function fbOpen(st,via='pill'){
+  st.opener=document.activeElement;
+  st.verTaps=0;
+  try{st.onOpen?.(via);}catch(_){}
+  fbSync(st);
+  fbStatus(st,'','');
+  st.backdrop.classList.add('open');
+  fbLock(st);
+  st.textEl.focus();
+}
+function fbClose(st){
+  st.verTaps=0;
+  st.backdrop.classList.remove('open');
+  fbUnlock(st);
+  try{st.onClose?.();}catch(_){}
+  (st.opener?.isConnected?st.opener:st.pill).focus();
+}
+function fbGuardKeys(st,e){
+  if(!st.backdrop.classList.contains('open'))return;
+  e.stopImmediatePropagation();
+  if(e.key==='Escape')fbClose(st);
+}
+function fbSecret(st,e){
+  e.stopPropagation();
+  st.verTaps=e.timeStamp-st.verTapAt<2000?st.verTaps+1:1;
+  st.verTapAt=e.timeStamp;
+  if(st.verTaps<7)return;
+  st.verTaps=0;
+  fbUnlock(st);
+  let done=false;
+  try{done=st.onVersionSecret()!==false;}catch(_){}
+  if(done){st.backdrop.classList.remove('open');try{st.onClose?.();}catch(_){}}
+  else fbLock(st);
+}
+async function fbSend(st){
+  const t=COPY[getLang()];
+  const message=st.textEl.value.trim();
+  if(message.length<3){fbStatus(st,t.tooShort,'err');return;}
+  if(Date.now()-st.lastSentAt<15000){fbStatus(st,t.wait,'err');return;}
+  st.sending=true;
+  st.sendBtn.disabled=true;
+  st.sendBtn.textContent=t.sending;
+  fbStatus(st,'','');
+  try{
+    const res=await fetch(FEEDBACK_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({
+        game:st.game,
+        message,
+        hp:st.hpEl.value,
+        ...deviceInfo(),
+        app_version:st.version,
+        context:{dpr:roundedDpr(),...readContext(st.getContext)},
+      }),
+    });
+    if(!res.ok)throw new Error(`HTTP ${res.status}`);
+    st.lastSentAt=Date.now();
+    st.textEl.value='';
+    st.countEl.textContent='0/500';
+    fbStatus(st,t.ok,'ok');
+    setTimeout(()=>{if(st.backdrop.classList.contains('open'))fbClose(st);},1300);
+  }catch{
+    fbStatus(st,t.err,'err');
+  }finally{
+    st.sending=false;
+    st.sendBtn.disabled=false;
+    st.sendBtn.textContent=COPY[getLang()].send;
+  }
+}
+
+export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = true, getContext, onOpen, onClose, onVersionSecret } = {}) {
   if (document.getElementById('gg-fb-pill')) return;
 
   const style = document.createElement('style');
@@ -270,149 +364,41 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   const cancelBtn = backdrop.querySelector('#gg-fb-cancel');
   const sendBtn = backdrop.querySelector('#gg-fb-send');
 
-  let lastSentAt = 0;
-  let sending = false;
-  let opener = null;
-  let inerted = [];
-
-  function lockPage() {
-    inerted = [...document.body.children].filter((el) => el !== backdrop && !el.inert);
-    inerted.forEach((el) => { el.inert = true; });
-  }
-
-  function unlockPage() {
-    inerted.forEach((el) => { el.inert = false; });
-    inerted = [];
-  }
-  let verTaps = 0;
-  let verTapAt = 0;
-
-  function syncCopy() {
-    const t = COPY[getLang()];
-    pill.setAttribute('aria-label', `${t.btn} (v${version})`);
-    pill.title = `${t.btn} · v${version}`;
-    pill.querySelector('.gg-fb-word').textContent = `${t.btn} ·`;
-    titleEl.textContent = t.title;
-    textEl.placeholder = t.placeholder;
-    privEl.textContent = t.privacy;
-    cancelBtn.textContent = t.cancel;
-    sendBtn.textContent = sending ? t.sending : t.send;
-  }
-
-  function openModal(via = 'pill') {
-    opener = document.activeElement;
-    verTaps = 0;
-    try { onOpen?.(via); } catch (_) {}
-    syncCopy();
-    statusEl.textContent = '';
-    statusEl.className = '';
-    backdrop.classList.add('open');
-    lockPage();
-    textEl.focus();
-  }
-
-  function closeModal() {
-    verTaps = 0;
-    backdrop.classList.remove('open');
-    unlockPage();
-    (opener?.isConnected ? opener : pill).focus();
-  }
+  const st = {
+    game, version, pill, backdrop, titleEl, verEl, textEl, hpEl, countEl, privEl, statusEl, cancelBtn, sendBtn,
+    getContext, onOpen, onClose, onVersionSecret,
+    lastSentAt: 0, sending: false, opener: null, inerted: [], verTaps: 0, verTapAt: 0,
+  };
 
   const stop = (e) => e.stopPropagation();
   ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach((ev) => {
     pill.addEventListener(ev, stop);
     backdrop.addEventListener(ev, stop);
   });
-  const guardKeys = (e) => {
-    if (!backdrop.classList.contains('open')) return;
-    e.stopImmediatePropagation();
-    if (e.key === 'Escape') closeModal();
-  };
-  window.addEventListener('keydown', guardKeys, true);
+  window.addEventListener('keydown', (e) => fbGuardKeys(st, e), true);
 
   pill.addEventListener('click', (e) => {
     e.stopPropagation();
-    openModal();
+    fbOpen(st);
   });
 
   backdrop.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (e.target === backdrop) closeModal();
+    if (e.target === backdrop) fbClose(st);
   });
 
-  cancelBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', () => fbClose(st));
 
   if (onVersionSecret && verEl) {
-    verEl.addEventListener('click', (e) => {
-      e.stopPropagation();
-      verTaps = e.timeStamp - verTapAt < 2000 ? verTaps + 1 : 1;
-      verTapAt = e.timeStamp;
-      if (verTaps < 7) return;
-      verTaps = 0;
-      unlockPage();
-      let done = false;
-      try { done = onVersionSecret() !== false; } catch (_) {}
-      if (done) backdrop.classList.remove('open');
-      else lockPage();
-    });
+    verEl.addEventListener('click', (e) => fbSecret(st, e));
   }
 
   textEl.addEventListener('input', () => {
     countEl.textContent = `${textEl.value.length}/500`;
   });
 
-  sendBtn.addEventListener('click', async () => {
-    const t = COPY[getLang()];
-    const message = textEl.value.trim();
-    if (message.length < 3) {
-      statusEl.textContent = t.tooShort;
-      statusEl.className = 'err';
-      return;
-    }
-    if (Date.now() - lastSentAt < 15000) {
-      statusEl.textContent = t.wait;
-      statusEl.className = 'err';
-      return;
-    }
+  sendBtn.addEventListener('click', () => fbSend(st));
 
-    sending = true;
-    sendBtn.disabled = true;
-    sendBtn.textContent = t.sending;
-    statusEl.textContent = '';
-    statusEl.className = '';
-
-    try {
-      const res = await fetch(FEEDBACK_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({
-          game,
-          message,
-          hp: hpEl.value,
-          ...deviceInfo(),
-          app_version: version,
-          context: { dpr: roundedDpr(), ...readContext(getContext) },
-        }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      lastSentAt = Date.now();
-      textEl.value = '';
-      countEl.textContent = '0/500';
-      statusEl.textContent = t.ok;
-      statusEl.className = 'ok';
-      setTimeout(() => {
-        if (backdrop.classList.contains('open')) closeModal();
-      }, 1300);
-    } catch {
-      statusEl.textContent = t.err;
-      statusEl.className = 'err';
-    } finally {
-      sending = false;
-      sendBtn.disabled = false;
-      sendBtn.textContent = COPY[getLang()].send;
-    }
-  });
-
-  syncCopy();
-  return { open: openModal, sync: syncCopy };
+  fbSync(st);
+  return { open: (via) => fbOpen(st, via), sync: () => fbSync(st) };
 }

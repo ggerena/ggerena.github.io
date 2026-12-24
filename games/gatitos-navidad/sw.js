@@ -1,4 +1,4 @@
-const CACHE='gatitos-v46';
+const CACHE='gatitos-v47';
 const FILES=[
   './',
   './index.html',
@@ -88,6 +88,11 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     try{
       const response=await fetch(request,{cache:'no-cache'});
+      if(!response.ok&&response.status>=500){
+        const cached=await (await caches.open(CACHE)).match(key(request.url));
+        if(cached)return cached;
+        return response;
+      }
       event.waitUntil(save(request.url,response.clone()).catch(()=>{}));
       return response;
     }catch(error){
