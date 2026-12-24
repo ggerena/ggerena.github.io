@@ -6,12 +6,12 @@
 
 - [GG-01 · Gatitos de Navidad](/games/gatitos-navidad/) — 12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio
 - [GG-02 · Rocoto](/games/rocoto/) — mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge
-- [GG-03 · TURBO 81](/games/turbo-81/) — 1980s fixed-segment LCD handheld racing game with piezo audio, 5 speed levels, and Game A / Game B modes
+- [GG-03 · Classic Racing](/games/classic-racing/) — arcade racing through gaming eras: from 1980s LCD to 8-bit, 16-bit and 32-bit
 - [GG-04 · Red Dot](/games/red-dot/) — The Hunt for the Red Dot: move the red laser dot to guide a chubby cat up living room shelves without losing Human Points
 
 ## How I build my games
 
-I build each game around one gesture. In Gatitos de Navidad you react in seconds. In Rocoto you tilt the ground. Both use layers of flat sprites to give the characters volume. TURBO 81 turns a lane change into a handful of LCD segments. In Red Dot you move the light and the cat decides how to follow.
+I build each game around one gesture. In Gatitos de Navidad you react in seconds. In Rocoto you tilt the ground. Both use layers of flat sprites to give the characters volume. Classic Racing evolves from LCD segments to 8-bit, 16-bit and 32-bit arcade eras. In Red Dot you move the light and the cat decides how to follow.
 
 ## [Creator’s Manual](https://ggerena.cl/about/)
 

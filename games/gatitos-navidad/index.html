@@ -381,7 +381,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=1';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=8';
-const APP_VERSION='0.5.23';
+const APP_VERSION='0.5.24';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -1064,7 +1064,7 @@ function openPicker(dev=false){
   const fromOver=!dev&&S.phase==='over';
   const f=fromOver?S.lastFail:null;
   toMenu();hideNotice();
-  if(f){pickLv=f.lv;pickLast=f.idx;}
+  if(f){pickLv=Math.min(4,f.lv);pickLast=f.idx;}
   paintLevels();
   const unlocked=new Set(surprise.levels.map(slug=>SLUGS.indexOf(slug)));
   let target=null;
