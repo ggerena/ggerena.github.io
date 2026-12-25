@@ -1,17 +1,13 @@
 (() => {
 'use strict';
 const modules = {};
-modules.microgames = (() => {
-const MICRO_IDS = ['mochi', 'snow', 'bell', 'mikan', 'sheep'];
-const EDGE = 145;
-const SNOW_TELL = 480;
-const SNOW_Y = 108;
-const MIKAN_TOP = -58;
+modules['micro-core'] = (() => {
+const PULSE_MS = 100;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const between = (rng, min, max) => min + rng() * (max - min);
-const none = () => {};
+const mix = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
 
 function shuffle(list, rng) {
   const out = [...list];
@@ -26,6 +22,232 @@ function finish(s, win, why) {
   s.outcome = win ? 'win' : 'lose';
   s.why = why;
 }
+
+function bump(s, spark) {
+  s.combo += 1;
+  s.comboAt = s.t;
+  s.spark = spark;
+}
+
+const pulse = (s, age = 0) => 1 + 0.15 * Math.max(0, 1 - (s.t + age - s.comboAt) / PULSE_MS);
+return { clamp, distance, between, mix, shuffle, finish, bump, pulse };
+})();
+modules['volley'] = (() => {
+const { bump, clamp, finish, mix } = modules['micro-core'];
+
+const LOCK_MS = 250;
+const RING = 46;
+const PADDLE = { x: 14, y: 84 };
+const RETURN_MS = 200;
+
+const startVolley = (rule) => ({
+  ...rule, next: 0, hits: 0, lockedUntil: 0, hitAt: -9999, slipAt: -9999, swingAt: -9999,
+});
+
+const windowMs = (s) => s.windows[Math.min(s.hits, s.windows.length - 1)];
+
+const isOpen = (s) => Math.abs(s.t - s.impacts[s.next]) <= windowMs(s) / 2;
+
+function connect(s) {
+  s.hits += 1;
+  s.next += 1;
+  s.hitAt = s.t;
+  bump(s, PADDLE);
+  if (s.hits === s.need) finish(s, true, s.id);
+}
+
+function swing(s) {
+  const locked = s.t < s.lockedUntil;
+  s.swingAt = s.t;
+  if (!locked && isOpen(s)) connect(s);
+  else s.lockedUntil = s.t + LOCK_MS;
+}
+
+function watchDrop(s) {
+  if (s.t <= s.impacts[s.next] + windowMs(s) / 2) return;
+  s.slips += 1;
+  s.slipAt = s.t;
+  if (s.slips === s.maxSlips) finish(s, false, s.failWhy);
+  else s.next += 1;
+}
+
+function incoming(s, t) {
+  const half = windowMs(s) / 2;
+  const impact = s.impacts[s.next];
+  const launch = impact - s.lead;
+  const length = Math.hypot(PADDLE.x - s.from.x, PADDLE.y - s.from.y);
+  const edge = RING / length;
+  if (t >= impact - half) return mix(s.from, PADDLE, 1 + (edge * (t - impact)) / half);
+  const k = (t - launch) / (s.lead - half);
+  const at = mix(s.from, PADDLE, (1 - edge) * k);
+  return { x: at.x, y: at.y - Math.sin(k * Math.PI) * 24 };
+}
+
+function flyingAt(s, age = 0) {
+  const t = s.t + age;
+  const back = clamp((t - s.hitAt) / RETURN_MS, 0, 1);
+  if (back < 1) return mix(PADDLE, s.from, back);
+  const waiting = s.outcome === 'win' || t < s.impacts[s.next] - s.lead;
+  return waiting ? null : incoming(s, t);
+}
+return { LOCK_MS, RING, PADDLE, RETURN_MS, startVolley, windowMs, isOpen, swing, watchDrop, flyingAt };
+})();
+modules['microgames-extra'] = (() => {
+const { between, bump, clamp, finish, shuffle } = modules['micro-core'];
+const { startVolley, swing, watchDrop } = modules['volley'];
+
+const KITE = [
+  { goal: 700, width: 0.35 },
+  { goal: 900, width: 0.3 },
+  { goal: 1000, width: 0.25 },
+];
+const KITE_RISE = 0.8;
+const KITE_FALL = -0.6;
+const KITE_LAG_MS = 90;
+
+const kiteAt = (s) => ({ x: 48, y: 120 - s.height * 270 });
+
+const kiteZone = (s) => ({ from: s.center - KITE[s.level - 1].width / 2, to: s.center + KITE[s.level - 1].width / 2 });
+
+const kiteProgress = (s) => Math.min(1, s.good / KITE[s.level - 1].goal);
+
+function kiteInside(s) {
+  const zone = kiteZone(s);
+  return s.height >= zone.from && s.height <= zone.to;
+}
+
+function letGo(s) {
+  s.holding = false;
+}
+
+const kite = {
+  create: (level, rng) => ({ holding: false, height: 0, speed: 0, good: 0, center: between(rng, 0.5, 0.75) }),
+  step(s, dt) {
+    const target = s.holding ? KITE_RISE : KITE_FALL;
+    s.speed += (target - s.speed) * Math.min(1, dt / KITE_LAG_MS);
+    s.height = clamp(s.height + (s.speed * dt) / 1000, 0, 1);
+    if (!kiteInside(s)) return;
+    s.good += dt;
+    if (!s.combo && kiteProgress(s) >= 0.5) bump(s, kiteAt(s));
+    if (kiteProgress(s) === 1) finish(s, true, 'kite');
+  },
+  press(s) {
+    s.holding = true;
+  },
+  release: letGo,
+  cancel: letGo,
+};
+
+const ENVELOPES = [
+  { red: 2, oni: 0 },
+  { red: 3, oni: 1 },
+  { red: 4, oni: 2 },
+];
+const ENVELOPE_SLOTS = [-48, 72].flatMap((y) => [-112, 0, 112].map((x) => ({ x, y })));
+const ENVELOPE_HALF = { x: 46, y: 54 };
+
+const covers = (one, point) => Math.abs(point.x - one.x) <= ENVELOPE_HALF.x && Math.abs(point.y - one.y) <= ENVELOPE_HALF.y;
+
+const otoshidama = {
+  create(level, rng) {
+    const { red, oni } = ENVELOPES[level - 1];
+    const slots = shuffle(ENVELOPE_SLOTS, rng).slice(0, red + oni);
+    return { envelopes: slots.map((slot, i) => ({ ...slot, oni: i >= red, takenAt: null })) };
+  },
+  step() {},
+  press(s, point) {
+    const one = s.envelopes.find((item) => item.takenAt === null && covers(item, point));
+    if (!one) return;
+    if (one.oni) {
+      finish(s, false, 'oni');
+      return;
+    }
+    one.takenAt = s.t;
+    bump(s, { x: one.x, y: one.y });
+    if (s.envelopes.every((item) => item.oni || item.takenAt !== null)) finish(s, true, 'otoshidama');
+  },
+};
+
+const PLAY_HEIGHT = 340;
+const SOBA_GOAL = [0.35, 0.5, 0.65].map((share) => share * PLAY_HEIGHT);
+const SOBA_KEY_PULL = 0.1 * PLAY_HEIGHT;
+const SOBA_BOWL_TOP = 10;
+const SOBA_PARTS = 3;
+
+const sobaProgress = (s) => Math.min(1, s.pulled / SOBA_GOAL[s.level - 1]);
+
+function pull(s, amount) {
+  s.pulled += Math.max(0, amount);
+  if (sobaProgress(s) === 1) finish(s, true, 'soba');
+  else if (Math.floor(sobaProgress(s) * SOBA_PARTS) > s.combo) bump(s, { x: 0, y: -30 });
+}
+
+function dropNoodles(s) {
+  s.grab = null;
+}
+
+const soba = {
+  create: () => ({ pulled: 0, grab: null }),
+  step() {},
+  press(s, point) {
+    if (!point) pull(s, SOBA_KEY_PULL);
+    else if (s.pulled > 0 || point.y > SOBA_BOWL_TOP) s.grab = point;
+  },
+  move(s, point) {
+    if (!s.grab) return;
+    pull(s, s.grab.y - point.y);
+    s.grab = point;
+  },
+  release: dropNoodles,
+  cancel: dropNoodles,
+};
+
+const RALLY = [
+  { need: 1, window: 650, first: [1500, 2500], gap: [0, 0] },
+  { need: 2, window: 520, first: [1100, 1500], gap: [1200, 1500] },
+  { need: 2, window: 400, first: [900, 1200], gap: [1050, 1300] },
+];
+
+const hanetsuki = {
+  create(level, rng) {
+    const { need, window, first, gap } = RALLY[level - 1];
+    const start = between(rng, ...first);
+    const impacts = [start, start + between(rng, ...gap)].slice(0, need);
+    return startVolley({ need, impacts, windows: [window], maxSlips: 1, failWhy: 'drop', lead: 650, from: { x: 92, y: -112 } });
+  },
+  step: watchDrop,
+  press: swing,
+};
+
+const boss = {
+  create: () => startVolley({
+    need: 3,
+    impacts: [1600, 3400, 5200, 7200],
+    windows: [650, 550, 450],
+    maxSlips: 2,
+    failWhy: 'smash',
+    lead: 800,
+    from: { x: 0, y: -88 },
+  }),
+  step: watchDrop,
+  press: swing,
+};
+
+const EXTRA_MICROS = { kite, otoshidama, soba, hanetsuki, boss };
+return { kiteAt, kiteZone, kiteProgress, kiteInside, ENVELOPE_HALF, PLAY_HEIGHT, sobaProgress, EXTRA_MICROS };
+})();
+modules['microgames'] = (() => {
+const { between, clamp, distance, finish, shuffle } = modules['micro-core'];
+const { EXTRA_MICROS } = modules['microgames-extra'];
+
+const MICRO_IDS = ['mochi', 'snow', 'bell', 'mikan', 'sheep', 'kite', 'otoshidama', 'soba', 'hanetsuki'];
+const BOSS_ID = 'boss';
+const EDGE = 145;
+const SNOW_TELL = 480;
+const SNOW_Y = 108;
+const MIKAN_TOP = -58;
+
+const none = () => {};
 
 const MOCHI_BEATS = [
   [['paws', 900, 1500], ['open', 800, 800]],
@@ -238,11 +460,12 @@ const sheep = {
   },
 };
 
-const MICROS = { mochi, snow, bell, mikan, sheep };
-const POINTLESS = new Set(['mochi', 'bell']);
+const MICROS = { mochi, snow, bell, mikan, sheep, ...EXTRA_MICROS };
+const NEEDS_POINT = new Set(['snow', 'mikan', 'sheep', 'otoshidama']);
 
 function createMicro(id, level, rng = Math.random) {
-  return { id, level, t: 0, axis: 0, outcome: null, why: '', ...MICROS[id].create(level, rng) };
+  const base = { id, level, t: 0, axis: 0, outcome: null, why: '', combo: 0, comboAt: -9999, spark: null, slips: 0 };
+  return { ...base, ...MICROS[id].create(level, rng) };
 }
 
 function stepMicro(s, dt) {
@@ -253,7 +476,7 @@ function stepMicro(s, dt) {
 
 function sendMicro(s, type, point) {
   const needsPoint = type === 'press' || type === 'move';
-  if (s.outcome || (needsPoint && !point && !POINTLESS.has(s.id))) return;
+  if (s.outcome || (needsPoint && !point && NEEDS_POINT.has(s.id))) return;
   MICROS[s.id][type]?.(s, point);
 }
 
@@ -262,20 +485,24 @@ function timeUp(s) {
   const { survive } = MICROS[s.id];
   finish(s, Boolean(survive), survive ? s.id : 'late');
 }
-return { MICRO_IDS, EDGE, SNOW_TELL, SNOW_Y, MIKAN_TOP, shuffle, mochiAt, SNOW_ONIS, ballAt, bellPower, bellZone, mikanTop, mikanAt, flockAt, createMicro, stepMicro, sendMicro, timeUp };
+return { MICRO_IDS, BOSS_ID, EDGE, SNOW_TELL, SNOW_Y, MIKAN_TOP, mochiAt, SNOW_ONIS, ballAt, bellPower, bellZone, mikanTop, mikanAt, flockAt, createMicro, stepMicro, sendMicro, timeUp };
 })();
-modules.game = (() => {
-const { MICRO_IDS, createMicro, sendMicro, shuffle, stepMicro, timeUp } = modules.microgames;
+modules['game'] = (() => {
+const { shuffle } = modules['micro-core'];
+const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
+const BOSS_EVERY = 10;
+const BOSS_SCORE = 300;
 const HITSTOP_MS = 60;
 
 const PHASE_MS = { intro: 1000, result: 550, speed: 1100 };
 const ACT_MS = [4000, 3500, 3000];
+const BOSS_MS = 8000;
 const STEP_MS = 16;
 const EPSILON = 1e-6;
 const RANKS = [
@@ -287,7 +514,9 @@ const RANKS = [
 
 const rankFor = (won) => RANKS.find((rank) => won >= rank.min).id;
 
-const phaseMs = (g) => (g.phase === 'act' ? ACT_MS[g.level - 1] : PHASE_MS[g.phase]);
+const actMs = (g) => (g.micro.id === BOSS_ID ? BOSS_MS : ACT_MS[g.level - 1]);
+
+const phaseMs = (g) => (g.phase === 'act' ? actMs(g) : PHASE_MS[g.phase]);
 
 function enter(g, phase) {
   g.phase = phase;
@@ -304,15 +533,18 @@ function startRound(g, id) {
 function drawCard(g) {
   if (!g.deck.length) {
     g.deck = shuffle(MICRO_IDS, g.rng);
-    if (g.deck[0] === g.micro?.id) g.deck.push(g.deck.shift());
+    if (g.deck[0] === g.lastCard) g.deck.push(g.deck.shift());
   }
-  return g.deck.shift();
+  g.lastCard = g.deck.shift();
+  return g.lastCard;
 }
 
-const nextRound = (g) => startRound(g, drawCard(g));
+const isBossRound = (g) => (g.played + 1) % BOSS_EVERY === 0;
+
+const nextRound = (g) => startRound(g, isBossRound(g) ? BOSS_ID : drawCard(g));
 
 function createGame(rng = Math.random) {
-  const g = { rng, deck: [], micro: null, phase: '', t: 0, axis: 0, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
+  const g = { rng, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
   nextRound(g);
   return g;
 }
@@ -322,16 +554,22 @@ function restartRound(g) {
   if (g.phase === 'intro' || g.phase === 'act') startRound(g, g.micro.id);
 }
 
+function reward(g, id) {
+  g.won += 1;
+  if (id !== BOSS_ID) {
+    g.score += 100 * g.level;
+    return;
+  }
+  g.score += BOSS_SCORE;
+  g.lives = Math.min(LIVES, g.lives + 1);
+}
+
 function settle(g) {
   const { id, outcome, why } = g.micro;
   const win = outcome === 'win';
   g.played += 1;
-  if (win) {
-    g.won += 1;
-    g.score += 100 * g.level;
-  } else {
-    g.lives -= 1;
-  }
+  if (win) reward(g, id);
+  else g.lives -= 1;
   enter(g, 'result');
   return [{ type: 'result', id, win, why }];
 }
@@ -360,12 +598,21 @@ const PHASE_END = {
   speed: nextRound,
 };
 
+function react(g, action) {
+  const { combo, slips } = g.micro;
+  action();
+  const { micro } = g;
+  if (micro.outcome) return settle(g);
+  if (micro.combo > combo) return [{ type: 'combo', count: micro.combo, at: micro.spark }];
+  return micro.slips > slips ? [{ type: 'slip' }] : [];
+}
+
 function advance(g, dt) {
   g.t += dt;
   g.elapsed += dt;
   if (g.phase === 'act') {
-    stepMicro(g.micro, dt);
-    if (g.micro.outcome) return settle(g);
+    const events = react(g, () => stepMicro(g.micro, dt));
+    if (events.length) return events;
   }
   return g.t >= phaseMs(g) - EPSILON ? PHASE_END[g.phase](g) : [];
 }
@@ -390,10 +637,14 @@ function openEarly(g, type, point) {
   g.micro.why = '';
 }
 
+const ACTIONS = {
+  intro: openEarly,
+  act: (g, type, point) => sendMicro(g.micro, type, point),
+};
+
 function send(g, type, point) {
-  if (g.phase === 'intro') openEarly(g, type, point);
-  else if (g.phase === 'act') sendMicro(g.micro, type, point);
-  return g.phase === 'act' && g.micro.outcome ? settle(g) : [];
+  const action = ACTIONS[g.phase];
+  return action ? react(g, () => action(g, type, point)) : [];
 }
 
 function steer(g, axis) {
@@ -401,14 +652,14 @@ function steer(g, axis) {
   g.micro.axis = axis;
   if (axis && g.phase === 'intro' && g.micro.id === 'snow') enter(g, 'act');
 }
-return { GAME_ID, VERSION, LIVES, ROUNDS_PER_LEVEL, MAX_LEVEL, HITSTOP_MS, rankFor, phaseMs, createGame, restartRound, tick, send, steer };
+return { GAME_ID, VERSION, LIVES, ROUNDS_PER_LEVEL, MAX_LEVEL, BOSS_EVERY, BOSS_SCORE, HITSTOP_MS, rankFor, phaseMs, createGame, restartRound, tick, send, steer };
 })();
-modules.art = (() => {
+modules['art'] = (() => {
 const INK = '#2B2320';
 const RED = '#C8102E';
 const WASHI = '#FFF8E7';
 const GOLD = '#D4A017';
-const FONT = '"Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", Meiryo, "Noto Sans JP", system-ui, sans-serif';
+const FONT = '"Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", Meiryo, "Noto Sans JP", "Malgun Gothic", "Noto Sans KR", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
 
 const WOOL = '#FFFDF6';
 const SKIN = '#FFE0CC';
@@ -732,13 +983,254 @@ function kagami(c, { fruit = true, sway = 0 } = {}) {
 }
 return { INK, RED, WASHI, GOLD, FONT, shape, ball, curve, at, label, bigLabel, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami };
 })();
-modules.microart = (() => {
-const { INK, RED, WASHI, GOLD, shape, ball, curve, at, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami } = modules.art;
-const { SNOW_ONIS, SNOW_TELL, SNOW_Y, MIKAN_TOP, ballAt, bellPower, bellZone, flockAt, mikanAt, mikanTop, mochiAt } = modules.microgames;
+modules['props'] = (() => {
+const { INK, RED, WASHI, GOLD, shape, ball, curve, at, oniBust } = modules['art'];
 
-const GLOVE = '#FFFFFF';
-const KAGAMI_S = 0.9;
+const NIGHT = '#3A3140';
+const PAPER = '#FFFFFF';
+
+function kite(c) {
+  curve(c, INK, 3, () => {
+    c.moveTo(-14, 26);
+    c.quadraticCurveTo(-24, 44, -12, 58);
+    c.moveTo(14, 26);
+    c.quadraticCurveTo(24, 44, 12, 58);
+  });
+  shape(c, WASHI, () => c.rect(-32, -50, 64, 76));
+  ball(c, [0, -14, 19], RED, 0);
+}
+
+function envelope(c, oni = false) {
+  shape(c, oni ? NIGHT : RED, () => c.roundRect(-36, -50, 72, 100, 7), 5);
+  if (oni) {
+    at(c, { y: 6, s: 0.56 }, () => oniBust(c, {}));
+    return;
+  }
+  curve(c, '#8F0B20', 4, () => {
+    c.moveTo(-34, -30);
+    c.lineTo(0, -8);
+    c.lineTo(34, -30);
+  });
+  ball(c, [0, 10, 17], GOLD);
+  shape(c, WASHI, () => c.rect(-6, 4, 12, 12), 2);
+}
+
+function bowl(c) {
+  shape(c, RED, () => {
+    c.moveTo(-48, -6);
+    c.lineTo(48, -6);
+    c.quadraticCurveTo(42, 40, 18, 42);
+    c.lineTo(-18, 42);
+    c.quadraticCurveTo(-42, 40, -48, -6);
+  });
+  curve(c, WASHI, 4, () => {
+    c.moveTo(-36, 10);
+    c.lineTo(36, 10);
+  });
+}
+
+function noodles(c, height, wave = 0) {
+  [[INK, 11], ['#B48A62', 6]].forEach(([color, width]) => [-24, -8, 8, 24].forEach((x) => curve(c, color, width, () => {
+    c.moveTo(x, 0);
+    c.quadraticCurveTo(x + 9 + wave, -height / 2, x * 0.6, -height);
+  })));
+}
+
+const CRACKS = [
+  [],
+  [[-10, -34], [-2, -20], [-12, -8], [-4, 6]],
+  [[-10, -34], [-2, -20], [-12, -8], [2, 4], [-6, 20], [4, 36]],
+];
+
+function maskHalf(c, side) {
+  shape(c, '#D8283C', () => {
+    c.moveTo(0, -36);
+    c.quadraticCurveTo(side * 46, -40, side * 44, 0);
+    c.quadraticCurveTo(side * 34, 36, 0, 40);
+    c.closePath();
+  }, 3);
+  shape(c, '#FFD84A', () => {
+    c.moveTo(side * 6, -4);
+    c.lineTo(side * 32, -18);
+    c.quadraticCurveTo(side * 32, 6, side * 14, 4);
+    c.closePath();
+  }, 3);
+  ball(c, [side * 20, -5, 4], INK, 0);
+  shape(c, PAPER, () => {
+    c.moveTo(side * 6, 16);
+    c.lineTo(side * 26, 14);
+    c.lineTo(side * 18, 28);
+    c.closePath();
+  }, 3);
+}
+
+function mask(c, hits) {
+  if (hits > 2) return;
+  maskHalf(c, -1);
+  if (hits < 2) maskHalf(c, 1);
+  curve(c, INK, 4, () => CRACKS[hits].forEach(([x, y]) => c.lineTo(x, y)));
+}
+
+function oniKing(c, hits = 3) {
+  oniBust(c, { laughing: true });
+  shape(c, GOLD, () => {
+    c.moveTo(-26, -40);
+    c.lineTo(-30, -70);
+    c.lineTo(-12, -56);
+    c.lineTo(0, -76);
+    c.lineTo(12, -56);
+    c.lineTo(30, -70);
+    c.lineTo(26, -40);
+    c.closePath();
+  });
+  mask(c, hits);
+}
+
+function paddle(c) {
+  shape(c, '#D79A5B', () => c.roundRect(-8, 44, 16, 54, 6));
+  shape(c, '#F3D9AE', () => {
+    c.moveTo(-40, -46);
+    c.lineTo(40, -46);
+    c.lineTo(26, 48);
+    c.lineTo(-26, 48);
+    c.closePath();
+  }, 5);
+  shape(c, RED, () => c.rect(-26, 36, 52, 9), 0);
+}
+
+function shuttle(c) {
+  [[-0.55, '#C8102E'], [0, '#FFD84A'], [0.55, '#4E8B4A']].forEach(([r, color]) => at(c, { r }, () => {
+    ball(c, [0, -22, 8, 17], color, 3);
+  }));
+  ball(c, [0, 2, 11], '#59413A');
+}
+
+function paperBall(c) {
+  ball(c, [0, 0, 21], PAPER);
+  curve(c, '#B9AFA6', 3, () => {
+    c.moveTo(-12, -6);
+    c.lineTo(-2, 2);
+    c.lineTo(10, -8);
+    c.moveTo(-2, 2);
+    c.lineTo(2, 13);
+  });
+}
+return { kite, envelope, bowl, noodles, mask, oniKing, paddle, shuttle, paperBall };
+})();
+modules['microart-extra'] = (() => {
+const { INK, RED, WASHI, GOLD, shape, ball, curve, at, sheep, oniBust } = modules['art'];
+const { pulse } = modules['micro-core'];
+const { kiteAt, kiteInside, kiteProgress, kiteZone, sobaProgress } = modules['microgames-extra'];
+const { PADDLE, RETURN_MS, RING, flyingAt, isOpen } = modules['volley'];
+const { bowl, envelope, kite, noodles, oniKing, paddle, paperBall, shuttle } = modules['props'];
+
+const LIGHT = '#FFD84A';
+const FADE_MS = 140;
+
 const moodOf = (s) => ({ win: 'joy', lose: 'oops' })[s.outcome] || 'happy';
+
+function progressRing(c, radius, k) {
+  curve(c, INK, 13, () => c.arc(0, 0, radius, 0, Math.PI * 2));
+  curve(c, WASHI, 7, () => c.arc(0, 0, radius, 0, Math.PI * 2));
+  if (k > 0) curve(c, '#F07A1E', 7, () => c.arc(0, 0, radius, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2));
+}
+
+function goldenBand(c, s) {
+  const y = (height) => kiteAt({ height }).y;
+  const { from, to } = kiteZone(s);
+  c.globalAlpha = kiteInside(s) ? 0.9 : 0.5;
+  shape(c, LIGHT, () => c.roundRect(-160, y(to), 320, y(from) - y(to), 14), 0);
+  c.globalAlpha = 1;
+  c.setLineDash([12, 8]);
+  curve(c, '#A87400', 4, () => c.roundRect(-160, y(to), 320, y(from) - y(to), 14));
+  c.setLineDash([]);
+}
+
+function drawKite(c, s, { now, age }) {
+  const place = kiteAt(s);
+  goldenBand(c, s);
+  curve(c, INK, 3, () => {
+    c.moveTo(-84, 116);
+    c.quadraticCurveTo(-20, 130, place.x, place.y + 10);
+  });
+  sheep(c, { x: -112, y: 108, s: 0.66, mood: moodOf(s), bob: Math.sin(now / 200) * 2 });
+  at(c, { ...place, s: 0.62 * pulse(s, age), r: s.speed * -0.25 + Math.sin(now / 170) * 0.06 }, () => kite(c));
+  at(c, { x: 122, y: place.y }, () => progressRing(c, 20, kiteProgress(s)));
+}
+
+function drawEnvelope(c, one, { t, now }) {
+  const gone = one.takenAt === null ? 0 : (t - one.takenAt) / FADE_MS;
+  if (gone >= 1) return;
+  c.globalAlpha = 1 - gone * 0.7;
+  const wiggle = Math.sin(now / 220 + one.x + one.y) * 0.05;
+  at(c, { x: one.x, y: one.y, s: gone ? 1.15 : 1, r: wiggle }, () => envelope(c, one.oni));
+  c.globalAlpha = 1;
+}
+
+function drawOtoshidama(c, s, { now, age }) {
+  sheep(c, { x: 0, y: 154, s: 0.42 * pulse(s, age), mood: moodOf(s), bob: Math.sin(now / 200) * 2 });
+  s.envelopes.forEach((one) => drawEnvelope(c, one, { t: s.t + age, now }));
+}
+
+function drawSoba(c, s, { now, age }) {
+  const k = sobaProgress(s);
+  sheep(c, { x: 0, y: -72, s: 1.15, mood: s.pulled && !s.outcome ? 'joy' : moodOf(s), bob: Math.sin(now / 200) * 2 });
+  at(c, { y: 96 }, () => noodles(c, 26 + k * 122, Math.sin(now / 80) * (s.grab ? 6 : 1)));
+  at(c, { y: 104, s: 1.6 * pulse(s, age) }, () => bowl(c));
+}
+
+function hitRing(c, open, now) {
+  const radius = RING + (open ? 3 * Math.sin(now / 40) : 0);
+  if (open) ball(c, [0, 0, radius], LIGHT, 0);
+  [[INK, 13], [open ? '#FFFFFF' : RED, 6]].forEach(([color, width]) => curve(c, color, width, () => c.arc(0, 0, radius, 0, Math.PI * 2)));
+}
+
+function drawPaddle(c, s, { now, age }) {
+  const t = s.t + age;
+  const swing = Math.max(0, 1 - (t - s.swingAt) / 150);
+  const locked = t < s.lockedUntil;
+  at(c, { ...PADDLE, s: pulse(s, age), r: 0.06 - swing * 0.3 }, () => {
+    c.globalAlpha = locked ? 0.5 : 1;
+    paddle(c);
+    hitRing(c, !s.outcome && isOpen(s), now);
+    c.globalAlpha = 1;
+  });
+}
+
+function drawFlying(c, s, { now, age }, paint) {
+  const place = flyingAt(s, age);
+  if (place) at(c, { ...place, r: Math.sin(now / 70) * 0.3 }, () => paint(c));
+  return Boolean(place);
+}
+
+function drawHanetsuki(c, s, view) {
+  const { now } = view;
+  at(c, { x: 104, y: -86, s: 0.8 }, () => oniBust(c, { laughing: s.outcome === 'lose' }));
+  sheep(c, { x: -98, y: 98, s: 0.8, mood: moodOf(s), bob: Math.sin(now / 180) * 3 });
+  drawPaddle(c, s, view);
+  if (!drawFlying(c, s, view, shuttle)) at(c, s.from, () => shuttle(c));
+}
+
+function drawBoss(c, s, view) {
+  const { now, age } = view;
+  const landed = s.t + age - s.hitAt - RETURN_MS;
+  const swell = landed < 0 ? 1 : 1 + 0.15 * Math.max(0, 1 - landed / 100);
+  at(c, { x: Math.sin(now / 420) * 5, y: -88, s: 1.3 * swell }, () => oniKing(c, s.hits));
+  sheep(c, { x: -104, y: 104, s: 0.76, mood: moodOf(s), lost: s.slips, bob: Math.sin(now / 180) * 3 });
+  drawPaddle(c, s, view);
+  [0, 1, 2].forEach((i) => ball(c, [92 + i * 27, 36, 10], i < s.hits ? GOLD : WASHI));
+  drawFlying(c, s, view, paperBall);
+}
+
+const EXTRA_SCENES = { kite: drawKite, otoshidama: drawOtoshidama, soba: drawSoba, hanetsuki: drawHanetsuki, boss: drawBoss };
+return { moodOf, EXTRA_SCENES };
+})();
+modules['microart'] = (() => {
+const { INK, RED, WASHI, GOLD, shape, ball, curve, at, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami } = modules['art'];
+const { EXTRA_SCENES, moodOf } = modules['microart-extra'];
+const { SNOW_ONIS, SNOW_TELL, SNOW_Y, MIKAN_TOP, ballAt, bellPower, bellZone, flockAt, mikanAt, mikanTop, mochiAt } = modules['microgames'];
+
+const KAGAMI_S = 0.9;
 
 function stopSign(c) {
   ball(c, [0, 0, 32], WASHI, 5);
@@ -911,12 +1403,17 @@ function drawFlock(c, s, { now }) {
     });
 }
 
-const SCENES = { mochi: drawMochi, snow: drawSnow, bell: drawBell, mikan: drawMikan, sheep: drawFlock };
+const SCENES = { mochi: drawMochi, snow: drawSnow, bell: drawBell, mikan: drawMikan, sheep: drawFlock, ...EXTRA_SCENES };
 
 const drawMicro = (c, s, view) => SCENES[s.id](c, s, view);
+return { drawMicro };
+})();
+modules['gesture'] = (() => {
+const { INK, shape, curve, at, mikan } = modules['art'];
+const { MIKAN_TOP } = modules['microgames'];
 
 function hand(c) {
-  shape(c, GLOVE, () => {
+  shape(c, '#FFFDF6', () => {
     c.moveTo(-9, 0);
     c.quadraticCurveTo(0, -12, 9, 0);
     c.lineTo(9, 26);
@@ -953,8 +1450,19 @@ const GESTURES = {
     }));
     at(c, { x: Math.sin(now / 190) * 46, y: 2 }, () => hand(c));
   },
+  pull(c, now) {
+    const k = Math.min(1, (now % 800) / 600);
+    [[INK, 14], ['#FFD84A', 7]].forEach(([color, width]) => curve(c, color, width, () => {
+      c.moveTo(0, 30);
+      c.lineTo(0, -110);
+      c.moveTo(-14, -94);
+      c.lineTo(0, -110);
+      c.lineTo(14, -94);
+    }));
+    at(c, { y: 30 - k * 120 }, () => hand(c));
+  },
 };
-const GESTURE_OF = { mochi: 'tap', snow: 'drag', bell: 'hold', sheep: 'tap' };
+const GESTURE_OF = { snow: 'drag', bell: 'hold', kite: 'hold', soba: 'pull' };
 
 function carryGesture(c, s, now) {
   const k = Math.min(1, (now % 900) / 650);
@@ -972,12 +1480,12 @@ function carryGesture(c, s, now) {
 
 function drawGesture(c, s, now) {
   if (s.id === 'mikan') carryGesture(c, s, now);
-  else at(c, { y: 84, s: 1.15 }, () => GESTURES[GESTURE_OF[s.id]](c, now));
+  else at(c, { y: 84, s: 1.15 }, () => GESTURES[GESTURE_OF[s.id] || 'tap'](c, now));
 }
-return { drawMicro, drawGesture };
+return { drawGesture };
 })();
-modules.scenery = (() => {
-const { INK, RED, WASHI, GOLD, shape, ball, curve, at, oniBust } = modules.art;
+modules['scenery'] = (() => {
+const { INK, RED, WASHI, GOLD, shape, ball, curve, at } = modules['art'];
 
 function seigaiha(c, { w, h }, top) {
   c.lineWidth = 2;
@@ -1089,85 +1597,186 @@ function rays(c, now) {
   fan(c, -176, -150, -0.35 + wave);
   fan(c, 176, -150, 0.35 - wave);
 }
-
-function kite(c) {
-  curve(c, INK, 3, () => {
-    c.moveTo(-14, 26);
-    c.quadraticCurveTo(-24, 44, -12, 58);
-    c.moveTo(14, 26);
-    c.quadraticCurveTo(24, 44, 12, 58);
-  });
-  shape(c, WASHI, () => c.rect(-32, -50, 64, 76));
-  ball(c, [0, -14, 19], RED, 0);
-}
-
-function envelope(c) {
-  at(c, { r: 0.12 }, () => {
-    shape(c, WASHI, () => c.roundRect(-30, -46, 60, 92, 6));
-    shape(c, RED, () => c.rect(-30, -46, 60, 24));
-    ball(c, [0, 10, 15], GOLD);
-  });
-}
-
-function noodles(c) {
-  [-20, -7, 6, 19].forEach((x) => curve(c, '#8A6A50', 7, () => {
-    c.moveTo(x, -6);
-    c.quadraticCurveTo(x + 9, -28, x, -48);
-  }));
-  shape(c, RED, () => {
-    c.moveTo(-48, -6);
-    c.lineTo(48, -6);
-    c.quadraticCurveTo(42, 40, 18, 42);
-    c.lineTo(-18, 42);
-    c.quadraticCurveTo(-42, 40, -48, -6);
-  });
-  curve(c, WASHI, 4, () => {
-    c.moveTo(-36, 10);
-    c.lineTo(36, 10);
-  });
-}
-
-function oniKing(c) {
-  at(c, { y: 10, s: 0.92 }, () => {
-    oniBust(c, { laughing: true });
-    shape(c, GOLD, () => {
-      c.moveTo(-26, -40);
-      c.lineTo(-30, -70);
-      c.lineTo(-12, -56);
-      c.lineTo(0, -76);
-      c.lineTo(12, -56);
-      c.lineTo(30, -70);
-      c.lineTo(26, -40);
-      c.closePath();
-    });
-  });
-}
-
-const ICONS = [kite, envelope, noodles, oniKing];
-
-function drawIcon(canvas, index) {
-  const c = canvas.getContext('2d');
-  c.lineJoin = 'round';
-  c.lineCap = 'round';
-  at(c, { x: canvas.width / 2, y: canvas.height / 2, s: canvas.width / 150 }, () => ICONS[index](c));
-}
-return { backdrop, rays, drawIcon };
+return { backdrop, rays };
 })();
-modules.i18n = (() => {
-const LANGS = ['ja', 'es', 'en'];
-
-const RANK_KANJI = { sho: '小吉', chu: '中吉', dai: '大吉', cho: '超大吉' };
+modules['copy-more'] = (() => {
+const MORE_COPY = {
+  pt: {
+    title: 'O Ano-Novo da Ovelha',
+    year: 'Ano da Ovelha 2027',
+    play: 'Jogar',
+    sound: 'Som',
+    score: 'Pontos',
+    speed: 'MAIS RÁPIDO!',
+    order_mochi: 'Bata!',
+    order_snow: 'Desvie!',
+    order_bell: 'Solte!',
+    order_mikan: 'Coloque!',
+    order_sheep: 'Encontre!',
+    why_mochi: 'Bela batida!',
+    why_snow: 'Desviou de tudo!',
+    why_bell: 'Goong!',
+    why_mikan: 'Ficou no topo!',
+    why_sheep: 'Era ela!',
+    why_paws: 'Cuidado, patinhas!',
+    why_feint: 'Finta do Oni!',
+    why_hit: 'A neve te acertou!',
+    why_weak: 'Fraco demais!',
+    why_strong: 'Forte demais!',
+    why_oni: 'Era um Oni!',
+    why_late: 'Acabou o tempo!',
+    paused: 'Pausa',
+    resume: 'Continuar',
+    menu: 'Menu',
+    retry: 'De novo',
+    best: 'Recorde {n}',
+    newBest: 'Novo recorde!',
+    stats: 'Rodadas ganhas {n} · Nível {l}',
+    sho: 'Pequena sorte',
+    chu: 'Boa sorte',
+    dai: 'Grande sorte',
+    cho: 'Sorte imensa!',
+    catalog: '9 microjogos + Rei Oni',
+    language: 'Idioma',
+    pause: 'Pausar',
+    install: 'Instalar',
+    share: 'Compartilhar',
+    copied: 'Copiado!',
+    shareText: '{title}: {rank}, {n} pontos!',
+    order_kite: 'Faça voar!',
+    order_otoshidama: 'Junte os envelopes!',
+    order_soba: 'Sorva!',
+    order_hanetsuki: 'Devolva!',
+    order_boss: 'Rebata!',
+    why_kite: 'Voou alto!',
+    why_otoshidama: 'Pegou todos!',
+    why_soba: 'Sluuurp!',
+    why_hanetsuki: 'Boa!',
+    why_boss: 'O Oni sorriu!',
+    why_drop: 'A peteca caiu!',
+    why_smash: 'O Rei Oni venceu!',
+  },
+  ko: {
+    title: '양의 설날',
+    year: '양띠 해 2027',
+    play: '시작',
+    sound: '소리',
+    score: '점수',
+    speed: '스피드 업!',
+    order_mochi: '쳐라!',
+    order_snow: '피해라!',
+    order_bell: '놓아라!',
+    order_mikan: '올려라!',
+    order_sheep: '찾아라!',
+    why_mochi: '철썩!',
+    why_snow: '모두 피했다!',
+    why_bell: '댕~!',
+    why_mikan: '올렸다!',
+    why_sheep: '찾았다!',
+    why_paws: '손 조심!',
+    why_feint: '오니의 속임수!',
+    why_hit: '눈덩이에 맞았다!',
+    why_weak: '너무 약해!',
+    why_strong: '너무 세!',
+    why_oni: '오니였다!',
+    why_late: '시간 끝!',
+    paused: '잠깐 쉬기',
+    resume: '계속하기',
+    menu: '메뉴',
+    retry: '다시 하기',
+    best: '최고 {n}',
+    newBest: '신기록!',
+    stats: '클리어 {n} · 레벨 {l}',
+    sho: '소길',
+    chu: '중길',
+    dai: '대길',
+    cho: '초대길',
+    catalog: '미니게임 9개 + 오니 대왕',
+    language: '언어',
+    pause: '일시정지',
+    install: '설치',
+    share: '공유하기',
+    copied: '복사했어요!',
+    shareText: '{title}: {rank}, {n}점!',
+    order_kite: '날려라!',
+    order_otoshidama: '모아라!',
+    order_soba: '후루룩!',
+    order_hanetsuki: '받아쳐라!',
+    order_boss: '튕겨내라!',
+    why_kite: '높이 날았다!',
+    why_otoshidama: '모두 모았다!',
+    why_soba: '후루루룩!',
+    why_hanetsuki: '나이스!',
+    why_boss: '오니가 웃었다!',
+    why_drop: '깃털공이 떨어졌다!',
+    why_smash: '오니 대왕의 승리!',
+  },
+  zh: {
+    title: '小羊的新年',
+    year: '羊年 2027',
+    play: '开始',
+    sound: '声音',
+    score: '分数',
+    speed: '加速！',
+    order_mochi: '捶！',
+    order_snow: '躲开！',
+    order_bell: '松手！',
+    order_mikan: '放上去！',
+    order_sheep: '找出来！',
+    why_mochi: '捶得好！',
+    why_snow: '全躲开了！',
+    why_bell: '咚——！',
+    why_mikan: '放好了！',
+    why_sheep: '找到了！',
+    why_paws: '小心手！',
+    why_feint: '鬼的假动作！',
+    why_hit: '被雪球打中！',
+    why_weak: '太轻了！',
+    why_strong: '太重了！',
+    why_oni: '是鬼！',
+    why_late: '时间到！',
+    paused: '休息一下',
+    resume: '继续',
+    menu: '菜单',
+    retry: '再来一次',
+    best: '最高 {n}',
+    newBest: '新纪录！',
+    stats: '过关 {n} · 等级 {l}',
+    sho: '小吉',
+    chu: '中吉',
+    dai: '大吉',
+    cho: '超大吉',
+    catalog: '9个小游戏 + 鬼王',
+    language: '语言',
+    pause: '暂停',
+    install: '安装',
+    share: '分享',
+    copied: '已复制！',
+    shareText: '{title}：{rank}，{n}分！',
+    order_kite: '放飞它！',
+    order_otoshidama: '收红包！',
+    order_soba: '吸面！',
+    order_hanetsuki: '打回去！',
+    order_boss: '弹回去！',
+    why_kite: '飞得真高！',
+    why_otoshidama: '全收到了！',
+    why_soba: '吸溜——！',
+    why_hanetsuki: '漂亮！',
+    why_boss: '鬼王笑了！',
+    why_drop: '毽子掉了！',
+    why_smash: '鬼王赢了！',
+  },
+};
+return { MORE_COPY };
+})();
+modules['copy'] = (() => {
+const { MORE_COPY } = modules['copy-more'];
 
 const COPY = {
   ja: {
     title: 'ひつじの おしょうがつ！',
     year: 'ひつじどし 2027',
     play: 'あそぶ',
-    soon: 'じゅんびちゅう',
-    soon1: 'たこ',
-    soon2: 'おとしだま',
-    soon3: 'そば',
-    soon4: 'おにのおうさま',
     sound: 'おと',
     score: 'てんすう',
     speed: 'スピードアップ！',
@@ -1199,16 +1808,30 @@ const COPY = {
     chu: 'ちゅうきち',
     dai: 'だいきち',
     cho: 'ちょうだいきち',
+    catalog: 'ミニゲーム 9こ ＋ おにのおうさま',
+    language: 'ことば',
+    pause: 'ひとやすみ',
+    install: 'アプリを いれる',
+    share: 'シェアする',
+    copied: 'コピーしたよ！',
+    shareText: '{title} {rank} {n}てん！',
+    order_kite: 'あげろ！',
+    order_otoshidama: 'あつめろ！',
+    order_soba: 'すすれ！',
+    order_hanetsuki: 'うちかえせ！',
+    order_boss: 'はねかえせ！',
+    why_kite: 'たかく あがった！',
+    why_otoshidama: 'ぜんぶ あつめた！',
+    why_soba: 'ズズズッ！',
+    why_hanetsuki: 'ナイス！',
+    why_boss: 'おにが わらった！',
+    why_drop: 'はねが おちた！',
+    why_smash: 'おにのおうさまの かち！',
   },
   es: {
     title: 'El Año Nuevo de la Oveja',
     year: 'Año de la Oveja 2027',
     play: 'Jugar',
-    soon: 'Próximamente',
-    soon1: 'Cometa',
-    soon2: 'Sobres',
-    soon3: 'Fideos',
-    soon4: 'Jefe',
     sound: 'Sonido',
     score: 'Puntos',
     speed: '¡MÁS RÁPIDO!',
@@ -1240,16 +1863,30 @@ const COPY = {
     chu: 'Buena fortuna',
     dai: 'Gran fortuna',
     cho: '¡Fortuna inmensa!',
+    catalog: '9 microjuegos + Rey Oni',
+    language: 'Idioma',
+    pause: 'Pausar',
+    install: 'Instalar',
+    share: 'Compartir',
+    copied: '¡Copiado!',
+    shareText: '{title}: {rank}, ¡{n} puntos!',
+    order_kite: '¡Hazla volar!',
+    order_otoshidama: '¡Junta los sobres!',
+    order_soba: '¡Sorbe!',
+    order_hanetsuki: '¡Devuélvelo!',
+    order_boss: '¡Rebótalos!',
+    why_kite: '¡Voló alto!',
+    why_otoshidama: '¡Juntaste todos!',
+    why_soba: '¡Sluuurp!',
+    why_hanetsuki: '¡Buen golpe!',
+    why_boss: '¡El Oni sonrió!',
+    why_drop: '¡Cayó el volante!',
+    why_smash: '¡Ganó el Rey Oni!',
   },
   en: {
     title: "Sheep's New Year",
     year: 'Year of the Sheep 2027',
     play: 'Play',
-    soon: 'Coming soon',
-    soon1: 'Kite',
-    soon2: 'Envelopes',
-    soon3: 'Noodles',
-    soon4: 'Boss',
     sound: 'Sound',
     score: 'Score',
     speed: 'SPEED UP!',
@@ -1281,8 +1918,38 @@ const COPY = {
     chu: 'Good luck',
     dai: 'Great luck',
     cho: 'Super great luck!',
+    catalog: '9 microgames + Oni King',
+    language: 'Language',
+    pause: 'Pause',
+    install: 'Install',
+    share: 'Share',
+    copied: 'Copied!',
+    shareText: '{title}: {rank}, {n} points!',
+    order_kite: 'Fly it!',
+    order_otoshidama: 'Collect them!',
+    order_soba: 'Slurp!',
+    order_hanetsuki: 'Hit it back!',
+    order_boss: 'Deflect!',
+    why_kite: 'Flying high!',
+    why_otoshidama: 'Got them all!',
+    why_soba: 'Sluuurp!',
+    why_hanetsuki: 'Nice hit!',
+    why_boss: 'The Oni smiled!',
+    why_drop: 'It hit the ground!',
+    why_smash: 'The Oni King wins!',
   },
+  ...MORE_COPY,
 };
+return { COPY };
+})();
+modules['i18n'] = (() => {
+const { COPY } = modules['copy'];
+
+const LANGS = ['ja', 'es', 'en', 'pt', 'ko', 'zh'];
+
+const LANG_NAMES = { ja: '日本語', es: 'Español', en: 'English', pt: 'Português', ko: '한국어', zh: '中文' };
+
+const RANK_KANJI = { sho: '小吉', chu: '中吉', dai: '大吉', cho: '超大吉' };
 
 function t(lang, key, values = {}) {
   return COPY[lang][key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
@@ -1296,27 +1963,28 @@ function pickLang(saved, browserLang = '') {
 }
 
 const copyKeys = (lang) => Object.keys(COPY[lang]).sort();
-return { LANGS, RANK_KANJI, t, pickLang, copyKeys };
+return { LANGS, LANG_NAMES, RANK_KANJI, t, pickLang, copyKeys };
 })();
-modules.hud = (() => {
-const { LIVES, phaseMs } = modules.game;
-const { INK, RED, WASHI, GOLD, shape, curve, at, label, bigLabel, sheep, oniBust, mikan } = modules.art;
-const { drawGesture } = modules.microart;
-const { rays } = modules.scenery;
-const { t } = modules.i18n;
+modules['hud'] = (() => {
+const { LIVES, phaseMs } = modules['game'];
+const { INK, RED, WASHI, GOLD, shape, curve, at, label, bigLabel, sheep, oniBust, mikan } = modules['art'];
+const { BOSS_ID } = modules['microgames'];
+const { drawGesture } = modules['gesture'];
+const { rays } = modules['scenery'];
+const { t } = modules['i18n'];
 
 function drawHud(c, { layout, game, lang }) {
   c.fillStyle = 'rgba(255, 248, 231, 0.9)';
   c.fillRect(0, 0, layout.w, 70);
   for (let i = 0; i < LIVES; i += 1) {
     c.globalAlpha = i < game.lives ? 1 : 0.2;
-    at(c, { x: 32 + i * 46, y: 40, s: 0.9 }, () => mikan(c));
+    at(c, { x: 26 + i * 37, y: 39, s: 0.76 }, () => mikan(c));
   }
   c.globalAlpha = 1;
-  label(c, `○ ${game.won}`, { x: 188, y: 38, size: 32, color: RED, align: 'center' });
-  const right = layout.w - 76;
+  label(c, `○ ${game.won}`, { x: 151, y: 38, size: 24, color: RED, align: 'center' });
+  const right = layout.w - 126;
   label(c, t(lang, 'score'), { x: right, y: 22, size: 13, align: 'right' });
-  label(c, String(game.score), { x: right, y: 46, size: 26, align: 'right' });
+  label(c, String(game.score), { x: right, y: 46, size: 24, align: 'right' });
 }
 
 function timeColor(left) {
@@ -1379,7 +2047,7 @@ const OVERLAYS = {
     const { game, lang, age } = view;
     const win = game.micro.outcome === 'win';
     if (!win) drawMascots(c, view);
-    at(c, { y: -62, s: Math.min(1, 0.6 + age / 200) }, () => resultMark(c, win));
+    if (!win || game.micro.id !== BOSS_ID) at(c, { y: -62, s: Math.min(1, 0.6 + age / 200) }, () => resultMark(c, win));
     at(c, { y: 36 }, () => band(c, 58, 'rgba(43, 35, 32, 0.82)'));
     bigLabel(c, t(lang, `why_${game.micro.why}`), { x: 0, y: 36, size: 40, width: 330 });
   },
@@ -1393,8 +2061,8 @@ const OVERLAYS = {
 };
 return { drawHud, drawTime, drawOrder, OVERLAYS };
 })();
-modules.fx = (() => {
-const { HITSTOP_MS } = modules.game;
+modules['fx'] = (() => {
+const { HITSTOP_MS } = modules['game'];
 
 const SHAKE_MS = 160;
 const MAX_PARTICLES = 160;
@@ -1420,12 +2088,18 @@ const paper = () => ({
 const MAKERS = {
   paper: () => ({ ...paper(), y: 20, vx: rand(-260, 260), vy: rand(-420, -160), life: rand(700, 1100), gravity: 620 }),
   star: () => ({ kind: 'star', y: -10, vx: rand(-300, 300), vy: rand(-300, 160), life: rand(400, 620), size: rand(7, 13), gravity: 120, color: '#F2C230' }),
+  spark: () => ({ kind: 'star', life: rand(320, 460), size: rand(8, 13), vx: rand(-240, 240), vy: rand(-260, 60), gravity: 260, color: '#FFD84A' }),
+  gold: () => ({ kind: 'paper', x: rand(-240, 240), y: rand(-460, -180), vx: rand(-20, 20), vy: rand(160, 320), life: rand(1500, 2200), size: rand(8, 14), gravity: 90, color: '#FFD84A' }),
   wool: () => ({ kind: 'dot', x: -100, y: 110, vx: rand(-90, 150), vy: rand(-230, -60), life: rand(500, 900), size: rand(6, 12), gravity: 240, color: '#FFFDF6' }),
 };
 
-function burst(fx, name, count) {
-  for (let i = 0; i < count; i += 1) add(fx, { x: rand(-30, 30), ...MAKERS[name]() });
+function burst(fx, name, count, place = {}) {
+  for (let i = 0; i < count; i += 1) add(fx, { x: rand(-30, 30), ...MAKERS[name](), ...place });
 }
+
+const sparkle = (fx, place) => burst(fx, 'spark', 6, place);
+
+const goldRain = (fx) => burst(fx, 'gold', 70);
 
 function celebrate(fx, now) {
   fx.hitAt = now;
@@ -1464,15 +2138,15 @@ function shakeAt(fx, now) {
   const fade = fx.amp * (1 - age / SHAKE_MS);
   return [Math.sin(age * 0.9) * fade, Math.cos(age * 0.7) * fade];
 }
-return { createFx, celebrate, hurt, drizzle, stepFx, shakeAt };
+return { createFx, sparkle, goldRain, celebrate, hurt, drizzle, stepFx, shakeAt };
 })();
-modules.draw = (() => {
-const { LIVES } = modules.game;
-const { GOLD, shape, ball, at, starPath, sheep, kagami } = modules.art;
-const { drawMicro } = modules.microart;
-const { OVERLAYS, drawHud, drawOrder, drawTime } = modules.hud;
-const { backdrop } = modules.scenery;
-const { shakeAt } = modules.fx;
+modules['draw'] = (() => {
+const { LIVES } = modules['game'];
+const { GOLD, shape, ball, at, starPath, sheep, kagami } = modules['art'];
+const { drawMicro } = modules['microart'];
+const { OVERLAYS, drawHud, drawOrder, drawTime } = modules['hud'];
+const { backdrop } = modules['scenery'];
+const { shakeAt } = modules['fx'];
 
 const LAYOUTS = {
   wide: {
@@ -1593,7 +2267,7 @@ function render(c, view) {
 }
 return { LAYOUTS, pickLayout, toScene, render };
 })();
-modules.audio = (() => {
+modules['audio'] = (() => {
 const midi = (note) => 440 * 2 ** ((note - 69) / 12);
 const STEP_S = [0.23, 0.2, 0.17];
 const MELODY = [
@@ -1606,6 +2280,8 @@ const BASS = [45, 52, 45, 53, 48, 52, 47, 45];
 const BELL = [
   [98, 0.5, 3], [196.5, 0.22, 2.4], [262, 0.13, 1.8], [397, 0.09, 1.2], [531, 0.05, 0.8],
 ];
+
+const COMBO = [76, 79, 81, 84];
 
 function makeNoise(ctx) {
   const buffer = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate);
@@ -1668,6 +2344,13 @@ const SOUNDS = {
       tone(a, { type: 'triangle', from: 400 - i * 35, to: 270 - i * 25, at: at + delay, length: 0.09, peak: 0.28 });
     });
   },
+  combo(a, at, count) {
+    noise(a, { at, length: 0.04, peak: 0.25, frequency: 1600 });
+    koto(a, COMBO[Math.min(count, COMBO.length) - 1], at, 0.22);
+  },
+  slip(a, at) {
+    tone(a, { type: 'triangle', from: 360, to: 180, at, length: 0.18, peak: 0.28 });
+  },
   round(a, at) {
     tone(a, { from: 980, to: 820, at, length: 0.06, peak: 0.12 });
     tone(a, { from: 1300, to: 1100, at: at + 0.1, length: 0.08, peak: 0.12 });
@@ -1729,8 +2412,8 @@ function createAudio(muted) {
       a.muted = value;
       if (a.ctx) a.master.gain.value = value ? 0 : 0.8;
     },
-    play(name) {
-      if (a.ctx?.state === 'running') SOUNDS[name](a, a.ctx.currentTime);
+    play(name, value) {
+      if (a.ctx?.state === 'running') SOUNDS[name](a, a.ctx.currentTime, value);
     },
     setLevel(level) {
       a.level = level;
@@ -1748,7 +2431,7 @@ function createAudio(muted) {
 }
 return { createAudio };
 })();
-modules.telemetry = (() => {
+modules['telemetry'] = (() => {
 const ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
 
 const SID = (typeof crypto !== 'undefined' && crypto.randomUUID)
@@ -1760,7 +2443,7 @@ const isPwa = () => (typeof matchMedia === 'function' && matchMedia('(display-mo
 const curLang = () => (typeof document !== 'undefined' ? (document.documentElement.lang || 'es').slice(0, 2).toLowerCase() : 'es');
 
 function pageMeta(version) {
-  const meta = { v: version || '0.2.0' };
+  const meta = { v: version };
   try {
     if (typeof location !== 'undefined' && location.hostname) meta.host = location.hostname;
     if (typeof document !== 'undefined') {
@@ -1809,7 +2492,53 @@ function createTracker(game, opts = {}) {
 }
 return { createTracker };
 })();
-modules.feedback = (() => {
+modules['feedback-copy'] = (() => {
+const FEEDBACK_MORE = {
+  pt: {
+    btn: 'Feedback',
+    title: 'Enviar feedback',
+    placeholder: 'Encontrou um bug ou tem uma ideia para melhorar o jogo?',
+    privacy: 'Envio anônimo. Não inclua dados pessoais. Só anexamos sistema, idioma, tamanho da tela e dados da partida.',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    cancel: 'Fechar',
+    ok: 'Obrigado! Seu comentário foi enviado.',
+    tooShort: 'Escreva pelo menos 3 caracteres.',
+    wait: 'Espere alguns segundos antes de enviar outro.',
+    err: 'Não foi possível enviar. Tente de novo.',
+  },
+  ko: {
+    btn: '의견',
+    title: '의견 보내기',
+    placeholder: '버그를 찾았거나 좋은 아이디어가 있나요?',
+    privacy: '익명으로 보내집니다. 개인정보는 쓰지 마세요. 시스템, 언어, 화면 크기, 게임 기록만 함께 보냅니다.',
+    send: '보내기',
+    sending: '보내는 중…',
+    cancel: '닫기',
+    ok: '고마워요! 의견을 보냈어요.',
+    tooShort: '3글자 이상 써 주세요.',
+    wait: '잠시 후에 다시 보내 주세요.',
+    err: '보내지 못했어요. 다시 시도해 주세요.',
+  },
+  zh: {
+    btn: '反馈',
+    title: '发送反馈',
+    placeholder: '发现了错误，或有改进游戏的想法？',
+    privacy: '匿名发送。请不要填写个人信息。只会附上系统、语言、屏幕大小和游戏记录。',
+    send: '发送',
+    sending: '发送中…',
+    cancel: '关闭',
+    ok: '谢谢！反馈已发送。',
+    tooShort: '请至少输入3个字。',
+    wait: '请稍等几秒再发送。',
+    err: '发送失败，请再试一次。',
+  },
+};
+return { FEEDBACK_MORE };
+})();
+modules['feedback'] = (() => {
+const { FEEDBACK_MORE } = modules['feedback-copy'];
+
 const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 const COOLDOWN_MS = 15000;
 
@@ -1853,6 +2582,7 @@ const COPY = {
     wait: 'すこし まってから おくってください。',
     err: 'おくれませんでした。もういちど おねがいします。',
   },
+  ...FEEDBACK_MORE,
 };
 
 const SYSTEMS = [
@@ -1865,8 +2595,8 @@ const SYSTEMS = [
 const POINTER_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'];
 
 function getLang() {
-  const lang = (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
-  return COPY[lang] ? lang : 'es';
+  const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+  return COPY[lang] ? lang : 'en';
 }
 
 function detectOS() {
@@ -2035,9 +2765,279 @@ function mountFeedback(options) {
 }
 return { mountFeedback };
 })();
-modules.ui = (() => {
-const { LANGS, RANK_KANJI, t } = modules.i18n;
-const { drawIcon } = modules.scenery;
+modules['input'] = (() => {
+const { toScene } = modules['draw'];
+
+const ARROWS = { ArrowLeft: -1, ArrowRight: 1 };
+const TAPS = new Set(['Space', 'ArrowUp']);
+
+function mountInput({ canvas, getLayout, isPlaying, act, steer, pause }) {
+  const held = new Set();
+
+  function pointOf(event) {
+    const box = canvas.getBoundingClientRect();
+    const layout = getLayout();
+    const scale = layout.w / box.width;
+    return toScene(layout, { x: (event.clientX - box.left) * scale, y: (event.clientY - box.top) * scale });
+  }
+
+  function onArrow(code, down) {
+    if (down) held.add(code);
+    else held.delete(code);
+    steer([...held].reduce((sum, key) => sum + ARROWS[key], 0));
+  }
+
+  function onKey(event) {
+    if (!isPlaying()) return;
+    const { code, type, repeat } = event;
+    const down = type === 'keydown';
+    if (code === 'Escape' && down) pause();
+    if (!TAPS.has(code) && !ARROWS[code]) return;
+    event.preventDefault();
+    if (repeat) return;
+    if (ARROWS[code]) onArrow(code, down);
+    else act(down ? 'press' : 'release');
+  }
+
+  const onPointer = (type) => (event) => {
+    if (event.isPrimary) act(type, pointOf(event));
+  };
+
+  addEventListener('pointerdown', (event) => {
+    if (event.button === 0 && !event.target.closest('button')) onPointer('press')(event);
+  });
+  addEventListener('pointermove', onPointer('move'));
+  addEventListener('pointerup', onPointer('release'));
+  addEventListener('pointercancel', onPointer('cancel'));
+  addEventListener('keydown', onKey);
+  addEventListener('keyup', onKey);
+  addEventListener('contextmenu', (event) => event.preventDefault());
+
+  return { clear: () => held.clear() };
+}
+return { mountInput };
+})();
+modules['langmenu'] = (() => {
+const { LANGS, LANG_NAMES } = modules['i18n'];
+
+const MOVES = {
+  ArrowDown: (i, n) => (i + 1) % n,
+  ArrowUp: (i, n) => (i + n - 1) % n,
+  Home: () => 0,
+  End: (_, n) => n - 1,
+};
+
+function buildOption(lang) {
+  const option = document.createElement('button');
+  option.type = 'button';
+  option.lang = lang;
+  option.textContent = LANG_NAMES[lang];
+  option.setAttribute('role', 'option');
+  return option;
+}
+
+function mountLangMenu(initial, onPick) {
+  const root = document.getElementById('lang');
+  const button = document.getElementById('btn-lang');
+  const list = document.getElementById('lang-list');
+  const options = LANGS.map(buildOption);
+  let value = initial;
+
+  function sync() {
+    button.textContent = LANG_NAMES[value];
+    button.lang = value;
+    options.forEach((option) => option.setAttribute('aria-selected', String(option.lang === value)));
+  }
+
+  function toggle(open) {
+    list.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    if (open) options[LANGS.indexOf(value)].focus({ preventScroll: true });
+  }
+
+  function close() {
+    toggle(false);
+    button.focus({ preventScroll: true });
+  }
+
+  function onKey(event) {
+    if (event.key === 'Escape') close();
+    const move = MOVES[event.key];
+    if (!move) return;
+    event.preventDefault();
+    options[move(options.indexOf(document.activeElement), options.length)].focus();
+  }
+
+  options.forEach((option) => option.addEventListener('click', () => {
+    value = option.lang;
+    sync();
+    close();
+    onPick(value);
+  }));
+  button.addEventListener('click', () => toggle(list.hidden));
+  list.addEventListener('keydown', onKey);
+  addEventListener('pointerdown', (event) => {
+    if (!root.contains(event.target)) toggle(false);
+  });
+  root.addEventListener('focusout', ({ relatedTarget }) => {
+    if (relatedTarget && !root.contains(relatedTarget)) toggle(false);
+  });
+  list.append(...options);
+  sync();
+}
+return { mountLangMenu };
+})();
+modules['install'] = (() => {
+const hasManifest = () => Boolean(document.querySelector('link[rel="manifest"]'));
+
+function registerWorker() {
+  if (!('serviceWorker' in navigator) || !hasManifest() || !location.protocol.startsWith('http')) return;
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+function mountInstall() {
+  const button = document.getElementById('btn-install');
+  let offer = null;
+
+  function show(event) {
+    offer = event;
+    button.hidden = !event;
+  }
+
+  addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    show(event);
+  });
+  addEventListener('appinstalled', () => show(null));
+  button.addEventListener('click', () => {
+    offer?.prompt();
+    show(null);
+  });
+}
+return { registerWorker, mountInstall };
+})();
+modules['share'] = (() => {
+const { RANK_KANJI, t } = modules['i18n'];
+
+const SHARE_URL = 'https://ggerena.cl/games/shogatsu-2027/';
+const COPIED_MS = 2200;
+
+function shareText(lang, { rank, score }) {
+  const kanji = RANK_KANJI[rank];
+  const name = t(lang, rank);
+  return t(lang, 'shareText', { title: t(lang, 'title'), rank: kanji === name ? kanji : `${kanji} (${name})`, n: score });
+}
+
+async function shareResult(nav, lang, result) {
+  const text = shareText(lang, result);
+  if (nav.share) {
+    try {
+      await nav.share({ title: t(lang, 'title'), text, url: SHARE_URL });
+      return 'shared';
+    } catch (error) {
+      if (error.name === 'AbortError') return 'cancelled';
+    }
+  }
+  try {
+    await nav.clipboard.writeText(`${text}\n${SHARE_URL}`);
+    return 'copied';
+  } catch {
+    return 'manual';
+  }
+}
+
+function mountShare(getResult) {
+  const button = document.getElementById('btn-share');
+  const area = document.getElementById('share-text');
+  let timer = 0;
+
+  function reset() {
+    clearTimeout(timer);
+    button.textContent = t(document.documentElement.lang, 'share');
+    area.hidden = true;
+  }
+
+  const AFTER = {
+    copied(lang) {
+      button.textContent = t(lang, 'copied');
+      timer = setTimeout(reset, COPIED_MS);
+    },
+    manual(lang, result) {
+      area.value = `${shareText(lang, result)}\n${SHARE_URL}`;
+      area.hidden = false;
+      area.focus({ preventScroll: true });
+      area.select();
+    },
+  };
+
+  button.addEventListener('click', async () => {
+    const { lang, ...result } = getResult();
+    reset();
+    AFTER[await shareResult(navigator, lang, result)]?.(lang, result);
+  });
+  return { reset };
+}
+return { SHARE_URL, shareText, shareResult, mountShare };
+})();
+modules['icons'] = (() => {
+const { at, sheep, mochi, mortar, mikan, oniBust, shape, ball, GOLD, INK, curve } = modules['art'];
+const { bowl, envelope, kite, noodles, oniKing, paddle, shuttle } = modules['props'];
+
+function bell(c) {
+  curve(c, INK, 8, () => {
+    c.moveTo(0, -62);
+    c.lineTo(0, -44);
+  });
+  shape(c, '#5E8C6A', () => {
+    c.moveTo(-32, -16);
+    c.quadraticCurveTo(-28, -46, 0, -46);
+    c.quadraticCurveTo(28, -46, 32, -16);
+    c.lineTo(40, 52);
+    c.lineTo(-40, 52);
+    c.closePath();
+  }, 5);
+  ball(c, [0, 26, 12], GOLD, 3);
+}
+
+const ICONS = {
+  mochi(c) {
+    at(c, { y: -4, s: 0.6 }, () => {
+      mortar(c);
+      mochi(c, [1, 1], false);
+    });
+  },
+  snow(c) {
+    at(c, { x: -14, y: 14 }, () => oniBust(c, { puff: 1 }));
+    ball(c, [44, -34, 20], '#FFFFFF');
+  },
+  bell,
+  mikan: (c) => at(c, { y: 8, s: 2.2 }, () => mikan(c)),
+  sheep: (c) => sheep(c, { x: 0, y: 6, s: 1.05 }),
+  kite: (c) => at(c, { s: 1.1 }, () => kite(c)),
+  otoshidama: (c) => at(c, { r: 0.12, s: 1.1 }, () => envelope(c)),
+  soba(c) {
+    at(c, { y: 14 }, () => noodles(c, 62));
+    at(c, { y: 14, s: 1.25 }, () => bowl(c));
+  },
+  hanetsuki(c) {
+    at(c, { x: -12, y: -4, r: 0.25, s: 0.75 }, () => paddle(c));
+    at(c, { x: 36, y: -26 }, () => shuttle(c));
+  },
+  boss: (c) => at(c, { y: 14, s: 1.05 }, () => oniKing(c, 0)),
+};
+
+function drawIcon(canvas, id) {
+  const c = canvas.getContext('2d');
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  at(c, { x: canvas.width / 2, y: canvas.height / 2, s: canvas.width / 150 }, () => ICONS[id](c));
+}
+return { drawIcon };
+})();
+modules['ui'] = (() => {
+const { RANK_KANJI, t } = modules['i18n'];
+const { drawIcon } = modules['icons'];
+const { BOSS_ID, MICRO_IDS } = modules['microgames'];
 
 const STORE = 'shogatsu-2027:';
 const qs = (id) => document.getElementById(id);
@@ -2059,30 +3059,15 @@ function save(key, value) {
   return true;
 }
 
-const SOON_DATES = ['29', '30', '31', '1/1'];
-
-function buildSoon(date, index) {
+function buildIcon(id) {
   const item = document.createElement('li');
-  item.innerHTML = `
-    <b>${date}</b>
-    <canvas width="112" height="112" aria-hidden="true"></canvas>
-    <span data-i18n="soon${index + 1}"></span>`;
-  drawIcon(item.querySelector('canvas'), index);
+  item.innerHTML = '<canvas width="112" height="112"></canvas>';
+  drawIcon(item.firstChild, id);
   return item;
 }
 
-function buildLang(lang, onLang) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.lang = lang;
-  button.textContent = lang.toUpperCase();
-  button.addEventListener('click', () => onLang(lang));
-  return button;
-}
-
-function buildMenu(onLang) {
-  qs('soon').append(...SOON_DATES.map(buildSoon));
-  qs('langs').append(...LANGS.map((lang) => buildLang(lang, onLang)));
+function buildCatalog() {
+  qs('catalog').append(...[...MICRO_IDS, BOSS_ID].map(buildIcon));
 }
 
 function syncText(lang) {
@@ -2091,10 +3076,9 @@ function syncText(lang) {
   document.querySelectorAll('[data-i18n]').forEach((node) => {
     node.textContent = t(lang, node.dataset.i18n);
   });
-  document.querySelectorAll('[data-lang]').forEach((node) => {
-    node.setAttribute('aria-pressed', String(node.dataset.lang === lang));
+  document.querySelectorAll('[data-i18n-label]').forEach((node) => {
+    node.setAttribute('aria-label', t(lang, node.dataset.i18nLabel));
   });
-  qs('btn-sound').setAttribute('aria-label', t(lang, 'sound'));
 }
 
 function syncBest(lang, best) {
@@ -2126,17 +3110,22 @@ function focusOn(id) {
 function onClick(id, action) {
   qs(id).addEventListener('click', action);
 }
-return { load, save, buildMenu, syncText, syncBest, syncSound, syncResult, setMode, focusOn, onClick };
+return { load, save, buildCatalog, syncText, syncBest, syncSound, syncResult, setMode, focusOn, onClick };
 })();
-modules.main = (() => {
-const { GAME_ID, VERSION, createGame, rankFor, restartRound, send, steer, tick } = modules.game;
-const { pickLayout, render, toScene } = modules.draw;
-const { celebrate, createFx, drizzle, hurt, stepFx } = modules.fx;
-const { createAudio } = modules.audio;
-const { pickLang } = modules.i18n;
-const { createTracker } = modules.telemetry;
-const { mountFeedback } = modules.feedback;
-const ui = modules.ui;
+modules['main'] = (() => {
+const { GAME_ID, VERSION, createGame, rankFor, restartRound, send, steer, tick } = modules['game'];
+const { BOSS_ID } = modules['microgames'];
+const { pickLayout, render } = modules['draw'];
+const { celebrate, createFx, drizzle, goldRain, hurt, sparkle, stepFx } = modules['fx'];
+const { createAudio } = modules['audio'];
+const { pickLang } = modules['i18n'];
+const { createTracker } = modules['telemetry'];
+const { mountFeedback } = modules['feedback'];
+const { mountInput } = modules['input'];
+const { mountLangMenu } = modules['langmenu'];
+const { mountInstall, registerWorker } = modules['install'];
+const { mountShare } = modules['share'];
+const ui = modules['ui'];
 
 const CARD_DELAY_MS = 1300;
 const MAX_FRAME_MS = 100;
@@ -2158,7 +3147,6 @@ const app = {
   closedAt: 0,
   lastFrame: 0,
   confettiAt: 0,
-  keys: new Set(),
   result: null,
   layout: null,
   ratio: 1,
@@ -2191,7 +3179,7 @@ function start() {
   audio.unlock();
   app.game = createGame();
   app.fx = createFx();
-  app.keys.clear();
+  input.clear();
   setMode('play');
   audio.startMusic();
   audio.play('round');
@@ -2216,6 +3204,7 @@ function finish(now) {
   audio.stopMusic();
   audio.play('bell');
   ui.syncResult(app.lang, app.result);
+  share.reset();
   setMode('closing');
   tracker.track('game_over', { score, duration_s: Math.round(elapsed / 1000), meta: { rank, rounds: won, level } });
 }
@@ -2232,7 +3221,16 @@ const REACTIONS = {
     (win ? celebrate : hurt)(app.fx, now);
     audio.play(win ? 'win' : 'lose');
     if (win && id === 'bell') audio.play('bell');
+    if (win && id === BOSS_ID) goldRain(app.fx);
     tracker.track(win ? 'micro_win' : 'micro_fail', { level: id });
+  },
+  combo({ count, at }) {
+    sparkle(app.fx, at);
+    audio.play('combo', count);
+  },
+  slip(_, now) {
+    hurt(app.fx, now);
+    audio.play('slip');
   },
   over(_, now) {
     finish(now);
@@ -2258,7 +3256,7 @@ function pause() {
 function resume() {
   document.activeElement?.blur();
   audio.unlock();
-  app.keys.clear();
+  input.clear();
   restartRound(app.game);
   setMode('play');
 }
@@ -2301,6 +3299,7 @@ function setLang(value) {
   ui.syncText(value);
   ui.syncBest(value, app.best);
   feedback.syncCopy();
+  share.reset();
 }
 
 function toggleSound(event) {
@@ -2311,70 +3310,36 @@ function toggleSound(event) {
   event.currentTarget.blur();
 }
 
-function pointOf(event) {
-  const box = canvas.getBoundingClientRect();
-  const scale = app.layout.w / box.width;
-  return toScene(app.layout, { x: (event.clientX - box.left) * scale, y: (event.clientY - box.top) * scale });
-}
-
-function onPointer(type) {
-  return (event) => {
-    if (event.isPrimary) act(type, pointOf(event));
-  };
-}
-
-function onPointerDown(event) {
-  if (event.isPrimary && event.button === 0 && !event.target.closest('button')) act('press', pointOf(event));
-}
-
-const ARROWS = { ArrowLeft: -1, ArrowRight: 1 };
-
-function onArrow(event, down) {
-  if (down) app.keys.add(event.code);
-  else app.keys.delete(event.code);
-  const axis = [...app.keys].reduce((sum, code) => sum + ARROWS[code], 0);
-  if (app.mode === 'play') steer(app.game, axis);
-}
-
-function onKey(event) {
-  if (app.mode !== 'play') return;
-  const down = event.type === 'keydown';
-  if (event.code !== 'Space' && !ARROWS[event.code]) return;
-  event.preventDefault();
-  if (event.repeat) return;
-  if (ARROWS[event.code]) onArrow(event, down);
-  else act(down ? 'press' : 'release');
-}
-
 const feedback = mountFeedback({
   game: GAME_ID,
   version: VERSION,
   getContext: () => ({ dpr: devicePixelRatio, screen: app.mode, score: app.game.score, micro: app.game.micro.id }),
 });
 
-function registerWorker() {
-  if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
+const share = mountShare(() => ({ lang: app.lang, rank: app.result.rank, score: app.result.game.score }));
+const input = mountInput({
+  canvas,
+  getLayout: () => app.layout,
+  isPlaying: () => app.mode === 'play',
+  act,
+  steer: (axis) => steer(app.game, axis),
+  pause,
+});
 
-ui.buildMenu(setLang);
+ui.buildCatalog();
+mountLangMenu(app.lang, setLang);
+mountInstall();
 ui.syncText(app.lang);
 ui.syncBest(app.lang, app.best);
 ui.syncSound(app.muted);
 ui.onClick('btn-sound', toggleSound);
+ui.onClick('btn-pause', pause);
 ui.onClick('btn-play', start);
 ui.onClick('btn-resume', resume);
 ui.onClick('btn-pause-menu', showMenu);
 ui.onClick('btn-retry', start);
 ui.onClick('btn-menu', showMenu);
 addEventListener('resize', resize);
-addEventListener('pointerdown', onPointerDown);
-addEventListener('pointermove', onPointer('move'));
-addEventListener('pointerup', onPointer('release'));
-addEventListener('pointercancel', onPointer('cancel'));
-addEventListener('keydown', onKey);
-addEventListener('keyup', onKey);
-addEventListener('contextmenu', (event) => event.preventDefault());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });

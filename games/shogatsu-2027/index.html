@@ -20,19 +20,24 @@
 <body data-mode="menu">
   <main id="stage">
     <canvas id="game" aria-hidden="true"></canvas>
-    <button id="btn-sound" class="round" type="button">🔊</button>
+    <button id="btn-pause" class="round" type="button" data-i18n-label="pause">⏸&#xFE0E;</button>
+    <button id="btn-sound" class="round" type="button" data-i18n-label="sound">🔊</button>
     <section class="screen menu">
-      <div id="langs" class="langs" role="group" aria-label="ことば / Idioma / Language"></div>
+      <div id="lang" class="lang">
+        <button id="btn-lang" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-list"></button>
+        <div id="lang-list" class="lang-list" role="listbox" data-i18n-label="language" hidden></div>
+      </div>
       <header>
         <h1 data-i18n="title"></h1>
         <p class="year"><span data-i18n="year"></span> · 未</p>
       </header>
       <button id="btn-play" class="play" type="button" data-i18n="play"></button>
       <p id="menu-best" class="menu-best"></p>
-      <div class="soon">
-        <p data-i18n="soon"></p>
-        <ul id="soon"></ul>
+      <div class="catalog">
+        <p data-i18n="catalog"></p>
+        <ul id="catalog" aria-hidden="true"></ul>
       </div>
+      <button id="btn-install" class="install" type="button" data-i18n="install" hidden></button>
     </section>
     <section class="screen paused">
       <div class="card">
@@ -49,6 +54,8 @@
         <p id="result-best" class="best"></p>
         <p id="result-stats" class="stats"></p>
         <button id="btn-retry" class="primary" type="button" data-i18n="retry"></button>
+        <button id="btn-share" class="secondary" type="button" aria-live="polite"></button>
+        <textarea id="share-text" class="share-text" rows="4" readonly hidden data-i18n-label="share"></textarea>
         <button id="btn-menu" class="secondary" type="button" data-i18n="menu"></button>
       </div>
     </section>
