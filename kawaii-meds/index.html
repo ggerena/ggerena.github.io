@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev; script-src 'self';" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MochiMeds" />
+  <meta name="theme-color" content="#FF8FAB" />
+  <title>MochiMeds · Compañero Kawaii</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">🌸</span>
+        <div>
+          <div class="brand-row">
+            <h1 class="brand-title">MochiMeds</h1>
+            <button class="version-chip" id="btn-version" type="button" title="Enviar comentario">v1.0.0</button>
+          </div>
+          <p class="brand-sub" id="today-label">Hoy</p>
+        </div>
+      </div>
+      <div class="stats-pills">
+        <span class="pill pill-streak" title="Días completados en los últimos 7 días">🌷 <strong id="streak-count">0/7</strong></span>
+        <span class="pill pill-stars" title="Estrellitas">⭐ <strong id="star-count">0</strong></span>
+        <button class="icon-btn" id="sound-toggle" type="button" aria-label="Sonido">🔊</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="tab-today" class="tab-panel active">
+        <div class="pet-card" id="pet-card">
+          <div class="pet-stage" id="pet-stage" role="button" tabindex="0" aria-label="Acariciar mascota"></div>
+          <div class="pet-info">
+            <div class="pet-name-row">
+              <strong id="pet-name">Mochi</strong>
+              <span class="level-badge" id="pet-level">Nv. 1</span>
+            </div>
+            <p class="pet-bubble" id="pet-bubble">¡Hola! Vamos paso a paso hoy ✨</p>
+            <div class="day-progress">
+              <div class="progress-bar"><div class="progress-fill" id="day-progress-fill"></div></div>
+              <span class="progress-text" id="day-progress-text">0/0 bloques</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="empty-state" class="card empty-card hidden">
+          <h2>¡Bienvenida a MochiMeds! 🌷</h2>
+          <p>Tu horario se guarda <strong>100 % en tu iPhone</strong>. Ningún nombre ni dosis sale de tu teléfono.</p>
+          <div class="empty-actions">
+            <button class="btn btn-primary" id="btn-go-import" type="button">📥 Importar mi horario (JSON)</button>
+            <button class="btn btn-soft" id="btn-load-sample" type="button">✨ Probar con ejemplo genérico</button>
+          </div>
+        </div>
+
+        <div id="blocks-list" class="blocks-list"></div>
+      </section>
+
+      <section id="tab-games" class="tab-panel">
+        <div class="card">
+          <h2>Minijuegos kawaii 🎮</h2>
+          <p class="muted">Rondas cortitas de 10–15 s con una mano, sin perder, para ganar ⭐ y consentir a tu mascota.</p>
+          <div class="games-grid">
+            <button class="game-tile" data-game="bubbles" type="button">
+              <span class="game-emoji">🫧</span>
+              <strong>Burbujas de Baño</strong>
+              <span>Revienta burbujas 12 s</span>
+            </button>
+            <button class="game-tile" data-game="tea" type="button">
+              <span class="game-emoji">🍵</span>
+              <strong>Sirve el Tecito</strong>
+              <span>Mantén y suelta en la marca</span>
+            </button>
+            <button class="game-tile" data-game="catch" type="button">
+              <span class="game-emoji">🍓</span>
+              <strong>Atrapa Frutitas</strong>
+              <span>Mueve a tu mascota 12 s</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="game-arena" class="card game-arena hidden">
+          <div class="arena-head">
+            <strong id="arena-title">Minijuego</strong>
+            <span id="arena-hud" class="pill pill-stars"></span>
+            <button class="icon-btn" id="arena-close" type="button" aria-label="Cerrar juego">✕</button>
+          </div>
+          <div id="arena-body" class="arena-body"></div>
+        </div>
+      </section>
+
+      <section id="tab-pet" class="tab-panel">
+        <div class="card">
+          <h2>Elige tu compañero 🐾</h2>
+          <div id="pet-picker" class="picker-grid"></div>
+        </div>
+        <div class="card">
+          <h2>Accesorios kawaii 🎀</h2>
+          <p class="muted">Desbloquea con tus ⭐ ganadas al registrar bloques y jugar.</p>
+          <div id="shop-grid" class="picker-grid"></div>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <h2>Tus bloques diarios ⏰</h2>
+          <p class="muted">Se adapta solo a Lunes–Viernes y Sábado–Domingo (el día cambia a las 04:00).</p>
+          <div id="settings-blocks"></div>
+          <button class="btn btn-soft btn-full" id="btn-add-block" type="button">➕ Agregar bloque</button>
+        </div>
+
+        <div class="card">
+          <h2>Importar / Respaldar (100 % local) 🔒</h2>
+          <p class="muted">Pega aquí tu JSON privado o carga un archivo para configurar tus bloques en 1 segundo.</p>
+          <textarea id="json-box" class="json-box" rows="5" placeholder='{"petName":"Mochi","blocks":[...]}'></textarea>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-import-json" type="button">📥 Importar JSON</button>
+            <button class="btn btn-soft" id="btn-export-json" type="button">📤 Copiar respaldo</button>
+          </div>
+          <p id="json-status" class="status-msg"></p>
+        </div>
+
+        <div class="card">
+          <h2>Opciones de iPhone y privacidad</h2>
+          <label class="toggle-row">
+            <span>Sincronizar con Atajo «MochiListo» al marcar</span>
+            <input type="checkbox" id="toggle-shortcut" />
+          </label>
+          <label class="toggle-row">
+            <span>Avisar cumplimiento genérico (solo b1..b4, cero datos médicos)</span>
+            <input type="checkbox" id="toggle-telemetry" checked />
+          </label>
+          <p class="muted small">v1.0.0 · Tus nombres y dosis nunca salen de este iPhone.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Navegación principal">
+      <button class="tab-btn active" data-tab="today" type="button"><span>🌸</span>Hoy</button>
+      <button class="tab-btn" data-tab="games" type="button"><span>🎮</span>Juegos</button>
+      <button class="tab-btn" data-tab="pet" type="button"><span>🐾</span>Mascota</button>
+      <button class="tab-btn" data-tab="settings" type="button"><span>⚙️</span>Ajustes</button>
+    </nav>
+  </div>
+
+  <div id="celebrate-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-emoji" id="modal-emoji">🎉</div>
+      <h3 id="modal-title">¡Bloque completado!</h3>
+      <p id="modal-msg">Ganaste +10 ⭐</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="modal-play" type="button">🎮 Jugar minijuego</button>
+        <button class="btn btn-soft" id="modal-close" type="button">Seguir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Comentarios (v1.0.0) 💌</h3>
+      <p class="muted small">Envía una idea o mejora (no escribas datos médicos).</p>
+      <textarea id="feedback-text" class="json-box" rows="3" maxlength="400" placeholder="Ej: Me gustaría un gorrito de fresita..."></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="feedback-send" type="button">Enviar</button>
+        <button class="btn btn-soft" id="feedback-close" type="button">Cerrar</button>
+      </div>
+      <p id="feedback-status" class="status-msg"></p>
+    </div>
+  </div>
+
+  <script src="./games.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

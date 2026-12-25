@@ -1,0 +1,19 @@
+{
+  "name": "MochiMeds",
+  "short_name": "MochiMeds",
+  "description": "Recordatorio kawaii 100 % local con mascota, racha y minijuegos.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8F3",
+  "theme_color": "#FF8FAB",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
