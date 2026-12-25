@@ -98,8 +98,31 @@ h1, h2, p { margin: 0; }
 .menu-best { min-height: 26px; margin-top: 16px; color: #8A6400; font-size: 18px; font-weight: 800; }
 .catalog { padding: 6px 10px 8px; border: 3px solid var(--ink); border-radius: 18px; background: var(--washi); text-align: center; }
 .catalog p { font-size: 14px; font-weight: 800; }
-.catalog ul { display: grid; grid-template-columns: repeat(5, 60px); gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
+.catalog ul { display: grid; grid-template-columns: repeat(7, 47px); gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
+.catalog li { position: relative; }
 .catalog canvas { display: block; width: 46px; height: 46px; margin: 0 auto; }
+.catalog button { display: block; width: 47px; height: 47px; padding: 0; border: 0; border-radius: 10px; background: #F3DDB5; }
+.catalog button:hover { background: #FFD84A; }
+[data-opens] canvas { opacity: 0.28; }
+[data-opens]::after {
+  content: attr(data-opens);
+  position: absolute;
+  inset: auto 0 2px;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+.dev-badge {
+  position: absolute;
+  top: 22px;
+  right: 72px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #FFD84A;
+  font-size: 14px;
+  font-weight: 900;
+}
 .install {
   min-height: 44px;
   margin-top: 10px;

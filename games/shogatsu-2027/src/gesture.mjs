@@ -1,0 +1,89 @@
+import { INK, shape, curve, at, mikan } from './art.mjs';
+import { mix } from './micro-core.mjs';
+import { MIKAN_TOP } from './microgames.mjs';
+import { EYE, SLOTS } from './microgames-final.mjs';
+import { feature } from './props-final.mjs';
+
+function hand(c) {
+  shape(c, '#FFFDF6', () => {
+    c.moveTo(-9, 0);
+    c.quadraticCurveTo(0, -12, 9, 0);
+    c.lineTo(9, 26);
+    c.lineTo(30, 32);
+    c.quadraticCurveTo(38, 40, 32, 66);
+    c.lineTo(-10, 66);
+    c.quadraticCurveTo(-28, 48, -24, 34);
+    c.lineTo(-9, 40);
+    c.closePath();
+  }, 5);
+}
+
+const GESTURES = {
+  tap(c, now) {
+    const k = (now % 500) / 500;
+    curve(c, '#FFD84A', 6, () => c.arc(0, 0, 10 + k * 26, 0, Math.PI * 2));
+    at(c, { y: 4 + Math.abs(Math.sin(k * Math.PI)) * 14 }, () => hand(c));
+  },
+  hold(c, now) {
+    const k = Math.min(1, (now % 1000) / 700);
+    curve(c, INK, 13, () => c.arc(0, 0, 30, 0, Math.PI * 2));
+    curve(c, '#FFD84A', 8, () => c.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2));
+    at(c, { y: k < 1 ? 2 : 20 }, () => hand(c));
+  },
+  drag(c, now) {
+    [[INK, 14], ['#FFD84A', 7]].forEach(([color, width]) => curve(c, color, width, () => {
+      c.moveTo(-62, 0);
+      c.lineTo(62, 0);
+      [-1, 1].forEach((side) => {
+        c.moveTo(side * 48, -13);
+        c.lineTo(side * 62, 0);
+        c.lineTo(side * 48, 13);
+      });
+    }));
+    at(c, { x: Math.sin(now / 190) * 46, y: 2 }, () => hand(c));
+  },
+  pull(c, now) {
+    const k = Math.min(1, (now % 800) / 600);
+    [[INK, 14], ['#FFD84A', 7]].forEach(([color, width]) => curve(c, color, width, () => {
+      c.moveTo(0, 30);
+      c.lineTo(0, -110);
+      c.moveTo(-14, -94);
+      c.lineTo(0, -110);
+      c.lineTo(14, -94);
+    }));
+    at(c, { y: 30 - k * 120 }, () => hand(c));
+  },
+};
+const GESTURE_OF = { snow: 'drag', bell: 'hold', kite: 'hold', soba: 'pull' };
+
+function carryGesture(c, { from, to, paint }, now) {
+  const { x, y } = mix(from, to, Math.min(1, (now % 900) / 650));
+  c.setLineDash([12, 10]);
+  curve(c, '#F07A1E', 7, () => {
+    c.moveTo(from.x, from.y);
+    c.lineTo(to.x, to.y);
+  });
+  c.setLineDash([]);
+  at(c, { x, y }, () => paint(c));
+  at(c, { x, y: y + 8 }, () => hand(c));
+}
+
+const SCENE_GESTURES = {
+  mikan: (c, s, now) => carryGesture(c, { from: s.home, to: { x: 0, y: MIKAN_TOP }, paint: mikan }, now),
+  fukuwarai(c, { pieces: [piece] }, now) {
+    carryGesture(c, { from: piece, to: SLOTS[piece.kind], paint: () => feature(c, piece.kind, true) }, now);
+  },
+  koma(c, _, now) {
+    const angle = now / 160;
+    at(c, { x: Math.cos(angle) * 100, y: Math.sin(angle) * 100 }, () => hand(c));
+  },
+  daruma(c, _, now) {
+    at(c, { x: EYE.x + Math.sin(now / 90) * 34, y: EYE.y + Math.sin(now / 400) * 30 }, () => hand(c));
+  },
+};
+
+export function drawGesture(c, s, now) {
+  const own = SCENE_GESTURES[s.id];
+  if (own) own(c, s, now);
+  else at(c, { y: 84, s: 1.15 }, () => GESTURES[GESTURE_OF[s.id] || 'tap'](c, now));
+}

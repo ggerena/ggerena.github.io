@@ -29,8 +29,15 @@ function bump(s, spark) {
   s.spark = spark;
 }
 
+const PARTS = 3;
+
+function mark(s, progress, spark) {
+  if (progress === 1) finish(s, true, s.id);
+  else if (Math.floor(progress * PARTS) > s.combo) bump(s, spark);
+}
+
 const pulse = (s, age = 0) => 1 + 0.15 * Math.max(0, 1 - (s.t + age - s.comboAt) / PULSE_MS);
-return { clamp, distance, between, mix, shuffle, finish, bump, pulse };
+return { clamp, distance, between, mix, shuffle, finish, bump, mark, pulse };
 })();
 modules['volley'] = (() => {
 const { bump, clamp, finish, mix } = modules['micro-core'];
@@ -93,7 +100,7 @@ function flyingAt(s, age = 0) {
 return { LOCK_MS, RING, PADDLE, RETURN_MS, startVolley, windowMs, isOpen, swing, watchDrop, flyingAt };
 })();
 modules['microgames-extra'] = (() => {
-const { between, bump, clamp, finish, shuffle } = modules['micro-core'];
+const { between, bump, clamp, finish, mark, shuffle } = modules['micro-core'];
 const { startVolley, swing, watchDrop } = modules['volley'];
 
 const KITE = [
@@ -172,14 +179,12 @@ const PLAY_HEIGHT = 340;
 const SOBA_GOAL = [0.35, 0.5, 0.65].map((share) => share * PLAY_HEIGHT);
 const SOBA_KEY_PULL = 0.1 * PLAY_HEIGHT;
 const SOBA_BOWL_TOP = 10;
-const SOBA_PARTS = 3;
 
 const sobaProgress = (s) => Math.min(1, s.pulled / SOBA_GOAL[s.level - 1]);
 
 function pull(s, amount) {
   s.pulled += Math.max(0, amount);
-  if (sobaProgress(s) === 1) finish(s, true, 'soba');
-  else if (Math.floor(sobaProgress(s) * SOBA_PARTS) > s.combo) bump(s, { x: 0, y: -30 });
+  mark(s, sobaProgress(s), { x: 0, y: -30 });
 }
 
 function dropNoodles(s) {
@@ -236,11 +241,170 @@ const boss = {
 const EXTRA_MICROS = { kite, otoshidama, soba, hanetsuki, boss };
 return { kiteAt, kiteZone, kiteProgress, kiteInside, ENVELOPE_HALF, PLAY_HEIGHT, sobaProgress, EXTRA_MICROS };
 })();
+modules['microgames-final'] = (() => {
+const { bump, clamp, distance, finish, mark, mix, shuffle } = modules['micro-core'];
+
+const FACE = { x: 0, y: -60 };
+const SLOTS = { nose: { x: 0, y: -52 }, mouth: { x: 0, y: -12 }, eyes: { x: 0, y: -92 } };
+const KINDS = Object.keys(SLOTS);
+const SNAP = [36, 32, 28];
+const TRAY = { xs: [-112, 0, 112], y: 124 };
+const GRAB_REACH = 62;
+
+function dropPiece(s) {
+  s.held = null;
+}
+
+function place(s, piece) {
+  Object.assign(piece, SLOTS[piece.kind], { placed: true });
+  s.held = null;
+  bump(s, SLOTS[piece.kind]);
+  if (s.pieces.every((one) => one.placed)) finish(s, true, s.id);
+}
+
+const fukuwarai = {
+  create(level, rng) {
+    const xs = shuffle(TRAY.xs, rng);
+    return { held: null, pieces: KINDS.slice(0, level).map((kind, i) => ({ kind, x: xs[i], y: TRAY.y, placed: false })) };
+  },
+  step() {},
+  press(s, point) {
+    const [near] = s.pieces.filter((one) => !one.placed).sort((a, b) => distance(a, point) - distance(b, point));
+    if (distance(near, point) <= GRAB_REACH) s.held = { piece: near, dx: near.x - point.x, dy: near.y - point.y };
+  },
+  move(s, point) {
+    if (!s.held) return;
+    const { piece, dx, dy } = s.held;
+    piece.x = clamp(point.x + dx, -165, 165);
+    piece.y = clamp(point.y + dy, -150, 150);
+    if (distance(piece, SLOTS[piece.kind]) <= SNAP[s.level - 1]) place(s, piece);
+  },
+  release: dropPiece,
+  cancel: dropPiece,
+};
+
+const DEGREE = Math.PI / 180;
+const KOMA_GOAL = [270, 450, 630].map((degrees) => degrees * DEGREE);
+const KOMA_KEY = 60 * DEGREE;
+const KOMA_JUMP = 120 * DEGREE;
+const KOMA_RING = { min: 35, max: 135 };
+
+const komaTurned = (s) => s.banked + s.peak;
+const komaProgress = (s) => Math.min(1, komaTurned(s) / KOMA_GOAL[s.level - 1]);
+
+function angleAt({ x, y }) {
+  const radius = Math.hypot(x, y);
+  return radius >= KOMA_RING.min && radius <= KOMA_RING.max ? Math.atan2(y, x) : null;
+}
+
+function bankTurn(s, extra = 0) {
+  s.banked += s.peak + extra;
+  s.peak = 0;
+  s.swing = 0;
+}
+
+const markKoma = (s) => mark(s, komaProgress(s), { x: 0, y: -60 });
+
+function spinKey(s) {
+  bankTurn(s, KOMA_KEY);
+  markKoma(s);
+}
+
+function turnBetween(from, to) {
+  if (from === null || to === null) return 0;
+  const turn = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return Math.abs(turn) <= KOMA_JUMP ? turn : 0;
+}
+
+function liftFinger(s) {
+  s.drawing = false;
+}
+
+const koma = {
+  create: () => ({ banked: 0, peak: 0, swing: 0, angle: null, drawing: false, key: 0 }),
+  step(s) {
+    if (s.axis === s.key) return;
+    s.key = s.axis;
+    if (s.key) spinKey(s);
+  },
+  press(s, point) {
+    if (!point) {
+      spinKey(s);
+      return;
+    }
+    bankTurn(s);
+    s.drawing = true;
+    s.angle = angleAt(point);
+  },
+  move(s, point) {
+    if (!s.drawing) return;
+    const angle = angleAt(point);
+    s.swing += turnBetween(s.angle, angle);
+    s.peak = Math.max(s.peak, Math.abs(s.swing));
+    s.angle = angle;
+    markKoma(s);
+  },
+  release: liftFinger,
+  cancel: liftFinger,
+};
+
+const EYE = { x: 66, y: -30 };
+const EYE_RADIUS = 55;
+const BRUSH = 22;
+const DARUMA_GOAL = [0.45, 0.6, 0.75];
+const CELL = 5;
+
+const CELLS = Array.from({ length: 23 * 23 }, (_, i) => ({
+  x: EYE.x + ((i % 23) - 11) * CELL,
+  y: EYE.y + (Math.floor(i / 23) - 11) * CELL,
+})).filter((cell) => distance(cell, EYE) <= EYE_RADIUS);
+
+const darumaCover = (s) => 1 - s.dry.length / CELLS.length;
+const darumaProgress = (s) => Math.min(1, darumaCover(s) / DARUMA_GOAL[s.level - 1]);
+
+function gapToStroke(cell, from, to) {
+  const length = distance(from, to);
+  if (!length) return distance(cell, from);
+  const along = ((cell.x - from.x) * (to.x - from.x) + (cell.y - from.y) * (to.y - from.y)) / length ** 2;
+  return distance(cell, mix(from, to, clamp(along, 0, 1)));
+}
+
+function paint(s, from, to) {
+  s.strokes.at(-1).push(to);
+  s.dry = s.dry.filter((cell) => gapToStroke(cell, from, to) > BRUSH);
+  mark(s, darumaProgress(s), EYE);
+}
+
+function liftBrush(s) {
+  s.brush = null;
+}
+
+const daruma = {
+  create: () => ({ strokes: [], brush: null, dry: CELLS }),
+  step() {},
+  press(s, point) {
+    s.strokes.push([]);
+    s.brush = point;
+    paint(s, point, point);
+  },
+  move(s, point) {
+    if (!s.brush) return;
+    paint(s, s.brush, point);
+    s.brush = point;
+  },
+  release: liftBrush,
+  cancel: liftBrush,
+};
+
+const FINAL_MICROS = { fukuwarai, koma, daruma };
+return { FACE, SLOTS, KOMA_RING, komaTurned, komaProgress, EYE, EYE_RADIUS, BRUSH, darumaCover, darumaProgress, FINAL_MICROS };
+})();
 modules['microgames'] = (() => {
 const { between, clamp, distance, finish, shuffle } = modules['micro-core'];
 const { EXTRA_MICROS } = modules['microgames-extra'];
+const { FINAL_MICROS } = modules['microgames-final'];
 
-const MICRO_IDS = ['mochi', 'snow', 'bell', 'mikan', 'sheep', 'kite', 'otoshidama', 'soba', 'hanetsuki'];
+const MICRO_IDS = ['mochi', 'snow', 'bell', 'mikan', 'sheep', 'kite', 'otoshidama', 'soba', 'hanetsuki', 'fukuwarai', 'koma', 'daruma'];
 const BOSS_ID = 'boss';
 const EDGE = 145;
 const SNOW_TELL = 480;
@@ -460,8 +624,8 @@ const sheep = {
   },
 };
 
-const MICROS = { mochi, snow, bell, mikan, sheep, ...EXTRA_MICROS };
-const NEEDS_POINT = new Set(['snow', 'mikan', 'sheep', 'otoshidama']);
+const MICROS = { mochi, snow, bell, mikan, sheep, ...EXTRA_MICROS, ...FINAL_MICROS };
+const NEEDS_POINT = new Set(['snow', 'mikan', 'sheep', 'otoshidama', 'fukuwarai', 'daruma']);
 
 function createMicro(id, level, rng = Math.random) {
   const base = { id, level, t: 0, axis: 0, outcome: null, why: '', combo: 0, comboAt: -9999, spark: null, slips: 0 };
@@ -492,7 +656,7 @@ const { shuffle } = modules['micro-core'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -503,6 +667,7 @@ const HITSTOP_MS = 60;
 const PHASE_MS = { intro: 1000, result: 550, speed: 1100 };
 const ACT_MS = [4000, 3500, 3000];
 const BOSS_MS = 8000;
+const ARROW_STARTS = new Set(['snow', 'koma']);
 const STEP_MS = 16;
 const EPSILON = 1e-6;
 const RANKS = [
@@ -532,7 +697,7 @@ function startRound(g, id) {
 
 function drawCard(g) {
   if (!g.deck.length) {
-    g.deck = shuffle(MICRO_IDS, g.rng);
+    g.deck = shuffle(g.pool, g.rng);
     if (g.deck[0] === g.lastCard) g.deck.push(g.deck.shift());
   }
   g.lastCard = g.deck.shift();
@@ -541,10 +706,15 @@ function drawCard(g) {
 
 const isBossRound = (g) => (g.played + 1) % BOSS_EVERY === 0;
 
-const nextRound = (g) => startRound(g, isBossRound(g) ? BOSS_ID : drawCard(g));
+function pickRound(g) {
+  if (g.only) return g.only;
+  return isBossRound(g) ? BOSS_ID : drawCard(g);
+}
 
-function createGame(rng = Math.random) {
-  const g = { rng, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
+const nextRound = (g) => startRound(g, pickRound(g));
+
+function createGame(rng = Math.random, { pool = MICRO_IDS, only = '' } = {}) {
+  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
   nextRound(g);
   return g;
 }
@@ -650,7 +820,7 @@ function send(g, type, point) {
 function steer(g, axis) {
   g.axis = axis;
   g.micro.axis = axis;
-  if (axis && g.phase === 'intro' && g.micro.id === 'snow') enter(g, 'act');
+  if (axis && g.phase === 'intro' && ARROW_STARTS.has(g.micro.id)) enter(g, 'act');
 }
 return { GAME_ID, VERSION, LIVES, ROUNDS_PER_LEVEL, MAX_LEVEL, BOSS_EVERY, BOSS_SCORE, HITSTOP_MS, rankFor, phaseMs, createGame, restartRound, tick, send, steer };
 })();
@@ -1223,11 +1393,213 @@ function drawBoss(c, s, view) {
 }
 
 const EXTRA_SCENES = { kite: drawKite, otoshidama: drawOtoshidama, soba: drawSoba, hanetsuki: drawHanetsuki, boss: drawBoss };
-return { moodOf, EXTRA_SCENES };
+return { moodOf, progressRing, EXTRA_SCENES };
+})();
+modules['props-final'] = (() => {
+const { INK, RED, WASHI, GOLD, shape, ball, curve, at } = modules['art'];
+
+const HAIR = '#3A3140';
+const PINK = '#F59CA6';
+const WOOL = '#FFFDF6';
+
+const PIECE_SIZE = { nose: [19, 16], mouth: [25, 14], eyes: [58, 19] };
+
+const FEATURES = {
+  nose(c) {
+    ball(c, [0, 0, 14, 11], '#FFE0CC', 3);
+    [-5, 5].forEach((x) => ball(c, [x, 4, 2, 2], INK, 0));
+  },
+  mouth(c) {
+    shape(c, RED, () => {
+      c.moveTo(-19, -3);
+      c.quadraticCurveTo(-8, -11, 0, -5);
+      c.quadraticCurveTo(8, -11, 19, -3);
+      c.quadraticCurveTo(0, 17, -19, -3);
+    }, 3);
+  },
+  eyes(c) {
+    [-34, 34].forEach((x) => {
+      curve(c, INK, 5, () => c.arc(x, 10, 14, Math.PI * 1.15, Math.PI * 1.85));
+      ball(c, [x, -11, 9, 4], HAIR, 0);
+    });
+  },
+};
+
+function feature(c, kind, loose) {
+  const [rx, ry] = PIECE_SIZE[kind];
+  if (loose) ball(c, [0, 0, rx + 5, ry + 5], '#FFE9A8');
+  FEATURES[kind](c);
+}
+
+function okame(c) {
+  ball(c, [0, -10, 104, 100], HAIR, 5);
+  ball(c, [0, 6, 88, 92], '#FFFFFF');
+  shape(c, HAIR, () => {
+    c.moveTo(-74, -42);
+    c.quadraticCurveTo(-30, -66, 0, -92);
+    c.quadraticCurveTo(30, -66, 74, -42);
+    c.quadraticCurveTo(48, -106, 0, -108);
+    c.quadraticCurveTo(-48, -106, -74, -42);
+  }, 0);
+  [-56, 56].forEach((x) => ball(c, [x, 32, 20, 16], PINK, 0));
+}
+
+function spinTop(c, turn) {
+  shape(c, '#D79A5B', () => c.roundRect(-7, -58, 14, 50, 6));
+  shape(c, RED, () => {
+    c.moveTo(-70, -8);
+    c.quadraticCurveTo(-52, 42, 0, 76);
+    c.quadraticCurveTo(52, 42, 70, -8);
+    c.closePath();
+  }, 5);
+  ball(c, [0, -8, 70, 23], '#FFD84A', 5);
+  ball(c, [0, -8, 44, 14], '#4E8B4A', 3);
+  ball(c, [0, -8, 20, 7], WASHI, 3);
+  [0, 2.1, 4.2].forEach((step) => ball(c, [Math.cos(turn + step) * 57, -8 + Math.sin(turn + step) * 18, 7, 4], RED, 0));
+}
+
+function rotor(c, now) {
+  const reach = 40 + 50 * Math.abs(Math.cos(now / 28));
+  ball(c, [0, 0, 92, 11], 'rgba(140, 196, 222, 0.5)', 0);
+  ball(c, [0, 0, reach, 7], GOLD);
+}
+
+function darumaBody(c) {
+  ball(c, [0, 14, 164, 142], RED, 6);
+  ball(c, [0, -16, 138, 92], '#FFE0CC', 5);
+  curve(c, GOLD, 7, () => [-1, 1].forEach((side) => {
+    c.moveTo(side * 44, 134);
+    c.quadraticCurveTo(side * 118, 130, side * 132, 74);
+  }));
+  curve(c, INK, 6, () => {
+    c.moveTo(-24, 52);
+    c.quadraticCurveTo(0, 64, 24, 52);
+  });
+}
+
+function openEye(c) {
+  ball(c, [0, 0, 55], '#FFFFFF', 5);
+  ball(c, [0, 2, 36], INK, 0);
+  ball(c, [12, -12, 11], '#FFFFFF', 0);
+}
+
+function woolBrow(c) {
+  const puffs = [-48, -24, 0, 24, 48].map((x) => [x, -Math.cos(x / 32) * 9, 21]);
+  puffs.forEach((puff) => ball(c, puff, WOOL, 7));
+  puffs.forEach((puff) => ball(c, puff, WOOL, 0));
+}
+
+function flatBrow(c) {
+  curve(c, INK, 11, () => {
+    c.moveTo(-40, 4);
+    c.quadraticCurveTo(0, -14, 40, 4);
+  });
+}
+return { PIECE_SIZE, feature, okame, spinTop, rotor, darumaBody, openEye, woolBrow, flatBrow };
+})();
+modules['microart-final'] = (() => {
+const { INK, RED, WASHI, ball, curve, at, sheep } = modules['art'];
+const { pulse } = modules['micro-core'];
+const { moodOf, progressRing } = modules['microart-extra'];
+const { BRUSH, EYE, FACE, SLOTS, darumaProgress, komaProgress } = modules['microgames-final'];
+const { PIECE_SIZE, darumaBody, feature, flatBrow, okame, openEye, rotor, spinTop, woolBrow } = modules['props-final'];
+
+function dashedSlot(c, kind) {
+  const [rx, ry] = PIECE_SIZE[kind];
+  const { x, y } = SLOTS[kind];
+  c.setLineDash([7, 6]);
+  ball(c, [x, y, rx, ry], '#FFF1C4', 4);
+  c.setLineDash([]);
+}
+
+function sneeze(c, age) {
+  const k = Math.min(1, age / 320);
+  c.globalAlpha = 1 - k * 0.6;
+  [-0.7, 0, 0.7].forEach((spread) => ball(c, [k * 130, SLOTS.nose.y + 6 + spread * k * 70, 10 + k * 14], '#CFE4F2', 3));
+  c.globalAlpha = 1;
+}
+
+function drawFukuwarai(c, s, { age }) {
+  const lost = s.outcome === 'lose';
+  const tilt = (kind) => (lost && kind === 'nose' ? 0.7 : 0);
+  at(c, { x: lost ? Math.sin(age / 22) * 7 : 0 }, () => {
+    at(c, { ...FACE, s: pulse(s, age) }, () => okame(c));
+    Object.keys(SLOTS).filter((kind) => !s.pieces.some((one) => one.kind === kind)).forEach((kind) => at(c, SLOTS[kind], () => feature(c, kind, false)));
+    s.pieces.filter((one) => !one.placed).forEach((one) => dashedSlot(c, one.kind));
+    s.pieces.forEach(({ kind, x, y, placed }) => at(c, { x, y, r: tilt(kind) }, () => feature(c, kind, !placed)));
+  });
+  if (lost) sneeze(c, age);
+}
+
+function turnArrow(c, k, side) {
+  const end = -Math.PI / 2 + side * k * Math.PI * 2;
+  curve(c, INK, 20, () => c.arc(0, 0, 112, 0, Math.PI * 2));
+  curve(c, WASHI, 13, () => c.arc(0, 0, 112, 0, Math.PI * 2));
+  curve(c, '#F07A1E', 13, () => c.arc(0, 0, 112, -Math.PI / 2, end, side < 0));
+  at(c, { x: Math.cos(end) * 112, y: Math.sin(end) * 112, r: end + (side * Math.PI) / 2 }, () => {
+    [[INK, 15], ['#FFD84A', 8]].forEach(([color, width]) => curve(c, color, width, () => {
+      c.moveTo(-8, -18);
+      c.lineTo(12, 0);
+      c.lineTo(-8, 18);
+    }));
+  });
+}
+
+function drawKoma(c, s, { now, age }) {
+  const won = s.outcome === 'win';
+  const k = komaProgress(s);
+  const wobble = Math.sin(now / 90) * 0.09 * (1 - k);
+  if (!s.outcome) turnArrow(c, k, s.swing < 0 ? -1 : 1);
+  at(c, { y: won ? -Math.min(75, age * 0.25) : 0, r: s.outcome === 'lose' ? Math.min(1.1, age / 160) : wobble, s: pulse(s, age) }, () => {
+    spinTop(c, s.swing + (now / 90) * k);
+    if (won) at(c, { y: -116 }, () => rotor(c, now));
+    sheep(c, { x: 0, y: -74, s: 0.5, mood: moodOf(s) });
+    [-1, 1].forEach((side) => ball(c, [side * 10, -48, 8, 7], '#FFE0CC', 3));
+  });
+}
+
+function inkStroke(c, points) {
+  const [first] = points;
+  curve(c, INK, BRUSH * 2, () => {
+    c.moveTo(first.x, first.y);
+    c.lineTo(first.x + 0.1, first.y);
+    points.forEach(({ x, y }) => c.lineTo(x, y));
+  });
+}
+
+function awakeFace(c, age) {
+  const k = Math.min(1, age / 180);
+  [-1, 1].forEach((side) => {
+    at(c, { x: side * EYE.x, y: EYE.y, s: 1 + 0.18 * k }, () => openEye(c));
+    at(c, { x: side * 74, y: -104 - k * 14, s: 0.5 + 0.8 * k, r: side * -0.2 }, () => woolBrow(c));
+  });
+}
+
+function drawDaruma(c, s, { now, age }) {
+  at(c, { r: s.outcome === 'lose' ? Math.sin(age / 60) * 0.08 : 0 }, () => {
+    darumaBody(c);
+    if (s.outcome === 'win') {
+      awakeFace(c, age);
+      return;
+    }
+    [-1, 1].forEach((side) => at(c, { x: side * EYE.x, y: -106 }, () => flatBrow(c)));
+    at(c, { x: -EYE.x, y: EYE.y }, () => openEye(c));
+    at(c, EYE, () => progressRing(c, 60, darumaProgress(s)));
+    ball(c, [EYE.x, EYE.y, 54], '#FFFFFF', 0);
+    c.setLineDash([9, 8]);
+    curve(c, RED, 4, () => c.arc(EYE.x, EYE.y, 40 + 3 * Math.sin(now / 90), 0, Math.PI * 2));
+    c.setLineDash([]);
+    s.strokes.forEach((points) => inkStroke(c, points));
+  });
+}
+
+const FINAL_SCENES = { fukuwarai: drawFukuwarai, koma: drawKoma, daruma: drawDaruma };
+return { FINAL_SCENES };
 })();
 modules['microart'] = (() => {
 const { INK, RED, WASHI, GOLD, shape, ball, curve, at, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami } = modules['art'];
 const { EXTRA_SCENES, moodOf } = modules['microart-extra'];
+const { FINAL_SCENES } = modules['microart-final'];
 const { SNOW_ONIS, SNOW_TELL, SNOW_Y, MIKAN_TOP, ballAt, bellPower, bellZone, flockAt, mikanAt, mikanTop, mochiAt } = modules['microgames'];
 
 const KAGAMI_S = 0.9;
@@ -1403,14 +1775,17 @@ function drawFlock(c, s, { now }) {
     });
 }
 
-const SCENES = { mochi: drawMochi, snow: drawSnow, bell: drawBell, mikan: drawMikan, sheep: drawFlock, ...EXTRA_SCENES };
+const SCENES = { mochi: drawMochi, snow: drawSnow, bell: drawBell, mikan: drawMikan, sheep: drawFlock, ...EXTRA_SCENES, ...FINAL_SCENES };
 
 const drawMicro = (c, s, view) => SCENES[s.id](c, s, view);
 return { drawMicro };
 })();
 modules['gesture'] = (() => {
 const { INK, shape, curve, at, mikan } = modules['art'];
+const { mix } = modules['micro-core'];
 const { MIKAN_TOP } = modules['microgames'];
+const { EYE, SLOTS } = modules['microgames-final'];
+const { feature } = modules['props-final'];
 
 function hand(c) {
   shape(c, '#FFFDF6', () => {
@@ -1464,22 +1839,35 @@ const GESTURES = {
 };
 const GESTURE_OF = { snow: 'drag', bell: 'hold', kite: 'hold', soba: 'pull' };
 
-function carryGesture(c, s, now) {
-  const k = Math.min(1, (now % 900) / 650);
-  const x = s.home.x * (1 - k);
-  const y = s.home.y + (MIKAN_TOP - s.home.y) * k;
+function carryGesture(c, { from, to, paint }, now) {
+  const { x, y } = mix(from, to, Math.min(1, (now % 900) / 650));
   c.setLineDash([12, 10]);
   curve(c, '#F07A1E', 7, () => {
-    c.moveTo(s.home.x, s.home.y);
-    c.lineTo(0, MIKAN_TOP);
+    c.moveTo(from.x, from.y);
+    c.lineTo(to.x, to.y);
   });
   c.setLineDash([]);
-  at(c, { x, y }, () => mikan(c));
+  at(c, { x, y }, () => paint(c));
   at(c, { x, y: y + 8 }, () => hand(c));
 }
 
+const SCENE_GESTURES = {
+  mikan: (c, s, now) => carryGesture(c, { from: s.home, to: { x: 0, y: MIKAN_TOP }, paint: mikan }, now),
+  fukuwarai(c, { pieces: [piece] }, now) {
+    carryGesture(c, { from: piece, to: SLOTS[piece.kind], paint: () => feature(c, piece.kind, true) }, now);
+  },
+  koma(c, _, now) {
+    const angle = now / 160;
+    at(c, { x: Math.cos(angle) * 100, y: Math.sin(angle) * 100 }, () => hand(c));
+  },
+  daruma(c, _, now) {
+    at(c, { x: EYE.x + Math.sin(now / 90) * 34, y: EYE.y + Math.sin(now / 400) * 30 }, () => hand(c));
+  },
+};
+
 function drawGesture(c, s, now) {
-  if (s.id === 'mikan') carryGesture(c, s, now);
+  const own = SCENE_GESTURES[s.id];
+  if (own) own(c, s, now);
   else at(c, { y: 84, s: 1.15 }, () => GESTURES[GESTURE_OF[s.id] || 'tap'](c, now));
 }
 return { drawGesture };
@@ -1636,7 +2024,7 @@ const MORE_COPY = {
     chu: 'Boa sorte',
     dai: 'Grande sorte',
     cho: 'Sorte imensa!',
-    catalog: '9 microjogos + Rei Oni',
+    catalog: '12 microjogos + Rei Oni',
     language: 'Idioma',
     pause: 'Pausar',
     install: 'Instalar',
@@ -1655,6 +2043,12 @@ const MORE_COPY = {
     why_boss: 'O Oni sorriu!',
     why_drop: 'A peteca caiu!',
     why_smash: 'O Rei Oni venceu!',
+    order_fukuwarai: 'Monte o rosto!',
+    order_koma: 'Faça girar!',
+    order_daruma: 'Pinte o olho!',
+    why_fukuwarai: 'Que carinha linda!',
+    why_koma: 'Decolou!',
+    why_daruma: 'Olhos bem abertos!',
   },
   ko: {
     title: '양의 설날',
@@ -1691,7 +2085,7 @@ const MORE_COPY = {
     chu: '중길',
     dai: '대길',
     cho: '초대길',
-    catalog: '미니게임 9개 + 오니 대왕',
+    catalog: '미니게임 12개 + 오니 대왕',
     language: '언어',
     pause: '일시정지',
     install: '설치',
@@ -1710,6 +2104,12 @@ const MORE_COPY = {
     why_boss: '오니가 웃었다!',
     why_drop: '깃털공이 떨어졌다!',
     why_smash: '오니 대왕의 승리!',
+    order_fukuwarai: '얼굴을 만들어라!',
+    order_koma: '돌려라!',
+    order_daruma: '눈을 칠해라!',
+    why_fukuwarai: '예쁜 얼굴!',
+    why_koma: '날아올랐다!',
+    why_daruma: '눈이 번쩍!',
   },
   zh: {
     title: '小羊的新年',
@@ -1746,7 +2146,7 @@ const MORE_COPY = {
     chu: '中吉',
     dai: '大吉',
     cho: '超大吉',
-    catalog: '9个小游戏 + 鬼王',
+    catalog: '12个小游戏 + 鬼王',
     language: '语言',
     pause: '暂停',
     install: '安装',
@@ -1765,6 +2165,12 @@ const MORE_COPY = {
     why_boss: '鬼王笑了！',
     why_drop: '毽子掉了！',
     why_smash: '鬼王赢了！',
+    order_fukuwarai: '拼出笑脸！',
+    order_koma: '转起来！',
+    order_daruma: '涂眼睛！',
+    why_fukuwarai: '真好看！',
+    why_koma: '起飞啦！',
+    why_daruma: '眼睛睁开了！',
   },
 };
 return { MORE_COPY };
@@ -1808,7 +2214,7 @@ const COPY = {
     chu: 'ちゅうきち',
     dai: 'だいきち',
     cho: 'ちょうだいきち',
-    catalog: 'ミニゲーム 9こ ＋ おにのおうさま',
+    catalog: 'ミニゲーム 12こ ＋ おにのおうさま',
     language: 'ことば',
     pause: 'ひとやすみ',
     install: 'アプリを いれる',
@@ -1827,6 +2233,12 @@ const COPY = {
     why_boss: 'おにが わらった！',
     why_drop: 'はねが おちた！',
     why_smash: 'おにのおうさまの かち！',
+    order_fukuwarai: 'かおを つくれ！',
+    order_koma: 'まわせ！',
+    order_daruma: 'めを ぬれ！',
+    why_fukuwarai: 'かわいい かお！',
+    why_koma: 'とんでった！',
+    why_daruma: 'おめめ パッチリ！',
   },
   es: {
     title: 'El Año Nuevo de la Oveja',
@@ -1863,7 +2275,7 @@ const COPY = {
     chu: 'Buena fortuna',
     dai: 'Gran fortuna',
     cho: '¡Fortuna inmensa!',
-    catalog: '9 microjuegos + Rey Oni',
+    catalog: '12 microjuegos + Rey Oni',
     language: 'Idioma',
     pause: 'Pausar',
     install: 'Instalar',
@@ -1882,6 +2294,12 @@ const COPY = {
     why_boss: '¡El Oni sonrió!',
     why_drop: '¡Cayó el volante!',
     why_smash: '¡Ganó el Rey Oni!',
+    order_fukuwarai: '¡Arma la cara!',
+    order_koma: '¡Hazlo girar!',
+    order_daruma: '¡Pinta el ojo!',
+    why_fukuwarai: '¡Qué linda cara!',
+    why_koma: '¡Despegó!',
+    why_daruma: '¡Ojos bien abiertos!',
   },
   en: {
     title: "Sheep's New Year",
@@ -1918,7 +2336,7 @@ const COPY = {
     chu: 'Good luck',
     dai: 'Great luck',
     cho: 'Super great luck!',
-    catalog: '9 microgames + Oni King',
+    catalog: '12 microgames + Oni King',
     language: 'Language',
     pause: 'Pause',
     install: 'Install',
@@ -1937,6 +2355,12 @@ const COPY = {
     why_boss: 'The Oni smiled!',
     why_drop: 'It hit the ground!',
     why_smash: 'The Oni King wins!',
+    order_fukuwarai: 'Make a face!',
+    order_koma: 'Spin it!',
+    order_daruma: 'Paint the eye!',
+    why_fukuwarai: 'What a face!',
+    why_koma: 'Lift-off!',
+    why_daruma: 'Eyes wide open!',
   },
   ...MORE_COPY,
 };
@@ -2019,6 +2443,13 @@ function drawMascots(c, { game, now }) {
   at(c, { x: 112, y: 122 - Math.abs(Math.sin(now / 55)) * 14, s: 1.05 }, () => oniBust(c, { laughing: true }));
 }
 
+const MARK_SPOTS = {
+  fukuwarai: { x: -132, y: -128, size: 0.6 },
+  koma: { x: -120, y: -60, size: 0.6 },
+  daruma: { x: 0, y: 112, size: 0.6 },
+};
+const MARK_SPOT = { x: 0, y: -62, size: 1 };
+
 function resultMark(c, win) {
   const color = win ? '#FFD84A' : '#FF5A4A';
   [[INK, 34], [color, 21]].forEach(([stroke, width]) => curve(c, stroke, width, () => {
@@ -2047,7 +2478,8 @@ const OVERLAYS = {
     const { game, lang, age } = view;
     const win = game.micro.outcome === 'win';
     if (!win) drawMascots(c, view);
-    if (!win || game.micro.id !== BOSS_ID) at(c, { y: -62, s: Math.min(1, 0.6 + age / 200) }, () => resultMark(c, win));
+    const { size, ...spot } = MARK_SPOTS[game.micro.id] || MARK_SPOT;
+    if (!win || game.micro.id !== BOSS_ID) at(c, { ...spot, s: size * Math.min(1, 0.6 + age / 200) }, () => resultMark(c, win));
     at(c, { y: 36 }, () => band(c, 58, 'rgba(43, 35, 32, 0.82)'));
     bigLabel(c, t(lang, `why_${game.micro.why}`), { x: 0, y: 36, size: 40, width: 330 });
   },
@@ -2442,8 +2874,9 @@ const isMobile = () => typeof matchMedia === 'function' && matchMedia('(pointer:
 const isPwa = () => (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || (typeof navigator !== 'undefined' && navigator.standalone === true);
 const curLang = () => (typeof document !== 'undefined' ? (document.documentElement.lang || 'es').slice(0, 2).toLowerCase() : 'es');
 
-function pageMeta(version) {
+function pageMeta({ version, dev }) {
   const meta = { v: version };
+  if (dev) meta.dev = true;
   try {
     if (typeof location !== 'undefined' && location.hostname) meta.host = location.hostname;
     if (typeof document !== 'undefined') {
@@ -2454,7 +2887,7 @@ function pageMeta(version) {
 }
 
 function createTracker(game, opts = {}) {
-  const baseMeta = pageMeta(opts.version);
+  const baseMeta = pageMeta(opts);
 
   function send(event, data = {}) {
     if (!ENDPOINT || typeof navigator === 'undefined') return;
@@ -2979,9 +3412,24 @@ function mountShare(getResult) {
 }
 return { SHARE_URL, shareText, shareResult, mountShare };
 })();
+modules['unlock'] = (() => {
+const { MICRO_IDS } = modules['microgames'];
+
+const OPENS = { fukuwarai: 29, koma: 30, daruma: 31 };
+
+const isDev = (search) => new URLSearchParams(search).get('dev') === '1';
+
+const opensOn = (id) => (OPENS[id] ? `12/${OPENS[id]}` : '');
+
+const isUnlocked = (id, now, dev = false) => dev || !OPENS[id] || now >= new Date(2026, 11, OPENS[id]);
+
+const unlockedIds = (now, dev) => MICRO_IDS.filter((id) => isUnlocked(id, now, dev));
+return { isDev, opensOn, isUnlocked, unlockedIds };
+})();
 modules['icons'] = (() => {
 const { at, sheep, mochi, mortar, mikan, oniBust, shape, ball, GOLD, INK, curve } = modules['art'];
 const { bowl, envelope, kite, noodles, oniKing, paddle, shuttle } = modules['props'];
+const { darumaBody, feature, flatBrow, okame, openEye, spinTop } = modules['props-final'];
 
 function bell(c) {
   curve(c, INK, 8, () => {
@@ -3023,6 +3471,17 @@ const ICONS = {
     at(c, { x: -12, y: -4, r: 0.25, s: 0.75 }, () => paddle(c));
     at(c, { x: 36, y: -26 }, () => shuttle(c));
   },
+  fukuwarai: (c) => at(c, { y: 4, s: 0.62 }, () => {
+    okame(c);
+    [['eyes', -30], ['nose', 8], ['mouth', 46]].forEach(([kind, y]) => at(c, { y }, () => feature(c, kind, false)));
+  }),
+  koma: (c) => at(c, { y: -8, s: 0.92, r: 0.15 }, () => spinTop(c, 0)),
+  daruma: (c) => at(c, { y: -4, s: 0.41 }, () => {
+    darumaBody(c);
+    [-66, 66].forEach((x) => at(c, { x, y: -106 }, () => flatBrow(c)));
+    at(c, { x: -66, y: -30 }, () => openEye(c));
+    ball(c, [66, -30, 55], '#FFFFFF', 5);
+  }),
   boss: (c) => at(c, { y: 14, s: 1.05 }, () => oniKing(c, 0)),
 };
 
@@ -3038,6 +3497,7 @@ modules['ui'] = (() => {
 const { RANK_KANJI, t } = modules['i18n'];
 const { drawIcon } = modules['icons'];
 const { BOSS_ID, MICRO_IDS } = modules['microgames'];
+const { isUnlocked, opensOn } = modules['unlock'];
 
 const STORE = 'shogatsu-2027:';
 const qs = (id) => document.getElementById(id);
@@ -3061,13 +3521,36 @@ function save(key, value) {
 
 function buildIcon(id) {
   const item = document.createElement('li');
+  item.dataset.id = id;
   item.innerHTML = '<canvas width="112" height="112"></canvas>';
   drawIcon(item.firstChild, id);
   return item;
 }
 
+function makePlayable(item, onPick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.i18nLabel = `order_${item.dataset.id}`;
+  button.append(...item.childNodes);
+  button.addEventListener('click', () => onPick(item.dataset.id));
+  item.append(button);
+}
+
 function buildCatalog() {
   qs('catalog').append(...[...MICRO_IDS, BOSS_ID].map(buildIcon));
+}
+
+function enableDev(onPick) {
+  qs('dev-badge').hidden = false;
+  qs('catalog').removeAttribute('aria-hidden');
+  [...qs('catalog').children].forEach((item) => makePlayable(item, onPick));
+}
+
+function syncLocks(now, dev) {
+  [...qs('catalog').children].forEach(({ dataset }) => {
+    if (isUnlocked(dataset.id, now, dev)) delete dataset.opens;
+    else dataset.opens = opensOn(dataset.id);
+  });
 }
 
 function syncText(lang) {
@@ -3110,7 +3593,7 @@ function focusOn(id) {
 function onClick(id, action) {
   qs(id).addEventListener('click', action);
 }
-return { load, save, buildCatalog, syncText, syncBest, syncSound, syncResult, setMode, focusOn, onClick };
+return { load, save, buildCatalog, enableDev, syncLocks, syncText, syncBest, syncSound, syncResult, setMode, focusOn, onClick };
 })();
 modules['main'] = (() => {
 const { GAME_ID, VERSION, createGame, rankFor, restartRound, send, steer, tick } = modules['game'];
@@ -3125,11 +3608,13 @@ const { mountInput } = modules['input'];
 const { mountLangMenu } = modules['langmenu'];
 const { mountInstall, registerWorker } = modules['install'];
 const { mountShare } = modules['share'];
+const { isDev, unlockedIds } = modules['unlock'];
 const ui = modules['ui'];
 
 const CARD_DELAY_MS = 1300;
 const MAX_FRAME_MS = 100;
 const BEST_KEY = 'best-micro';
+const DEV = isDev(location.search);
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('game');
@@ -3154,7 +3639,7 @@ const app = {
   still: matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 const audio = createAudio(app.muted);
-const tracker = createTracker(GAME_ID, { version: VERSION });
+const tracker = createTracker(GAME_ID, { version: VERSION, dev: DEV });
 
 function setMode(mode) {
   app.mode = mode;
@@ -3174,10 +3659,10 @@ function resize() {
   document.body.dataset.layout = w > h ? 'wide' : 'tall';
 }
 
-function start() {
+function start(only = '') {
   document.activeElement?.blur();
   audio.unlock();
-  app.game = createGame();
+  app.game = createGame(Math.random, { pool: unlockedIds(new Date(), DEV), only });
   app.fx = createFx();
   input.clear();
   setMode('play');
@@ -3189,15 +3674,18 @@ function start() {
 function showMenu() {
   audio.stopMusic();
   ui.syncBest(app.lang, app.best);
+  ui.syncLocks(new Date(), DEV);
   setMode('menu');
 }
 
 function finish(now) {
   const { score, won, level, elapsed } = app.game;
   const rank = rankFor(won);
-  const isRecord = score > app.best;
-  app.best = Math.max(app.best, score);
-  ui.save(BEST_KEY, app.best);
+  const isRecord = !DEV && score > app.best;
+  if (isRecord) {
+    app.best = score;
+    ui.save(BEST_KEY, score);
+  }
   app.result = { game: app.game, rank, best: app.best, isRecord };
   app.closedAt = now;
   app.fx = createFx();
@@ -3327,6 +3815,8 @@ const input = mountInput({
 });
 
 ui.buildCatalog();
+ui.syncLocks(new Date(), DEV);
+if (DEV) ui.enableDev(start);
 mountLangMenu(app.lang, setLang);
 mountInstall();
 ui.syncText(app.lang);
@@ -3334,14 +3824,15 @@ ui.syncBest(app.lang, app.best);
 ui.syncSound(app.muted);
 ui.onClick('btn-sound', toggleSound);
 ui.onClick('btn-pause', pause);
-ui.onClick('btn-play', start);
+ui.onClick('btn-play', () => start());
 ui.onClick('btn-resume', resume);
 ui.onClick('btn-pause-menu', showMenu);
-ui.onClick('btn-retry', start);
+ui.onClick('btn-retry', () => start(app.game.only));
 ui.onClick('btn-menu', showMenu);
 addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
+  else ui.syncLocks(new Date(), DEV);
 });
 resize();
 setMode('menu');

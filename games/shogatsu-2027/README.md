@@ -1,0 +1,86 @@
+# ひつじの おしょうがつ！ (`v0.4.0`)
+
+*El Año Nuevo de la Oveja* / *Sheep's New Year*. Microjuegos rápidos de Año Nuevo (Año de la Oveja 未) con 3 mandarinas como vidas, en japonés, español, inglés, portugués, coreano y chino.
+
+## Comandos
+
+| Comando | Uso |
+| --- | --- |
+| `node --test tests/game.test.mjs` | Pruebas de reglas |
+| `node scripts/build.mjs` | Genera `assets/app.js` desde `src/` |
+| `python scripts/pack_portal.py` | Corre el build y genera `dist/shogatsu-2027-portal-v<versión>.zip` para PLiCy e itch.io |
+| `node scripts/icons.mjs` | Regenera los íconos PNG |
+| `python -m http.server 8080 --bind localhost` | Sirve el juego en local |
+
+Se publican solo `index.html`, `sw.js`, `manifest.webmanifest` y `assets/`.
+
+El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app.js`, `style.css` y los íconos. Sin manifiesto, el juego no registra el Service Worker.
+
+## Ronda
+
+| Fase | Duración |
+| --- | --- |
+| Orden | 1,0 s |
+| Acción, niveles 1 / 2 / 3 | 4,0 / 3,5 / 3,0 s |
+| Acción del jefe | 8,0 s en cualquier nivel |
+| Resultado | 0,55 s, con 60 ms de *hitstop* |
+| SPEED UP | 1,1 s, cada 5 rondas completadas |
+
+- La baraja reparte los microjuegos desbloqueados sin repetir ni juntar dos iguales al barajar de nuevo. Cada 10.ª ronda sale el jefe, sin gastar carta.
+- Tocar durante la orden adelanta la acción y nunca cuesta una vida.
+- Cada ronda ganada suma 100 × nivel; el jefe da 300 puntos y 1 mandarina (máximo 3). El nivel máximo es 3; SPEED UP sigue saliendo cada 5 rondas.
+- El omikuji usa las rondas ganadas: 小吉 0–4, 中吉 5–9, 大吉 10–14, 超大吉 15 o más.
+- Tras una pausa, la ronda en curso vuelve a su orden, porque retomar una acción de 3 s a medias sería injusto.
+- El récord usa la clave `best-micro`: los puntajes de `v0.1` no son comparables.
+
+## Microjuegos
+
+| ID | Control | Se gana | Cambia por nivel |
+| --- | --- | --- | --- |
+| `mochi` | Tocar / Espacio | Golpear con ○ | Amagues del Oni (0, 1, 2) y ventana más corta |
+| `snow` | Arrastrar / mouse / flechas | Llegar al final sin golpes | Más bolas; de a pares en el nivel 3 |
+| `bell` | Mantener y soltar / Espacio | Soltar en la franja dorada | Franja más angosta; se mueve en el nivel 3 |
+| `mikan` | Arrastrar | Soltar la mandarina en la cima | Más viento y bamboleo |
+| `sheep` | Tocar | Tocar a la oveja sin cuernos | 3, 4 y 6 personajes; cambios más seguidos |
+| `kite` | Mantener / Espacio | Acumular 0,7 / 0,9 / 1,0 s en la franja dorada | Franja de 35 / 30 / 25 % de la altura |
+| `otoshidama` | Tocar | Juntar 2 / 3 / 4 sobres rojos | 0 / 1 / 2 sobres con Oni |
+| `soba` | Arrastrar hacia arriba / Espacio o ↑ repetidos | Sorber 35 / 50 / 65 % del alto jugable | Más recorrido |
+| `hanetsuki` | Tocar / Espacio | Devolver el volante 1 / 2 / 2 veces | Ventana de 650 / 520 / 400 ms |
+| `fukuwarai` | Arrastrar | Llevar cada pieza a su silueta | 1 / 2 / 3 piezas; se imantan a 36 / 32 / 28 unidades |
+| `koma` | Dibujar círculos / Espacio o flechas repetidos | Acumular el giro, en cualquier sentido | 270 / 450 / 630° |
+| `daruma` | Frotar | Cubrir de tinta el ojo blanco | 45 / 60 / 75 % del ojo |
+| `boss` | Tocar / Espacio | Devolver 3 de 4 bolas; al 2.º fallo pierde | Igual en todos: ventana de 650 / 550 / 450 ms según los aciertos |
+
+- Los ID son fijos y van como `level` en `micro_win` y `micro_fail`; nunca el texto traducido.
+- En `snow`, la bola se alinea con su marca antes de caer, para que la marca no engañe.
+- `mikan`, `sheep`, `otoshidama`, `fukuwarai` y `daruma` requieren toque o mouse.
+
+- En `hanetsuki` y `boss`, tocar fuera de la ventana bloquea la paleta 250 ms, y tocar bloqueado reinicia el bloqueo: así machacar no gana. El aro se ilumina justo mientras la ventana está abierta.
+- Los aciertos parciales emiten `combo` (estrellas y tono ascendente) y el primer fallo ante el jefe, `slip`.
+- En `koma` cuenta el trazo entre 35 y 135 unidades del centro. Cada trazo suma su mayor avance neto, así que levantar el dedo lo conserva y el vaivén no gana. Cada tecla suma 60°.
+
+## Desbloqueo por fecha
+
+| Microjuego | Se abre (hora local del navegador) |
+| --- | --- |
+| Los 9 primeros y el jefe | Siempre |
+| `fukuwarai` | 29-12-2026 00:00 |
+| `koma` | 30-12-2026 00:00 |
+| `daruma` | 31-12-2026 00:00 |
+
+- Los bloqueados salen tenues con su fecha en el menú y no entran a la baraja, que se arma al empezar cada partida.
+- `?dev=1` abre todo, muestra `DEV` y permite tocar una tarjeta del menú para jugar solo ese microjuego, que se repite y sube de nivel como siempre. No guarda récord y toda su telemetría lleva `meta.dev: true`.
+
+## Interfaz
+
+- El menú de idiomas es una lista propia, no un `<select>` nativo, que abriría el menú del sistema y sacaría del juego.
+- Compartir usa la hoja del sistema; si falla, copia el texto; si tampoco se puede, lo muestra seleccionado.
+- «Instalar» aparece solo cuando el navegador dispara `beforeinstallprompt`.
+
+## Estructura
+
+- `game.mjs` tiene el loop y `microgames.mjs` las reglas de cada microjuego: puros, sin DOM ni reloj propio.
+- `microgames-extra.mjs` suma los 4 microjuegos nuevos y el jefe; `volley.mjs`, la paleta que comparten `hanetsuki` y `boss`; `micro-core.mjs`, lo común.
+- `microgames-final.mjs`, `microart-final.mjs` y `props-final.mjs` tienen `fukuwarai`, `koma` y `daruma`; `unlock.mjs`, las fechas y `?dev=1`.
+- `draw.mjs`, `hud.mjs`, `microart.mjs`, `microart-extra.mjs`, `gesture.mjs`, `props.mjs`, `icons.mjs`, `art.mjs` y `scenery.mjs` dibujan; `fx.mjs` maneja partículas y movimiento; `ui.mjs`, los menús; `input.mjs`, teclado y punteros; `langmenu.mjs`, `share.mjs` e `install.mjs`, lo que dice su nombre.
+- Los textos están en `copy.mjs` (ja, es, en) y `copy-more.mjs` (pt, ko, zh).
