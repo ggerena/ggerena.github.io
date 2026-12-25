@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Shōgatsu 2027 — ひつじの もちつき！",
-  "short_name": "もちつき 2027",
-  "description": "ひつじと いっしょに ペッタン ペッタン！",
+  "name": "ひつじの おしょうがつ！",
+  "short_name": "ひつじの おしょうがつ",
+  "description": "ひつじと あそぶ おしょうがつの ミニゲーム。",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",

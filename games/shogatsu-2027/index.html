@@ -6,12 +6,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="only light">
   <meta name="theme-color" content="#C8102E">
-  <meta name="description" content="ひつじと いっしょに ペッタン ペッタン！ 45びょうの もちつき ゲーム。">
-  <meta property="og:title" content="Shōgatsu 2027 — ひつじの もちつき！">
+  <meta name="description" content="ひつじと あそぶ おしょうがつの ミニゲーム。みかん 3こで どこまで いける？">
+  <meta property="og:title" content="ひつじの おしょうがつ！ — 2027">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ggerena.cl/games/shogatsu-2027/">
   <link rel="canonical" href="https://ggerena.cl/games/shogatsu-2027/">
-  <title>Shōgatsu 2027 — ひつじの もちつき！</title>
+  <title>ひつじの おしょうがつ！ — 2027</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
@@ -27,15 +27,11 @@
         <h1 data-i18n="title"></h1>
         <p class="year"><span data-i18n="year"></span> · 未</p>
       </header>
-      <div id="lanterns" class="lanterns"></div>
-      <p class="control" data-i18n="control"></p>
-    </section>
-    <section class="screen intro">
-      <div class="card intro-card">
-        <h2 data-i18n="day1"></h2>
-        <div class="rule-row ok"><span class="badge">○ ★</span><span data-i18n="introHit"></span></div>
-        <div class="rule-row bad"><span class="badge">✕ 👹</span><span data-i18n="introWait"></span></div>
-        <button id="btn-go" class="primary" type="button" data-i18n="introGo"></button>
+      <button id="btn-play" class="play" type="button" data-i18n="play"></button>
+      <p id="menu-best" class="menu-best"></p>
+      <div class="soon">
+        <p data-i18n="soon"></p>
+        <ul id="soon"></ul>
       </div>
     </section>
     <section class="screen paused">
