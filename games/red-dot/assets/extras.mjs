@@ -6,10 +6,10 @@ import {surface,rect,oval,tri} from './pixel.mjs';
 import {LASER_STYLE} from './laser-art.mjs';
 
 const INK='#2b1d2e';
-const CAT_ICON={'':'🐱',straw:'🍓',hero:'🦸',nightcap:'🌙'};
+const CAT_ICON={'':'🐱',straw:'🍓',hero:'🦸',nightcap:'🌙',lucky:'🔔'};
 const NAMES={
-  cat:{'':'lookNone',straw:'lookStraw',hero:'lookHero',nightcap:'lookNightcap'},
-  laser:{'':'laserRed',mint:'laserMint',magenta:'laserMagenta',moon:'laserMoon'},
+  cat:{'':'lookNone',straw:'lookStraw',hero:'lookHero',nightcap:'lookNightcap',lucky:'lookLucky'},
+  laser:{'':'laserRed',mint:'laserMint',magenta:'laserMagenta',moon:'laserMoon',rainbow:'laserRainbow'},
 };
 
 export const lookName=(kind,id)=>t(NAMES[kind][id]??NAMES[kind]['']);
@@ -61,7 +61,7 @@ export function extrasRow(fish,n){
 
 function swatch(id){
   const S=LASER_STYLE[id]??{halo:'#ff1f3a',edge:'#a3203a'};
-  return pixels(12,12,g=>{oval(g,6,6,5,5,S.edge);oval(g,6,6,4,4,S.halo);oval(g,6,6,1.6,1.6,'#ffffff');});
+  return pixels(12,12,g=>{oval(g,6,6,5,5,S.edge);oval(g,6,6,4,4,S.halo);(S.hues??[]).forEach((c,i)=>rect(g,3+i%2*3,3+(i>>1)*3,3,3,c));oval(g,6,6,1.6,1.6,'#ffffff');});
 }
 
 function option(kind,id,on,n,fish){

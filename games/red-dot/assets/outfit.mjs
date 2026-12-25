@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-export const WEAR_COLORS={straw:'#ee3b48',seed:'#fff09a',leafG:'#4fb56a',mask:'#2b1d2e',cape:'#e8384a',capeD:'#a3203a',cap:'#3f5fb8',capD:'#243a80',star:'#fff09a',pom:'#ffffff'};
+export const WEAR_COLORS={straw:'#ee3b48',seed:'#fff09a',leafG:'#4fb56a',mask:'#2b1d2e',cape:'#e8384a',capeD:'#a3203a',cap:'#3f5fb8',capD:'#243a80',star:'#fff09a',pom:'#ffffff',bib:'#ee3b48',bibD:'#a3203a',coin:'#ffc63f',coinL:'#fff09a',coinD:'#d2801f'};
 
 function cape(add,P,flap){
   const tx=P.bx-P.brx-4,ty=P.by-3+flap;
@@ -25,12 +25,28 @@ function nightcap(add,det,hx,hy,bob){
   det.push(['r',hx-1,hy-7,.8,.8,'star'],['r',hx-4,hy-9.5,.8,.8,'star'],['r',hx+2.4,hy-5.8,.8,.8,'star']);
 }
 
+function bib(add,det,hx,hy){
+  add(['o',hx,hy+6,4.8,2.2,'bib']);
+  add(['t',hx-4.4,hy+6,hx+4.8,hy+6,hx+.4,hy+10.4,'bib']);
+  det.push(['r',hx-4,hy+6.8,8.4,.7,'bibD']);
+}
+
+function koban(add,det,hx,hy){
+  add(['o',hx+3.6,hy+11,2.6,3.4,'coin']);
+  det.push(['r',hx+2.4,hy+9.4,.7,2.6,'coinL'],['r',hx+3.8,hy+9.6,.7,3,'coinD']);
+}
+
+const NECKS={
+  straw:(add,det,P)=>bandana(add,det,P.hx+.5,P.hy),
+  lucky:(add,det,P)=>{bib(add,det,P.hx+.5,P.hy);koban(add,det,P.hx,P.hy);},
+};
+
 export const wearBack=(add,P,wear)=>{if(wear?.kind==='hero')cape(add,P,wear.flap);};
 
 export function wearNeck(add,det,P,wear){
-  if(wear?.kind!=='straw')return false;
-  bandana(add,det,P.hx+.5,P.hy);
-  return true;
+  const neck=NECKS[wear?.kind];
+  neck?.(add,det,P);
+  return !!neck;
 }
 
 export function wearTop(add,det,hx,hy,wear){

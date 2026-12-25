@@ -27,7 +27,7 @@ const jumpHeight=from=>BOOSTS[from.kind]??JUMP_H;
 export class World{
   constructor(source,{demo=false}={}){
     const custom=typeof source==='object',level=this.level=custom?source:LEVELS[source],index=custom?-1:source;
-    this.index=index;this.demo=demo;this.time=0;
+    this.index=index;this.demo=demo;this.time=0;this.flights=0;
     this.plats=level.plats.map(makePlat);
     this.floor=this.plats[0];
     this.items=level.items.map(it=>makeItem(it,this.plats));
@@ -87,7 +87,7 @@ export class World{
     this.mirrorStep();
     this.boxes(dt,events);
     this.pets(dt,events);
-    this.nightStep(dt);
+    this.nightStep(dt,events);
     this.carry();
     this.think(dt,events);
     this.lure();

@@ -1,6 +1,7 @@
 // © Gery Gerena — https://ggerena.cl
 import {BOX,ROOMBA,DOG,quakes} from './rules.mjs';
 import {clamp} from './util.mjs';
+import {NOISE} from './night.mjs';
 
 function bounce(body,dt){
   body.x+=body.dir*body.speed*dt;
@@ -56,6 +57,7 @@ export const hazards={
     for(const p of this.plats)if(p.state==='rest'&&quakes(this.level,p)){
       p.state='shake';p.shakeFor=p.timer=DOG.shake-p.y*DOG.wave;p.changed=this.time;n++;
     }
+    this.louder(NOISE.bark);
     events.push({type:'dog_bark',x:D.x,y:-18,n});
   },
 

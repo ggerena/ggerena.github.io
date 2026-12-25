@@ -5,7 +5,10 @@ export const LASER_STYLE={
   mint:{halo:'#2de0d0',edge:'#3a1f5c',mark:'paw'},
   magenta:{halo:'#ff4fd8',edge:'#2e1f6b',mark:'star'},
   moon:{halo:'#9fe3ff',edge:'#14214f',mark:'moon'},
+  rainbow:{halo:'#ffc63f',edge:'#2b1d2e',mark:'fish',hues:['#ff5d73','#ffc63f','#5fe08a','#5cc4ff']},
 };
+
+const hue=(S,k)=>S.hues?S.hues[Math.floor(k)%S.hues.length]:S.halo;
 
 const HEART=['.xx.xx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...'];
 
@@ -13,6 +16,7 @@ const MARKS={
   paw:(g,x,y,c)=>{rect(g,x-1,y,3,2,c);rect(g,x-2,y-2,1,1,c);rect(g,x,y-3,1,1,c);rect(g,x+2,y-2,1,1,c);},
   star:(g,x,y,c)=>{rect(g,x-2,y,5,1,c);rect(g,x,y-2,1,5,c);},
   moon:(g,x,y,c)=>{rect(g,x-1,y-2,2,1,c);rect(g,x-2,y-1,1,3,c);rect(g,x-1,y+2,2,1,c);},
+  fish:(g,x,y,c)=>{rect(g,x-1,y-1,4,3,c);rect(g,x-3,y-2,1,5,c);rect(g,x-2,y,1,1,c);},
 };
 
 export function drawMarks(g,trail,style,life){
@@ -22,7 +26,7 @@ export function drawMarks(g,trail,style,life){
     const q=Math.max(0,p.life/life);
     g.globalAlpha=q;
     for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])mark(g,p.x+dx,p.y+dy,S.edge);
-    mark(g,p.x,p.y,i%8?S.halo:'#ffffff');
+    mark(g,p.x,p.y,S.hues?hue(S,i/4):i%8?S.halo:'#ffffff');
   });
   g.globalAlpha=1;
 }
@@ -37,7 +41,7 @@ function heartArt(g,k,S,pulse){
 }
 
 export function magicDot(g,t,k,style,still){
-  const S=LASER_STYLE[style],pulse=.5+.5*Math.sin(t*10);
+  const base=LASER_STYLE[style],S={...base,halo:hue(base,t*2)},pulse=.5+.5*Math.sin(t*10);
   if(still)return heartArt(g,k*.8,S,pulse);
   g.globalAlpha=.25+.2*pulse;oval(g,0,0,(5+pulse)*k,(5+pulse)*k,S.halo);
   g.globalAlpha=1;

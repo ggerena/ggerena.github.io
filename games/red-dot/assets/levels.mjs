@@ -1,5 +1,7 @@
 // © Gery Gerena — https://ggerena.cl
 import {NIGHT_LEVELS,NIGHT_CHAPTER} from './night-levels.mjs';
+import {MIRROR_LEVELS,MIRROR_CHAPTER} from './mirror-levels.mjs';
+import {FINALE_LEVELS} from './finale-levels.mjs';
 
 export const W=200;
 
@@ -647,10 +649,11 @@ const DAY_LEVELS=[
   },
 ];
 
-export const LEVELS=[...DAY_LEVELS,...NIGHT_LEVELS];
+export const LEVELS=[...DAY_LEVELS,...NIGHT_LEVELS,...MIRROR_LEVELS,...FINALE_LEVELS];
 
 export const CHAPTERS=[
   {id:'living',code:1,badge:'cookie',levels:[0,1,2,3,4,5,6,7],name:{es:'El Living',en:'The Living Room',pt:'A Sala',ja:'リビング'}},
   {id:'alert',code:2,badge:'bang',levels:[8,9,10,11,12,13,14,15],name:{es:'Alerta en la Casa',en:'House Alert',pt:'Alerta na Casa',ja:'いえの だいピンチ'}},
   {id:'night',code:3,badge:'zz',levels:[16,17,18,19,20,21,22,23],name:NIGHT_CHAPTER.name},
+  {id:'mirror',code:4,badge:'mirror',levels:[24,25,26,27,28,29,30,31],name:MIRROR_CHAPTER.name},
 ];

@@ -1,7 +1,9 @@
 // © Gery Gerena — https://ggerena.cl
 import {W} from './levels.mjs';
 import {G,MAX_HP,POINTS,ORNAMENTS} from './rules.mjs';
-import {clamp} from './util.mjs';
+import {clamp,lerp} from './util.mjs';
+
+const FLIT=.9;
 
 export const things={
   overlaps(it){
@@ -16,7 +18,7 @@ export const things={
       if(ORNAMENTS.has(it.kind))this.knock(it,events);
       else if(it.kind==='treat')this.eat(it,events);
       else if(it.kind==='roll')this.unroll(it,events);
-      else if(it.kind==='goal'&&!this.demo)return this.win(it,events);
+      else if(it.kind==='goal'&&!this.demo)return this.flee(it,events)||this.win(it,events);
     }
   },
 
@@ -32,6 +34,24 @@ export const things={
   eat(it,events){
     it.state='gone';this.stats.treats++;this.catchCount=0;
     this.reward(events,'treat',it.x,it.y-10);
+  },
+
+  flee(it,events){
+    const next=this.level.flee?.[this.flights];
+    if(!next)return false;
+    this.flights++;
+    Object.assign(it,{plat:this.plats.find(p=>p.id===next.on),x0:next.x,state:'flit',flyT:0,flyX:it.x,flyY:it.y});
+    it.flyDir=Math.sign(it.plat.x+it.x0-it.x)||1;
+    events.push({type:'flit',x:it.x,y:it.y-16});
+    return true;
+  },
+
+  flit(it,dt){
+    it.flyT+=dt;
+    const k=Math.min(1,it.flyT/FLIT);
+    it.x=lerp(it.flyX,it.plat.x+it.x0,k);
+    it.y=lerp(it.flyY,it.plat.y,k)-22*Math.sin(Math.PI*k);
+    if(k===1)it.state='rest';
   },
 
   win(it,events){
@@ -66,6 +86,7 @@ export const things={
     for(const it of this.items){
       if(it.state==='roll')this.roll(it,dt,events);
       else if(it.state==='fall')this.tumble(it,dt,events);
+      else if(it.state==='flit')this.flit(it,dt);
     }
   },
 

@@ -7,7 +7,7 @@ export const MIRROR_CHAPTER={code:4,name:{es:'La casa de los reflejos',en:'The H
 
 export const MIRROR_LEVELS=[
   room({
-    code:25,top:-262,start:100,
+    code:25,top:-262,start:100,fish:{on:'side',x:8},
     name:{es:'Espejito, espejito',en:'Mirror, Mirror',pt:'Espelho, espelho meu',ja:'かがみよ かがみ'},
     goal:{
       es:'El vidrio tapa una repisa. Apunta al espejo inclinado: el punto rojo aparecerá al otro lado.',
@@ -20,6 +20,7 @@ export const MIRROR_LEVELS=[
       floor,
       {id:'s1',kind:'shelf',x:120,w:44,y:-34},
       {id:'s2',kind:'shelf',x:60,w:40,y:-68},
+      {id:'side',kind:'shelf',x:0,w:26,y:-100},
       {id:'s3',kind:'shelf',x:110,w:40,y:-102},
       {id:'s4',kind:'shelf',x:140,w:44,y:-136},
       {id:'s5',kind:'shelf',x:96,w:40,y:-170},
@@ -33,18 +34,18 @@ export const MIRROR_LEVELS=[
     ],
   }),
   room({
-    code:26,top:-266,start:100,
+    code:26,top:-266,start:100,fish:{on:'side',x:8},shutter:'s5',
     name:{es:'La pared que recuerda',en:'The Wall That Remembers',pt:'A parede que lembra',ja:'おぼえている かべ'},
     goal:{
-      es:'Toca una franja brillante y suelta el láser: la marca queda un momento y el gato la sigue.',
-      en:'Touch a glowing stripe and let go of the laser: the mark stays for a moment and the cat follows it.',
-      pt:'Toque numa faixa brilhante e solte o laser: a marca fica um instante e o gato a segue.',
-      ja:'ひかる しまに さわって レーザーを はなそう。すこしの あいだ あとが のこり、ねこが おいかける。',
+      es:'Una persiana cierra el paso: toca la franja brillante y apaga el láser. El gato seguirá la marca.',
+      en:'A shutter blocks the way: touch the glowing stripe and turn off the laser. The cat will follow the mark.',
+      pt:'Uma persiana fecha o caminho: toque na faixa brilhante e apague o laser. O gato vai seguir a marca.',
+      ja:'シャッターが じゃまを している。ひかる しまを てらして レーザーを けそう。ねこが あとを おいかけるよ。',
     },
     stripes:[
       {x:118,y:-60,w:48,h:18},
       {x:10,y:-132,w:46,h:18},
-      {x:118,y:-200,w:48,h:18},
+      {x:118,y:-188,w:48,h:18},
       {x:66,y:-234,w:48,h:18},
     ],
     plats:[
@@ -52,6 +53,7 @@ export const MIRROR_LEVELS=[
       {id:'s1',kind:'shelf',x:120,w:44,y:-36},
       {id:'s2',kind:'shelf',x:64,w:40,y:-72},
       {id:'s3',kind:'shelf',x:12,w:42,y:-106},
+      {id:'side',kind:'shelf',x:0,w:24,y:-146},
       {id:'s4',kind:'shelf',x:66,w:40,y:-140},
       {id:'s5',kind:'shelf',x:120,w:44,y:-174},
       {id:'s6',kind:'shelf',x:68,w:44,y:-208},
@@ -64,7 +66,7 @@ export const MIRROR_LEVELS=[
     ],
   }),
   room({
-    code:27,top:-298,start:100,
+    code:27,top:-298,start:100,fish:{on:'side',x:8},
     name:{es:'La huella de luz',en:'The Light Trace',pt:'A marca de luz',ja:'ひかりの あしあと'},
     goal:{
       es:'Apunta al espejo y levanta el dedo. ¡La pared recuerda el reflejo!',
@@ -85,6 +87,7 @@ export const MIRROR_LEVELS=[
       {id:'s4',kind:'shelf',x:132,w:44,y:-136},
       {id:'s5',kind:'shelf',x:78,w:44,y:-170},
       {id:'s6',kind:'shelf',x:24,w:44,y:-204},
+      {id:'side',kind:'shelf',x:0,w:20,y:-240},
       {id:'s7',kind:'shelf',x:82,w:48,y:-238},
     ],
     items:[
@@ -94,7 +97,7 @@ export const MIRROR_LEVELS=[
     ],
   }),
   room({
-    code:28,top:-358,start:100,
+    code:28,top:-358,start:100,fish:{on:'side',x:8},
     name:{es:'Cuando apagas la luz',en:'When You Turn Off the Light',pt:'Quando você apaga a luz',ja:'ひかりを けすとき'},
     goal:{
       es:'¡La luz asusta al pajarito! Deja una marca con el espejo y apaga el láser.',
@@ -116,6 +119,7 @@ export const MIRROR_LEVELS=[
       {id:'s5',kind:'shelf',x:130,w:44,y:-170},
       {id:'s6',kind:'shelf',x:76,w:44,y:-204},
       {id:'s7',kind:'cushion',x:24,w:40,y:-238},
+      {id:'side',kind:'shelf',x:0,w:20,y:-270},
       {id:'s8',kind:'shelf',x:78,w:48,y:-298},
     ],
     items:[

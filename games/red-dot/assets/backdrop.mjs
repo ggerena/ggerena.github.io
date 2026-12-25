@@ -219,7 +219,7 @@ function drawFloorAccents(g,T,theme,ext){
 function drawStaticPlats(g,level){
   for(const p of level.plats){
     if(!LIVE.has(p.kind)&&!NIGHT_KINDS.has(p.kind)&&!quakes(level,p))drawPlat(g,p,0);
-    if(p.kind==='slide')rail(g,p);
+    if(p.slide&&p.y<-16&&(p.kind==='slide'||p.kind==='robot'))rail(g,p);
     if(p.kind==='ambush')drawShelf(g,p.x-2,p.y+13,p.w+4);
     if(p.kind==='box')for(const bx of [p.x+5,p.x+p.w-8]){rect(g,bx-1,p.y+11,5,3,WOOD.o);rect(g,bx,p.y+11,3,2,WOOD.low);}
   }

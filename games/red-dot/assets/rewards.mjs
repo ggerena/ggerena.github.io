@@ -3,8 +3,8 @@ import {LEVELS,CHAPTERS} from './levels.mjs';
 import {DREAM_LEVELS} from './dream-levels.mjs';
 
 export const GOALS={door:3,look:6,trophy:8};
-export const LOOKS=['straw','hero','nightcap'];
-export const LASERS=['mint','magenta','moon'];
+export const LOOKS=['straw','hero','nightcap','lucky'];
+export const LASERS=['mint','magenta','moon','rainbow'];
 
 const codes=new Set(LEVELS.map(level=>String(level.code)));
 

@@ -150,6 +150,14 @@ o.o.o
 .ooo.
 ooooo
 .ooo.`,
+  mirror:`
+..GGGGG.
+.GWWWQG.
+GWWWQQG.
+GWWQQWG.
+GWQQWWG.
+GQQWWG..
+GGGGG...`,
   cookie:`
 ..oooo..
 .oGBGGo.

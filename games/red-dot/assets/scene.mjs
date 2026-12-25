@@ -13,6 +13,7 @@ import {magicDot,drawMarks,LASER_STYLE} from './laser-art.mjs';
 import {wearBack,wearNeck,wearTop,WEAR_COLORS} from './outfit.mjs';
 import {drawPillow,drawSkyFish,bigBoxBack,bigBoxFront} from './dream-art.mjs';
 import {AirFX} from './air-fx.mjs';
+import {drawDark} from './dark-art.mjs';
 
 export {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,drawTray,drawCushion,drawBox,itemBob,drawItem,wallStrip,floorStrip};
 
@@ -318,7 +319,7 @@ export class Scene{
         if(!this.calm){
           this.spark(bird.x,bird.y-5,['#6fb0f2','#d9eefc','#ffffff'],6,.55);
           this.spark(world.cat.x,world.cat.y-20,['#ffc63f','#fff09a','#ff3b4e','#ffffff'],8,1.2);
-          if(world.level.code===8||world.level.code===16)this.spark(bird.x+(bird.flyDir<0?-4:4),bird.y-21,['#ffc63f','#fff09a','#ffffff'],3,.6);
+          if(bird.look==='trophy')this.spark(bird.x+(bird.flyDir<0?-4:4),bird.y-21,['#ffc63f','#fff09a','#ffffff'],3,.6);
         }
       }
     }
@@ -638,6 +639,7 @@ export class Scene{
     this.drawGoalBox(ctx,world,true);
     if(endSeq&&world.goal.state!=='gone'&&world.goal.look!=='bigbox')
       this.stamp(ctx,g=>itemArt(g,world.goal,ft),world.goal.x,world.goal.y+itemBob(world.goal,ft),{w:32,h:34,ox:16,oy:26,pivot:-5});
+    drawDark(ctx,world,this);
     this.drawEmote(ctx,cat,t,calm);
     for(const h of this.hearts){ctx.globalAlpha=Math.min(1,h.life*2);drawHeart(ctx,h.x,h.y);}
     for(const b of this.bits){ctx.globalAlpha=Math.min(1,b.life*2);ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,2,2);}

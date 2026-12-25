@@ -8,7 +8,14 @@ export const BED={height:84,hop:170};
 export const KNEAD={delay:.35,rate:9,reserve:36};
 export const ZOOM={x:92,run:70,time:6,speed:170};
 export const FLY={near:30,hold:2.2,rest:4,shoo:10};
-export const NOISE={per:36,decay:11,calm:3,max:100};
+export const DARK={at:1.6,fade:.5,depth:.93,beam:42};
+export const NOISE={per:36,bark:36,decay:11,calm:3,max:100};
+
+export function darkness(world){
+  if(!world.level.dark)return 0;
+  const fall=clamp((world.time-DARK.at)/DARK.fade,0,1),back=world.status==='won'?1-clamp((world.goal.endT??0)/.4,0,1):1;
+  return DARK.depth*fall*back;
+}
 
 export const night={
   nightInit(){
@@ -22,11 +29,12 @@ export const night={
     if(this.level.hp&&!this.demo)this.hp=this.level.hp;
   },
 
-  nightStep(dt){
+  nightStep(dt,events){
     const cat=this.cat;
     cat.zoomT=Math.max(0,cat.zoomT-dt);
     this.noise=Math.max(0,this.noise-NOISE.decay*(cat.kneading?NOISE.calm:1)*dt);
     if(this.fly)this.flyStep(dt);
+    if(this.level.dark&&this.time>=DARK.at&&this.time-dt<DARK.at)events.push({type:'blackout',x:W/2,y:cat.y-40});
   },
 
   flyStep(dt){
@@ -141,8 +149,12 @@ export const night={
 
   racket(it,events){
     if(!this.level.noise||it.kind==='yarn')return;
-    this.noise=Math.min(NOISE.max,this.noise+NOISE.per);
+    this.louder(NOISE.per);
     events.push({type:'noise',x:it.x,y:-24,level:this.noise});
+  },
+
+  louder(amount){
+    if(this.level.noise)this.noise=Math.min(NOISE.max,this.noise+amount);
   },
 
   wakeHuman(events){

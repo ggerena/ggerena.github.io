@@ -91,6 +91,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 #menu .panel{padding:12px;gap:8px}
 #menu .btn{min-height:44px}
 #menu .big{min-height:56px;font-size:2rem}
+.more{display:flex;align-items:center;justify-content:center;gap:8px}
+.neko{font-size:1.25rem;padding:2px 12px 5px}
+:lang(ja) .neko{font-size:1rem}
+#closetCat,#closetLaser{grid-template-columns:repeat(5,1fr)}
 .link{align-self:center;min-height:44px;padding:4px 16px;border:0;background:none;font-size:1.35rem;line-height:1;color:#a3203a!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #app[data-screen=menu] #topbar{top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px)}
 .corner{position:absolute;z-index:3;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px}
@@ -189,7 +193,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
       <div class="chapters" id="chapters" role="tablist"></div>
       <div class="levels" id="levels" role="tabpanel"></div>
       <div class="extras" id="extras"></div>
-      <button type="button" class="link" data-act="story" data-t="story"></button>
+      <div class="more">
+        <button type="button" class="link" data-act="story" data-t="story"></button>
+        <button type="button" class="btn red neko" id="nekoBtn" data-act="neko"><span aria-hidden="true">🐟</span> <span data-t="nekoShort"></span></button>
+      </div>
       <p class="note" id="menuNote" role="status"></p>
     </div>
   </section>
@@ -238,8 +245,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
       <div class="levels" id="devLevels"></div>
       <p class="tag" id="dreamTitle"></p>
       <div class="levels" id="dreamLevels"></div>
-      <p class="tag" id="mirrorTitle"></p>
-      <div class="levels" id="mirrorLevels"></div>
       <button type="button" class="btn red" data-act="dev-reset" data-t="devReset"></button>
       <p class="note" id="devNote" role="status"></p>
       <button type="button" class="btn" data-act="dev-close" data-t="devClose"></button>

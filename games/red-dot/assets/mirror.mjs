@@ -24,8 +24,9 @@ export function mirrorTip(world){
   const L=world.laser;
   if(L.blocked)return 'tipGlass';
   if(L.memory)return 'tipMemory';
-  if(!L.raw)return '';
-  return world.level.shutter&&!shutterOpen(world)?'tipShutter':'tipMirror';
+  const shut=!!world.level.shutter&&!shutterOpen(world);
+  if(shut&&(L.raw||world.blockedByShutter()))return world.mark?'tipShutter':'tipStripe';
+  return L.raw?'tipMirror':'';
 }
 
 export const mirror={

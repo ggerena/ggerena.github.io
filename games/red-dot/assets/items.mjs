@@ -1,4 +1,5 @@
 import {oval,rect,blit} from './pixel.mjs';
+import {fishShape} from './fish-art.mjs';
 
 const INK='#2b1d2e';
 const BROKEN_COLOR={mug:'#f6f1e7',plant:'#c96a3f',books:'#4f7fd0',vase:'#5b9bd5',clock:'#ee3b48',frame:'#d9a560',bottle:'#7fd4b8'};
@@ -76,17 +77,19 @@ const ITEM_DRAW={
     oval(g,0,-6,2,2,'#a8743a');oval(g,0,-6,1,1,INK);
     rect(g,4,-6,4,7,INK);rect(g,5,-6,2,6,'#ffffff');
   },
-  treat(g,_it,t){
+  treat(g,it,t){
+    if(it.look==='fish')return fishShape(g,1,-5,t+it.x0,!t);
     blit(g,'cookie',-4,-9);
     if(Math.sin(t*5)>.6)rect(g,4,-11,1,1,'#ffffff');
   },
   goal(g,it,t){
+    const flying=it.state==='fly'||it.state==='flit';
     g.save();
     if(it.flyDir<0)g.scale(-1,1);
     g.globalAlpha=.35+.12*Math.sin(t*4);
     oval(g,0,-9,13,12,'#bdeaf7');
     g.globalAlpha=1;
-    if(it.state!=='fly'){
+    if(!flying){
       rect(g,-2,-2,2,2,'#d85c6a');rect(g,2,-2,2,2,'#d85c6a');
     }
     rect(g,-13,-9,7,5,INK);rect(g,-12,-8,6,3,'#2d5f9e');rect(g,-12,-8,2,3,'#1e3f6e');rect(g,-10,-8,4,1,'#6fb0f2');
@@ -96,7 +99,7 @@ const ITEM_DRAW={
     rect(g,2,-10,5,1,'#5ad2c4');rect(g,3,-9,4,1,'#8ec5fa');
     rect(g,8,-14,5,3,INK);rect(g,8,-14,1,1,'#e6f4ff');rect(g,8,-13,1,1,'#d97b29');rect(g,9,-13,3,1,'#f2a649');
     rect(g,5,-15,2,2,INK);rect(g,5,-15,1,1,'#fff');
-    const lift=it.state==='fly'&&t?Math.round(5*Math.sin(it.flyT*46)):0;
+    const lift=flying&&t?Math.round(5*Math.sin(it.flyT*46)):0;
     oval(g,-3,-7-lift,6,3.5,INK);oval(g,-3,-7-lift,5,2.5,'#2d5f9e');
     rect(g,-6,-8-lift,6,1,'#8ec5fa');rect(g,-6,-6-lift,5,1,'#1e3f6e');
     if(it.look==='trophy'){
