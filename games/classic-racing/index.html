@@ -68,6 +68,48 @@ body.era-thirty-two-bit{
   --btn-ink:#ffffff;
   --btn-shadow:#4c0408;
 }
+body.era-sixty-four-bit{
+  --body:#123a2c;
+  --shell:#2f9a6a;
+  --shell-hi:#66c896;
+  --shell-lo:#17603f;
+  --plate:#f4f6ee;
+  --plate-lo:#d2dccb;
+  --red:#2f6fe0;
+  --red-lo:#1a469c;
+  --bezel:#1c2c24;
+  --ink:#14281e;
+  --btn-ink:#ffffff;
+  --btn-shadow:#0f2c66;
+}
+body.era-one-twenty-eight-bit{
+  --body:#0a0e22;
+  --shell:#e8ebf2;
+  --shell-hi:#ffffff;
+  --shell-lo:#b4bccc;
+  --plate:#f7f8fb;
+  --plate-lo:#d6dce8;
+  --red:#f07a2c;
+  --red-lo:#b84c10;
+  --bezel:#141a38;
+  --ink:#141a38;
+  --btn-ink:#ffffff;
+  --btn-shadow:#6c2c08;
+}
+body.era-modern-hd{
+  --body:#0e0e10;
+  --shell:#1b1c20;
+  --shell-hi:#34363c;
+  --shell-lo:#0c0c0e;
+  --plate:#f5f3ef;
+  --plate-lo:#e4dfd6;
+  --red:#26282e;
+  --red-lo:#121316;
+  --bezel:#0c0c0e;
+  --ink:#17181b;
+  --btn-ink:#ffffff;
+  --btn-shadow:#000000;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 [hidden]{display:none!important}
 html,body{
@@ -180,7 +222,7 @@ canvas#screen{
   background:rgba(8,12,24,.84);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:6px;padding:10px;text-align:center;color:#f2f4f0;
-  overflow:auto;
+  overflow:hidden auto;
 }
 .result h2{
   margin:0;font-size:clamp(18px,5vw,26px);letter-spacing:2px;color:#ffe14d;
@@ -188,17 +230,16 @@ canvas#screen{
 }
 .result .sub{font-size:12px;font-weight:700;color:#cfe4ff;max-width:94%}
 .result .line{font-size:11px;font-weight:700;color:#f2f4f0;max-width:94%;line-height:1.45}
-.result .cars{display:flex;gap:10px;align-items:center;justify-content:center}
+.result .cars{display:flex;gap:clamp(3px,1.2vw,8px);align-items:center;justify-content:center}
 .result .cars figure{margin:0}
 .result .cars figcaption{font-size:11px;font-weight:800;color:#ffe14d;margin-top:2px}
-.result .cars canvas{width:54px;height:54px;display:block;border-radius:4px}
+.result .cars canvas{width:clamp(32px,9.6vw,50px);height:auto;aspect-ratio:1;display:block;border-radius:4px}
 .result.postcard{background:linear-gradient(180deg,rgba(6,36,124,.94) 0%,rgba(36,104,192,.92) 58%,rgba(20,22,28,.95) 58.5%,rgba(20,22,28,.95) 100%)}
 .result.postcard{gap:4px;padding:5px 8px}
 .result.postcard .line{line-height:1.25}
 .result.postcard button{padding:7px 16px;margin-top:0}
-.result.postcard .cars{background:#f4f1e6;padding:6px 7px 3px;border-radius:3px;gap:6px;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(-1.5deg)}
+.result.postcard .cars{background:#f4f1e6;padding:6px 7px 3px;border-radius:3px;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:rotate(-1.5deg)}
 .result.postcard .cars figcaption{color:#1c2c60}
-.result.postcard .cars canvas{width:58px;height:58px}
 .result button{
   appearance:none;margin-top:2px;border:2px solid #0c1230;
   background:linear-gradient(180deg,#ffd23f 0%,#c99800 100%);
@@ -206,6 +247,8 @@ canvas#screen{
   padding:10px 18px;border-radius:12px;cursor:pointer;letter-spacing:1px;
   box-shadow:0 4px 0 #7a5c00;
 }
+.result .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.result button.share{background:linear-gradient(180deg,#7dedff 0%,#22a8d0 100%);box-shadow:0 4px 0 #0c5c78}
 .result button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a5c00}
 .util-row{
   display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
@@ -291,6 +334,24 @@ body.era-thirty-two-bit .brand h1,body.era-thirty-two-bit .brand span,body.era-t
 body.era-thirty-two-bit .era-badge{background:#14161c;color:#ffd23f}
 body.era-thirty-two-bit .bezel{background:linear-gradient(180deg,#0a0c12 0%,#2c323c 100%);border-color:#6c747e}
 body.era-thirty-two-bit .foot-note{color:#14161c}
+body.era-sixty-four-bit{background:radial-gradient(circle at 50% 18%,#6cb6ea 0%,#17402c 80%)}
+body.era-sixty-four-bit .shell{border-color:#bfe8cf}
+body.era-sixty-four-bit .brand h1,body.era-sixty-four-bit .brand span,body.era-sixty-four-bit .ver,body.era-sixty-four-bit .era-progress{color:var(--ink)}
+body.era-sixty-four-bit .era-badge{color:#ffe14d}
+body.era-sixty-four-bit .bezel{background:var(--bezel);border-color:var(--shell-lo)}
+body.era-sixty-four-bit .foot-note{color:#ffffff}
+body.era-one-twenty-eight-bit{background:radial-gradient(circle at 50% 18%,#a8506c 0%,#0a0e22 80%)}
+body.era-one-twenty-eight-bit .shell{border-color:#ffffff}
+body.era-one-twenty-eight-bit .brand h1,body.era-one-twenty-eight-bit .brand span,body.era-one-twenty-eight-bit .ver,body.era-one-twenty-eight-bit .era-progress{color:var(--ink)}
+body.era-one-twenty-eight-bit .era-badge{color:#7dedff}
+body.era-one-twenty-eight-bit .bezel{background:var(--bezel);border-color:var(--shell-lo)}
+body.era-one-twenty-eight-bit .foot-note{color:#141a38}
+body.era-modern-hd{background:radial-gradient(circle at 50% 18%,#e0a868 0%,#17181b 85%)}
+body.era-modern-hd .shell{border-color:#4a4c52}
+body.era-modern-hd .brand h1,body.era-modern-hd .brand span,body.era-modern-hd .ver,body.era-modern-hd .era-progress{color:var(--ink)}
+body.era-modern-hd .era-badge{color:#ffffff}
+body.era-modern-hd .bezel{background:var(--bezel);border-color:var(--shell-lo)}
+body.era-modern-hd .foot-note{color:#d8d4cc}
 .speaker{
   display:grid;grid-template-columns:repeat(3,6px);gap:5px;
   padding:6px;opacity:.75;
@@ -333,8 +394,8 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
     <header class="brand-row">
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
-        <span id="subtitle">HISTORY OF RACING · 1981 → 1993</span>
-        <button class="ver" id="appVersion" type="button" style="cursor:pointer;background:transparent">v0.6.0</button>
+        <span id="subtitle">HISTORY OF RACING · 1981 → 2025</span>
+        <button class="ver" id="appVersion" type="button" style="cursor:pointer;background:transparent">v0.7.0</button>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>
@@ -359,9 +420,15 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
           <figure><canvas id="carBit" width="60" height="60" aria-hidden="true"></canvas><figcaption>1985</figcaption></figure>
           <figure><canvas id="carCoast" width="60" height="60" aria-hidden="true"></canvas><figcaption>1991</figcaption></figure>
           <figure><canvas id="carApex" width="60" height="60" aria-hidden="true"></canvas><figcaption>1993</figcaption></figure>
+          <figure><canvas id="carMeadow" width="60" height="60" aria-hidden="true"></canvas><figcaption>1997</figcaption></figure>
+          <figure><canvas id="carNeon" width="60" height="60" aria-hidden="true"></canvas><figcaption>2001</figcaption></figure>
+          <figure><canvas id="carGolden" width="60" height="60" aria-hidden="true"></canvas><figcaption>2025</figcaption></figure>
         </div>
         <div class="line" id="resultLine"></div>
-        <button id="btnAgain" type="button">RESTART</button>
+        <div class="actions">
+          <button id="btnAgain" type="button">RESTART</button>
+          <button id="btnShare" class="share" type="button">SHARE</button>
+        </div>
       </div>
     </div>
 
