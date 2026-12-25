@@ -6,9 +6,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev; script-src 'self';" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="MochiMeds" />
+  <meta name="apple-mobile-web-app-title" content="MichiMeds" />
   <meta name="theme-color" content="#FF8FAB" />
-  <title>MochiMeds · Compañero Kawaii</title>
+  <title>MichiMeds · Compañero Kawaii</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -21,8 +21,8 @@
         <span class="brand-badge" aria-hidden="true">🐱</span>
         <div>
           <div class="brand-row">
-            <h1 class="brand-title">MochiMeds</h1>
-            <button class="version-chip" id="btn-version" type="button" title="Enviar comentario">v1.1.0</button>
+            <h1 class="brand-title">MichiMeds</h1>
+            <button class="version-chip" id="btn-version" type="button" title="Enviar comentario">v1.2.0</button>
           </div>
           <p class="brand-sub" id="today-label">Hoy</p>
         </div>
@@ -52,7 +52,7 @@
         </div>
 
         <div id="empty-state" class="card empty-card hidden">
-          <h2>¡Bienvenida a MochiMeds! 🌷</h2>
+          <h2>¡Bienvenida a MichiMeds! 🌷</h2>
           <p>Tu horario se guarda <strong>100 % en tu iPhone</strong>. Ningún nombre ni dosis sale de tu teléfono.</p>
           <div class="empty-actions">
             <button class="btn btn-primary" id="btn-go-import" type="button">📥 Importar mi horario (JSON)</button>
@@ -71,17 +71,17 @@
             <button class="game-tile" data-game="bubbles" type="button">
               <span class="game-emoji">🫧</span>
               <strong>Burbujas de Baño</strong>
-              <span>Revienta burbujas 12 s</span>
+              <span>Baña al gatito en 20 s</span>
             </button>
             <button class="game-tile" data-game="tea" type="button">
               <span class="game-emoji">🍵</span>
               <strong>Sirve el Tecito</strong>
-              <span>Mantén y suelta en la marca</span>
+              <span>3 tazas con pulso suave</span>
             </button>
             <button class="game-tile" data-game="catch" type="button">
               <span class="game-emoji">🐟</span>
               <strong>Atrapa Pececitos</strong>
-              <span>Mueve a tu gatito 12 s</span>
+              <span>100 % peces en el estanque (20 s)</span>
             </button>
           </div>
         </div>
@@ -137,7 +137,7 @@
             <span>Avisar cumplimiento genérico (solo b1..b4, cero datos médicos)</span>
             <input type="checkbox" id="toggle-telemetry" checked />
           </label>
-          <p class="muted small">v1.1.0 · Tus nombres y dosis nunca salen de este iPhone.</p>
+          <p class="muted small">v1.2.0 · Tus nombres y dosis nunca salen de este iPhone.</p>
         </div>
       </section>
     </main>
@@ -164,7 +164,7 @@
 
   <div id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h3>Comentarios (v1.1.0) 💌</h3>
+      <h3>Comentarios (v1.2.0) 💌</h3>
       <p class="muted small">Envía una idea o mejora (no escribas datos médicos).</p>
       <textarea id="feedback-text" class="json-box" rows="3" maxlength="400" placeholder="Ej: Me gustaría un gorrito de fresita..."></textarea>
       <div class="modal-actions">

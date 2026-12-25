@@ -512,17 +512,83 @@ html, body {
 
 .bubble-btn {
   position: absolute;
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.95);
   background: radial-gradient(circle at 30% 30%, #FFFFFF, #FFE5EC 55%, #B8F2E6 100%);
   font-size: 22px;
   display: grid;
   place-items: center;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(251, 111, 146, 0.2);
-  transition: transform 0.1s ease;
+  animation: floatBubble 2.2s ease-in-out infinite alternate;
+}
+
+.bubble-special {
+  background: radial-gradient(circle at 30% 30%, #FFFFFF, #FFF3B0 45%, #E0C3FC 100%);
+  box-shadow: 0 0 14px rgba(255, 209, 102, 0.7);
+}
+
+@keyframes floatBubble {
+  from { transform: translateY(0); }
+  to { transform: translateY(-7px); }
+}
+
+.tub-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 14px;
+  pointer-events: none;
+}
+
+.tub-cat {
+  font-size: 52px;
+  line-height: 1;
+  margin-bottom: -8px;
+}
+
+.tub-foam {
+  width: 78%;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #FFE5EC;
+  transition: opacity 0.25s ease;
+}
+
+.tea-barista {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+
+.tea-pot {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.tea-pot.pouring {
+  transform: rotate(-28deg);
+}
+
+.catch-canvas {
+  width: 100%;
+  max-width: 320px;
+  height: 250px;
+  border-radius: 14px;
+  touch-action: none;
+}
+
+.game-result {
+  text-align: center;
+  padding: 10px;
 }
 
 .tea-cup {

@@ -1,6 +1,6 @@
 {
-  "name": "MochiMeds",
-  "short_name": "MochiMeds",
+  "name": "MichiMeds",
+  "short_name": "MichiMeds",
   "description": "Recordatorio kawaii 100 % local con mascota, racha y minijuegos.",
   "start_url": "./index.html",
   "scope": "./",

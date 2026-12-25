@@ -1,12 +1,12 @@
-# Guía rápida para instalar MochiMeds en iPhone
+# Guía rápida para instalar MichiMeds en iPhone
 
 ## 1. Instalar como app (PWA)
 1. Abre **Safari** en el iPhone y entra a `https://ggerena.cl/kawaii-meds/`.
 2. Toca el botón **Compartir** (cuadrado con flecha hacia arriba) y elige **Agregar a inicio**.
-3. Abre **MochiMeds** desde el ícono nuevo en la pantalla de inicio (no desde Safari).
+3. Abre **MichiMeds** desde el ícono nuevo en la pantalla de inicio (no desde Safari).
 
 ## 2. Cargar el horario privado (100 % local)
-1. En MochiMeds, entra a la pestaña **Ajustes ⚙️**.
+1. En MichiMeds, entra a la pestaña **Ajustes ⚙️**.
 2. Pega el contenido de tu archivo privado `kawaii-meds-privado.json` en el cuadro **Importar / Respaldar** y toca **Importar JSON**.
 3. Tus nombres y dosis quedan guardados únicamente en ese iPhone.
 
@@ -20,5 +20,5 @@
 
 ## 4. Widget kawaii en pantalla de inicio (opcional, con Scriptable)
 1. Instala la app gratuita **Scriptable** desde la App Store.
-2. Crea un script nuevo llamado `MochiMeds` y pega el contenido de `scriptable-widget.js`.
-3. En la pantalla de inicio del iPhone, mantén presionado → **+** → **Scriptable** (tamaño pequeño) → elige el script `MochiMeds`.
+2. Crea un script nuevo llamado `MichiMeds` y pega el contenido de `scriptable-widget.js`.
+3. En la pantalla de inicio del iPhone, mantén presionado → **+** → **Scriptable** (tamaño pequeño) → elige el script `MichiMeds`.

@@ -25,7 +25,7 @@ widget.backgroundGradient = grad;
 widget.url = `${PWA_URL}?bloque=${next.id}`;
 widget.setPadding(14, 14, 14, 14);
 
-const top = widget.addText('🐱 MochiMeds');
+const top = widget.addText('🐱 MichiMeds');
 top.font = Font.boldRoundedSystemFont(14);
 top.textColor = new Color('#4A3742');
 
