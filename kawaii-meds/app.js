@@ -3,23 +3,23 @@
   const TELEMETRY_URL = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
   const FEEDBACK_URL = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
   const GAME_SLUG = 'mochimeds';
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   const SESSION_ID = `s${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
 
   const PETS = [
-    { id: 'cat', name: 'Mochi', emoji: '🐱', body: '#FFFFFF', ear: '#FFB3C6' },
-    { id: 'dog', name: 'Pochi', emoji: '🐶', body: '#FFF1D6', ear: '#E6B89C' },
-    { id: 'axolotl', name: 'Lulu', emoji: '🩷', body: '#FFD6E0', ear: '#FF8FAB' },
-    { id: 'sprout', name: 'Brote', emoji: '🌱', body: '#E8F8E8', ear: '#74C69D' }
+    { id: 'mochi', name: 'Mochi', emoji: '🐱', body: '#FFFFFF', ear: '#FFB3C6', eye: '#4A3742', stripe: '#FFE5EC' },
+    { id: 'miel', name: 'Miel', emoji: '🐈', body: '#FFE5B4', ear: '#FFA69E', eye: '#4A3742', stripe: '#F4A261' },
+    { id: 'kuro', name: 'Kuro', emoji: '🐈‍⬛', body: '#4A3F4B', ear: '#FFB3C6', eye: '#FFD166', stripe: '#3A303B' },
+    { id: 'nube', name: 'Nube', emoji: '🐾', body: '#F1EFF7', ear: '#E0C3FC', eye: '#4A3742', stripe: '#D8CEF2' }
   ];
 
   const ACCESSORIES = [
-    { id: 'none', name: 'Sin accesorio', emoji: '✨', cost: 0 },
-    { id: 'flower', name: 'Florcita', emoji: '🌸', cost: 15 },
-    { id: 'bow', name: 'Lacito', emoji: '🎀', cost: 25 },
-    { id: 'crown', name: 'Coronita', emoji: '👑', cost: 40 },
-    { id: 'glasses', name: 'Lentecitos', emoji: '🕶️', cost: 50 },
-    { id: 'star', name: 'Estrellita', emoji: '🌟', cost: 65 }
+    { id: 'none', name: 'Sin accesorio', emoji: '🐾', cost: 0 },
+    { id: 'bell', name: 'Cascabelito', emoji: '🔔', cost: 10 },
+    { id: 'flower', name: 'Florcita', emoji: '🌸', cost: 20 },
+    { id: 'bow', name: 'Lacito rosa', emoji: '🎀', cost: 30 },
+    { id: 'fish', name: 'Pececito', emoji: '🐟', cost: 40 },
+    { id: 'crown', name: 'Coronita', emoji: '👑', cost: 55 }
   ];
 
   const SAMPLE_BLOCKS = [
@@ -30,7 +30,7 @@
   ];
 
   const defaultState = () => ({
-    petId: 'cat',
+    petId: 'mochi',
     petName: 'Mochi',
     accessory: 'none',
     unlocked: ['none'],
@@ -134,20 +134,25 @@
     const pet = PETS.find((p) => p.id === state.petId) || PETS[0];
     const acc = ACCESSORIES.find((a) => a.id === state.accessory);
     const accText = acc && acc.id !== 'none'
-      ? `<text x="50" y="24" text-anchor="middle" font-size="22">${acc.emoji}</text>`
+      ? `<text x="50" y="23" text-anchor="middle" font-size="21">${acc.emoji}</text>`
       : '';
     return `
       <svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">
-        <path d="M24 44 L18 22 L40 34 Z" fill="${pet.body}" stroke="#4A3742" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M76 44 L82 22 L60 34 Z" fill="${pet.body}" stroke="#4A3742" stroke-width="3.5" stroke-linejoin="round"/>
-        <path d="M25 40 L22 27 L35 35 Z" fill="${pet.ear}"/>
-        <path d="M75 40 L78 27 L65 35 Z" fill="${pet.ear}"/>
-        <circle cx="50" cy="58" r="30" fill="${pet.body}" stroke="#4A3742" stroke-width="3.5"/>
-        <circle cx="39" cy="55" r="3.5" fill="#4A3742"/>
-        <circle cx="61" cy="55" r="3.5" fill="#4A3742"/>
-        <ellipse cx="31" cy="62" rx="5" ry="3" fill="#FFB3C6" opacity="0.8"/>
-        <ellipse cx="69" cy="62" rx="5" ry="3" fill="#FFB3C6" opacity="0.8"/>
-        <path d="M45 62 Q50 68 55 62" fill="none" stroke="#4A3742" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M23 44 L17 20 L40 34 Z" fill="${pet.body}" stroke="#4A3742" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M77 44 L83 20 L60 34 Z" fill="${pet.body}" stroke="#4A3742" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M25 40 L21 26 L35 35 Z" fill="${pet.ear}"/>
+        <path d="M75 40 L79 26 L65 35 Z" fill="${pet.ear}"/>
+        <circle cx="50" cy="59" r="30" fill="${pet.body}" stroke="#4A3742" stroke-width="3.2"/>
+        <path d="M44 31 L46 38 M50 30 L50 38 M56 31 L54 38" stroke="${pet.stripe}" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="38" cy="56" r="3.8" fill="${pet.eye}"/>
+        <circle cx="62" cy="56" r="3.8" fill="${pet.eye}"/>
+        <circle cx="36.8" cy="54.6" r="1.2" fill="#FFFFFF"/>
+        <circle cx="60.8" cy="54.6" r="1.2" fill="#FFFFFF"/>
+        <ellipse cx="30" cy="63" rx="5" ry="2.8" fill="#FFB3C6" opacity="0.8"/>
+        <ellipse cx="70" cy="63" rx="5" ry="2.8" fill="#FFB3C6" opacity="0.8"/>
+        <polygon points="48,60 52,60 50,62.5" fill="#FF8FAB"/>
+        <path d="M44 64 Q47 67 50 64 Q53 67 56 64" fill="none" stroke="#4A3742" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M16 58 L27 60 M16 64 L27 63 M84 58 L73 60 M84 64 L73 63" stroke="#4A3742" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
         ${accText}
       </svg>`;
   }
@@ -259,7 +264,7 @@
     const allDone = Object.keys(state.history[key]).length >= state.blocks.length;
     if (allDone) sendTelemetry('day_complete', 'all');
 
-    renderAll(allDone ? '¡Día completo! Qué orgullo 💕🌟' : '¡Súper bien! +10 ⭐ para ti ✨');
+    renderAll(allDone ? '¡Miau! ¡Día completo, qué orgullo! 🐱🏆' : '¡Purrr! ¡Súper bien! +10 ⭐ para tu gatito ✨');
     bouncePet();
     openCelebrateModal(allDone);
 
@@ -448,7 +453,7 @@
     document.getElementById('pet-stage').addEventListener('click', () => {
       playTone(740, 0.08);
       bouncePet();
-      const msgs = ['¡Gracias por los cariñitos! 💕', '¡Tú puedes hoy! 🌸', '¡Agüita y pasito a pasito! ✨'];
+      const msgs = ['¡Purrr! Gracias por los cariñitos 🐾', '¡Miau! Tú puedes hoy 💕', '¡Agüita y pasito a pasito! 🐱✨'];
       renderPet(msgs[Math.floor(Math.random() * msgs.length)]);
     });
 

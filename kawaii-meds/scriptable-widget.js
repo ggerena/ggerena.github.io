@@ -41,7 +41,7 @@ tm.textColor = new Color('#846C79');
 
 widget.addSpacer();
 
-const foot = widget.addText('Toca para marcar ✨');
+const foot = widget.addText('¡Miau! Toca para marcar 🐾');
 foot.font = Font.semiboldRoundedSystemFont(11);
 foot.textColor = new Color('#40916C');
 

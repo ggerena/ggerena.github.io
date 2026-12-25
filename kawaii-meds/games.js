@@ -165,7 +165,7 @@ window.MochiGames = (() => {
     let score = 0;
     let timeLeft = 12;
     const drops = [];
-    const icons = ['🍓', '⭐', '🍑', '🌸'];
+    const icons = ['🐟', '🧶', '⭐', '🐾'];
     let rafId = 0;
 
     const move = (e) => {
@@ -187,10 +187,10 @@ window.MochiGames = (() => {
 
     const timer = setInterval(() => {
       timeLeft -= 1;
-      hud.textContent = `🍓 ${score} · ${timeLeft}s`;
+      hud.textContent = `🐟 ${score} · ${timeLeft}s`;
       if (timeLeft <= 0) {
         const reward = Math.max(6, Math.min(20, 6 + score));
-        finishGame(body, hud, '¡Merienda completada! 🍓', reward, onReward);
+        finishGame(body, hud, '¡Premios gatunos atrapados! 🐱🐟', reward, onReward);
       }
     }, 1000);
 
@@ -208,18 +208,18 @@ window.MochiGames = (() => {
           drops.splice(i, 1);
           score += 1;
           playTone(640, 0.07);
-          hud.textContent = `🍓 ${score} · ${timeLeft}s`;
+          hud.textContent = `🐟 ${score} · ${timeLeft}s`;
         } else if (d.y > canvas.height + 20) {
           drops.splice(i, 1);
         }
       }
 
       ctx.font = '32px sans-serif';
-      ctx.fillText('🧺', px, 222);
+      ctx.fillText('🐱', px, 222);
       rafId = requestAnimationFrame(loop);
     };
 
-    hud.textContent = `🍓 0 · 12s`;
+    hud.textContent = `🐟 0 · 12s`;
     rafId = requestAnimationFrame(loop);
 
     activeCleanup = () => {
