@@ -2,7 +2,7 @@ import { shuffle } from './micro-core.mjs';
 import { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } from './microgames.mjs';
 
 export const GAME_ID = 'shogatsu-2027';
-export const VERSION = '0.4.0';
+export const VERSION = '0.4.1';
 export const LIVES = 3;
 export const ROUNDS_PER_LEVEL = 5;
 export const MAX_LEVEL = 3;

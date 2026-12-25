@@ -31,8 +31,8 @@ const COPY = {
     err: 'Could not send. Please try again.',
   },
   ja: {
-    btn: 'ごいけん',
-    title: 'ごいけん',
+    btn: 'かんそう',
+    title: 'かんそう',
     placeholder: 'バグや アイデアを おしえてください',
     privacy: 'なまえは おくりません。こじんの じょうほうは かかないでください。OS・ことば・がめんの サイズ・ゲームの きろくだけ おくります。',
     send: 'おくる',

@@ -201,6 +201,13 @@ h1, h2, p { margin: 0; }
   font-weight: 800;
   font-size: 13px;
 }
+@media (min-width: 1024px) {
+  [data-layout="wide"] .fb-pill {
+    min-height: 46px;
+    padding: 6px 16px;
+    font-size: 15px;
+  }
+}
 [data-mode="play"] .fb-pill { display: none; }
 
 .fb-backdrop {

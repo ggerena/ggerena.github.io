@@ -79,7 +79,7 @@ export const OVERLAYS = {
     const pop = still ? 1 : 1 + 0.5 * Math.max(0, 1 - game.t / 160);
     at(c, { y }, () => band(c, 122, RED));
     bigLabel(c, orderOf(view), { x: 0, y, size: 84, width: 330, pop });
-    drawGesture(c, game.micro, now);
+    drawGesture(c, game.micro, game.t);
   },
   act() {},
   result(c, view) {

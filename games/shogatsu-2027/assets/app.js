@@ -656,7 +656,7 @@ const { shuffle } = modules['micro-core'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -1801,6 +1801,17 @@ function hand(c) {
   }, 5);
 }
 
+function holdRing(c, fill, lift) {
+  curve(c, INK, 13, () => c.arc(0, 0, 30, 0, Math.PI * 2));
+  curve(c, '#FFD84A', 8, () => c.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + fill * Math.PI * 2));
+  at(c, { y: lift }, () => hand(c));
+}
+
+function strokeGuide(c, draw) {
+  curve(c, INK, 14, draw);
+  curve(c, '#FFD84A', 7, draw);
+}
+
 const GESTURES = {
   tap(c, now) {
     const k = (now % 500) / 500;
@@ -1809,35 +1820,30 @@ const GESTURES = {
   },
   hold(c, now) {
     const k = Math.min(1, (now % 1000) / 700);
-    curve(c, INK, 13, () => c.arc(0, 0, 30, 0, Math.PI * 2));
-    curve(c, '#FFD84A', 8, () => c.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2));
-    at(c, { y: k < 1 ? 2 : 20 }, () => hand(c));
+    holdRing(c, k, k < 1 ? 2 : 20);
   },
   drag(c, now) {
-    [[INK, 14], ['#FFD84A', 7]].forEach(([color, width]) => curve(c, color, width, () => {
+    strokeGuide(c, () => {
       c.moveTo(-62, 0);
       c.lineTo(62, 0);
-      [-1, 1].forEach((side) => {
-        c.moveTo(side * 48, -13);
-        c.lineTo(side * 62, 0);
-        c.lineTo(side * 48, 13);
-      });
-    }));
+      c.moveTo(-48, -13); c.lineTo(-62, 0); c.lineTo(-48, 13);
+      c.moveTo(48, -13); c.lineTo(62, 0); c.lineTo(48, 13);
+    });
     at(c, { x: Math.sin(now / 190) * 46, y: 2 }, () => hand(c));
   },
   pull(c, now) {
     const k = Math.min(1, (now % 800) / 600);
-    [[INK, 14], ['#FFD84A', 7]].forEach(([color, width]) => curve(c, color, width, () => {
+    strokeGuide(c, () => {
       c.moveTo(0, 30);
       c.lineTo(0, -110);
       c.moveTo(-14, -94);
       c.lineTo(0, -110);
       c.lineTo(14, -94);
-    }));
+    });
     at(c, { y: 30 - k * 120 }, () => hand(c));
   },
 };
-const GESTURE_OF = { snow: 'drag', bell: 'hold', kite: 'hold', soba: 'pull' };
+const GESTURE_OF = { snow: 'drag', kite: 'hold', soba: 'pull' };
 
 function carryGesture(c, { from, to, paint }, now) {
   const { x, y } = mix(from, to, Math.min(1, (now % 900) / 650));
@@ -1852,6 +1858,12 @@ function carryGesture(c, { from, to, paint }, now) {
 }
 
 const SCENE_GESTURES = {
+  bell(c, _, now) {
+    const phase = (now % 900) / 900;
+    const hold = Math.min(1, phase / 0.65);
+    const lift = Math.max(0, (phase - 0.65) / 0.35);
+    at(c, { y: 65, s: 0.65 }, () => holdRing(c, hold, 2 + lift * 26));
+  },
   mikan: (c, s, now) => carryGesture(c, { from: s.home, to: { x: 0, y: MIKAN_TOP }, paint: mikan }, now),
   fukuwarai(c, { pieces: [piece] }, now) {
     carryGesture(c, { from: piece, to: SLOTS[piece.kind], paint: () => feature(c, piece.kind, true) }, now);
@@ -2471,7 +2483,7 @@ const OVERLAYS = {
     const pop = still ? 1 : 1 + 0.5 * Math.max(0, 1 - game.t / 160);
     at(c, { y }, () => band(c, 122, RED));
     bigLabel(c, orderOf(view), { x: 0, y, size: 84, width: 330, pop });
-    drawGesture(c, game.micro, now);
+    drawGesture(c, game.micro, game.t);
   },
   act() {},
   result(c, view) {
@@ -3003,8 +3015,8 @@ const COPY = {
     err: 'Could not send. Please try again.',
   },
   ja: {
-    btn: 'ごいけん',
-    title: 'ごいけん',
+    btn: 'かんそう',
+    title: 'かんそう',
     placeholder: 'バグや アイデアを おしえてください',
     privacy: 'なまえは おくりません。こじんの じょうほうは かかないでください。OS・ことば・がめんの サイズ・ゲームの きろくだけ おくります。',
     send: 'おくる',
