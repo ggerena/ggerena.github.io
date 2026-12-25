@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:"DotGothic16";src:url("assets/dotgothic16-ja.ttf?v=1") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"DotGothic16";src:url("assets/dotgothic16-ja.woff2?v=1") format("woff2"),url("assets/dotgothic16-ja.ttf?v=1") format("truetype");font-weight:400;font-display:swap}
 :root{--u:2px;color-scheme:only light;--ink:#2b1420;--pine:#1d6650;--pineD:#0f3b31;--pineL:#46a17f;--gold:#ffb12c;--goldL:#fff189;--goldD:#c0661b;--kraft:#dcb683;--red:#c52c36;--redD:#821d32;--redL:#fc5849;--cream:#fff6d8;--creamD:#eec68a;--paper:#ffe9bd;
 --frame:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink);
 --frameU:0 calc(var(--u)*-1) 0 var(--ink),0 var(--u) 0 var(--ink),calc(var(--u)*-1) 0 0 var(--ink),var(--u) 0 0 var(--ink)}
@@ -369,11 +369,11 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();win
 window.addEventListener('appinstalled',function(){window.__install=null;window.__installed=true;var b=document.getElementById('install');if(b)b.hidden=true;});
 </script>
 <script type="module">
-import {loadSprites,voxels} from './assets/stack.mjs?v=7';
+import {loadSprites,voxels} from './assets/stack.mjs?v=8';
 import {STR} from './assets/i18n.mjs?v=33';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=12';
 import {createSensors} from './assets/sensors.mjs?v=5';
-import {storyFile} from './assets/story.mjs?v=12';
+import {storyFile} from './assets/story.mjs?v=13';
 import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=13';
 import {createMicrogames} from './assets/microgames.mjs?v=12';
@@ -381,7 +381,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.27';
+const APP_VERSION='0.5.28';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -1368,6 +1368,7 @@ $('lang').addEventListener('change',e=>{
   const next=e.target.value;
   if(!STR[next])return;
   lang=next;T=STR[lang];setFontLang(lang);localTag();
+  document.fonts.load(next==='ja'?'16px "DotGothic16"':'16px "Jersey 10"').catch(()=>{});
   try{localStorage.setItem('gatitosLang',lang);}catch(_){}
   paintLang();
 });
@@ -1384,10 +1385,10 @@ $('rateItch').hidden=PORTAL;
 $('rateItch').addEventListener('click',()=>{tel.track('itch_click',{meta:{via:'over'}});window.open('https://ggerena.itch.io/christmas-kittens','_blank','noopener,noreferrer');});
 
 async function boot(){
+  document.fonts.load(lang==='ja'?'16px "DotGothic16"':'16px "Jersey 10"').catch(()=>{});
   stacks=await loadSprites();
   localTag();
   for(const [key,model] of Object.entries(VOXELS))stacks.set(key,voxels(model));
-  await Promise.race([document.fonts.load(lang==='ja'?'16px "DotGothic16"':'16px "Jersey 10"'),new Promise(done=>window.setTimeout(done,2500))]).catch(()=>{});
   for(const [key,make] of Object.entries(ART))art[key]=make();
   art.pattern=ctx.createPattern(art.bg,'repeat');
   render();

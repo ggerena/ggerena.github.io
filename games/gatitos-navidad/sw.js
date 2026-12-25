@@ -1,4 +1,4 @@
-const CACHE='gatitos-v49';
+const CACHE='gatitos-v50';
 const FILES=[
   './',
   './index.html',
@@ -17,7 +17,7 @@ const FILES=[
   './assets/catUp.png',
   './assets/coal.png',
   './assets/dotgothic16-OFL.txt',
-  './assets/dotgothic16-ja.ttf',
+  './assets/dotgothic16-ja.woff2',
   './assets/feedback.mjs',
   './assets/fir.png',
   './assets/firBare.png',

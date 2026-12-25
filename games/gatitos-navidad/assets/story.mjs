@@ -1,4 +1,4 @@
-import {ART,C,SKIN,ICON,mkCanvas,box,blit,label,measure} from './pixel.mjs?v=10';
+import {ART,C,SKIN,ICON,mkCanvas,box,blit,label,measure} from './pixel.mjs?v=12';
 
 const W=360,H=640,SCALE=3,MID=W/2;
 const LINK='ggerena.cl/games/gatitos-navidad/';

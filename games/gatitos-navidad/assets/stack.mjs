@@ -88,36 +88,44 @@ async function loadImage(url,key){
   throw fail('noImage',key);
 }
 
+function buildSheet(key,spec,image,sx=0,sy=0,whole=false){
+  const cols=spec.cols??spec.count,sw=spec.w*cols,sh=spec.h*Math.ceil(spec.count/cols);
+  if((whole&&(image.width!==sw||image.height!==sh))||sx<0||sy<0||sx+sw>image.width||sy+sh>image.height){
+    throw fail('badSize',key,image.width+'×'+image.height);
+  }
+  const sheet=document.createElement('canvas');
+  const packed=Math.min(cols,Math.floor(1024/spec.w));
+  if(!packed||spec.h*Math.ceil(spec.count/packed)>1024)throw fail('tooBig',key);
+  sheet.width=packed*spec.w;
+  sheet.height=Math.ceil(spec.count/packed)*spec.h;
+  const ctx=sheet.getContext('2d');
+  if(packed===cols)ctx.drawImage(image,sx,sy,sw,sh,0,0,sw,sh);
+  else{
+    for(let i=0;i<spec.count;i++){
+      ctx.drawImage(image,sx+(i%cols)*spec.w,sy+Math.floor(i/cols)*spec.h,spec.w,spec.h,
+        (i%packed)*spec.w,Math.floor(i/packed)*spec.h,spec.w,spec.h);
+    }
+  }
+  spec.cols=packed;
+  spec.pixels=new Uint32Array(ctx.getImageData(0,0,sheet.width,sheet.height).data.buffer);
+  return frames(spec);
+}
+
 export async function loadSprites(){
+  const atlas=globalThis.__SPRITES_ATLAS__;
+  if(atlas){
+    const image=await loadImage(new URL(atlas.src,document.baseURI),'sprites-atlas');
+    return new Map(Object.entries(atlas.sprites).map(([key,spec])=>[key,buildSheet(key,spec,image,spec.x,spec.y)]));
+  }
   const root=new URL('./',import.meta.url);
-  const url=new URL('sprites.json?v=5',root);
+  const url=new URL('sprites.json?v=6',root);
   const res=await fetch(url.href);
   if(!res.ok)throw new Error('sprites.json (HTTP '+res.status+')');
   const manifest=await res.json();
   const sprites=new Map();
   await Promise.all(Object.entries(manifest).map(async ([key,spec])=>{
-    const cols=spec.cols??spec.count, rows=Math.ceil(spec.count/cols);
-    const image=await loadImage(new URL(key+'.png?v=5',root),key);
-    if(image.width!==spec.w*cols||image.height!==spec.h*rows){
-      throw fail('badSize',key,image.width+'×'+image.height);
-    }
-    const sheet=document.createElement('canvas');
-    const packed=Math.min(cols,Math.floor(1024/spec.w));
-    if(!packed||spec.h*Math.ceil(spec.count/packed)>1024)throw fail('tooBig',key);
-    sheet.width=packed*spec.w;
-    sheet.height=Math.ceil(spec.count/packed)*spec.h;
-    const ctx=sheet.getContext('2d');
-    if(packed===cols)ctx.drawImage(image,0,0);
-    else{
-      for(let i=0;i<spec.count;i++){
-        ctx.drawImage(image,(i%cols)*spec.w,Math.floor(i/cols)*spec.h,spec.w,spec.h,
-          (i%packed)*spec.w,Math.floor(i/packed)*spec.h,spec.w,spec.h);
-      }
-    }
-    spec.cols=packed;
-    spec.pixels=new Uint32Array(ctx.getImageData(0,0,sheet.width,sheet.height).data.buffer);
-    const render=frames(spec);
-    sprites.set(key,render);
+    const image=await loadImage(new URL(key+'.png?v=6',root),key);
+    sprites.set(key,buildSheet(key,spec,image,0,0,true));
   }));
   return sprites;
 }
