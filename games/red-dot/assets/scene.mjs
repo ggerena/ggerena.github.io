@@ -250,7 +250,7 @@ export class Scene{
     this.g=this.buf.getContext('2d');
     this.bgKey='';
   }
-  span(world){return {top:world.level.top-24,bottom:34};}
+  span(world){return {top:world.level.top-52,bottom:34};}
   follow(world,dt,snap=false){
     const {top,bottom}=this.span(world);
     const wantY=this.vh>=bottom-top?(top+bottom)/2-this.vh/2:Math.max(top,Math.min(bottom-this.vh,world.cat.y-8-this.vh*.6));

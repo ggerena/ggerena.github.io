@@ -19,7 +19,7 @@ import {finished,chapterFull,chapterLine,totalsLine,pawsIn,progressRow,progressL
 import {endTime,staying,skipEnding} from './celebrate.mjs';
 import {drawBanner,drawGesture,drawFarewell,BANNER} from './coach.mjs';
 
-const APP_VERSION='0.16.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.16.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -776,7 +776,7 @@ function tipKey(world){
   if(world.mood==='wait'&&world.offT>.6)return 'tipOff';
   return '';
 }
-const needsHint=()=>!S.ended&&!S.jumped&&!(S.world.touched&&hasProgress());
+const needsHint=()=>S.world.level.code===1&&!S.ended&&!S.jumped&&!(S.world.touched&&hasProgress());
 function drawPops(){
   for(const p of scene.pops){
     const [sx,sy]=scene.toScreen(p.x,p.y),k=1.1-p.life;

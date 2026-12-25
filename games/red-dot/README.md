@@ -1,0 +1,158 @@
+# Red Dot · Caza el punto rojo
+
+Juego web para celular y computador. No manejas al gato: mueves un **punto láser rojo** y el gato lo persigue por las repisas del living. El gato salta poco, así que hay que guiarlo repisa por repisa hasta la galleta dorada. Si apuntas demasiado lejos o dejas el láser quieto, el gato se aburre y bajan tus **Puntos Humanos**.
+
+Está en español, inglés, portugués y japonés (menú de idioma `ES` / `EN` / `PT` / `JA` arriba a la derecha en la portada; si no, sigue el idioma del navegador). Usa Canvas 2D en pixel-art y sonido WebAudio sintetizado. No tiene motor, CDN ni paso de compilación.
+
+## Probar
+
+```bash
+python -m http.server 8080 --bind localhost
+```
+
+Abrir <http://localhost:8080/>. Todas las rutas son relativas: sirve publicar la carpeta tal cual en `ggerena.cl/games/red-dot/`.
+
+## Controles
+
+| Acción | Celular | Computador |
+| --- | --- | --- |
+| Mover el láser | Tocar y arrastrar (el punto queda un pulgar más arriba del dedo, unido por un rayo tenue) | Mover el mouse sobre el juego, o flechas / `WASD` |
+| Apagar el láser | Levantar el dedo | Sacar el mouse del juego, `Espacio` o clic derecho |
+| Pausa y silencio | Botones de arriba | `P` o `Esc`, y `M` |
+
+## Reglas
+
+- **Puntos Humanos (0–100, parte en 80):** bajan si el láser está fuera del alcance del gato (`?` y luego `💢`), si queda quieto más de 2,5 s o apagado más de 1 s (`💤` y luego `💢`). En 0 se acaba la partida.
+- **Alcance:** el gato solo sube una repisa por salto (hasta 44 px de alto y 44 px de distancia; 64 px de alto si salta desde un cojín). Apuntar hasta 10 px bajo el borde de una repisa cuenta como apuntarle. Las repisas a las que puede saltar tienen un punteado tenue; la que apunta el láser se destaca con línea clara y patitas si el gato alcanza, o con un borde rojo punteado si no.
+- **Cajas de cartón:** al pisarlas tiemblan 1,8 s y se caen; vuelven 2,5 s después. Si el gato seguía encima, cae a la repisa de abajo.
+- **Puntaje y combos:** cazar el punto, pisar una repisa nueva, botar adornos (taza, maceta, libros, florero, despertador, ovillo, portarretrato y botellita) y comer galletas suman puntaje con combo `x2`…`x5` y recuperan Puntos Humanos.
+- **¡Caos total!:** botar todos los adornos de un nivel (si tiene 3 o más) da `+400`.
+- **¡Sigilo perfecto!:** completar un nivel con adornos sin botar ni romper ninguno da `+400`.
+- **🐾 Tres huellitas por nivel:** superar el nivel, botar todos los adornos (caos) y no botar ninguno (sigilo). Caos y sigilo se ganan en partidas distintas y quedan guardadas al superar el nivel.
+- **🐟 Pescaditos dorados:** hay uno por nivel en una repisa opcional o arriesgada. Lo atrapa el gato (no el láser) y solo se guarda si ganas el nivel; cada nivel cuenta una vez. Si el gato pasa cerca se tienta: levanta las orejas, aparece un `!` rosa y, si no está persiguiendo el láser, camina hacia él. No da puntos ni bloquea la campaña.
+
+## Premios por capítulo
+
+| Pescaditos del capítulo | Premio |
+| --- | --- |
+| 3/8 | Se abre la puerta misteriosa: nivel secreto «El sueño del gato» (almohadas flotantes y caja de cartón gigante). En el Cap. 5, en vez de puerta, cruzan estrellas fugaces por el cielo |
+| 6/8 | Traje en el armario 👕: pañuelo de frutilla (Cap. 1), superhéroe con capa (Cap. 2), gorrito de dormir (Cap. 3), gato de la suerte con babero y moneda (Cap. 4), capa de estrellas (Cap. 5) |
+| 8/8 | Trofeo 🏆 y láser mágico de alto contraste: turquesa con huellitas (Cap. 1), magenta con estrellitas (Cap. 2), lunar con chispas (Cap. 3), arcoíris con pescaditos (Cap. 4), cometa dorado (Cap. 5); quieto forma un corazón |
+
+Al completar los 40 niveles queda una corona 👑 permanente en el menú.
+
+## Avance en el menú
+
+«Jugar» pasa a «Continuar · N» cuando hay avance. Debajo va el total `X/40` con una barra de 5 segmentos, uno por capítulo. Las pestañas muestran número e insignia, y la nota inferior dice el capítulo, los niveles superados y las huellitas (`El Tejado · 3/8 · 🐾 7/24`). El resultado repite ese avance y, al cerrar un capítulo, el botón principal lleva al siguiente por su nombre.
+
+## Especial Neko no Hi (2/22)
+
+Fiesta por el Día del Gato en Japón: 22 pescaditos, seis adornos para el caos total y dos alfombras de zoomies. Se juega siempre desde el botón `2/22` de la portada y también es el nivel secreto de la puerta del Capítulo 4.
+
+## Niveles
+
+### Capítulo 1 · El Living
+
+| Nivel | Novedad |
+| --- | --- |
+| 1 · El Living | Sofá, mesa y 5 repisas escalonadas hasta el pajarito |
+| 2 · El Librero | Repisas en zigzag, adornos para combos y galleta extra en una repisa lateral |
+| 3 · Operación Punto Rojo | Repisas angostas, lámpara que se mece (hay que apuntar cuando está cerca) y pajarito coronado |
+| 4 · La Cocina | Bandejas que se deslizan sobre un riel: hay que saltar cuando se acercan |
+| 5 · El Ventanal | Cojines saltarines: desde un cojín el gato salta más alto |
+| 6 · La Torre del Gato | Cajas de cartón frágiles que tiemblan y se caen |
+| 7 · Misión Cortina | Dos lámparas que se mecen al revés, bandejas y cojines |
+| 8 · Caza Final: Punto Rojo | Torre final con todas las mecánicas y el pajarito coronado |
+
+### Capítulo 2 · Alerta en la Casa
+
+| Nivel | Novedad |
+| --- | --- |
+| 9 · La Mudanza | Dos rutas y saltos arriesgados: el gato salta adonde ve la bandeja o lámpara |
+| 10 · El Piso Encerado | Repisas resbalosas y una aspiradora robot que asusta al gato en el piso |
+| 11 · ¡El Perro del Living! | Mini-jefe perro que ladra y sacude las repisas bajas; bota adornos y ovillos cerca para distraerlo |
+| 12 · El Pasillo | Repisas enceradas, bandejas deslizantes y una aspiradora más rápida en el piso |
+| 13 · La Despensa | Torre alta combinando cojines saltarines, cajas frágiles, bandejas y repisas enceradas |
+| 14 · El Ático | Vigas con lámparas que se mecen, cajas, cojines y aspiradora abajo |
+| 15 · El Invernadero | Ventanales con cojines, repisas enceradas, bandejas y perro con ovillos para distraerlo |
+| 16 · La Azotea | Gran final con perro, cojines, bandejas, lámparas, cajas, repisas enceradas y el pajarito coronado |
+
+### Capítulo 3 · Las tres de la mañana
+
+Se desbloquea al completar el nivel 16. Guarda avance y récords y envía telemetría como los capítulos 1 y 2.
+
+| Nivel | Novedad |
+| --- | --- |
+| 17 · La Caja Emboscada | El gato se agazapa en la caja y sale con un supersalto |
+| 18 · Taxi Aspiradora | La aspiradora robot es una plataforma móvil |
+| 19 · Cama Elástica | La cama rebota y lanza alto |
+| 20 · Amasando la Mantita | Amasar recupera Puntos Humanos (36 por mantita); aparece el medidor de ruido, sin castigo |
+| 21 · Los Zoomies | Correr por la alfombra da aceleración y saltos largos |
+| 22 · El Papel Infinito | El rollo se desenrolla y forma un camino |
+| 23 · La Mosca | Distrae al gato; se espanta tocándola con el láser |
+| 24 · ¡No Despiertes al Humano! | Combina todo; si el ruido llena el medidor, se pierde |
+
+### Capítulo 4 · La casa de los reflejos
+
+Se desbloquea al completar el nivel 24. Guarda avance y récords y envía telemetría como los demás capítulos.
+
+| Nivel | Novedad |
+| --- | --- |
+| 25 · Espejito, espejito | Un vidrio tapa una repisa; el espejo inclinado proyecta el punto sobre ella |
+| 26 · La pared que recuerda | Las franjas fosforescentes guardan la última marca 1,8 s con el láser apagado; una persiana obliga a usarla |
+| 27 · La huella de luz | El reflejo del espejo también deja una marca en las franjas |
+| 28 · Cuando apagas la luz | Una persiana protege la repisa: se abre al apagar el láser con una marca reflejada |
+| 29 · Silencio, Perro | Los ladridos y lo que se rompe llenan el medidor de ruido; los ovillos distraen al perro en silencio y las mantitas son refugio |
+| 30 · Guerra de Aspiradoras | La aspiradora del piso asusta y las de arriba son taxis, entre cajas y repisas enceradas |
+| 31 · El pajarito se escapa | El pajarito huye dos veces a otra repisa y se atrapa a la tercera |
+| 32 · Apagón | Se corta la luz: el láser es la linterna y del gato solo se ven los ojos y un halo |
+
+### Capítulo 5 · El Tejado
+
+Se desbloquea al completar el nivel 32 y cierra la campaña.
+
+| Nivel | Novedad |
+| --- | --- |
+| 33 · A la luz de la luna | Robot taxi, repisas amplias y mantita |
+| 34 · Tejas resbaladizas | Aspiradora abajo, dos robots taxi arriba, tejas que resbalan y una caja que cede |
+| 35 · Luna de espejo | El espejo inclinado es obligatorio para llegar detrás del vidrio; mantita al salir |
+| 36 · Pasitos de seda | Adornos frágiles y ruido que hace perder; dos mantitas y un ovillo silencioso |
+| 37 · Salto entre tejados | Carrera por la alfombra ancha, robot taxi y cojín para recuperarse |
+| 38 · ¿Dónde está el pajarito? | A oscuras con el láser de linterna; el pajarito escapa una vez |
+| 39 · El último reflejo | Espejo, franja, persiana y láser apagado; mantita y último robot taxi |
+| 40 · La noche de los gatos | Final en tres actos: el pajarito coronado escapa dos veces y a la tercera se queda |
+
+## Archivos
+
+| Archivo | Rol |
+| --- | --- |
+| `assets/levels.mjs`, `assets/world.mjs` | Datos de niveles y reglas del gato, sin DOM (se simulan en Node) |
+| `assets/night-levels.mjs`, `assets/night.mjs`, `assets/night-art.mjs` | Capítulo 3: datos, mecánicas (sin DOM) y dibujo |
+| `assets/mirror-levels.mjs`, `assets/finale-levels.mjs`, `assets/mirror.mjs`, `assets/mirror-art.mjs`, `assets/dark-art.mjs` | Capítulo 4: datos de 25–28 y 29–32, mecánicas (sin DOM) y dibujo |
+| `assets/roof-levels.mjs`, `assets/roof-art.mjs`, `assets/celebrate.mjs` | Capítulo 5: datos, fondo procedural con luna y estrellas fugaces, y celebración final |
+| `assets/progress.mjs` | Avance: barra de capítulos, huellitas y totales |
+| `assets/fish.mjs`, `assets/rewards.mjs`, `assets/dream-levels.mjs` | Pescaditos, premios por capítulo y niveles secretos (sin DOM) |
+| `assets/fish-art.mjs`, `assets/laser-art.mjs`, `assets/outfit.mjs`, `assets/dream-art.mjs`, `assets/extras.mjs` | Dibujo del pescadito, láser mágico, trajes, sueños, y fila de premios y armario del menú |
+| `assets/scene.mjs`, `assets/pixel.mjs` | Dibujo pixel-art del living, gato, láser e interfaz |
+| `assets/intro.mjs` | Historieta 4-koma sin texto |
+| `assets/save.mjs` | Carga y limpieza del avance guardado |
+| `assets/game.mjs` | Pantallas, entrada, HUD, telemetría y feedback |
+| `assets/coach.mjs`, `assets/medals.mjs` | Cartel del nivel y ayuda inicial; huellitas por nivel |
+| `assets/sound.mjs` | Efectos y música WebAudio (con variante nocturna para el Cap. 3 y los sueños) |
+| `assets/i18n.mjs` | Textos ES / EN / PT / JA |
+| `assets/telemetry.mjs`, `assets/feedback.mjs` | Kit común de los juegos de ggerena.cl |
+| `scripts/verify.mjs` | Sintaxis, caché offline, PNG y simulaciones de balance |
+| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs` | Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
+| `scripts/build_icons.py` | Genera `icon-192.png` e `icon-512.png` (Pillow) |
+
+## Verificar
+
+```bash
+node scripts/verify.mjs 40
+```
+
+Revisa `node --check`, que `sw.js` precachee todo, el tamaño de los PNG, y simula en los 40 niveles (5 capítulos) y los 4 niveles secretos: sin tocar nada (debe perder por aburrimiento), láser quieto, láser muy lejos (debe perder por lejanía), un buen jugador, un jugador torpe que espera las repisas móviles y uno muy torpe que no espera. También comprueba que cada mecánica se use, que botar todos los adornos dé `¡CAOS TOTAL!` una sola vez y que la curva de dificultad del jugador muy torpe suba entre los capítulos y tramos.
+
+## Licencias
+
+Fuentes Jersey 10 y DotGothic16 bajo SIL Open Font License (`assets/*-OFL.txt`). Arte, código y sonido: © Gery Gerena — <https://ggerena.cl>.
