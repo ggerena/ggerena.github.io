@@ -3,7 +3,7 @@
   const TELEMETRY_URL = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
   const FEEDBACK_URL = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
   const GAME_SLUG = 'mochimeds';
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.2.1';
   const SESSION_ID = `s${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
 
   const PETS = [
@@ -469,6 +469,10 @@
       state.blocks.push({ id: `b${n}`, time: '12:00', title: `Bloque ${n}`, all: ['Nuevo ítem'] });
       saveState();
       renderAll();
+    });
+
+    document.getElementById('btn-download-ics').addEventListener('click', () => {
+      window.MochiIcs.downloadIcsReminders(state.blocks, document.getElementById('ics-status'));
     });
 
     document.getElementById('btn-import-json').addEventListener('click', () => {

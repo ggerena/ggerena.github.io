@@ -22,7 +22,7 @@
         <div>
           <div class="brand-row">
             <h1 class="brand-title">MichiMeds</h1>
-            <button class="version-chip" id="btn-version" type="button" title="Enviar comentario">v1.2.0</button>
+            <button class="version-chip" id="btn-version" type="button" title="Enviar comentario">v1.2.1</button>
           </div>
           <p class="brand-sub" id="today-label">Hoy</p>
         </div>
@@ -117,6 +117,13 @@
         </div>
 
         <div class="card">
+          <h2>Recordatorios en Calendario 📅</h2>
+          <p class="muted">Descarga eventos diarios con alarma (solo hora y título genérico, cero medicamentos).</p>
+          <button class="btn btn-primary btn-full" id="btn-download-ics" type="button">📅 Descargar recordatorios (.ics)</button>
+          <p id="ics-status" class="status-msg"></p>
+        </div>
+
+        <div class="card">
           <h2>Importar / Respaldar (100 % local) 🔒</h2>
           <p class="muted">Pega aquí tu JSON privado o carga un archivo para configurar tus bloques en 1 segundo.</p>
           <textarea id="json-box" class="json-box" rows="5" placeholder='{"petName":"Mochi","blocks":[...]}'></textarea>
@@ -137,7 +144,7 @@
             <span>Avisar cumplimiento genérico (solo b1..b4, cero datos médicos)</span>
             <input type="checkbox" id="toggle-telemetry" checked />
           </label>
-          <p class="muted small">v1.2.0 · Tus nombres y dosis nunca salen de este iPhone.</p>
+          <p class="muted small">v1.2.1 · Tus nombres y dosis nunca salen de este iPhone.</p>
         </div>
       </section>
     </main>
@@ -164,7 +171,7 @@
 
   <div id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h3>Comentarios (v1.2.0) 💌</h3>
+      <h3>Comentarios (v1.2.1) 💌</h3>
       <p class="muted small">Envía una idea o mejora (no escribas datos médicos).</p>
       <textarea id="feedback-text" class="json-box" rows="3" maxlength="400" placeholder="Ej: Me gustaría un gorrito de fresita..."></textarea>
       <div class="modal-actions">
@@ -175,6 +182,7 @@
     </div>
   </div>
 
+  <script src="./ics.js"></script>
   <script src="./games.js"></script>
   <script src="./app.js"></script>
 </body>
