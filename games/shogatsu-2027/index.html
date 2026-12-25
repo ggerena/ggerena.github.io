@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#C8102E">
+  <meta name="description" content="ひつじと いっしょに ペッタン ペッタン！ 45びょうの もちつき ゲーム。">
+  <meta property="og:title" content="Shōgatsu 2027 — ひつじの もちつき！">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ggerena.cl/games/shogatsu-2027/">
+  <link rel="canonical" href="https://ggerena.cl/games/shogatsu-2027/">
+  <title>Shōgatsu 2027 — ひつじの もちつき！</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="menu">
+  <main id="stage">
+    <canvas id="game" aria-hidden="true"></canvas>
+    <button id="btn-sound" class="round" type="button">🔊</button>
+    <section class="screen menu">
+      <div id="langs" class="langs" role="group" aria-label="ことば / Idioma / Language"></div>
+      <header>
+        <h1 data-i18n="title"></h1>
+        <p class="year"><span data-i18n="year"></span> · 未</p>
+      </header>
+      <div id="lanterns" class="lanterns"></div>
+      <p class="control" data-i18n="control"></p>
+    </section>
+    <section class="screen paused">
+      <div class="card">
+        <h2 data-i18n="paused"></h2>
+        <button id="btn-resume" class="primary" type="button" data-i18n="resume"></button>
+        <button id="btn-pause-menu" class="secondary" type="button" data-i18n="menu"></button>
+      </div>
+    </section>
+    <section class="screen result">
+      <div class="card omikuji">
+        <p id="rank-kanji" class="kanji" lang="ja"></p>
+        <p id="rank-name" class="reading"></p>
+        <p id="result-score" class="score"></p>
+        <p id="result-best" class="best"></p>
+        <p id="result-stats" class="stats"></p>
+        <button id="btn-retry" class="primary" type="button" data-i18n="retry"></button>
+        <button id="btn-menu" class="secondary" type="button" data-i18n="menu"></button>
+      </div>
+    </section>
+  </main>
+  <script defer src="./assets/app.js"></script>
+</body>
+</html>
