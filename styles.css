@@ -328,34 +328,32 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
 .library h2 .icon { color: var(--accent); }
 .games {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
   padding: 0 0.25rem;
-}
-.games li:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: calc(50% - 0.5rem);
 }
 .cart {
   --mark: #fd6777;
   --shell: #3b1b21;
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-columns: clamp(6rem, 32vw, 8rem) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   align-items: center;
   height: 100%;
-  padding: 0.25rem 0.5rem 0.375rem;
-  gap: 0.25rem;
+  padding: 0.375rem 0.625rem 0.5rem;
+  gap: 0.25rem 0.75rem;
   background: var(--shell);
   color: #fff;
   box-shadow: 0 -3px var(--mark), 3px 0 var(--mark), -3px 0 var(--mark), 0 3px var(--mark), 0 7px var(--border);
-  font: 1.25rem/1 var(--pixel);
+  font: 1.25rem/1.15 var(--pixel);
   text-decoration: none;
 }
 [data-game="rocoto"] { --mark: #50d7c4; --shell: #103839; }
-[data-game="turbo-81"] { --mark: #d6e97b; --shell: #283019; }
+[data-game="turbo-81"],
+[data-game="classic-racing"] { --mark: #d6e97b; --shell: #283019; }
 [data-game="red-dot"] { --mark: #ffa860; --shell: #462632; }
+[data-game="shogatsu-2027"] { --mark: #ffd166; --shell: #641f32; }
 [data-game="follow-the-light"] { --mark: #88c070; --shell: #081820; }
 .serial {
   display: flex;
@@ -371,12 +369,17 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
   background: repeating-linear-gradient(var(--mark) 0 2px, transparent 2px 4px);
 }
 .cart canvas {
+  grid-row: 1 / -1;
   width: 100%;
-  height: clamp(3.25rem, 15vw, 6rem);
-  object-fit: cover;
+  height: auto;
+  aspect-ratio: 2;
   background: var(--shell);
 }
-.cart-name { text-align: center; }
+.cart-name {
+  text-align: left;
+  line-height: 1.15;
+  text-wrap: balance;
+}
 .cart-name::after {
   content: "";
   position: absolute;
@@ -464,11 +467,11 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
   gap: 0.375rem;
   min-height: 44px;
   max-width: 100%;
-  padding: 0 0.625rem;
+  padding: 0.25rem 0.625rem;
   border: 2px solid var(--border);
   background: var(--bg);
-  color: var(--muted);
-  font: 1.125rem/1 var(--pixel);
+  color: var(--text);
+  font: 1.125rem/1.1 var(--pixel);
   text-decoration: none;
   box-shadow: 0 2px 0 var(--border);
 }
@@ -694,15 +697,27 @@ html:lang(ja) h3 { line-height: 1.2; }
 }
 @media (min-width: 480px) {
   .stage canvas { width: min(88%, 23rem); }
-  .games { gap: 1.5rem; }
-  .games li:last-child:nth-child(odd) { width: calc(50% - 0.75rem); }
-  .cart { font-size: 1.625rem; padding: 0.5rem 0.75rem; gap: 0.5rem; }
-  .serial { font-size: 1.25rem; }
-  .cart[aria-current]::before { top: 0.5rem; right: 0.5rem; }
-  .cart[aria-current]::after { top: 0.75rem; right: 0.875rem; }
   .plate { padding: 0.5rem 1rem; font-size: 1rem; }
   .plate span:last-child { font-size: 1.5rem; }
   .menu ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+}
+@media (min-width: 540px) {
+  .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .cart {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    font-size: 1.5rem;
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+  }
+  .cart canvas { grid-row: auto; }
+  .cart-name { text-align: center; }
+  .serial { font-size: 1.125rem; }
+  .cart[aria-current]::before { top: 0.5rem; right: 0.5rem; }
+  .cart[aria-current]::after { top: 0.75rem; right: 0.875rem; }
 }
 @media (min-width: 768px) {
   .hud, main, .foot { width: min(70rem, 100% - 4rem); }
@@ -712,33 +727,50 @@ html:lang(ja) h3 { line-height: 1.2; }
   .brand p { font-size: 1rem; }
   .lang { padding-left: 1rem; border-left: 2px solid var(--border); }
   #games {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 2rem 2.5rem;
-    margin-block: clamp(2rem, 5vh, 4rem);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1.75rem 2.25rem;
+    margin-block: clamp(1.5rem, 4vh, 3rem);
   }
   .machine {
+    grid-column: 1;
+    grid-row: 1;
     grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr);
     position: relative;
-    gap: 1rem;
+    gap: 0.75rem;
   }
-  .machine h1 { font-size: clamp(3rem, 5vw, 4.5rem); }
+  .machine h1 { font-size: clamp(2.75rem, 4.5vw, 4rem); }
   .stage { padding-block: 0.5rem 2.5rem; align-content: center; }
-  .stage canvas { width: 98%; }
-  .layers { position: absolute; z-index: 1; bottom: 0.25rem; justify-self: center; font-size: 1.5rem; }
+  .stage canvas { width: 96%; }
+  .layers { position: absolute; z-index: 1; bottom: 0.25rem; justify-self: center; font-size: 1.375rem; }
   .plate { margin-bottom: 2rem; font-size: clamp(0.75rem, 1.25vw, 1rem); }
-  .library h2 { min-height: clamp(2.7rem, 4.5vw, 4.05rem); margin-bottom: 1rem; font-size: 2.5rem; }
-  .cart canvas { height: auto; aspect-ratio: 2; }
-  .cart { font-size: clamp(1.25rem, 2.1vw, 1.75rem); }
-  .viewer { grid-column: 1 / -1; padding: 1.25rem 1.75rem; }
-  .slide h3 { font-size: 2.5rem; }
-  .slide p { font-size: 1.125rem; }
-  .slide .btn { font-size: 2rem; min-height: 56px; padding-inline: 2.5rem; }
-  .portal-badge { font-size: 1.25rem; }
+  .viewer {
+    grid-column: 2;
+    grid-row: 1;
+    align-content: center;
+    padding: 1.25rem 1.5rem;
+  }
+  .slide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+  .slide h3 { font-size: 2.25rem; }
+  .slide p { font-size: 1.0625rem; }
+  .slide .btn { justify-self: start; font-size: 1.75rem; min-height: 52px; padding-inline: 2rem; }
+  .portal-badge { font-size: 1.125rem; }
+  .library { grid-column: 1 / -1; }
+  .library h2 { margin-bottom: 1rem; font-size: 2.25rem; }
+  .cart { font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
   .inventory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .manual main { margin-block: 3rem; gap: 3rem; }
   .intro { padding: 2rem; }
   .dialog p { max-width: 74ch; }
+}
+@media (min-width: 900px) {
+  .games {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
 }
 @media (min-width: 960px) {
   .manual main { grid-template-columns: 16rem minmax(0, 1fr); }

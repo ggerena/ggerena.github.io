@@ -12,7 +12,7 @@
   const previewLabel = specs.querySelector('[data-i18n="preview"]');
   const layers = document.querySelector('.layers');
   const plate = document.querySelector('.plate');
-  const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860', '#88c070'];
+  const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860', '#ffd166'];
   const ink = '#192439';
   const white = '#fff9e7';
   let selected = 0;
@@ -163,53 +163,31 @@
     rect(ctx, ink, x, y - 8, 3, 2);
   }
 
-  function tunnel(ctx, t) {
-    const [black, dim, green, light] = ['#081820', '#346856', '#88c070', '#e0f8d0'];
-    rect(ctx, black, 0, 0, 96, 48);
-    function arch(half, top, color, inside) {
-      for (const [fill, edge] of [[color, 0], [inside, 2]]) {
-        const w = half - edge;
-        for (let y = top + edge; y < 48; y++) {
-          const d = y - top - edge;
-          const span = d < w ? Math.round(w * Math.sqrt(1 - (1 - d / w) ** 2)) : w;
-          rect(ctx, fill, 48 - span, y, span * 2 + 1, 1);
-        }
-      }
+  function shogatsu(ctx, t) {
+    rect(ctx, '#fff1cf', 0, 0, 96, 48);
+    rect(ctx, '#ffd89c', 0, 26, 96, 22);
+    shell(ctx, '#e6482e', 34, 6, 28, 28, 8);
+    for (let i = 0; i < 20; i++) {
+      const span = 8 + i * 2;
+      rect(ctx, i < 7 ? white : '#3d5a8a', 48 - span, 18 + i, span * 2, 1);
     }
-    arch(45, 1, dim, black);
-    arch(33, 6, dim, black);
-    arch(22, 11, green, black);
-    const pulse = Math.round(Math.sin(t * 3));
-    arch(12 + pulse, 17 - pulse, light, light);
-    for (let y = 8; y < 44; y += 7) {
-      for (const x of [3, 87]) rect(ctx, dim, x, y, 6, 1);
-    }
-    for (let y = 38; y < 48; y += 3) {
-      for (let x = (y % 2) * 3; x < 96; x += 8) rect(ctx, x > 30 && x < 64 ? green : dim, x, y, 3, 1);
-    }
-    for (const [x, y] of [[13, 35], [82, 35]]) {
-      const flame = Math.floor(t * 6 + x) % 2;
-      rect(ctx, green, x - 1, y - 3 - flame, 3, 4 + flame);
-      rect(ctx, light, x, y - 1, 1, 2);
-      rect(ctx, dim, x - 2, y + 1, 5, 2);
-      rect(ctx, dim, x, y + 3, 1, 6);
-    }
-    const y = Math.round(25 + 2 * Math.sin(t * 2.4));
-    function hand(color, grow) {
-      for (const [x, top, height] of [[38, 4, 9], [43, 0, 12], [48, 1, 11], [53, 5, 9]]) {
-        rect(ctx, color, x - grow, y + top - grow, 3 + grow * 2, height + grow * 2);
-      }
-      rect(ctx, color, 38 - grow, y + 11 - grow, 18 + grow * 2, 8 + grow * 2);
-      rect(ctx, color, 33 - grow, y + 10 - grow, 4 + grow * 2, 4 + grow * 2);
-      rect(ctx, color, 35 - grow, y + 13 - grow, 4 + grow * 2, 4 + grow * 2);
-      rect(ctx, color, 42 - grow, y + 18, 11 + grow * 2, 30);
-    }
-    hand(black, 1);
-    hand(dim, 0);
-    for (const x of [39, 44, 49, 54]) rect(ctx, green, x, y + 7, 1, 8);
+    rect(ctx, '#b8323e', 0, 38, 96, 10);
+    rect(ctx, '#ffd166', 0, 38, 96, 2);
+    const hop = Math.round(Math.abs(Math.sin(t * 3.2)) * 3);
+    const y = 24 - hop;
+    rect(ctx, '#7a1f2b', 37, 42, 22, 2);
+    shell(ctx, ink, 34, y, 28, 17, 5);
+    shell(ctx, white, 36, y + 2, 24, 13, 4);
+    for (const dx of [35, 43, 51]) shell(ctx, white, dx, y - 1, 9, 6, 2);
+    shell(ctx, ink, 50, y + 4, 13, 10, 3);
+    shell(ctx, '#38303d', 52, y + 6, 9, 6, 2);
+    rect(ctx, white, 54, y + 8, 2, 2);
+    rect(ctx, white, 58, y + 8, 2, 2);
+    rect(ctx, '#ff9aa2', 56, y + 10, 2, 1);
+    for (const lx of [39, 44, 51, 56]) rect(ctx, ink, lx, y + 16, 2, 4);
   }
 
-  const scenes = [christmas, hills, race, laser, tunnel];
+  const scenes = [christmas, hills, race, laser, shogatsu];
   function printLabels() {
     cards.forEach((card, index) => {
       const ctx = card.querySelector('canvas').getContext('2d');
@@ -305,7 +283,13 @@
     tick(started);
   }
 
-  function select(index) {
+  function revealViewer() {
+    const box = viewer.getBoundingClientRect();
+    if (box.top >= 0 && box.bottom <= window.innerHeight) return;
+    viewer.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'nearest' });
+  }
+
+  function select(index, scroll = false) {
     selected = index;
     preview = null;
     cards.forEach((card, i) => {
@@ -314,6 +298,7 @@
       slides[i].classList.toggle('on', i === index);
     });
     animate();
+    if (scroll) revealViewer();
   }
 
   cards.forEach((card, index) => {
@@ -325,14 +310,18 @@
     card.addEventListener('click', event => {
       if (event.detail !== 1 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
       event.preventDefault();
-      select(index);
+      select(index, true);
     });
     card.addEventListener('keydown', event => {
       if (event.key === ' ') {
         event.preventDefault();
-        select(index);
+        select(index, true);
       }
     });
+  });
+  window.addEventListener('gg:lang', () => {
+    const card = cards[preview ?? selected];
+    specGame.textContent = card.querySelector('.serial').textContent + ' \u00b7 ' + card.querySelector('.cart-name').textContent;
   });
   layers.addEventListener('click', () => {
     open = !open;
