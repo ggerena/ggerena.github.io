@@ -53,6 +53,9 @@
     document.querySelectorAll('[data-i18n-label]').forEach(el => {
       el.setAttribute('aria-label', text[el.dataset.i18nLabel]);
     });
+    document.querySelectorAll('[data-href-ja]').forEach(el => {
+      el.href = current === 'ja' ? el.dataset.hrefJa : el.dataset.hrefDefault;
+    });
   }
 
   function syncMenu(item, label) {
