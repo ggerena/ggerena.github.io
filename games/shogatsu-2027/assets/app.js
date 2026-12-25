@@ -3,7 +3,7 @@
 const modules = {};
 modules.game = (() => {
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const DURATION = 45000;
 const FEVER_FULL = 8;
 const FEVER_CYCLES = 4;
@@ -792,6 +792,9 @@ const COPY = {
     fever: 'フィーバー',
     demo: '○が でたら ペッタン！',
     demoSkip: 'タッチで スタート',
+    introHit: '○・★ が でたら タップ！',
+    introWait: '✕ や おに の ときは まつ！',
+    introGo: 'はじめる！',
     control: 'タッチ / クリック / スペース',
     good: 'いいね！',
     perfect: 'ぴったり！',
@@ -830,6 +833,9 @@ const COPY = {
     fever: 'FEVER',
     demo: '¡Golpea cuando salga el ○!',
     demoSkip: 'Toca para empezar',
+    introHit: '¡Toca cuando salga ○ o ★!',
+    introWait: '¡Espera si sale ✕ o el Oni!',
+    introGo: '¡Empezar!',
     control: 'Toque / clic / espacio',
     good: '¡Bien!',
     perfect: '¡Perfecto!',
@@ -868,6 +874,9 @@ const COPY = {
     fever: 'FEVER',
     demo: 'Pound when you see ○!',
     demoSkip: 'Tap to start',
+    introHit: 'Tap when you see ○ or ★!',
+    introWait: 'Wait on ✕ or the Oni!',
+    introGo: 'Start!',
     control: 'Tap / click / space',
     good: 'Good!',
     perfect: 'Perfect!',
@@ -1862,8 +1871,11 @@ function handle(events, now) {
 
 function press() {
   const now = performance.now();
-  if (app.mode === 'demo') beginPlay(now);
-  else if (app.mode === 'play') handle(hit(app.game, now - app.startAt), now);
+  if (app.mode === 'demo') {
+    if (now - app.startAt >= 350) beginPlay(now);
+  } else if (app.mode === 'play') {
+    handle(hit(app.game, now - app.startAt), now);
+  }
 }
 
 function pause() {
@@ -1900,9 +1912,7 @@ function sprinkle(now, active) {
 }
 
 const UPDATES = {
-  demo(now) {
-    if (now - app.startAt >= DEMO_MS) beginPlay(now);
-  },
+  demo() {},
   play(now) {
     handle(advance(app.game, now - app.startAt), now);
     if (app.mode !== 'play') return;
@@ -1923,7 +1933,7 @@ const UPDATES = {
 
 function currentPose(clock) {
   const demo = app.mode === 'demo' || (app.mode === 'paused' && app.resumeMode === 'demo');
-  return demo ? demoPose(clock) : gamePose(app.game, clock);
+  return demo ? demoPose(clock % DEMO_MS) : gamePose(app.game, clock);
 }
 
 function frame() {
@@ -1986,6 +1996,7 @@ ui.buildMenu({ onDay, onLang: setLang });
 ui.syncText(app.lang);
 ui.syncSound(app.muted);
 ui.onClick('btn-sound', toggleSound);
+ui.onClick('btn-go', () => beginPlay(performance.now()));
 ui.onClick('btn-resume', resume);
 ui.onClick('btn-pause-menu', showMenu);
 ui.onClick('btn-retry', start);

@@ -30,6 +30,7 @@ h1, h2, p { margin: 0; }
 
 .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; }
 [data-mode="menu"] .menu,
+[data-mode="demo"] .intro,
 [data-mode="paused"] .paused,
 [data-mode="result"] .result { display: flex; }
 
@@ -115,6 +116,13 @@ h1, h2, p { margin: 0; }
 [data-layout="tall"] .lit .tag { padding: 1px 12px; }
 [data-layout="tall"] .control { margin-top: 18px; }
 
+.intro { justify-content: flex-end; padding-bottom: 18px; background: linear-gradient(180deg, transparent 32%, rgba(43, 35, 32, 0.35) 100%); }
+.intro-card { gap: 10px; padding: 16px 18px; max-width: 350px; width: 90%; }
+.intro-card h2 { font-size: 20px; color: var(--red); }
+.rule-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 12px; font-weight: 800; font-size: 14px; text-align: left; }
+.rule-row.ok { background: #FFF2C2; border: 2px solid var(--gold); }
+.rule-row.bad { background: #FFE2DF; border: 2px solid var(--red); }
+.rule-row .badge { min-width: 48px; text-align: center; font-size: 16px; }
 .paused { justify-content: center; background: rgba(43, 35, 32, 0.45); }
 .card {
   display: flex;
