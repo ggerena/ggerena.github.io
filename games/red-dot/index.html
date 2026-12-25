@@ -19,8 +19,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
-@font-face{font-family:"Jersey 10";src:url("./assets/jersey10.ttf") format("truetype");font-display:block}
-@font-face{font-family:"DotGothic16";src:url("./assets/dotgothic16-ja.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Jersey 10";src:url("./assets/jersey10.woff2") format("woff2"),url("./assets/jersey10.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"DotGothic16";src:url("./assets/dotgothic16-ja.woff2") format("woff2"),url("./assets/dotgothic16-ja.ttf") format("truetype");font-display:swap}
 :root{color-scheme:only light;--ink:#2b1d2e}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -269,6 +269,6 @@ window.setTimeout(function(){var box=document.getElementById('load');if(!box.hid
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 </script>
-<script type="module" src="./assets/game.mjs"></script>
+<script type="module" src="./assets/app.js"></script>
 </body>
 </html>
