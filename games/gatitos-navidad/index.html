@@ -266,6 +266,11 @@ html:lang(ja) #games button{font-size:.85rem}
 html:lang(ja) #start h1{font-size:1.6rem}
 html:lang(ja) #start .inner p{font-size:.9rem}
 }
+html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
+@media(min-aspect-ratio:16/10) and (min-width:960px) and (min-height:541px){
+#start .panel{width:min(44vw,480px);zoom:1.1}
+#app:has(#start:not([hidden])) ~ #gg-fb-pill{font-size:15px;min-height:40px;padding:8px 14px}
+}
 </style>
 </head>
 <body>
@@ -381,7 +386,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.28';
+const APP_VERSION='0.5.29';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -575,6 +580,7 @@ function drawOrder(t){
     if(keys)keycaps(ctx,kind,Math.round(mid-keysWidth(kind)/2),line-8,t,T.space);
     return;
   }
+  if(SLUGS[S.mg?._idx]==='catch'&&!view.side)return;
   const {x,w}=hud,y=hud.y+hud.h+FIELD.gap;
   if(view.side){
     const lines=wrap(ctx,o.sub,10,w-10),h=24+lines.length*11;

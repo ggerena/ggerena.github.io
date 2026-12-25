@@ -209,7 +209,7 @@ ja:{
   pause:'いちじていし',resume:'つづける',quitNote:'この ゲームは きえるよ',
   muteOff:'おとを けす',muteOn:'おとを だす',space:'スペース',
   newLevels:'あたらしい ステージ',
-  dayLink:'🎁 きょうの レベル',surprise:'あたらしいレベル',surpriseSub:'まいにち あたらしい レベル',surpriseOn:n=>'できた！ ミニゲームが '+n+'こに なったよ',dayName:n=>'プレゼント '+n,dayDate:n=>'12/'+n,dayOpen:'オンにする',dayOn:'オン',daySoon:'もうすぐ',dayTry:'3つ ためす',sensAsk:'オンにすると きょかを おねがいするよ：',sensGo:'センサーを つかう',sensSkip:'センサーなし',sensWait:'じゅんびちゅう…',unavailable:'つかえないよ',back:'もどる',surpriseEnd:n=>'プレゼント '+n+' おしまい！',surpriseWins:n=>n+' / 3',sensMiss:names=>'オンに ならなかったよ：'+names+'。そのまま あそべるよ！',
+  dayLink:'🎁 きょうの レベル',surprise:'あたらしい レベル',surpriseSub:'まいにち あたらしい レベル',surpriseOn:n=>'できた！ ミニゲームが '+n+'こに なったよ',dayName:n=>'プレゼント '+n,dayDate:n=>'12/'+n,dayOpen:'オンにする',dayOn:'オン',daySoon:'もうすぐ',dayTry:'3つ ためす',sensAsk:'オンにすると きょかを おねがいするよ：',sensGo:'センサーを つかう',sensSkip:'センサーなし',sensWait:'じゅんびちゅう…',unavailable:'つかえないよ',back:'もどる',surpriseEnd:n=>'プレゼント '+n+' おしまい！',surpriseWins:n=>n+' / 3',sensMiss:names=>'オンに ならなかったよ：'+names+'。そのまま あそべるよ！',
   sensGroup:'センサー',motion:'うごき',mic:'マイク',
   motionOn:'うごき オン：かたむけたり ふったり してね',motionOff:'うごき オフ',motionHttps:'センサーには HTTPS が いるよ',
   motionNone:'うごきの センサーが ないよ',motionDenied:'うごきの きょかが なかったよ',motionSilent:'センサーが うごかないよ',
