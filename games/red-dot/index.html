@@ -75,6 +75,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 @keyframes peek{0%,70%,100%{transform:none}80%{transform:translateY(-2px) rotate(-4deg)}90%{transform:translateY(-1px) rotate(3deg)}}
 .extras .icon{min-height:40px;height:auto;font-size:1.3rem}
 .wear{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;padding:2px 4px 5px}
+.paws{display:flex;justify-content:center;gap:12px;font-size:1.2rem;color:#6f5a6c;white-space:nowrap}
+:lang(ja) .paws{font-size:.95rem;gap:8px}
+.paws:empty{display:none}
+.paws span{display:flex;align-items:center;gap:5px}
+.paws .on{color:var(--ink)}
+.paws canvas{image-rendering:pixelated}
 .perk{font-size:1.3rem;color:#2c7a50}
 .perk:empty{display:none}
 .big{font-size:2rem;min-height:54px}
@@ -214,6 +220,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
     <div class="panel">
       <h2 class="ribbon leaf" id="resTitle"></h2>
       <p class="reason" id="resReason"></p>
+      <div id="resPaws" class="paws"></div>
       <p id="resStats"></p>
       <p id="resBest"></p>
       <p class="perk" id="resPerk" role="status"></p>
@@ -262,13 +269,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 var saved=null;try{saved=localStorage.getItem('redDotLang');}catch(e){}
 var lang=saved==='es'||saved==='en'||saved==='pt'||saved==='ja'?saved:/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 document.documentElement.lang=lang;
-var boot={en:['The Hunt for the Red Dot','Loading…','Retry'],pt:['A Caçada do Ponto Vermelho','Carregando…','Tentar de novo'],ja:['レッド・ドットを追え！','よみこみちゅう…','もう いちど']}[lang];
+var boot={en:['The Hunt for the Red Dot','Loading…','Retry'],pt:['A Caçada do Ponto Vermelho','Carregando…','Tentar de novo'],ja:['あかい てんを おいかけろ！','よみこみちゅう…','もう いちど']}[lang];
 if(boot){document.title=boot[0];document.getElementById('loadText').textContent=boot[1];document.getElementById('retry').textContent=boot[2];}
 })();
 window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 </script>
-<script type="module" src="./assets/app.js"></script>
+<script type="module" src="./assets/game.mjs"></script>
 </body>
 </html>
