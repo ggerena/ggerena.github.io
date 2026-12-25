@@ -94,8 +94,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 .more{display:flex;align-items:center;justify-content:center;gap:8px}
 .neko{font-size:1.25rem;padding:2px 12px 5px}
 :lang(ja) .neko{font-size:1rem}
-#closetCat,#closetLaser{grid-template-columns:repeat(5,1fr)}
-.link{align-self:center;min-height:44px;padding:4px 16px;border:0;background:none;font-size:1.35rem;line-height:1;color:#a3203a!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#closetCat,#closetLaser{grid-template-columns:repeat(6,1fr);gap:4px}
+.link{align-self:center;min-height:44px;padding:4px 8px;white-space:nowrap;border:0;background:none;font-size:1.35rem;line-height:1;color:#a3203a!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #app[data-screen=menu] #topbar{top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px)}
 .corner{position:absolute;z-index:3;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px}
 #app:not([data-screen=menu]) .corner{display:none}
@@ -106,22 +106,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 #app:not([data-screen=menu]) ~ #gg-fb-pill .gg-fb-word{display:none}
 .tag{font-size:1.35rem;color:#6f5a6c}
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.chapters{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -2px;padding:2px 2px 5px}
-.chapters::-webkit-scrollbar{display:none}
-.chap{flex:0 0 auto;min-width:58px;min-height:38px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:1.2rem;padding:2px 8px 5px;scroll-snap-align:start;--f:#efe0c6;--l:#fff6e2;--d:#d9c09a}
+.progress{display:flex;align-items:center;gap:8px;font-size:1.15rem;line-height:1;color:#6f5a6c;white-space:nowrap}
+.progress:empty,#resChapter:empty{display:none}
+.bar{flex:1;display:flex;gap:3px;height:10px}
+.seg{flex:1;border:2px solid var(--ink);border-radius:3px;background:linear-gradient(90deg,#ffc63f var(--p),#e3d3b8 var(--p))}
+.seg.full{background:#4fb56a}
+.seg.lit{animation:lit .5s steps(2) 4}
+@keyframes lit{50%{background:#fff09a;box-shadow:0 0 0 2px #ffc63f}}
+#resMain{white-space:normal}
+.chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-bottom:3px}
+.chap{min-width:0;min-height:38px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:1.2rem;padding:2px 2px 5px;--f:#efe0c6;--l:#fff6e2;--d:#d9c09a}
 .chap .num{font-size:1.5rem}
-.chap .cname{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.chap[aria-selected="true"]{flex:1 1 auto;min-width:0}
-.chap[aria-selected="true"] .cname{display:block}
 .chap .badge{flex:none;image-rendering:pixelated}
 .chap[aria-selected="true"]{--f:#ffc63f;--l:#fff09a;--d:#d2801f}
 .chap.locked{color:#8a7380}
 .chap.locked[aria-selected="true"]{--f:#d9c6bd;--l:#eadcd2;--d:#b79d9a}
-:lang(ja) .chap{font-size:.9rem}
 .lvl{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:1.7rem;padding:2px 4px 5px}
 .lvl .badge{image-rendering:pixelated}
-.note{min-height:0;font-size:1.15rem;color:#a3203a}
+.note{min-height:0;font-size:1.15rem;line-height:1.05;color:#a3203a}
 .note:empty{display:none}
+#menuNote{color:#6f5a6c}
 .name{font-size:2rem;color:#a3203a}
 #cardGoal{font-size:1.35rem}
 .reason{font-size:1.65rem;line-height:1.1}
@@ -148,7 +152,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
   .panel{gap:7px;padding:10px 12px 12px}
   .big{min-height:46px;font-size:1.75rem}
   .lvl{min-height:38px;font-size:1.5rem}
-  .chap{min-height:34px;padding:1px 6px 4px}
+  .chap{min-height:34px;padding:1px 2px 4px}
   .levels{gap:5px}
   .btn{min-height:40px}
   .fishc,.door,.extras .icon{min-height:36px}
@@ -163,7 +167,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
   #dev .levels{grid-template-columns:repeat(8,1fr)}
 }
 @media (orientation:portrait) and (max-height:620px){.screen{padding-bottom:calc(env(safe-area-inset-bottom) + 48px)}}
-@media (prefers-reduced-motion:reduce){.door.open canvas{animation:none}.btn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.door.open canvas,.seg.lit{animation:none}.btn:active{transform:none}}
 #load{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#f7ead5}
 #load[hidden]{display:none}
 #load p{margin:0;max-width:22em}
@@ -189,7 +193,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
   </div>
   <section id="menu" class="screen">
     <div class="panel">
-      <button type="button" class="btn sun big" data-act="play" data-t="play"></button>
+      <button type="button" class="btn sun big" id="playBtn" data-act="play"></button>
+      <div class="progress" id="progress" role="img"></div>
       <div class="chapters" id="chapters" role="tablist"></div>
       <div class="levels" id="levels" role="tabpanel"></div>
       <div class="extras" id="extras"></div>
@@ -228,6 +233,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
       <h2 class="ribbon leaf" id="resTitle"></h2>
       <p class="reason" id="resReason"></p>
       <div id="resPaws" class="paws"></div>
+      <div class="progress" id="resProgress" aria-hidden="true"></div>
+      <p class="tag" id="resChapter"></p>
       <p id="resStats"></p>
       <p id="resBest"></p>
       <p class="perk" id="resPerk" role="status"></p>

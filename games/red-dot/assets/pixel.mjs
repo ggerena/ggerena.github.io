@@ -158,6 +158,15 @@ GWWQQWG.
 GWQQWWG.
 GQQWWG..
 GGGGG...`,
+  moon:`
+..ooo...
+.oYGo...
+oYGo....
+oGGo....
+oGGGo.oo
+.oGGGGGo
+..oGGGo.
+...ooo..`,
   cookie:`
 ..oooo..
 .oGBGGo.

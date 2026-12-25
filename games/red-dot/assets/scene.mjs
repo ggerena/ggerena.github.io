@@ -14,6 +14,8 @@ import {wearBack,wearNeck,wearTop,WEAR_COLORS} from './outfit.mjs';
 import {drawPillow,drawSkyFish,bigBoxBack,bigBoxFront} from './dream-art.mjs';
 import {AirFX} from './air-fx.mjs';
 import {drawDark} from './dark-art.mjs';
+import {drawRoofSky,drawPawStars} from './roof-art.mjs';
+import {endTime,staying} from './celebrate.mjs';
 
 export {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,drawTray,drawCushion,drawBox,itemBob,drawItem,wallStrip,floorStrip};
 
@@ -220,7 +222,7 @@ export class Scene{
     this.calm=false;this.mood='';this.rig=null;this.pool=[];this.at=0;this.air=new AirFX();
     this.catBuf=surface(SW*R,SH*R);
     this.shakeT=0;this.shakeF=0;
-    this.look={cat:'',laser:''};this.hearts=[];this.fishOwned=false;
+    this.look={cat:'',laser:''};this.hearts=[];this.fishOwned=false;this.shooting=false;
   }
   cheer(x,y){
     if(this.calm)return;
@@ -312,8 +314,8 @@ export class Scene{
     const bird=world.goal;
     if(world.status==='won'&&typeof bird.endT==='number'){
       const prevEnd=bird.endT;
-      bird.endT=Math.min(1.3,bird.endT+dt);
-      if(prevEnd<.22&&bird.endT>=.22&&bird.look!=='bigbox'){
+      bird.endT=Math.min(endTime(world.level),bird.endT+dt);
+      if(prevEnd<.22&&bird.endT>=.22&&bird.look!=='bigbox'&&!staying(world)){
         bird.state='fly';
         bird.flyT=0;
         if(!this.calm){
@@ -418,6 +420,7 @@ export class Scene{
     const c=world.cat;
     if(world.status==='won'&&typeof world.goal?.endT==='number'){
       const et=world.goal.endT;
+      if(staying(world))return 'happy';
       if(world.goal.look==='bigbox')return et<.3?'crouch':'sleep';
       if(et<.18)return 'crouch';
       if(et<.38)return 'swipe';
@@ -437,6 +440,7 @@ export class Scene{
     return 'stand';
   }
   emoteOf(world){
+    if(staying(world))return 'heart';
     if(world.status==='won'&&typeof world.goal?.endT==='number')return world.goal.look==='bigbox'&&world.goal.endT>.5?'zz':'';
     const name=this.catPose(world,0,{mood:this.mood}),c=world.cat;
     if(world.status==='won'||c.happy>0||c.kneading)return 'heart';
@@ -517,6 +521,10 @@ export class Scene{
     if(goal.look==='bigbox'){
       const u=this.calm?1:clamp((goal.endT-.05)/.25,0,1);
       return [(goal.x-c.x)*u,4*u-8*Math.sin(PI*u)];
+    }
+    if(staying(world)){
+      const u=this.calm?1:clamp(goal.endT/.3,0,1);
+      return [(goal.x-c.face*17-c.x)*u,-5*Math.sin(PI*u)];
     }
     if(this.calm)return [0,0];
     const u=clamp((goal.endT-.18)/.20,0,1),arc=Math.sin(PI*u);
@@ -618,6 +626,7 @@ export class Scene{
     ctx.setTransform(s,0,0,s,-this.camX*s,-this.camY*s);
     const cat=world.cat,ft=calm?0:t;
     if(world.level.dream!==undefined)drawSkyFish(ctx,world.level,ft,calm);
+    if(world.level.theme==='moonroof')drawRoofSky(ctx,world.level,ft,calm,this);
     this.drawWorldPlats(ctx,world,ft,calm,world.level.top-34);
     drawMirrorBack(ctx,world,ft);
     if(world.roomba)drawRoomba(ctx,world.roomba,ft,calm,world.time);
@@ -640,6 +649,7 @@ export class Scene{
     if(endSeq&&world.goal.state!=='gone'&&world.goal.look!=='bigbox')
       this.stamp(ctx,g=>itemArt(g,world.goal,ft),world.goal.x,world.goal.y+itemBob(world.goal,ft),{w:32,h:34,ox:16,oy:26,pivot:-5});
     drawDark(ctx,world,this);
+    drawPawStars(ctx,world,calm);
     this.drawEmote(ctx,cat,t,calm);
     for(const h of this.hearts){ctx.globalAlpha=Math.min(1,h.life*2);drawHeart(ctx,h.x,h.y);}
     for(const b of this.bits){ctx.globalAlpha=Math.min(1,b.life*2);ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,2,2);}

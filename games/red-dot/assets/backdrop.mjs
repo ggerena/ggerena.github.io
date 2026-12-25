@@ -4,6 +4,7 @@ import {surface,oval,rect} from './pixel.mjs';
 import {WOOD,LIVE,drawPlat,drawShelf,rail} from './props.mjs';
 import {NIGHT_KINDS} from './night-art.mjs';
 import {DREAM_THEMES,DREAM_ART} from './dream-art.mjs';
+import {ROOF_THEME,roofBackdrop} from './roof-art.mjs';
 
 export const THEMES={
   hall:{wall:'#e9eef7',stripe:'#dfe6f2',low:'#d5deee',panel:'#b2c2de',side:'#dce3ee',ceil:'#f7faff'},
@@ -24,6 +25,7 @@ export const THEMES={
   threeam:{wall:'#8d93bd',stripe:'#868cb6',low:'#777dab',panel:'#5d628f',side:'#7f85b0',ceil:'#4a4e78'},
   alert:{wall:'#f8ead9',stripe:'#f2dfc8',low:'#ebd2b4',panel:'#d4ad83',side:'#eedcc4',ceil:'#fdf5ea'},
   ...DREAM_THEMES,
+  ...ROOF_THEME,
 };
 
 export function wallStrip(g,x0,y0,w,h,theme='living'){
@@ -225,10 +227,8 @@ function drawStaticPlats(g,level){
   }
 }
 
-export function backdrop(level,ext,y0,height){
-  const T=THEMES[level.theme],w=W+2*ext,c=surface(w,height),g=c.getContext('2d');
-  g.translate(ext,-y0);
-  const top=level.top-34;
+function roomBackdrop(g,{level,ext,y0,w,height}){
+  const T=THEMES[level.theme],top=level.top-34;
   wallStrip(g,-ext,y0,w,-y0,level.theme);
   rect(g,-ext,y0,w,top-y0,T.ceil);
   rect(g,-ext,top-3,w,3,'#fffaf0');
@@ -239,6 +239,12 @@ export function backdrop(level,ext,y0,height){
   (THEME_ART[level.theme]??DREAM_ART[level.theme]??drawNightArt)({g,T,level,ext,w,frame});
   floorStrip(g,-ext,0,w,height+y0);
   drawFloorAccents(g,T,level.theme,ext);
+}
+
+export function backdrop(level,ext,y0,height){
+  const w=W+2*ext,c=surface(w,height),g=c.getContext('2d');
+  g.translate(ext,-y0);
+  (level.theme==='moonroof'?roofBackdrop:roomBackdrop)(g,{level,ext,y0,w,height});
   drawStaticPlats(g,level);
   return c;
 }

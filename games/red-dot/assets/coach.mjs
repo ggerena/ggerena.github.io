@@ -17,6 +17,11 @@ export function drawBanner(ctx,level,{uw,y,left,calm}){
   ctx.restore();
 }
 
+export function drawFarewell(ctx,level,{uw,uh}){
+  const lines=wrap(ctx,pick(level.win),13,Math.min(uw-24,230));
+  lines.forEach((line,i)=>label(ctx,line,uw/2,uh*.78+i*17,13,C.sunL,{edge:C.ink,line:4,max:uw-16}));
+}
+
 function dot(ctx,x,y){
   ctx.globalAlpha=.3;rect(ctx,x-3,y-3,7,7,C.laser);
   ctx.globalAlpha=1;rect(ctx,x-1,y-1,3,3,C.laser);rect(ctx,x,y,1,1,C.laserL);

@@ -2,9 +2,9 @@
 import {LEVELS,CHAPTERS} from './levels.mjs';
 import {DREAM_LEVELS} from './dream-levels.mjs';
 
-export const GOALS={door:3,look:6,trophy:8};
-export const LOOKS=['straw','hero','nightcap','lucky'];
-export const LASERS=['mint','magenta','moon','rainbow'];
+export const GOALS={door:3,stars:3,look:6,trophy:8};
+export const LOOKS=['straw','hero','nightcap','lucky','stars'];
+export const LASERS=['mint','magenta','moon','rainbow','comet'];
 
 const codes=new Set(LEVELS.map(level=>String(level.code)));
 
@@ -17,8 +17,8 @@ export function cleanFish(raw){
 export const fishIn=(fish,ch)=>ch.levels.filter(i=>fish[LEVELS[i].code]).length;
 
 export function perks(fish,n){
-  const got=fishIn(fish,CHAPTERS[n]);
-  return {got,door:got>=GOALS.door,look:got>=GOALS.look,trophy:got>=GOALS.trophy};
+  const got=fishIn(fish,CHAPTERS[n]),dream=!!dreamOf(n);
+  return {got,door:dream&&got>=GOALS.door,stars:!dream&&got>=GOALS.stars,look:got>=GOALS.look,trophy:got>=GOALS.trophy};
 }
 
 export function gained(before,after,n){

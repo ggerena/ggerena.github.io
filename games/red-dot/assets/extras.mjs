@@ -1,15 +1,15 @@
 // © Gery Gerena — https://ggerena.cl
 import {t} from './i18n.mjs';
 import {CHAPTERS} from './levels.mjs';
-import {perks,owns,LOOKS,LASERS,GOALS} from './rewards.mjs';
+import {perks,owns,dreamOf,LOOKS,LASERS,GOALS} from './rewards.mjs';
 import {surface,rect,oval,tri} from './pixel.mjs';
 import {LASER_STYLE} from './laser-art.mjs';
 
 const INK='#2b1d2e';
-const CAT_ICON={'':'🐱',straw:'🍓',hero:'🦸',nightcap:'🌙',lucky:'🔔'};
+const CAT_ICON={'':'🐱',straw:'🍓',hero:'🦸',nightcap:'🌙',lucky:'🔔',stars:'🌟'};
 const NAMES={
-  cat:{'':'lookNone',straw:'lookStraw',hero:'lookHero',nightcap:'lookNightcap',lucky:'lookLucky'},
-  laser:{'':'laserRed',mint:'laserMint',magenta:'laserMagenta',moon:'laserMoon',rainbow:'laserRainbow'},
+  cat:{'':'lookNone',straw:'lookStraw',hero:'lookHero',nightcap:'lookNightcap',lucky:'lookLucky',stars:'lookStars'},
+  laser:{'':'laserRed',mint:'laserMint',magenta:'laserMagenta',moon:'laserMoon',rainbow:'laserRainbow',comet:'laserComet'},
 };
 
 export const lookName=(kind,id)=>t(NAMES[kind][id]??NAMES[kind]['']);
@@ -53,10 +53,16 @@ function doorButton(p,n){
   return b;
 }
 
+function starsButton(p,n){
+  const got=Math.min(p.got,GOALS.stars),b=button(p.stars?'sun door':'door','door',t(p.stars?'starsOpen':'starsLocked',{n:got}),{n:String(n)});
+  b.textContent=p.stars?`🌠 ${t('starsShort')}`:`🌠 ${got}/${GOALS.stars}`;
+  return b;
+}
+
 export function extrasRow(fish,n){
   const p=perks(fish,n),closet=button('icon','closet',t('closet'));
   closet.textContent='👕';
-  return [fishCounter(p,n),doorButton(p,n),closet];
+  return [fishCounter(p,n),(dreamOf(n)?doorButton:starsButton)(p,n),closet];
 }
 
 function swatch(id){

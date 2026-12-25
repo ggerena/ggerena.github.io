@@ -6,6 +6,7 @@ export const LASER_STYLE={
   magenta:{halo:'#ff4fd8',edge:'#2e1f6b',mark:'star'},
   moon:{halo:'#9fe3ff',edge:'#14214f',mark:'moon'},
   rainbow:{halo:'#ffc63f',edge:'#2b1d2e',mark:'fish',hues:['#ff5d73','#ffc63f','#5fe08a','#5cc4ff']},
+  comet:{halo:'#ffd84a',edge:'#6b2a12',mark:'comet'},
 };
 
 const hue=(S,k)=>S.hues?S.hues[Math.floor(k)%S.hues.length]:S.halo;
@@ -17,6 +18,7 @@ const MARKS={
   star:(g,x,y,c)=>{rect(g,x-2,y,5,1,c);rect(g,x,y-2,1,5,c);},
   moon:(g,x,y,c)=>{rect(g,x-1,y-2,2,1,c);rect(g,x-2,y-1,1,3,c);rect(g,x-1,y+2,2,1,c);},
   fish:(g,x,y,c)=>{rect(g,x-1,y-1,4,3,c);rect(g,x-3,y-2,1,5,c);rect(g,x-2,y,1,1,c);},
+  comet:(g,x,y,c)=>{rect(g,x-1,y-1,3,3,c);rect(g,x-3,y+1,2,1,c);rect(g,x-4,y+2,1,1,c);rect(g,x-2,y-3,1,1,c);},
 };
 
 export function drawMarks(g,trail,style,life){
