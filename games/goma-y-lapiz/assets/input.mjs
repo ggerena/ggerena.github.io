@@ -1,5 +1,10 @@
 import { LOGICAL_H, LOGICAL_W, POINTER_OFFSET_CSS_PX } from './rules.mjs';
 
+const safeCapture = (el, id) => { try { el.setPointerCapture?.(id); } catch (_) {} };
+const bindListeners = (list, on) => {
+  for (const [t, ev, fn, cap] of list) t[on ? 'addEventListener' : 'removeEventListener'](ev, fn, cap);
+};
+
 export function attachInput(hitZone, canvas, callbacks) {
   let activeId = null;
   let lastScale = 1;
@@ -46,7 +51,7 @@ export function attachInput(hitZone, canvas, callbacks) {
     const pt = toLogical(e);
     if (!pt.inRange) return;
     activeId = e.pointerId;
-    hitZone.setPointerCapture?.(e.pointerId);
+    safeCapture(hitZone, e.pointerId);
     state.active = true;
     state.hover = true;
     state.isTouch = pt.isTouch;
@@ -107,32 +112,27 @@ export function attachInput(hitZone, canvas, callbacks) {
     }
   }
 
-  hitZone.addEventListener('pointerdown', onPointerDown);
-  hitZone.addEventListener('pointermove', onPointerMove);
-  hitZone.addEventListener('pointerup', onPointerEnd);
-  hitZone.addEventListener('pointercancel', onPointerEnd);
-  hitZone.addEventListener('pointerleave', onPointerLeave);
-  window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('keyup', onKeyUp);
-  window.addEventListener('resize', cancelActive);
+  const listeners = [
+    [hitZone, 'pointerdown', onPointerDown, false],
+    [hitZone, 'pointermove', onPointerMove, false],
+    [hitZone, 'lostpointercapture', onPointerEnd, false],
+    [hitZone, 'pointerleave', onPointerLeave, false],
+    [window, 'pointerup', onPointerEnd, true],
+    [window, 'pointercancel', onPointerEnd, true],
+    [window, 'keydown', onKeyDown, false],
+    [window, 'keyup', onKeyUp, false],
+    [window, 'resize', cancelActive, false],
+    [window, 'blur', cancelActive, false],
+    [window, 'pagehide', cancelActive, false],
+    [document, 'visibilitychange', cancelActive, false],
+  ];
+  bindListeners(listeners, true);
 
   return {
     state,
-    drain() {
-      if (queue.length === 0) return [];
-      return queue.splice(0, queue.length);
-    },
+    drain: () => queue.splice(0),
     cancel: cancelActive,
     getScale: () => lastScale,
-    destroy() {
-      hitZone.removeEventListener('pointerdown', onPointerDown);
-      hitZone.removeEventListener('pointermove', onPointerMove);
-      hitZone.removeEventListener('pointerup', onPointerEnd);
-      hitZone.removeEventListener('pointercancel', onPointerEnd);
-      hitZone.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('resize', cancelActive);
-    },
+    destroy: () => bindListeners(listeners, false),
   };
 }

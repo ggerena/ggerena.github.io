@@ -110,10 +110,10 @@ body.era-modern-hd{
   --btn-ink:#ffffff;
   --btn-shadow:#000000;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 html,body{
-  margin:0;padding:0;height:100%;width:100%;overflow:hidden;
+  margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);height:100%;width:100%;overflow:hidden;
   background:radial-gradient(circle at 50% 20%,#2c3138 0%,#141619 100%);
   color:#eceee9;
   font-family:ui-monospace,'Cascadia Mono','Consolas','Courier New',monospace;

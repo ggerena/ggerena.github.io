@@ -751,9 +751,9 @@ canvas.addEventListener('pointermove',e=>{
   if(input.held)playing()?.drag?.(input.x,input.y);
   playing()?.move?.(e.pointerId,input.x,input.y);
 });
-const release=e=>{input.held=false;playing()?.lift?.(e.pointerId);};
-canvas.addEventListener('pointerup',release);
-canvas.addEventListener('pointercancel',release);
+const release=e=>{if(input.id===e.pointerId)input.held=false;playing()?.lift?.(e.pointerId);};
+window.addEventListener('pointerup',release,true);
+window.addEventListener('pointercancel',release,true);
 canvas.addEventListener('lostpointercapture',release);
 const KEYMAP={Space:'space',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 window.addEventListener('keydown',e=>{

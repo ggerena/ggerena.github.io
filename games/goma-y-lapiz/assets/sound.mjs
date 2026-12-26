@@ -22,7 +22,7 @@ function ensureContext(s) {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return null;
   if (!s.ctx) initAudioGraph(s, AudioCtx);
-  if (s.ctx.state === 'suspended') s.ctx.resume().catch(() => {});
+  if (s.ctx.state !== 'running') s.ctx.resume().catch(() => {});
   return s.ctx;
 }
 

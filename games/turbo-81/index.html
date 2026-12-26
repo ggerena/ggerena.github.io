@@ -30,7 +30,7 @@
   --btn-hi:#515862;
   --btn-lo:#1b1e22;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{
   margin:0;padding:0;height:100%;width:100%;overflow:hidden;
   background:radial-gradient(circle at 50% 20%,#2c3138 0%,#141619 100%);
@@ -309,7 +309,7 @@ function ensureAudio() {
       try { AC = new Ctor(); } catch (_) { AC = null; }
     }
   }
-  if (AC && AC.state === 'suspended') AC.resume();
+  if (AC && AC.state !== 'running') AC.resume?.().catch?.(() => {});
 }
 
 function beep(freq, dur, vol = 0.08, delay = 0) {
@@ -531,8 +531,13 @@ function endSwipe(e, cancelled) {
     turnFromCanvas(canvasDirAt(startX));
   }
 }
-canvas.addEventListener('pointerup', e => endSwipe(e, false));
-canvas.addEventListener('pointercancel', e => endSwipe(e, true));
+window.addEventListener('pointerup', e => endSwipe(e, false), true);
+window.addEventListener('pointercancel', e => endSwipe(e, true), true);
+canvas.addEventListener('lostpointercapture', e => endSwipe(e, true));
+const clearSwipe = () => { swipeId = null; swipeStartX = null; swipeStartY = null; swipeStartPhase = null; swipeMoved = false; };
+window.addEventListener('blur', clearSwipe);
+window.addEventListener('pagehide', clearSwipe);
+document.addEventListener('visibilitychange', clearSwipe);
 
 window.addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
