@@ -1,0 +1,25 @@
+# Cache-Control para Cloudflare Pages (sitio principal + todos los juegos)
+
+/games/*/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/games/*/manifest.webmanifest
+  Cache-Control: public, max-age=3600
+
+/games/*/*.html
+  Cache-Control: public, max-age=300, must-revalidate
+
+/games/*/
+  Cache-Control: public, max-age=300, must-revalidate
+
+/games/*/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/*.html
+  Cache-Control: public, max-age=300, must-revalidate
