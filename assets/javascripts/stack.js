@@ -59,7 +59,7 @@
   }
 
   const kitten = sprite('/games/gatitos-navidad/assets/catHatHappy.png', 73, 51, 71, -0.17, 0.26);
-  const pepper = sprite('/games/rocoto/assets/rocoto18.png', 49, 49, 53, 0, 0.3);
+  const pepper = sprite('/assets/images/rocoto18.png', 49, 49, 53, 0, 0.3);
 
   function christmas(ctx, t) {
     rect(ctx, '#213970', 0, 0, 96, 48);
