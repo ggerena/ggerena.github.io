@@ -59,6 +59,90 @@ const COPY = {
     err: '送信できませんでした。もう一度お試しください。',
     shot: 'スクリーンショットを添付',
   },
+  zh: {
+    btn: '反馈',
+    title: '发送反馈',
+    placeholder: '发现了问题或有改进建议？欢迎告诉我们',
+    privacy: '匿名提交，仅用于改进游戏。请勿包含个人信息（姓名、邮箱或电话）。系统会自动附带浏览器、系统和屏幕尺寸信息。',
+    send: '发送',
+    sending: '发送中…',
+    cancel: '关闭',
+    ok: '感谢！你的反馈已发送。',
+    tooShort: '请至少输入3个字符。',
+    wait: '请稍等几秒再发送。',
+    err: '发送失败，请重试。',
+    shot: '附加截图',
+  },
+  ko: {
+    btn: '의견',
+    title: '의견 보내기',
+    placeholder: '버그를 발견했거나 게임을 개선할 아이디어가 있나요?',
+    privacy: '게임 개선을 위한 익명 전송입니다. 개인정보(이름, 이메일, 전화번호)는 입력하지 마세요. 일반적인 기술 정보(브라우저, 운영체제, 화면 크기)가 함께 전송됩니다.',
+    send: '보내기',
+    sending: '보내는 중…',
+    cancel: '닫기',
+    ok: '감사합니다! 의견이 전송되었어요.',
+    tooShort: '3자 이상 입력해 주세요.',
+    wait: '잠시 후 다시 보내 주세요.',
+    err: '전송하지 못했어요. 다시 시도해 주세요.',
+    shot: '스크린샷 첨부',
+  },
+  nl: {
+    btn: 'Feedback',
+    title: 'Feedback sturen',
+    placeholder: 'Een bug gevonden of een idee om het spel te verbeteren?',
+    privacy: 'Anonieme feedback om het spel te verbeteren. Vul geen persoonsgegevens in (naam, e-mail, telefoon). Algemene technische info (browser, besturingssysteem, schermgrootte) wordt meegestuurd.',
+    send: 'Versturen',
+    sending: 'Versturen…',
+    cancel: 'Sluiten',
+    ok: 'Bedankt! Je feedback is verstuurd.',
+    tooShort: 'Schrijf minstens 3 tekens.',
+    wait: 'Wacht een paar seconden voordat je opnieuw verstuurt.',
+    err: 'Versturen mislukt. Probeer het opnieuw.',
+    shot: 'Screenshot bijvoegen',
+  },
+  it: {
+    btn: 'Opinione',
+    title: 'Invia un’opinione',
+    placeholder: 'Hai trovato un bug o hai un’idea per migliorare il gioco?',
+    privacy: 'Invio anonimo per migliorare il gioco. Non inserire dati personali (nome, e-mail o telefono). Vengono allegati dati tecnici generici (browser, sistema e dimensioni dello schermo).',
+    send: 'Invia',
+    sending: 'Invio in corso…',
+    cancel: 'Chiudi',
+    ok: 'Grazie! Il tuo commento è stato inviato.',
+    tooShort: 'Scrivi almeno 3 caratteri.',
+    wait: 'Attendi qualche secondo prima di inviarne un altro.',
+    err: 'Invio non riuscito. Riprova.',
+    shot: 'Allega screenshot',
+  },
+  fr: {
+    btn: 'Avis',
+    title: 'Envoyer un avis',
+    placeholder: 'Vous avez trouvé un bug ou avez une idée pour améliorer le jeu ?',
+    privacy: 'Envoi anonyme pour améliorer le jeu. N’indiquez aucune donnée personnelle (nom, e-mail ou téléphone). Des informations techniques génériques (navigateur, système et taille d’écran) sont jointes.',
+    send: 'Envoyer',
+    sending: 'Envoi…',
+    cancel: 'Fermer',
+    ok: 'Merci ! Votre avis a été envoyé.',
+    tooShort: 'Écrivez au moins 3 caractères.',
+    wait: 'Patientez quelques secondes avant d’en envoyer un autre.',
+    err: 'Échec de l’envoi. Réessayez.',
+    shot: 'Joindre une capture d’écran',
+  },
+  de: {
+    btn: 'Feedback',
+    title: 'Feedback senden',
+    placeholder: 'Hast du einen Fehler gefunden oder eine Idee, um das Spiel zu verbessern?',
+    privacy: 'Anonymes Feedback zur Verbesserung des Spiels. Bitte keine persönlichen Daten angeben (Name, E-Mail, Telefon). Allgemeine technische Angaben (Browser, Betriebssystem, Bildschirmgröße) werden mitgesendet.',
+    send: 'Senden',
+    sending: 'Wird gesendet…',
+    cancel: 'Schließen',
+    ok: 'Danke! Dein Feedback wurde gesendet.',
+    tooShort: 'Bitte schreibe mindestens 3 Zeichen.',
+    wait: 'Bitte warte ein paar Sekunden, bevor du erneut sendest.',
+    err: 'Senden fehlgeschlagen. Bitte versuche es erneut.',
+    shot: 'Screenshot anhängen',
+  },
 };
 
 const getLang = () => {
@@ -244,32 +328,38 @@ const FB_CSS = `
     #gg-fb-pill.bl{left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
     #gg-fb-pill.br{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
     #gg-fb-pill.tl{left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px)}
-    #gg-fb-backdrop{position:fixed;inset:0;height:100dvh;box-sizing:border-box;z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px;overflow-y:auto;background:rgba(10,12,18,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-    @media (min-height:700px) and (pointer:fine){#gg-fb-backdrop{align-items:center}}
+    #gg-fb-backdrop{position:fixed;inset:0;height:100dvh;box-sizing:border-box;z-index:9999;display:none;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);overflow-y:auto;background:rgba(24,10,14,.64);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
     #gg-fb-backdrop.open{display:flex}
-    #gg-fb-box{width:min(100%,400px);background:#1b1f2a;color:#f3f5f8;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px;font:400 14px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:left;text-shadow:none}
-    #gg-fb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-    #gg-fb-title{margin:0;font-size:16px;font-weight:700;color:#fff;text-shadow:none;line-height:1.2}
-    #gg-fb-ver{font-size:12px;font-weight:600;color:#b8c0d4;background:rgba(255,255,255,.08);padding:2px 8px;border-radius:999px}
-    ;font-size:16px
-    #gg-fb-text:focus{outline:2px solid #f7c948;border-color:transparent}
-    #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px;font-size:12px;color:#a8b2c8}
-    #gg-fb-home{color:#a8b2c8;text-decoration:none}#gg-fb-home:hover,#gg-fb-home:focus-visible{color:#f7c948;text-decoration:underline}
-    #gg-fb-priv{margin:0 0 8px;font-size:12px;line-height:1.35;color:#aeb7cc}
-    #gg-fb-status{min-height:16px;margin:0 0 8px;font-size:13px;font-weight:600}
-    #gg-fb-status.ok{color:#6ee7b7}
-    #gg-fb-status.err{color:#fca5a5}
-    #gg-fb-actions{display:flex;justify-content:flex-end;gap:8px}
-    #gg-fb-actions button{min-height:38px;padding:6px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.18);font:600 14px/1 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:none;text-shadow:none}
-    #gg-fb-cancel{background:transparent;color:#d6dce8}
-    #gg-fb-send{background:#f7c948;color:#141720;border-color:transparent}
-    #gg-fb-send:disabled{opacity:.55;cursor:not-allowed}
+    #gg-fb-box{box-sizing:border-box;width:min(100%,420px);margin:auto;background:#fff6d8;color:#2b1420;border:3px solid #c52c36;border-radius:16px;padding:16px;font:400 16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 5px 0 #821d32,0 18px 40px rgba(0,0,0,.4);text-align:left;text-shadow:none}
+    #gg-fb-box *{box-sizing:border-box}
+    #gg-fb-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    #gg-fb-cat{flex:0 0 44px;width:44px;height:44px;display:block}
+    #gg-fb-title{flex:1;margin:0;font:800 19px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b1420;text-shadow:none}
+    #gg-fb-ver{flex:none;font:700 12px/1 system-ui,-apple-system,sans-serif;color:#821d32;background:#ffe9bd;border:1px solid #e3bd85;padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+    #gg-fb-text{display:block;width:100%;min-height:120px;margin:0;padding:10px 12px;background:#fffdf4;color:#2b1420;border:2px solid #d7a56a;border-radius:12px;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;resize:vertical;box-shadow:inset 0 1px 3px rgba(43,20,32,.08)}
+    #gg-fb-text::placeholder{color:#7b5d63;opacity:1}
+    #gg-fb-text:focus{outline:2px solid #1d6650;outline-offset:1px;border-color:#1d6650}
+    #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 2px 0;font:500 13px/1.2 system-ui,-apple-system,sans-serif;color:#6a4a52}
+    #gg-fb-home{color:#1d6650;font-weight:700;text-decoration:underline;padding:4px 0}
+    #gg-fb-home:hover,#gg-fb-home:focus-visible{color:#0f3b31}
+    #gg-fb-priv{margin:8px 0 6px;font:400 12.5px/1.4 system-ui,-apple-system,sans-serif;color:#6a4a52}
+    #gg-fb-status{min-height:20px;margin:0 0 8px;font:600 14px/1.35 system-ui,-apple-system,sans-serif}
+    #gg-fb-status.ok{color:#1d6650}
+    #gg-fb-status.err{color:#b3212c}
+    #gg-fb-actions{display:flex;gap:10px;margin-top:2px}
+    #gg-fb-actions button{flex:1;min-height:48px;padding:10px 12px;border-radius:12px;font:700 16px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;text-shadow:none;touch-action:manipulation}
+    #gg-fb-cancel{background:#ffe9bd;color:#2b1420;border:2px solid #c99a5b}
+    #gg-fb-actions #gg-fb-send{flex:1.4;background:#1d6650;color:#fff6d8;border:2px solid #0f3b31;box-shadow:0 3px 0 #0f3b31}
+    #gg-fb-cancel:active,#gg-fb-send:active{transform:translateY(1px)}
+    #gg-fb-cancel:focus-visible,#gg-fb-send:focus-visible{outline:3px solid #ffb12c;outline-offset:2px}
+    #gg-fb-send:disabled{opacity:.6;cursor:not-allowed;transform:none}
     #gg-fb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
     #gg-fb-dev{position:fixed;z-index:9991;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(20,22,28,.8);color:#fff;font:600 15px/1 system-ui,sans-serif;cursor:pointer;opacity:.8;box-shadow:0 2px 8px rgba(0,0,0,.3);touch-action:manipulation}
     #gg-fb-dev:hover{opacity:1}
-    #gg-fb-shot-wrap{margin:6px 0 8px}
-    #gg-fb-shot-img{display:block;max-width:100%;max-height:130px;border-radius:8px;border:1px solid rgba(255,255,255,.18);margin-bottom:4px;background:#000}
-    #gg-fb-shot-lbl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#d6dce8;cursor:pointer}
+    #gg-fb-shot-wrap{margin:8px 0 6px}
+    #gg-fb-shot-img{display:block;max-width:100%;max-height:120px;border-radius:10px;border:2px solid #d7a56a;margin-bottom:6px;background:#2b1420}
+    #gg-fb-shot-lbl{display:flex;align-items:center;gap:8px;min-height:40px;font:600 14px/1.2 system-ui,-apple-system,sans-serif;color:#2b1420;cursor:pointer}
+    #gg-fb-shot-chk{width:20px;height:20px;margin:0;accent-color:#1d6650}
 `;
 
 function createFeedbackDom(pos, version, devActive, home = true) {
@@ -299,16 +389,27 @@ function createFeedbackDom(pos, version, devActive, home = true) {
   backdrop.innerHTML = `
     <div id="gg-fb-box">
       <div id="gg-fb-head">
+        <svg id="gg-fb-cat" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle cx="32" cy="32" r="29" fill="#ffe9bd" stroke="#c52c36" stroke-width="3"/>
+          <path d="M15 39 12 21 26 30Z" fill="#f3b07a" stroke="#2b1420" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M49 39 52 21 38 30Z" fill="#f3b07a" stroke="#2b1420" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="32" cy="40" rx="17" ry="14" fill="#fffaf0" stroke="#2b1420" stroke-width="2"/>
+          <path d="M19 31Q32 14 45 31Q32 24 19 31Z" fill="#c52c36" stroke="#2b1420" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="45" cy="28" r="4" fill="#fff6d8" stroke="#2b1420" stroke-width="2"/>
+          <circle cx="25" cy="39" r="2" fill="#2b1420"/><circle cx="39" cy="39" r="2" fill="#2b1420"/>
+          <path d="M30 43 34 43 32 46Z" fill="#c52c36"/>
+          <path d="M32 46Q28 50 25 47M32 46Q36 50 39 47" fill="none" stroke="#2b1420" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
         <h2 id="gg-fb-title"></h2>
         <span id="gg-fb-ver">v${version}</span>
       </div>
       <textarea id="gg-fb-text" maxlength="500" rows="4"></textarea>
+      <div id="gg-fb-meta">${home ? '<a id="gg-fb-home" href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a>' : '<span></span>'}<span id="gg-fb-count">0/500</span></div>
       <div id="gg-fb-shot-wrap" hidden>
         <img id="gg-fb-shot-img" alt="">
         <label id="gg-fb-shot-lbl"><input id="gg-fb-shot-chk" type="checkbox" checked><span id="gg-fb-shot-txt"></span></label>
       </div>
       <input id="gg-fb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div id="gg-fb-meta">${home ? '<a id="gg-fb-home" href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a>' : '<span></span>'}<span id="gg-fb-count">0/500</span></div>
       <p id="gg-fb-priv"></p>
       <p id="gg-fb-status" role="status" aria-live="polite"></p>
       <div id="gg-fb-actions">
@@ -348,6 +449,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   let opener = null;
   let inerted = [];
   let currentShot = '';
+  let closeTimer = 0;
 
   function lockPage() {
     inerted = [...document.body.children].filter((el) => el !== backdrop && !el.inert);
@@ -366,6 +468,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
     pill.querySelector('.gg-fb-word').textContent = `${t.btn} ·`;
     titleEl.textContent = t.title;
     textEl.placeholder = t.placeholder;
+    textEl.setAttribute('aria-label', t.title);
     privEl.textContent = t.privacy;
     shotTxt.textContent = t.shot;
     cancelBtn.textContent = t.cancel;
@@ -373,6 +476,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   }
 
   function openModal(via = 'pill', shot = '') {
+    clearTimeout(closeTimer);
     opener = document.activeElement;
     currentShot = canAttachScreenshot() ? (shot || captureCanvasShot(captureCanvas)) : '';
     shotWrap.hidden = !currentShot;
@@ -380,6 +484,8 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
     if (currentShot) {
       shotImg.src = currentShot;
     }
+    sending = false;
+    sendBtn.disabled = false;
     try { onOpen?.(via); } catch (_) {}
     syncCopy();
     statusEl.textContent = '';
@@ -390,6 +496,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   }
 
   function closeModal() {
+    clearTimeout(closeTimer);
     backdrop.classList.remove('open');
     unlockPage();
     try { onClose?.(); } catch (_) {}
@@ -443,6 +550,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
     }
 
     sending = true;
+    let sent = false;
     sendBtn.disabled = true;
     sendBtn.textContent = t.sending;
     statusEl.textContent = '';
@@ -454,20 +562,22 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
         currentShot && shotChk.checked ? currentShot : ''
       );
       await postFeedback(payload);
+      sent = true;
       lastSentAt = Date.now();
       textEl.value = '';
       countEl.textContent = '0/500';
       statusEl.textContent = t.ok;
       statusEl.className = 'ok';
-      setTimeout(() => {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
         if (backdrop.classList.contains('open')) closeModal();
-      }, 1300);
+      }, 2000);
     } catch {
       statusEl.textContent = t.err;
       statusEl.className = 'err';
     } finally {
       sending = false;
-      sendBtn.disabled = false;
+      sendBtn.disabled = sent;
       sendBtn.textContent = COPY[getLang()].send;
     }
   });

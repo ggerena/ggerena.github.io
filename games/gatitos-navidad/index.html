@@ -371,13 +371,13 @@ html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
 if(!/^(es|en|pt|ja|zh|ko|nl|it|fr|de)$/.test(window.__lang||''))window.__lang=/^zh/i.test(navigator.language)?'zh':/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':/^nl/i.test(navigator.language)?'nl':/^it/i.test(navigator.language)?'it':/^fr/i.test(navigator.language)?'fr':/^de/i.test(navigator.language)?'de':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。',zh:'加载较慢，请检查网络连接。',ko:'불러오는 데 시간이 걸려요. 인터넷 연결을 확인하세요.',nl:'Laden duurt even. Controleer je verbinding.',it:'Il caricamento è lento. Controlla la connessione.',fr:'Le chargement est lent. Vérifie ta connexion.',de:'Das Laden dauert. Prüfe deine Verbindung.'})[window.__lang];}},15000);
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){
-var had=Boolean(navigator.serviceWorker.controller),wait=null,rel=false;
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+var had=Boolean(navigator.serviceWorker.controller),firstCtrl=navigator.serviceWorker.controller,wait=null,rel=false;
 var copy={es:['✨ Nueva versión','Actualizar','Cerrar'],en:['✨ New version','Update','Close'],pt:['✨ Nova versão','Atualizar','Fechar'],ja:['✨ しんバージョン','こうしん','とじる'],zh:['✨ 新版本','更新','关闭'],ko:['✨ 새 버전','업데이트','닫기'],nl:['✨ Nieuwe versie','Vernieuwen','Sluiten'],it:['✨ Nuova versione','Aggiorna','Chiudi'],fr:['✨ Nouvelle version','Mettre à jour','Fermer'],de:['✨ Neue Version','Aktualisieren','Schließen']};
 function show(w){if(w)wait=w;if(document.getElementById('pwa-upd'))return;var l=(document.documentElement.lang||window.__lang||'es').slice(0,2).toLowerCase(),c=copy[l]||copy.en,b=document.createElement('div'),s=document.createElement('span'),a=document.createElement('button'),x=document.createElement('button');b.id='pwa-upd';b.className='pwa-upd';b.setAttribute('role','status');s.textContent=c[0];a.type='button';a.className='pwa-upd-act';a.textContent=c[1];a.addEventListener('click',function(e){e.stopPropagation();if(rel)return;rel=true;if(wait)wait.postMessage({type:'SKIP_WAITING'});location.reload();});x.type='button';x.className='pwa-upd-x';x.textContent='✕';x.setAttribute('aria-label',c[2]);x.addEventListener('click',function(e){e.stopPropagation();b.remove();});b.append(s,a,x);document.body.appendChild(b);}
 navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!rel)show(null);});
-navigator.serviceWorker.register('./sw.js').then(function(reg){if(reg.waiting&&had)show(reg.waiting);reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)show(nw);});});}).catch(function(){});
-});
+navigator.serviceWorker.register('./sw.js').then(function(reg){if(reg.waiting&&had)show(reg.waiting);if(had&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller!==firstCtrl)show(null);reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)show(nw);});});}).catch(function(){});
+}
 document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card,#over,#gg-fb-backdrop')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -391,13 +391,13 @@ import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,i
 import {createSensors} from './assets/sensors.mjs?v=5';
 import {storyFile} from './assets/story.mjs?v=13';
 import {createTracker} from './assets/telemetry.mjs?v=3';
-import {mountFeedback} from './assets/feedback.mjs?v=13';
+import {mountFeedback} from './assets/feedback.mjs?v=14';
 import {createMicrogames} from './assets/microgames.mjs?v=12';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.31';
+const APP_VERSION='0.5.32';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
