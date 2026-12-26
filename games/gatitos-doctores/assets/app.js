@@ -106,25 +106,25 @@ const RESULTS = {
 };
 
 const HINTS = {
-  purrito: { touch: 'Desliza {a}', mouse: 'Arrastra {a}', key: 'Flecha {a}' },
+  purrito: { touch: 'Desliza la toalla {a}', mouse: 'Arrastra la toalla {a}', key: 'Flecha {a}' },
   temperatura: {
-    power: { touch: 'Toca el encendido', mouse: 'Haz clic en el encendido', key: 'Enter para encender' },
-    hold: { touch: 'Mantén aquí', mouse: 'Mantén apretado aquí', key: 'Mantén Espacio' },
+    power: { touch: 'Toca el botón de encendido', mouse: 'Clic en el botón de encendido', key: 'Enter para encender' },
+    hold: { touch: 'Mantén apretado el botón', mouse: 'Mantén apretado el botón', key: 'Mantén Espacio' },
   },
   pastilla: {
-    mouth: { touch: 'Toca al abrir', mouse: 'Haz clic al abrir', key: 'Espacio' },
-    cheek: { touch: 'Toca la mejilla {a}', mouse: 'Haz clic en la mejilla {a}', key: 'Flecha {a}' },
-    premio: { touch: '¡Toca el premio!', mouse: '¡Haz clic en el premio!', key: 'Enter' },
+    mouth: { touch: 'Toca cuando abra la boca', mouse: 'Clic cuando abra la boca', key: 'Espacio al abrir' },
+    cheek: { touch: '¡Toca la mejilla {a}!', mouse: '¡Clic en la mejilla {a}!', key: 'Flecha {a}' },
+    premio: { touch: '¡Toca el premio!', mouse: '¡Clic en el premio!', key: 'Enter para premio' },
   },
   auscultar: {
-    tap: { touch: 'Toca la llave iluminada', mouse: 'Haz clic en la llave iluminada', key: 'Enter para la llave' },
-    drag: { touch: 'Arrastra al pecho', mouse: 'Arrastra al pecho', key: 'Mantén {a} hacia el blanco' },
+    tap: { touch: 'Toca la llave iluminada', mouse: 'Clic en la llave iluminada', key: 'Enter en la llave' },
+    drag: { touch: 'Arrastra el estetoscopio al pecho', mouse: 'Arrastra el estetoscopio al pecho', key: 'Mantén {a} al pecho' },
   },
-  sutura: { touch: 'Traza de A a B', mouse: 'Traza de A a B', key: 'A y luego B' },
-  orejitas: { touch: 'Frota en círculos', mouse: 'Gira en círculos', key: 'Alterna ← y →' },
+  sutura: { touch: 'Arrastra del punto A al B', mouse: 'Arrastra del punto A al B', key: 'Pulsa A y luego B' },
+  orejitas: { touch: 'Frota en círculos sobre la oreja', mouse: 'Gira en círculos sobre la oreja', key: 'Alterna ← y →' },
   frecuencia: {
-    one: { touch: 'Toca al latir', mouse: 'Haz clic al latir', key: 'Espacio' },
-    duo: { touch: 'Toca el botón iluminado', mouse: 'Haz clic en el botón iluminado', key: 'Flecha ← o →' },
+    one: { touch: 'Toca cuando brille el corazón', mouse: 'Clic cuando brille el corazón', key: 'Espacio al latir' },
+    duo: { touch: 'Toca el botón iluminado al latir', mouse: 'Clic en el botón iluminado', key: 'Flecha ← o →' },
   },
 };
 
@@ -916,7 +916,7 @@ const { MICRO_IDS, cancelMicro, createMicro, sendMicro, stepMicro, timeUp } = mo
 const { reasonFor } = modules['copy'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 7;
 const MAX_LEVEL = 3;
@@ -1579,7 +1579,7 @@ function partsOf(backdrop) {
   };
 }
 
-function mountFeedback({ game, version = '0.1.0', getContext, captureCanvas, onOpen, onClose } = {}) {
+function mountFeedback({ game, version = '0.1.1', getContext, captureCanvas, onOpen, onClose } = {}) {
   const backdrop = buildDom(version);
   const el = partsOf(backdrop);
   const stage = document.getElementById('stage');
@@ -2677,205 +2677,313 @@ return { drawPurrito, drawTemp, drawPill, drawAusc };
 })();
 modules['scenes-b'] = (() => {
 const { C } = modules['palette'];
-const { box, dot, oval, line, text, heart, shape, targetRing, arc, star4, arrowGlyph, TAU } = modules['art'];
-const { catHead, drawBed, hintOn, hintPath, hintCircle } = modules['cat'];
-const { moodOf, mouthOf, drawTeam, drawPatient, doneMark, pulseRing, chip, stepBadge } = modules['scene-kit'];
+const { box, dot, oval, line, text, heart, shape, arrowGlyph, targetRing, checkMark, arc, crossMark, TAU } = modules['art'];
+const { catBody, catHead, drawBed, hintOn, hintPath, hintCircle } = modules['cat'];
+const { moodOf, mouthOf, doneMark, drawTeam, drawPatient, pulseRing, chip, stepBadge } = modules['scene-kit'];
 const { clamp } = modules['micro-core'];
-const { SUT, currentPair } = modules['micro-sutura'];
 const { EAR, currentStain } = modules['micro-orejitas'];
+const { currentPair } = modules['micro-sutura'];
 const { PULSE, litButton } = modules['micro-frecuencia'];
+const { UI } = modules['copy'];
 
 const TOP = -Math.PI / 2;
-const FAINT = 'rgba(30,41,59,0.4)';
+const FAINT = 'rgba(30,41,59,0.38)';
 
-function drawStitched(c, pair) {
-  const { a, b } = pair;
-  line(c, [[a.x, a.y], [b.x, b.y]], C.ink, 9);
-  line(c, [[a.x, a.y], [b.x, b.y]], C.thread, 5);
-  const x = (a.x + b.x) / 2;
-  oval(c, x - 13, a.y, 13, 8, C.thread, 3, C.ink, 0.35);
-  oval(c, x + 13, a.y, 13, 8, C.thread, 3, C.ink, -0.35);
-  dot(c, x, a.y, 6, C.thread, 3);
+function thread(c, a, b, sag, color, lw) {
+  c.save();
+  c.beginPath();
+  c.moveTo(a.x, a.y);
+  if (sag) c.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + sag, b.x, b.y);
+  else c.lineTo(b.x, b.y);
+  c.strokeStyle = color;
+  c.lineWidth = lw;
+  c.lineCap = 'round';
+  c.stroke();
+  c.restore();
 }
 
-function drawEyelet(c, spot, label, live) {
-  dot(c, spot.x, spot.y, live ? 24 : 15, live ? C.yellow : C.white, 3.5, live ? C.ink : FAINT);
-  text(c, label, spot.x, spot.y + 1, live ? 22 : 14, { fill: live ? C.ink : '#5B6B7C' });
+function bow(c, mx, my) {
+  dot(c, mx - 10, my, 7.5, C.thread, 2.6);
+  dot(c, mx + 10, my, 7.5, C.thread, 2.6);
+  dot(c, mx, my, 5, C.white, 2.6);
 }
 
-function drawPair(c, pair, order) {
-  if (order < 0) {
-    drawStitched(c, pair);
-    return;
+function drawPairClosed(c, pair) {
+  thread(c, pair.a, pair.b, 14, C.ink, 9);
+  thread(c, pair.a, pair.b, 14, C.thread, 5);
+  const mx = (pair.a.x + pair.b.x) / 2;
+  const my = (pair.a.y + pair.b.y) / 2 + 7;
+  bow(c, mx, my);
+}
+
+function drawPairActive(c, v, pair) {
+  const s = v.micro;
+  const live = !s.outcome ? (s.stroke ? v.pointer : s.keyArmed ? { x: (pair.a.x + pair.b.x) / 2, y: pair.a.y } : null) : null;
+  if (live) {
+    thread(c, pair.a, live, 0, C.ink, 9);
+    thread(c, pair.a, live, 0, C.thread, 5);
   }
-  line(c, [[pair.a.x, pair.a.y], [pair.b.x, pair.b.y]], order ? FAINT : C.ink, order ? 2.5 : 4, [7, 9]);
-  drawEyelet(c, pair.a, 'A', order === 0);
-  drawEyelet(c, pair.b, 'B', order === 0);
+  targetRing(c, pair.b.x, pair.b.y, 23, C.ink, [6, 6], 3.5);
+  if (!s.outcome) pulseRing(c, pair.b.x, pair.b.y, 23, v.clock, C.yellow);
+  dot(c, pair.b.x, pair.b.y, 20, C.white, 3.2);
+  text(c, 'B', pair.b.x, pair.b.y + 1, 18);
+  pulseRing(c, pair.a.x, pair.a.y, 20, v.clock, C.white);
+  dot(c, pair.a.x, pair.a.y, 20, C.yellow, 3.2);
+  text(c, 'A', pair.a.x, pair.a.y + 1, 18);
 }
 
-function drawThread(c, s, pointer) {
-  const { a } = currentPair(s);
-  if (s.keyArmed) pulseRing(c, a.x, a.y, 26, s.t, C.thread);
-  if (!s.stroke || !pointer) return;
-  line(c, [[a.x, a.y], [pointer.x, pointer.y]], C.ink, 9);
-  line(c, [[a.x, a.y], [pointer.x, pointer.y]], C.thread, 5);
+function drawPairFuture(c, pair, n) {
+  line(c, [[pair.a.x, pair.a.y], [pair.b.x, pair.b.y]], FAINT, 4, [7, 8]);
+  targetRing(c, pair.a.x, pair.a.y, 20, FAINT, [6, 6], 3.5);
+  targetRing(c, pair.b.x, pair.b.y, 20, FAINT, [6, 6], 3.5);
+  stepBadge(c, (pair.a.x + pair.b.x) / 2, pair.a.y, n, C.cream);
+}
+
+function cloth(c) {
+  c.save();
+  c.setLineDash([9, 9]);
+  line(c, [[50, 196], [50, 400]], C.lavLine, 3.5);
+  line(c, [[340, 196], [340, 400]], C.lavLine, 3.5);
+  c.restore();
 }
 
 function drawSutura(c, v) {
   const s = v.micro;
-  drawPatient(c, s, {
-    body: { top: 160, bottom: 460, wide: 270 },
-    head: { y: 84, r: 58, look: { x: 0, y: 0.9 } },
-  });
-  box(c, 84, 150, 222, 254, 22, C.blue, 3.5);
-  box(c, 100, 166, 190, 222, 16, C.lav, 3);
-  line(c, [[195, 176], [195, 378]], C.lavLine, 7, [2, 13]);
-  s.pairs.forEach((pair, i) => drawPair(c, pair, i - s.done));
-  s.pairs.forEach((pair, i) => {
-    if (i < s.done) doneMark(c, 326, pair.a.y, 13);
-    else if (s.pairs.length > 1) stepBadge(c, 326, pair.a.y, i + 1, i === s.done ? C.yellow : C.white);
-  });
-  drawTeam(c);
-  if (s.outcome) return;
-  drawThread(c, s, v.pointer);
-  const { a, b } = currentPair(s);
-  if (v.hint && !s.stroke) hintPath(c, a, b, v.clock, { ring: C.thread, dots: false });
-}
-
-function earOutline(c, x, y, side, k) {
-  c.moveTo(x - side * 84 * k, y + 74 * k);
-  c.quadraticCurveTo(x - side * 40 * k, y - 60 * k, x + side * 30 * k, y - 100 * k);
-  c.quadraticCurveTo(x + side * 82 * k, y + 10 * k, x + side * 74 * k, y + 150 * k);
-  c.closePath();
-}
-
-function drawBigEar(c, s, spot, side) {
-  shape(c, s.fur.body, () => earOutline(c, spot.x, spot.y, side, 1), 4);
-  shape(c, s.fur.ear, () => earOutline(c, spot.x, spot.y, side, 0.78), 0);
-}
-
-function drawStain(c, stain, left) {
-  c.save();
-  c.globalAlpha = 0.25 + 0.75 * left;
-  const r = 14 + 16 * left;
-  [[-0.7, -0.3], [0.6, -0.5], [0.1, 0.6]].forEach(([dx, dy]) => dot(c, stain.x + dx * r, stain.y + dy * r, r * 0.72, C.smudge, 0));
-  dot(c, stain.x, stain.y, r * 0.8, '#8F6B4C', 0);
-  c.restore();
-}
-
-function drawFold(c, s) {
-  const { x, y } = EAR.fold;
-  const lifted = s.index >= EAR.foldAfter;
-  if (lifted) {
-    oval(c, x, y, 48, 42, s.fur.ear, 3);
-    return;
-  }
-  oval(c, x, y, 48, 42, s.fur.shade, 0);
-  targetRing(c, x, y, 44, FAINT, [7, 8], 3);
-  stepBadge(c, x, y, 3);
-}
-
-function cottonSpot(s, stain, pointer, clock) {
-  if (s.drag && pointer) return pointer;
-  const angle = s.taps ? s.taps * Math.PI : clock / 240;
-  return { x: stain.x + Math.cos(angle) * 34, y: stain.y + Math.sin(angle) * 34 };
-}
-
-function drawCotton(c, spot) {
-  line(c, [[spot.x, spot.y], [spot.x + 34, spot.y + 58]], C.ink, 11);
-  line(c, [[spot.x, spot.y], [spot.x + 34, spot.y + 58]], C.blue, 5);
-  dot(c, spot.x, spot.y, 14, C.white, 3);
-}
-
-function drawActiveStain(c, v) {
-  const s = v.micro;
-  const stain = currentStain(s);
-  const done = clamp(Math.max(s.angle / EAR.need, s.taps / EAR.taps), 0, 1);
-  drawStain(c, stain, 1 - done);
-  arc(c, stain.x, stain.y, 52, TOP, TOP + TAU, 'rgba(255,255,255,0.8)', 9);
-  if (done < 1) arc(c, stain.x, stain.y, 52, TOP + TAU * done, TOP + TAU, C.yellow, 6);
-  if (v.hint && !s.drag) hintCircle(c, stain.x, stain.y, 36, v.clock, { ring: C.ink });
-  else drawCotton(c, cottonSpot(s, stain, v.pointer, v.clock));
-}
-
-function drawOrejitas(c, v) {
-  const s = v.micro;
   drawBed(c);
-  drawBigEar(c, s, EAR.left, -1);
-  drawBigEar(c, s, EAR.right, 1);
-  catHead(c, { x: 195, y: 366, r: 134, fur: s.fur, mood: moodOf(s), mouth: mouthOf(s), ears: 'none', stripes: false, look: { x: 0, y: -0.7 } });
-  if (s.level === 3) drawFold(c, s);
-  s.stains.forEach((stain, i) => {
-    if (i < s.index) star4(c, stain.x, stain.y, 20, C.yellow, 3);
-    else if (i > s.index && stain.kind !== 'fold') {
-      drawStain(c, stain, 1);
-      stepBadge(c, stain.x, stain.y, i + 1);
-    }
+  box(c, 34, 170, 322, 250, 34, C.lav, 3.5);
+  cloth(c);
+  catHead(c, { x: 195, y: 104, r: 62, fur: s.fur, mood: moodOf(s), look: { x: 0, y: 0.7 }, mouth: mouthOf(s) });
+  s.pairs.forEach((pair, i) => {
+    if (i < s.done) drawPairClosed(c, pair);
+    else if (i === s.done) drawPairActive(c, v, pair);
+    else drawPairFuture(c, pair, i - s.done + 1);
   });
-  if (!s.outcome) drawActiveStain(c, v);
+  if (!s.outcome && v.hint && !s.stroke && s.lockId === undefined) {
+    const pair = currentPair(s);
+    if (v.device === 'key') hintOn(c, s.keyArmed ? pair.b.x : pair.a.x, pair.a.y, v.clock);
+    else hintPath(c, pair.a, pair.b, v.clock, { ring: C.ink });
+  }
   drawTeam(c, 500);
 }
 
-function drawPulseRing(c, s) {
-  const x = 195;
-  const y = 232;
-  const beat = PULSE.beats.find((center, i) => !s.marked[i] && s.t <= center + PULSE.window);
-  if (beat === undefined) return;
-  const gap = beat - s.t;
-  const open = Math.abs(gap) <= PULSE.window;
-  const r = clamp(46 + (gap / 1000) * 58, 27, 104);
-  arc(c, x, y, 46, 0, TAU, open ? 'rgba(82,183,136,0.75)' : 'rgba(255,214,92,0.8)', 37);
-  heart(c, x, y, open ? 27 : 22, C.pink, 3.5);
-  arc(c, x, y, r, 0, TAU, C.ink, 6);
+const ORE = { x: 195, y: 330, r: 104 };
+
+function bigEar(c, side, fur) {
+  const { x, y, r } = ORE;
+  const bx = x + side * 0.86 * r;
+  const by = y - 0.3 * r;
+  const tx = x + side * 0.74 * r;
+  const ty = y - 1.56 * r;
+  const ix = x + side * 0.16 * r;
+  const iy = y - 0.76 * r;
+  shape(c, fur.body, () => {
+    c.moveTo(bx, by);
+    c.lineTo(tx, ty);
+    c.lineTo(ix, iy);
+    c.closePath();
+  }, 3.5);
+  const cx = (bx + tx + ix) / 3;
+  const cy = (by + ty + iy) / 3;
+  const shrink = (px, py) => [cx + (px - cx) * 0.5, cy + (py - cy) * 0.5];
+  shape(c, fur.ear, () => {
+    const p0 = shrink(bx, by);
+    const p1 = shrink(tx, ty);
+    const p2 = shrink(ix, iy);
+    c.moveTo(p0[0], p0[1]);
+    c.lineTo(p1[0], p1[1]);
+    c.lineTo(p2[0], p2[1]);
+    c.closePath();
+  }, 0);
 }
 
-function drawPulseButton(c, spot, state, arrow) {
-  const fill = state.open ? C.green : C.yellow;
-  if (state.live) pulseRing(c, spot.x, spot.y, PULSE.r, state.clock, fill);
-  dot(c, spot.x, spot.y + 5, PULSE.r, C.ink, 0);
-  dot(c, spot.x, spot.y, PULSE.r, state.live ? fill : C.white, 4);
-  heart(c, spot.x, spot.y - (arrow ? 10 : 0), arrow ? 17 : 24, state.live ? C.pink : C.rose, 3);
-  if (arrow) arrowGlyph(c, spot.x, spot.y + 26, 22, arrow, C.ink);
+function smudges(c, x, y, k) {
+  if (k <= 0.02) return;
+  c.save();
+  c.globalAlpha = 0.25 + 0.75 * k;
+  const r = 17 + 6 * k;
+  oval(c, x - 8, y + 4, r, r * 0.72, C.smudge, 0, C.ink, -0.4);
+  oval(c, x + 10, y + 8, r * 0.8, r * 0.6, C.smudge, 0, C.ink, 0.3);
+  oval(c, x + 2, y - 8, r * 0.7, r * 0.55, C.smudge, 0, C.ink, 0.1);
+  c.restore();
+}
+
+function foldPatch(c, s, k) {
+  const { x, y } = EAR.fold;
+  oval(c, x, y, 34, 24, s.fur.shade, 3.2);
+  line(c, [[x - 22, y + 6], [x, y - 8], [x + 22, y + 6]], C.ink, 3.2);
+  smudges(c, x, y, k);
+}
+
+function bubbles(c, x, y, clock) {
+  for (let i = 0; i < 4; i += 1) {
+    const a = clock / 520 + i * 1.7;
+    const rad = 20 + ((i * 13 + clock / 90) % 28);
+    dot(c, x + Math.cos(a) * rad, y + Math.sin(a) * rad, 4 + (i % 2) * 2, 'rgba(255,255,255,0.9)', 2);
+  }
+}
+
+function drawStainActive(c, v, stain) {
+  const s = v.micro;
+  const progress = clamp(s.angle / EAR.need, 0, 1);
+  const remain = 1 - progress;
+  if (stain.kind === 'fold') foldPatch(c, s, remain);
+  else smudges(c, stain.x, stain.y, remain);
+  targetRing(c, stain.x, stain.y, 42, C.ink, [8, 7], 4);
+  arc(c, stain.x, stain.y, 34, TOP, TOP + TAU, 'rgba(255,255,255,0.7)', 9);
+  if (progress > 0) arc(c, stain.x, stain.y, 34, TOP, TOP + TAU * progress, C.green, 9);
+  if (!s.outcome) bubbles(c, stain.x, stain.y, v.clock);
+}
+
+function drawStainDone(c, v, stain, i) {
+  const s = v.micro;
+  if (i === s.cleaned - 1 && s.cleanAt >= 0 && s.t - s.cleanAt < 420) pulseRing(c, stain.x, stain.y, 26, v.clock, C.yellow);
+  doneMark(c, stain.x, stain.y, 14);
+}
+
+function drawStainNext(c, stain, n) {
+  targetRing(c, stain.x, stain.y, 42, FAINT, [8, 7], 3.5);
+  stepBadge(c, stain.x, stain.y, n, C.cream);
+}
+
+function drawEarKeys(c, stain, s) {
+  const y = Math.min(466, stain.y + 72);
+  const next = s.keyLast === 'left' ? 'right' : 'left';
+  ['left', 'right'].forEach((dir) => {
+    const x = stain.x + (dir === 'left' ? -40 : 40);
+    const hot = dir === next;
+    if (hot) pulseRing(c, x, y, 22, s.t, C.yellow);
+    dot(c, x, y, 22, hot ? C.yellow : C.cream, 3);
+    arrowGlyph(c, x, y, 22, dir, hot ? C.ink : FAINT);
+  });
+}
+
+function drawOrejas(c, v) {
+  const s = v.micro;
+  const stain = currentStain(s);
+  drawBed(c);
+  catBody(c, { fur: s.fur, x: ORE.x, top: 350, bottom: 456, wide: 256 });
+  bigEar(c, -1, s.fur);
+  bigEar(c, 1, s.fur);
+  catHead(c, {
+    x: ORE.x,
+    y: ORE.y,
+    r: ORE.r,
+    fur: s.fur,
+    ears: 'none',
+    mood: moodOf(s),
+    mouth: mouthOf(s),
+    look: { x: clamp((stain.x - ORE.x) / 150, -1, 1), y: clamp((stain.y - ORE.y) / 140, -1, 1) },
+  });
+  s.stains.forEach((spot, i) => {
+    if (i < s.index) drawStainDone(c, v, spot, i);
+    else if (i === s.index) drawStainActive(c, v, spot);
+    else drawStainNext(c, spot, i - s.index + 1);
+  });
+  if (!s.outcome) {
+    if (v.device === 'key') drawEarKeys(c, stain, s);
+    else if (v.hint && !s.drag && s.lockId === undefined) hintCircle(c, stain.x, stain.y, 36, v.clock, { ring: C.ink });
+  }
+  drawTeam(c, 500);
+}
+
+const HEART = { x: 195, y: 262 };
+const PANEL = { x: 52, y: 336, w: 286, h: 132 };
+const DOT_Y = 322;
+
+function targetBeat(s) {
+  const i = s.marked.findIndex((m, j) => !m && PULSE.beats[j] + PULSE.window >= s.t);
+  if (i >= 0) return i;
+  return s.marked.findIndex((m) => !m);
+}
+
+function pulseState(s) {
+  const idx = targetBeat(s);
+  if (idx < 0 || s.outcome) return { idx, k: 0, win: false, beat: 0 };
+  const beat = PULSE.beats[idx];
+  const win = Math.abs(s.t - beat) <= PULSE.window;
+  const k = clamp((s.t - (beat - PULSE.window)) / PULSE.window, 0, 1);
+  return { idx, k, win, beat };
+}
+
+function drawBeatDots(c, s, clock) {
+  const idx = targetBeat(s);
+  PULSE.beats.forEach((_, i) => {
+    const x = 195 + (i - 2) * 28;
+    if (s.marked[i]) {
+      dot(c, x, DOT_Y, 8.5, C.green, 2.6);
+      checkMark(c, x, DOT_Y, 6, C.white, 2.6);
+    } else if (i === idx && !s.outcome) {
+      pulseRing(c, x, DOT_Y, 8.5, clock, C.yellow);
+      dot(c, x, DOT_Y, 8.5, C.yellow, 2.6);
+    } else {
+      dot(c, x, DOT_Y, 8, C.soft, 2.6);
+    }
+  });
+}
+
+function drawMonitor(c, s, clock) {
+  const st = pulseState(s);
+  arc(c, HEART.x, HEART.y, 46, TOP, TOP + TAU, 'rgba(255,255,255,0.75)', 8);
+  if (st.k > 0) arc(c, HEART.x, HEART.y, 46, TOP, TOP + TAU * st.k, st.win ? C.green : C.blue, 9);
+  if (st.win) pulseRing(c, HEART.x, HEART.y, 46, clock, C.green);
+  const all = s.marked.map((m, i) => (m ? 9999 : Math.abs(s.t - PULSE.beats[i])));
+  const dist = all.length ? Math.min(...all) : 9999;
+  const thump = Math.max(0, 1 - dist / 420);
+  const recent = s.beatAt >= 0 && s.t - s.beatAt < 260 ? 1 - (s.t - s.beatAt) / 260 : 0;
+  const size = 30 * (1 + 0.2 * thump + 0.22 * recent);
+  heart(c, HEART.x, HEART.y, size, s.outcome === 'lose' ? C.rose : C.pink, 3.5);
+}
+
+function drawPulseButton(c, spot, lit, clock) {
+  if (lit) pulseRing(c, spot.x, spot.y, PULSE.r, clock, C.yellow);
+  dot(c, spot.x, spot.y, PULSE.r, lit ? C.yellow : C.white, 3.5);
+  dot(c, spot.x, spot.y, PULSE.r - 9, lit ? 'rgba(255,255,255,0.4)' : C.cream, 0);
+  heart(c, spot.x, spot.y - 10, 16, C.pink, 3);
+  const tone = lit ? C.ink : FAINT;
+  line(c, [[spot.x - 28, spot.y + 16], [spot.x - 12, spot.y + 16], [spot.x - 5, spot.y + 6], [spot.x + 3, spot.y + 27], [spot.x + 10, spot.y + 16], [spot.x + 28, spot.y + 16]], tone, 4);
 }
 
 function drawPulseButtons(c, s, clock) {
-  const open = PULSE.beats.some((center, i) => !s.marked[i] && Math.abs(s.t - center) <= PULSE.window);
+  const lit = litButton(s);
   if (s.level < 3) {
-    drawPulseButton(c, PULSE.single, { live: true, open, clock });
+    drawPulseButton(c, PULSE.single, true, clock);
     return;
   }
-  const lit = litButton(s);
-  drawPulseButton(c, PULSE.left, { live: lit === 'left', open, clock }, 'left');
-  drawPulseButton(c, PULSE.right, { live: lit === 'right', open, clock }, 'right');
-}
-
-function drawMarks(c, s) {
-  for (let i = 0; i < s.need; i += 1) {
-    const x = 195 + (i - (s.need - 1) / 2) * 44;
-    if (i < s.marks) doneMark(c, x, 142, 14);
-    else dot(c, x, 142, 13, C.white, 3);
+  drawPulseButton(c, PULSE.left, lit === 'left', clock);
+  drawPulseButton(c, PULSE.right, lit === 'right', clock);
+  if (s.wrongAt >= 0 && s.t - s.wrongAt < 500 && !s.outcome) {
+    const bad = lit === 'left' ? PULSE.right : PULSE.left;
+    crossMark(c, bad.x, bad.y, 18, '#C62F4A', 8);
   }
 }
 
-const recent = (s, at) => at >= 0 && s.t - at < 600;
-
-function drawFrecuencia(c, v) {
+function drawPulse(c, v) {
   const s = v.micro;
+  const clock = v.clock;
+  const lit = litButton(s);
   drawPatient(c, s, {
-    body: { top: 120, bottom: 460, wide: 250 },
-    head: { y: 66, r: 56, look: { x: 0, y: 0.8 } },
+    body: { top: 200, bottom: 460, wide: 214 },
+    head: {
+      y: 128,
+      r: 70,
+      look: { x: s.level === 3 ? (lit === 'left' ? -0.6 : 0.6) : 0, y: 0.7 },
+      mood: s.outcome ? undefined : s.t - s.beatAt < 380 ? 'happy' : undefined,
+      mouth: s.outcome ? undefined : s.t - s.beatAt < 380 ? 'smile' : undefined,
+    },
   });
-  box(c, 66, 118, 258, 224, 26, C.white, 4);
-  box(c, 78, 164, 234, 138, 18, C.soft, 0);
-  drawMarks(c, s);
-  if (s.outcome) heart(c, 195, 232, 34, C.pink, 4);
-  else drawPulseRing(c, s);
-  drawPulseButtons(c, s, v.clock);
-  if (recent(s, s.nudgeAt)) chip(c, 195, 322, 'Espera el aro', C.yellow);
-  else if (recent(s, s.wrongAt)) chip(c, 195, 322, 'Usa el botón iluminado', C.yellow);
-  if (v.hint && !s.outcome) hintOn(c, PULSE[litButton(s)].x, PULSE[litButton(s)].y, v.clock);
+  drawMonitor(c, s, clock);
+  drawBeatDots(c, s, clock);
+  box(c, PANEL.x, PANEL.y + 6, PANEL.w, PANEL.h, 26, 'rgba(30,41,59,0.10)', 0);
+  box(c, PANEL.x, PANEL.y, PANEL.w, PANEL.h, 26, C.white, 3.5);
+  drawPulseButtons(c, s, clock);
+  if (s.nudgeAt >= 0 && s.t - s.nudgeAt < 700 && !s.outcome) chip(c, 195, 492, UI.waitRing, C.yellow);
+  if (!s.outcome && v.hint && pulseState(s).win) {
+    const spot = lit === 'left' ? PULSE.left : lit === 'right' ? PULSE.right : PULSE.single;
+    hintOn(c, spot.x, spot.y, clock);
+  }
+  drawTeam(c, 504);
 }
-return { drawSutura, drawOrejitas, drawFrecuencia };
+return { drawSutura, drawOrejas, drawPulse };
 })();
 modules['scenes'] = (() => {
 const { drawPurrito, drawTemp, drawPill, drawAusc } = modules['scenes-a'];
@@ -2969,7 +3077,10 @@ function drawOrder(c, g, at, device) {
   }
   const pop = g.phase === 'intro' ? 1 + 0.16 * Math.max(0, 1 - g.t / 220) : 1;
   fitText(c, ORDERS[g.micro.id], at.x, at.y, at.size * pop, at.w);
-  fitText(c, hintText(g.micro, device), at.x, at.y + at.hint, 18, at.w, { fill: '#1F5C50' });
+  const hy = at.y + at.hint;
+  const pw = Math.min(at.w, 344);
+  box(c, at.x - pw / 2, hy - 16, pw, 32, 16, '#FFF9DB', 2.5);
+  fitText(c, hintText(g.micro, device), at.x, hy + 1, 17, pw - 22, { fill: '#164E43' });
 }
 
 function drawHud(c, g, { layout, clock, device }) {
