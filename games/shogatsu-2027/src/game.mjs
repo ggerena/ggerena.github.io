@@ -2,7 +2,7 @@ import { shuffle } from './micro-core.mjs';
 import { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } from './microgames.mjs';
 
 export const GAME_ID = 'shogatsu-2027';
-export const VERSION = '0.4.2';
+export const VERSION = '0.4.4';
 export const LIVES = 3;
 export const ROUNDS_PER_LEVEL = 5;
 export const MAX_LEVEL = 3;
@@ -37,6 +37,7 @@ function enter(g, phase) {
 function startRound(g, id) {
   g.micro = createMicro(id, g.level, g.rng);
   g.micro.axis = g.axis;
+  g.acted = false;
   enter(g, 'intro');
   return [{ type: 'round', id }];
 }
@@ -60,7 +61,7 @@ function pickRound(g) {
 const nextRound = (g) => startRound(g, pickRound(g));
 
 export function createGame(rng = Math.random, { pool = MICRO_IDS, only = '' } = {}) {
-  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
+  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, acted: false, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
   nextRound(g);
   return g;
 }
@@ -160,11 +161,13 @@ const ACTIONS = {
 
 export function send(g, type, point) {
   const action = ACTIONS[g.phase];
+  if (action && type === 'press') g.acted = true;
   return action ? react(g, () => action(g, type, point)) : [];
 }
 
 export function steer(g, axis) {
   g.axis = axis;
   g.micro.axis = axis;
+  if (axis) g.acted = true;
   if (axis && g.phase === 'intro' && ARROW_STARTS.has(g.micro.id)) enter(g, 'act');
 }

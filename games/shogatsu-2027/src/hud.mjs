@@ -40,10 +40,12 @@ function band(c, height, color) {
 }
 
 const orderOf = ({ lang, game }) => t(lang, `order_${game.micro.id}`);
+const hintOf = ({ lang, game }) => t(lang, `hint_${game.micro.id}`);
 
 export function drawOrder(c, view) {
   const { layout } = view;
   bigLabel(c, orderOf(view), { x: layout.w / 2, y: layout.orderY, size: 34, width: 330 });
+  bigLabel(c, hintOf(view), { x: layout.w / 2, y: layout.orderY + 31, size: 19, width: 330, color: '#FFE89E' });
 }
 
 function drawMascots(c, { game, now }) {
@@ -74,14 +76,20 @@ function resultMark(c, win) {
 
 export const OVERLAYS = {
   intro(c, view) {
-    const { game, now, still, layout } = view;
+    const { game, still, layout } = view;
     const y = layout.introY;
     const pop = still ? 1 : 1 + 0.5 * Math.max(0, 1 - game.t / 160);
-    at(c, { y }, () => band(c, 122, RED));
-    bigLabel(c, orderOf(view), { x: 0, y, size: 84, width: 330, pop });
+    at(c, { y }, () => band(c, 136, RED));
+    bigLabel(c, orderOf(view), { x: 0, y: y - 16, size: 64, width: 330, pop });
+    bigLabel(c, hintOf(view), { x: 0, y: y + 34, size: 20, width: 330, color: '#FFE89E' });
     drawGesture(c, game.micro, game.t);
   },
-  act() {},
+  act(c, { game }) {
+    if (game.acted || game.t >= 900) return;
+    c.globalAlpha = game.t < 600 ? 0.42 : 0.42 * (1 - (game.t - 600) / 300);
+    drawGesture(c, game.micro, game.t, true);
+    c.globalAlpha = 1;
+  },
   result(c, view) {
     const { game, lang, age } = view;
     const win = game.micro.outcome === 'win';

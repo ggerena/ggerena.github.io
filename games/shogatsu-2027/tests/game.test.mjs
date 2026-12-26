@@ -589,7 +589,7 @@ test('6 idiomas completos, detección y órdenes pedidas', () => {
   LANGS.forEach((lang) => {
     assert.deepEqual(copyKeys(lang), copyKeys('es'));
     assert.ok(LANG_NAMES[lang]);
-    ALL_IDS.forEach((id) => assert.ok(t(lang, `order_${id}`) && t(lang, `why_${id}`)));
+    ALL_IDS.forEach((id) => assert.ok(t(lang, `order_${id}`) && t(lang, `why_${id}`) && t(lang, `hint_${id}`)));
     assert.match(t(lang, 'catalog'), /12/);
   });
   const browsers = ['ja-JP', 'es-CL', 'pt-BR', 'ko-KR', 'zh-CN', 'fr'];

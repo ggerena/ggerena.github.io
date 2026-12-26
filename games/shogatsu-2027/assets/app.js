@@ -656,7 +656,7 @@ const { shuffle } = modules['micro-core'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.3';
+const VERSION = '0.4.4';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -691,6 +691,7 @@ function enter(g, phase) {
 function startRound(g, id) {
   g.micro = createMicro(id, g.level, g.rng);
   g.micro.axis = g.axis;
+  g.acted = false;
   enter(g, 'intro');
   return [{ type: 'round', id }];
 }
@@ -714,7 +715,7 @@ function pickRound(g) {
 const nextRound = (g) => startRound(g, pickRound(g));
 
 function createGame(rng = Math.random, { pool = MICRO_IDS, only = '' } = {}) {
-  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
+  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, acted: false, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
   nextRound(g);
   return g;
 }
@@ -814,12 +815,14 @@ const ACTIONS = {
 
 function send(g, type, point) {
   const action = ACTIONS[g.phase];
+  if (action && type === 'press') g.acted = true;
   return action ? react(g, () => action(g, type, point)) : [];
 }
 
 function steer(g, axis) {
   g.axis = axis;
   g.micro.axis = axis;
+  if (axis) g.acted = true;
   if (axis && g.phase === 'intro' && ARROW_STARTS.has(g.micro.id)) enter(g, 'act');
 }
 return { GAME_ID, VERSION, LIVES, ROUNDS_PER_LEVEL, MAX_LEVEL, BOSS_EVERY, BOSS_SCORE, HITSTOP_MS, rankFor, phaseMs, createGame, restartRound, tick, send, steer };
@@ -1783,9 +1786,10 @@ return { drawMicro };
 modules['gesture'] = (() => {
 const { INK, shape, curve, at, mikan } = modules['art'];
 const { mix } = modules['micro-core'];
-const { MIKAN_TOP } = modules['microgames'];
+const { mikanTop, mochiAt } = modules['microgames'];
 const { EYE, SLOTS } = modules['microgames-final'];
 const { feature } = modules['props-final'];
+const { isOpen } = modules['volley'];
 
 function hand(c) {
   shape(c, '#FFFDF6', () => {
@@ -1864,20 +1868,32 @@ const SCENE_GESTURES = {
     const lift = Math.max(0, (phase - 0.65) / 0.35);
     at(c, { y: 65, s: 0.65 }, () => holdRing(c, hold, 2 + lift * 26));
   },
-  mikan: (c, s, now) => carryGesture(c, { from: s.home, to: { x: 0, y: MIKAN_TOP }, paint: mikan }, now),
+  mikan: (c, s, now) => carryGesture(c, { from: s.home, to: mikanTop(s), paint: mikan }, now),
   fukuwarai(c, { pieces: [piece] }, now) {
     carryGesture(c, { from: piece, to: SLOTS[piece.kind], paint: () => feature(c, piece.kind, true) }, now);
   },
+  otoshidama(c, s, now) {
+    const red = s.envelopes.find((one) => !one.oni && one.takenAt === null);
+    if (red) at(c, { x: red.x, y: red.y + 8 }, () => GESTURES.tap(c, now));
+  },
   koma(c, _, now) {
     const angle = now / 160;
-    at(c, { x: Math.cos(angle) * 100, y: Math.sin(angle) * 100 }, () => hand(c));
+    strokeGuide(c, () => c.arc(0, 0, 112, angle - 0.9, angle));
+    at(c, { x: Math.cos(angle) * 112, y: Math.sin(angle) * 112 }, () => hand(c));
   },
   daruma(c, _, now) {
     at(c, { x: EYE.x + Math.sin(now / 90) * 34, y: EYE.y + Math.sin(now / 400) * 30 }, () => hand(c));
   },
 };
 
-function drawGesture(c, s, now) {
+const TIMED_WAIT = {
+  mochi: (s) => mochiAt(s).kind !== 'open',
+  hanetsuki: (s) => !isOpen(s),
+  boss: (s) => !isOpen(s),
+};
+
+function drawGesture(c, s, now, active = false) {
+  if (active && TIMED_WAIT[s.id]?.(s)) return;
   const own = SCENE_GESTURES[s.id];
   if (own) own(c, s, now);
   else at(c, { y: 84, s: 1.15 }, () => GESTURES[GESTURE_OF[s.id] || 'tap'](c, now));
@@ -2062,6 +2078,19 @@ const MORE_COPY = {
     why_fukuwarai: 'Que carinha linda!',
     why_koma: 'Decolou!',
     why_daruma: 'Olhos bem abertos!',
+    hint_mochi: 'Toque ao ver o círculo',
+    hint_snow: 'Arraste para os lados',
+    hint_bell: 'Segure e solte no dourado',
+    hint_mikan: 'Arraste e solte no topo',
+    hint_sheep: 'Toque na que tem laço',
+    hint_kite: 'Segure e solte na faixa',
+    hint_otoshidama: 'Toque em todos os vermelhos',
+    hint_soba: 'Deslize da tigela para cima',
+    hint_hanetsuki: 'Toque quando o aro brilhar',
+    hint_fukuwarai: 'Arraste cada peça ao lugar',
+    hint_koma: 'Faça círculos no aro',
+    hint_daruma: 'Pinte o olho com o dedo',
+    hint_boss: 'Toque quando brilhar ×3',
   },
   ko: {
     title: '양의 설날',
@@ -2124,6 +2153,19 @@ const MORE_COPY = {
     why_fukuwarai: '예쁜 얼굴!',
     why_koma: '날아올랐다!',
     why_daruma: '눈이 번쩍!',
+    hint_mochi: '동그라미가 뜨면 탭',
+    hint_snow: '좌우로 드래그',
+    hint_bell: '누르다가 금색에서 떼기',
+    hint_mikan: '위로 끌어서 놓기',
+    hint_sheep: '리본 달린 양을 탭',
+    hint_kite: '눌렀다 떼며 금색 유지',
+    hint_otoshidama: '빨간 봉투 모두 탭',
+    hint_soba: '그릇에서 위로 밀기',
+    hint_hanetsuki: '고리가 빛날 때 탭',
+    hint_fukuwarai: '알맞은 곳으로 드래그',
+    hint_koma: '고리를 따라 돌리기',
+    hint_daruma: '손가락으로 눈 칠하기',
+    hint_boss: '빛날 때 세 번 탭',
   },
   zh: {
     title: '小羊的新年',
@@ -2186,6 +2228,19 @@ const MORE_COPY = {
     why_fukuwarai: '真好看！',
     why_koma: '起飞啦！',
     why_daruma: '眼睛睁开了！',
+    hint_mochi: '出现圆圈时点击',
+    hint_snow: '左右拖动',
+    hint_bell: '按住，到金色区松手',
+    hint_mikan: '拖到顶端松手',
+    hint_sheep: '点击戴蝴蝶结的羊',
+    hint_kite: '按住或松手，留在金色区',
+    hint_otoshidama: '点击所有红包',
+    hint_soba: '从碗里向上滑',
+    hint_hanetsuki: '光圈亮起时点击',
+    hint_fukuwarai: '把五官拖到对应位置',
+    hint_koma: '沿着圆环画圈',
+    hint_daruma: '用手指涂满眼睛',
+    hint_boss: '光圈亮起时击中三次',
   },
 };
 return { MORE_COPY };
@@ -2255,6 +2310,19 @@ const COPY = {
     why_fukuwarai: 'かわいい かお！',
     why_koma: 'とんでった！',
     why_daruma: 'おめめ パッチリ！',
+    hint_mochi: 'まるがでたらタップ',
+    hint_snow: 'よこにスライド',
+    hint_bell: 'おしてきんいろではなす',
+    hint_mikan: 'うえにはこんではなす',
+    hint_sheep: 'リボンのこをタップ',
+    hint_kite: 'おしたりはなしてきんいろに',
+    hint_otoshidama: 'あかいふくろをぜんぶタップ',
+    hint_soba: 'どんぶりからうえへ',
+    hint_hanetsuki: 'わがひかったらタップ',
+    hint_fukuwarai: 'かおのパーツをあわせる',
+    hint_koma: 'わにそってぐるぐる',
+    hint_daruma: 'ゆびでめをぬりつぶす',
+    hint_boss: 'わがひかったらさんかいタップ',
   },
   es: {
     title: 'El Año Nuevo de la Oveja',
@@ -2317,6 +2385,19 @@ const COPY = {
     why_fukuwarai: '¡Qué linda cara!',
     why_koma: '¡Despegó!',
     why_daruma: '¡Ojos bien abiertos!',
+    hint_mochi: 'Toca al ver el círculo',
+    hint_snow: 'Arrastra de lado a lado',
+    hint_bell: 'Mantén y suelta en oro',
+    hint_mikan: 'Arrastra y suelta arriba',
+    hint_sheep: 'Toca la del lazo',
+    hint_kite: 'Mantén y suelta en la franja',
+    hint_otoshidama: 'Toca todos los rojos',
+    hint_soba: 'Desliza desde el tazón ↑',
+    hint_hanetsuki: 'Toca al brillar el aro',
+    hint_fukuwarai: 'Arrastra cada pieza a su lugar',
+    hint_koma: 'Dibuja círculos en el aro',
+    hint_daruma: 'Pinta el ojo con el dedo',
+    hint_boss: 'Toca al brillar el aro ×3',
   },
   en: {
     title: "Sheep's New Year",
@@ -2379,6 +2460,19 @@ const COPY = {
     why_fukuwarai: 'What a face!',
     why_koma: 'Lift-off!',
     why_daruma: 'Eyes wide open!',
+    hint_mochi: 'Tap on the circle',
+    hint_snow: 'Drag left and right',
+    hint_bell: 'Hold, release on gold',
+    hint_mikan: 'Drag and drop on top',
+    hint_sheep: 'Tap the one with a bow',
+    hint_kite: 'Hold and release to stay in gold',
+    hint_otoshidama: 'Tap all red envelopes',
+    hint_soba: 'Swipe up from the bowl',
+    hint_hanetsuki: 'Tap when the ring glows',
+    hint_fukuwarai: 'Drag each piece into place',
+    hint_koma: 'Trace circles on the ring',
+    hint_daruma: 'Rub to fill the eye',
+    hint_boss: 'Tap on each glow ×3',
   },
   ...MORE_COPY,
 };
@@ -2450,10 +2544,12 @@ function band(c, height, color) {
 }
 
 const orderOf = ({ lang, game }) => t(lang, `order_${game.micro.id}`);
+const hintOf = ({ lang, game }) => t(lang, `hint_${game.micro.id}`);
 
 function drawOrder(c, view) {
   const { layout } = view;
   bigLabel(c, orderOf(view), { x: layout.w / 2, y: layout.orderY, size: 34, width: 330 });
+  bigLabel(c, hintOf(view), { x: layout.w / 2, y: layout.orderY + 31, size: 19, width: 330, color: '#FFE89E' });
 }
 
 function drawMascots(c, { game, now }) {
@@ -2484,14 +2580,20 @@ function resultMark(c, win) {
 
 const OVERLAYS = {
   intro(c, view) {
-    const { game, now, still, layout } = view;
+    const { game, still, layout } = view;
     const y = layout.introY;
     const pop = still ? 1 : 1 + 0.5 * Math.max(0, 1 - game.t / 160);
-    at(c, { y }, () => band(c, 122, RED));
-    bigLabel(c, orderOf(view), { x: 0, y, size: 84, width: 330, pop });
+    at(c, { y }, () => band(c, 136, RED));
+    bigLabel(c, orderOf(view), { x: 0, y: y - 16, size: 64, width: 330, pop });
+    bigLabel(c, hintOf(view), { x: 0, y: y + 34, size: 20, width: 330, color: '#FFE89E' });
     drawGesture(c, game.micro, game.t);
   },
-  act() {},
+  act(c, { game }) {
+    if (game.acted || game.t >= 900) return;
+    c.globalAlpha = game.t < 600 ? 0.42 : 0.42 * (1 - (game.t - 600) / 300);
+    drawGesture(c, game.micro, game.t, true);
+    c.globalAlpha = 1;
+  },
   result(c, view) {
     const { game, lang, age } = view;
     const win = game.micro.outcome === 'win';

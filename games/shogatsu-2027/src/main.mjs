@@ -231,8 +231,10 @@ ui.onClick('btn-sound', toggleSound);
 ui.onClick('btn-pause', pause);
 ui.onClick('btn-play', () => start());
 ui.onClick('btn-resume', resume);
+ui.onClick('btn-pause-fb', () => feedback?.open?.('pause'));
 ui.onClick('btn-pause-menu', showMenu);
 ui.onClick('btn-retry', () => start(app.game.only));
+ui.onClick('btn-result-fb', () => feedback?.open?.('result'));
 ui.onClick('btn-menu', showMenu);
 addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => {

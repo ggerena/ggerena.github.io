@@ -1,8 +1,9 @@
 import { INK, shape, curve, at, mikan } from './art.mjs';
 import { mix } from './micro-core.mjs';
-import { MIKAN_TOP } from './microgames.mjs';
+import { mikanTop, mochiAt } from './microgames.mjs';
 import { EYE, SLOTS } from './microgames-final.mjs';
 import { feature } from './props-final.mjs';
+import { isOpen } from './volley.mjs';
 
 function hand(c) {
   shape(c, '#FFFDF6', () => {
@@ -81,20 +82,32 @@ const SCENE_GESTURES = {
     const lift = Math.max(0, (phase - 0.65) / 0.35);
     at(c, { y: 65, s: 0.65 }, () => holdRing(c, hold, 2 + lift * 26));
   },
-  mikan: (c, s, now) => carryGesture(c, { from: s.home, to: { x: 0, y: MIKAN_TOP }, paint: mikan }, now),
+  mikan: (c, s, now) => carryGesture(c, { from: s.home, to: mikanTop(s), paint: mikan }, now),
   fukuwarai(c, { pieces: [piece] }, now) {
     carryGesture(c, { from: piece, to: SLOTS[piece.kind], paint: () => feature(c, piece.kind, true) }, now);
   },
+  otoshidama(c, s, now) {
+    const red = s.envelopes.find((one) => !one.oni && one.takenAt === null);
+    if (red) at(c, { x: red.x, y: red.y + 8 }, () => GESTURES.tap(c, now));
+  },
   koma(c, _, now) {
     const angle = now / 160;
-    at(c, { x: Math.cos(angle) * 100, y: Math.sin(angle) * 100 }, () => hand(c));
+    strokeGuide(c, () => c.arc(0, 0, 112, angle - 0.9, angle));
+    at(c, { x: Math.cos(angle) * 112, y: Math.sin(angle) * 112 }, () => hand(c));
   },
   daruma(c, _, now) {
     at(c, { x: EYE.x + Math.sin(now / 90) * 34, y: EYE.y + Math.sin(now / 400) * 30 }, () => hand(c));
   },
 };
 
-export function drawGesture(c, s, now) {
+const TIMED_WAIT = {
+  mochi: (s) => mochiAt(s).kind !== 'open',
+  hanetsuki: (s) => !isOpen(s),
+  boss: (s) => !isOpen(s),
+};
+
+export function drawGesture(c, s, now, active = false) {
+  if (active && TIMED_WAIT[s.id]?.(s)) return;
   const own = SCENE_GESTURES[s.id];
   if (own) own(c, s, now);
   else at(c, { y: 84, s: 1.15 }, () => GESTURES[GESTURE_OF[s.id] || 'tap'](c, now));
