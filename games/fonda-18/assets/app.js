@@ -563,10 +563,10 @@ const { createRng, settle, shuffle } = modules['core'];
 const { MICRO_IDS, allowsTaps, createMicro, endMicro, limitOf, sendMicro, stepMicro } = modules['micros'];
 
 const GAME_ID = 'fonda-18';
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const MAX_STARS = 18;
-const DEMO_MS = 800;
-const FREEZE_MS = 650;
+const DEMO_MS = 1400;
+const FREEZE_MS = 950;
 
 const STEP_MS = 16;
 const MASH_TOUCHES = 4;
@@ -1361,12 +1361,12 @@ return { registerWorker, mountInstall };
 })();
 modules['copy'] = (() => {
 const MICRO_COPY = {
-  emboque: { name: 'El Emboque', icon: '🪀', order: '¡Dale pa’ arriba!', hint: 'Desliza ↑ cuando el emboque quede sobre el palito', key: 'Tecla ↑' },
-  sacos: { name: 'Carrera de Sacos', icon: '🏁', order: '¡Carga y salta!', hint: 'Mantén y suelta en la zona amarilla · 3 saltos', key: 'Mantén Espacio' },
-  rayuela: { name: 'La Rayuela', icon: '🥏', order: '¡Apunta y suelta!', hint: 'Arrastra hacia atrás y suelta en la lienza', key: '← → y mantén Espacio' },
-  palo: { name: 'El Palo Ensebado', icon: '🪵', order: '¡Sigue el ritmo!', hint: 'Toca justo cuando los anillos se junten', key: 'Espacio' },
-  volantin: { name: 'El Volantín', icon: '🪁', order: '¡Cruza los aros!', hint: 'Mantén para subir · suelta para bajar', key: 'Mantén Espacio' },
-  cuerda: { name: 'Tirar la Cuerda', icon: '🪢', order: '¡Tira al YA!', hint: 'Espera el ¡YA! y desliza ↓', key: 'Tecla ↓' },
+  emboque: { name: 'El Emboque', icon: '🪀', order: '¡Dale pa’ arriba!', hint: 'Desliza ↑ cuando quede sobre el palito', pad: 'DESLIZA ↑', alpha: 0.22, key: 'Tecla ↑' },
+  sacos: { name: 'Carrera de Sacos', icon: '🏁', order: '¡Carga y salta!', hint: 'Mantén y suelta en amarillo · 3 saltos', pad: 'MANTÉN Y SUELTA', alpha: 0.55, key: 'Mantén Espacio' },
+  rayuela: { name: 'La Rayuela', icon: '🥏', order: '¡Apunta y suelta!', hint: 'Arrastra ↓ hasta apuntar a la línea y suelta', pad: 'ARRASTRA ↓ Y SUELTA', alpha: 0.22, key: '← → y mantén Espacio' },
+  palo: { name: 'El Palo Ensebado', icon: '🪵', order: '¡Sigue el ritmo!', hint: 'Toca justo cuando los anillos se junten', pad: 'TOCA AL RITMO', alpha: 0.55, key: 'Espacio' },
+  volantin: { name: 'El Volantín', icon: '🪁', order: '¡Cruza los aros!', hint: 'Mantén para subir · suelta para bajar', pad: 'MANTÉN / SUELTA', alpha: 0.55, key: 'Mantén Espacio' },
+  cuerda: { name: 'Tirar la Cuerda', icon: '🪢', order: '¡Tira al YA!', hint: 'Espera el ¡YA! y desliza ↓ rápido', pad: 'ESPERA', padGo: '¡DESLIZA ↓!', alpha: 0.22, key: 'Tecla ↓' },
 };
 
 const WHY = {
@@ -1471,6 +1471,7 @@ const { drawGesture } = modules['gesture'];
 const { limitOf } = modules['micros'];
 
 const ORANGE = '#F07A1E';
+const PILL = '#FFF9DB';
 
 function drawScore(c, { game }) {
   const { level } = game.plan[game.index];
@@ -1485,8 +1486,10 @@ function drawScore(c, { game }) {
 function drawOrder(c, { w, game, still }) {
   const { order, hint } = MICRO_COPY[game.micro.id];
   const pop = still || game.phase !== 'demo' ? 1 : 1 + 0.4 * Math.max(0, 1 - game.t / 180);
-  at(c, { x: w / 2, y: 95, s: pop }, () => label(c, order, { x: 0, y: 0, size: 32, width: 360, color: CREAM, outline: 9 }));
-  label(c, hint, { x: w / 2, y: 121, size: 15, width: 372, color: '#FFFFFF', outline: 5 });
+  const pw = Math.min(366, w - 24);
+  at(c, { x: w / 2, y: 90, s: pop }, () => label(c, order, { x: 0, y: 0, size: 30, width: 360, color: CREAM, outline: 9 }));
+  shape(c, PILL, () => c.roundRect((w - pw) / 2, 107, pw, 28, 14), 3);
+  label(c, hint, { x: w / 2, y: 121, size: 17, width: pw - 20, color: INK, outline: 0 });
 }
 
 function timeLook(left, t) {
@@ -1516,15 +1519,24 @@ function drawTime(c, { w, padY, game }) {
   label(c, `${Math.ceil((left * total) / 1000)}s`, { x: x + width, y: padY + 20, size: 26, align: 'right', color: timeLook(left, 150), outline: 7 });
 }
 
+function padCue({ phase, micro }, copy) {
+  if (phase === 'demo') return { text: 'MIRA', color: TARGET };
+  if (micro.signaled) return { text: copy.padGo, color: TARGET };
+  return { text: copy.pad, color: CREAM };
+}
+
 function drawPad(c, view) {
   const { w, h, padY, game } = view;
   const width = Math.min(366, w - 24);
   const y = padY + 44;
+  const copy = MICRO_COPY[game.micro.id];
+  const cue = padCue(game, copy);
   shape(c, 'rgba(48, 35, 63, 0.32)', () => c.roundRect((w - width) / 2, y, width, h - y - 10, 24), 0);
-  c.globalAlpha = game.acted ? 0.22 : 1;
-  at(c, { x: w / 2, y: (y + h) / 2 - 28, s: 0.8 }, () => drawGesture(c, game.micro.id, view.now));
+  c.globalAlpha = game.acted ? copy.alpha : 1;
+  at(c, { x: w / 2, y: (y + h) / 2 - 34, s: 0.78 }, () => drawGesture(c, game.micro.id, view.now));
+  label(c, cue.text, { x: w / 2, y: h - 42, size: 18, width: width - 24, color: cue.color, outline: 5 });
   c.globalAlpha = 1;
-  if (view.keys) label(c, MICRO_COPY[game.micro.id].key, { x: w / 2, y: h - 26, size: 15, color: CREAM });
+  if (view.keys) label(c, copy.key, { x: w / 2, y: h - 20, size: 14, color: CREAM });
 }
 
 function drawVerdict(c, { w, h, padY, game, still }) {
