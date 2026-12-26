@@ -391,13 +391,13 @@ import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,i
 import {createSensors} from './assets/sensors.mjs?v=5';
 import {storyFile} from './assets/story.mjs?v=13';
 import {createTracker} from './assets/telemetry.mjs?v=3';
-import {mountFeedback} from './assets/feedback.mjs?v=14';
+import {mountFeedback} from './assets/feedback.mjs?v=15';
 import {createMicrogames} from './assets/microgames.mjs?v=12';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.32';
+const APP_VERSION='0.5.33';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});

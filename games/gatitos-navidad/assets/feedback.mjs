@@ -328,38 +328,36 @@ const FB_CSS = `
     #gg-fb-pill.bl{left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
     #gg-fb-pill.br{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
     #gg-fb-pill.tl{left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px)}
-    #gg-fb-backdrop{position:fixed;inset:0;height:100dvh;box-sizing:border-box;z-index:9999;display:none;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);overflow-y:auto;background:rgba(24,10,14,.64);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    #gg-fb-backdrop{position:fixed;inset:0;height:100dvh;box-sizing:border-box;z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;background:rgba(10,12,18,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    @media (min-height:700px) and (pointer:fine){#gg-fb-backdrop{align-items:center}}
     #gg-fb-backdrop.open{display:flex}
-    #gg-fb-box{box-sizing:border-box;width:min(100%,420px);margin:auto;background:#fff6d8;color:#2b1420;border:3px solid #c52c36;border-radius:16px;padding:16px;font:400 16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 5px 0 #821d32,0 18px 40px rgba(0,0,0,.4);text-align:left;text-shadow:none}
+    #gg-fb-box{box-sizing:border-box;width:min(100%,400px);background:#1b1f2a;color:#f3f5f8;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px;font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:left;text-shadow:none}
     #gg-fb-box *{box-sizing:border-box}
-    #gg-fb-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-    #gg-fb-cat{flex:0 0 44px;width:44px;height:44px;display:block}
-    #gg-fb-title{flex:1;margin:0;font:800 19px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b1420;text-shadow:none}
-    #gg-fb-ver{flex:none;font:700 12px/1 system-ui,-apple-system,sans-serif;color:#821d32;background:#ffe9bd;border:1px solid #e3bd85;padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
-    #gg-fb-text{display:block;width:100%;min-height:120px;margin:0;padding:10px 12px;background:#fffdf4;color:#2b1420;border:2px solid #d7a56a;border-radius:12px;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;resize:vertical;box-shadow:inset 0 1px 3px rgba(43,20,32,.08)}
-    #gg-fb-text::placeholder{color:#7b5d63;opacity:1}
-    #gg-fb-text:focus{outline:2px solid #1d6650;outline-offset:1px;border-color:#1d6650}
-    #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 2px 0;font:500 13px/1.2 system-ui,-apple-system,sans-serif;color:#6a4a52}
-    #gg-fb-home{color:#1d6650;font-weight:700;text-decoration:underline;padding:4px 0}
-    #gg-fb-home:hover,#gg-fb-home:focus-visible{color:#0f3b31}
-    #gg-fb-priv{margin:8px 0 6px;font:400 12.5px/1.4 system-ui,-apple-system,sans-serif;color:#6a4a52}
-    #gg-fb-status{min-height:20px;margin:0 0 8px;font:600 14px/1.35 system-ui,-apple-system,sans-serif}
-    #gg-fb-status.ok{color:#1d6650}
-    #gg-fb-status.err{color:#b3212c}
-    #gg-fb-actions{display:flex;gap:10px;margin-top:2px}
-    #gg-fb-actions button{flex:1;min-height:48px;padding:10px 12px;border-radius:12px;font:700 16px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;text-shadow:none;touch-action:manipulation}
-    #gg-fb-cancel{background:#ffe9bd;color:#2b1420;border:2px solid #c99a5b}
-    #gg-fb-actions #gg-fb-send{flex:1.4;background:#1d6650;color:#fff6d8;border:2px solid #0f3b31;box-shadow:0 3px 0 #0f3b31}
-    #gg-fb-cancel:active,#gg-fb-send:active{transform:translateY(1px)}
-    #gg-fb-cancel:focus-visible,#gg-fb-send:focus-visible{outline:3px solid #ffb12c;outline-offset:2px}
-    #gg-fb-send:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    #gg-fb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    #gg-fb-title{margin:0;font:700 17px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;text-shadow:none}
+    #gg-fb-ver{font:600 12px/1.2 system-ui,-apple-system,sans-serif;color:#b8c0d4;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
+    #gg-fb-text{display:block;width:100%;min-height:96px;max-height:200px;margin:0;padding:10px 12px;background:#11141c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;resize:vertical}
+    #gg-fb-text::placeholder{color:rgba(255,255,255,.45);opacity:1}
+    #gg-fb-text:focus{outline:2px solid #f7c948;outline-offset:1px;border-color:transparent}
+    #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font:500 12.5px/1.2 system-ui,-apple-system,sans-serif;color:#a8b2c8}
+    #gg-fb-home{color:#a8b2c8;text-decoration:none;padding:4px 0}#gg-fb-home:hover,#gg-fb-home:focus-visible{color:#f7c948;text-decoration:underline}
+    #gg-fb-priv{margin:0 0 8px;font:400 12.5px/1.4 system-ui,-apple-system,sans-serif;color:#aeb7cc}
+    #gg-fb-status{min-height:18px;margin:0 0 8px;font:600 14px/1.35 system-ui,-apple-system,sans-serif}
+    #gg-fb-status.ok{color:#6ee7b7}
+    #gg-fb-status.err{color:#fca5a5}
+    #gg-fb-actions{display:flex;justify-content:flex-end;gap:8px}
+    #gg-fb-actions button{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.18);font:600 16px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:none;text-shadow:none;touch-action:manipulation}
+    #gg-fb-cancel{background:transparent;color:#d6dce8}
+    #gg-fb-send{background:#f7c948;color:#141720;border-color:transparent}
+    #gg-fb-send:disabled{opacity:.55;cursor:not-allowed}
+    #gg-fb-cancel:focus-visible,#gg-fb-send:focus-visible{outline:2px solid #f7c948;outline-offset:2px}
     #gg-fb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
     #gg-fb-dev{position:fixed;z-index:9991;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(20,22,28,.8);color:#fff;font:600 15px/1 system-ui,sans-serif;cursor:pointer;opacity:.8;box-shadow:0 2px 8px rgba(0,0,0,.3);touch-action:manipulation}
     #gg-fb-dev:hover{opacity:1}
-    #gg-fb-shot-wrap{margin:8px 0 6px}
-    #gg-fb-shot-img{display:block;max-width:100%;max-height:120px;border-radius:10px;border:2px solid #d7a56a;margin-bottom:6px;background:#2b1420}
-    #gg-fb-shot-lbl{display:flex;align-items:center;gap:8px;min-height:40px;font:600 14px/1.2 system-ui,-apple-system,sans-serif;color:#2b1420;cursor:pointer}
-    #gg-fb-shot-chk{width:20px;height:20px;margin:0;accent-color:#1d6650}
+    #gg-fb-shot-wrap{margin:6px 0 8px}
+    #gg-fb-shot-img{display:block;max-width:100%;max-height:130px;border-radius:8px;border:1px solid rgba(255,255,255,.18);margin-bottom:4px;background:#000}
+    #gg-fb-shot-lbl{display:inline-flex;align-items:center;gap:8px;min-height:40px;font:500 13px/1.2 system-ui,-apple-system,sans-serif;color:#d6dce8;cursor:pointer}
+    #gg-fb-shot-chk{width:18px;height:18px;margin:0;accent-color:#f7c948}
 `;
 
 function createFeedbackDom(pos, version, devActive, home = true) {
@@ -389,17 +387,6 @@ function createFeedbackDom(pos, version, devActive, home = true) {
   backdrop.innerHTML = `
     <div id="gg-fb-box">
       <div id="gg-fb-head">
-        <svg id="gg-fb-cat" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-          <circle cx="32" cy="32" r="29" fill="#ffe9bd" stroke="#c52c36" stroke-width="3"/>
-          <path d="M15 39 12 21 26 30Z" fill="#f3b07a" stroke="#2b1420" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M49 39 52 21 38 30Z" fill="#f3b07a" stroke="#2b1420" stroke-width="2" stroke-linejoin="round"/>
-          <ellipse cx="32" cy="40" rx="17" ry="14" fill="#fffaf0" stroke="#2b1420" stroke-width="2"/>
-          <path d="M19 31Q32 14 45 31Q32 24 19 31Z" fill="#c52c36" stroke="#2b1420" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="45" cy="28" r="4" fill="#fff6d8" stroke="#2b1420" stroke-width="2"/>
-          <circle cx="25" cy="39" r="2" fill="#2b1420"/><circle cx="39" cy="39" r="2" fill="#2b1420"/>
-          <path d="M30 43 34 43 32 46Z" fill="#c52c36"/>
-          <path d="M32 46Q28 50 25 47M32 46Q36 50 39 47" fill="none" stroke="#2b1420" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
         <h2 id="gg-fb-title"></h2>
         <span id="gg-fb-ver">v${version}</span>
       </div>
@@ -569,9 +556,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
       statusEl.textContent = t.ok;
       statusEl.className = 'ok';
       clearTimeout(closeTimer);
-      closeTimer = setTimeout(() => {
-        if (backdrop.classList.contains('open')) closeModal();
-      }, 2000);
+      closeTimer = setTimeout(closeModal, 2000);
     } catch {
       statusEl.textContent = t.err;
       statusEl.className = 'err';
