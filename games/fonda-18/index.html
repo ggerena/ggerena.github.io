@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#2455A6">
+  <meta name="description" content="Seis juegos típicos chilenos del 18 en un minuto: emboque, sacos, rayuela, palo ensebado, volantín y tirar la cuerda.">
+  <meta property="og:title" content="Fonda 18 — Juegos típicos chilenos">
+  <meta property="og:description" content="Seis pruebas, 18 estrellas. ¿Cuántas sacas?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ggerena.cl/games/fonda-18/">
+  <meta property="og:image" content="https://ggerena.cl/games/fonda-18/assets/icon-512.png">
+  <link rel="canonical" href="https://ggerena.cl/games/fonda-18/">
+  <title>Fonda 18 — Juegos típicos chilenos</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="menu">
+  <main id="stage">
+    <canvas id="game" aria-hidden="true"></canvas>
+    <section class="screen menu">
+      <header>
+        <h1>Fonda 18</h1>
+        <p>6 pruebas · 18 estrellas</p>
+      </header>
+      <button id="btn-circuit" class="play" type="button">Circuito Fonda</button>
+      <p id="menu-best" class="note"></p>
+      <div class="levels" role="group" aria-label="Dificultad">
+        <button type="button" data-level="1">N1<small>Suave</small></button>
+        <button type="button" data-level="2">N2<small>Picante</small></button>
+        <button type="button" data-level="3">N3<small>Bravo</small></button>
+      </div>
+      <button id="btn-daily" class="blue" type="button">Reto diario<small id="daily-best"></small></button>
+      <button id="btn-free" class="plain" type="button">Fonda Libre<small>Elige una prueba y repítela</small></button>
+      <button id="btn-install" class="plain slim" type="button" hidden>Instalar</button>
+    </section>
+    <section class="screen libre">
+      <h2>Fonda Libre</h2>
+      <div class="levels" role="group" aria-label="Dificultad">
+        <button type="button" data-level="1">N1<small>Suave</small></button>
+        <button type="button" data-level="2">N2<small>Picante</small></button>
+        <button type="button" data-level="3">N3<small>Bravo</small></button>
+      </div>
+      <div id="catalog"></div>
+      <button id="btn-free-back" class="plain slim" type="button">Volver</button>
+    </section>
+    <section class="screen paused">
+      <div class="card">
+        <h2>Pausa</h2>
+        <button id="btn-resume" class="red" type="button">Seguir</button>
+        <button id="btn-pause-fb" class="plain slim" type="button">💬 Opina</button>
+        <button id="btn-pause-menu" class="plain slim" type="button">Salir al menú</button>
+      </div>
+    </section>
+    <section class="screen pass">
+      <div class="card">
+        <h2 id="pass-title"></h2>
+        <p>Pásale el celular a la siguiente persona. Le tocan las mismas pruebas.</p>
+        <p id="pass-goal" class="goal"></p>
+        <button id="btn-ready" class="red" type="button">¡Listo, a jugar!</button>
+        <button id="btn-pass-back" class="plain slim" type="button">Volver</button>
+      </div>
+    </section>
+    <section class="screen result">
+      <div class="card">
+        <h2 id="result-title"></h2>
+        <p id="result-score" class="score"></p>
+        <p id="result-best" class="note"></p>
+        <p id="result-turns" class="turns"></p>
+        <ul id="breakdown"></ul>
+        <button id="btn-retry" class="red" type="button"></button>
+        <button id="btn-whatsapp" class="green" type="button">Desafiar por WhatsApp</button>
+        <div class="pair">
+          <button id="btn-pass" class="blue slim" type="button">Pasar el celular</button>
+          <button id="btn-result-fb" class="plain slim" type="button">💬 Opina</button>
+        </div>
+        <button id="btn-menu" class="plain slim" type="button"></button>
+      </div>
+    </section>
+    <button id="btn-pause" class="round" type="button" aria-label="Pausa">⏸&#xFE0E;</button>
+    <button id="btn-sound" class="round" type="button" aria-label="Sonido">🔊</button>
+  </main>
+  <script defer src="./assets/app.js"></script>
+</body>
+</html>
