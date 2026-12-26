@@ -52,6 +52,7 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 .off{--f:#d9c6bd;--l:#eadcd2;--d:#b79d9a;color:#8a7380!important}
 .leaf,.red,.lilac,.sky{text-shadow:-1px 0 var(--ink),1px 0 var(--ink),0 -1px var(--ink),0 2px var(--ink)}
 .icon{width:44px;height:44px;padding:0;display:grid;place-items:center}
+#playFb{opacity:.85;font-size:1.3rem}
 .icon canvas{display:block;image-rendering:pixelated}
 #ui #langs+.btn{position:relative;font-family:"Jersey 10",sans-serif;width:56px;min-height:0;height:32px;margin-top:6px;padding:0 18px 3px 6px;font-size:1.3rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%232b1d2e'/%3E%3C/svg%3E") no-repeat right 5px center,var(--f)}
 #langs+.btn::before{content:"";position:absolute;inset:-9px -3px}
@@ -191,6 +192,7 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
     <button type="button" id="pauseBtn" class="btn sun icon" data-act="pause" hidden></button>
     <button type="button" id="skipBtn" class="btn sun" data-act="skip" data-t="skip" hidden>Saltar</button>
     <span class="grow"></span>
+    <button type="button" id="playFb" class="btn icon fb" data-act="feedback" hidden><span aria-hidden="true">💬</span></button>
     <select id="langs" class="btn" aria-label="Idioma">
       <option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option>
     </select>

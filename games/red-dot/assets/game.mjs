@@ -22,7 +22,7 @@ import {drawBanner,drawGesture,drawFarewell,drawMirrorDemo,demoLifting,BANNER} f
 import {BonusRun,secretBoxAt,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.3',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -38,8 +38,9 @@ const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
 const S={screen:'menu',banner:0,jumped:false,level:0,dream:null,bonus:null,perks:[],paws:0,chapter:0,world:null,t:0,since:0,via:'play',mode:(coarse.matches||'ontouchstart' in window||navigator.maxTouchPoints>0)?'touch':'mouse',
   fails:{},demoLeft:0,demoPath:null,
   pointer:{on:false,id:null,x:0,y:0,fingerX:0,fingerY:0,cut:false},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
-const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
+const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{actions.pause();tel.track('feedback_open',{meta:{via}});},
   onVersionSecret:DEV?()=>{openDev();return true;}:undefined,
+  onClose(){if(S.screen==='pause')document.querySelector('[data-act="resume"]').focus({preventScroll:true});},
   getContext:playContext});
 const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
@@ -227,7 +228,7 @@ function show(name){
   app.dataset.screen=name;
   langBtn.hidden=name!=='menu';
   if(name!=='menu')closeLangMenu();
-  $('pauseBtn').hidden=name!=='play';
+  $('pauseBtn').hidden=$('playFb').hidden=name!=='play';
   $('skipBtn').hidden=name!=='intro';
   if(name!=='play'){S.pointer.on=false;S.keys.clear();}
   else S.pointer.cut=false;
@@ -732,7 +733,7 @@ function update(dt){
 function ui(){ctx.setTransform(view.u,0,0,view.u,0,0);ctx.imageSmoothingEnabled=false;}
 function drawHud(){
   const world=S.world,k=view.k,[top,right,,left]=view.inset;
-  const x0=(left+58)/k,x1=view.uw-(right+58)/k,w=Math.min(170,x1-x0),x=(x0+x1-w)/2,y=(top+8)/k,h=27;
+  const x0=(left+58)/k,x1=view.uw-(right+110)/k,w=Math.min(170,x1-x0),x=Math.min((x0+x1+52/k-w)/2,x1-w),y=(top+8)/k,h=27;
   box(ctx,x,y,w,h,SKIN.cream,{r:3,line:1,drop:2,lip:2});
   label(ctx,t('hp').toUpperCase(),x+5,y+9.5,7,C.inkL,{align:'left',max:w-60});
   const sw=measure(ctx,String(world.score),11);
