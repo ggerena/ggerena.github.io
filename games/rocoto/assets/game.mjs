@@ -8,11 +8,11 @@ import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mj
 import {drawHud} from './hud.mjs?v=1';
 import {drawLink,drawSelect} from './links.mjs?v=1';
 import {createTracker} from './telemetry.mjs?v=3';
-import {mountFeedback} from './feedback.mjs?v=10';
+import {mountFeedback} from './feedback.mjs?v=11';
 import * as intro from './intro.mjs?v=2';
 import {paintTitle,drawShareBackdrop,drawShareFrame} from './poster.mjs?v=1';
 import {openLangMenu,closeLangMenu} from './lang-menu.mjs?v=1';
-const APP_VERSION='0.7.5',URL_HOME='https://ggerena.cl/games/rocoto/';
+const APP_VERSION='0.7.6',URL_HOME='https://ggerena.cl/games/rocoto/';
 const playContext=()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null});
 const tel=createTracker('rocoto',{version:APP_VERSION,context:playContext});
 const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:pauseForFeedback,getContext:playContext});

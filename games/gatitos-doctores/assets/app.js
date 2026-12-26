@@ -916,7 +916,7 @@ const { MICRO_IDS, cancelMicro, createMicro, sendMicro, stepMicro, timeUp } = mo
 const { reasonFor } = modules['copy'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.1.3';
+const VERSION = '0.1.4';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 7;
 const MAX_LEVEL = 3;
@@ -1406,267 +1406,6 @@ function createTracker(game, version) {
   return { track };
 }
 return { createTracker };
-})();
-modules['feedback'] = (() => {
-const ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
-const MAX_SHOT = 92160;
-const MAX_TEXT = 500;
-
-const COPY = {
-  title: 'Cuéntanos qué pasó',
-  placeholder: '¿Qué te gustó o qué falló?',
-  privacy: 'Mensaje anónimo. La captura es opcional y se usa solo para revisar el juego. Datos tratados según la Ley 19.628 y la Ley 21.719.',
-  shot: 'Adjuntar captura de pantalla',
-  cancel: 'Cerrar',
-  send: 'Enviar',
-  sending: 'Enviando…',
-  ok: '¡Gracias! Recibido.',
-  err: 'No se pudo enviar. Prueba de nuevo.',
-  tooShort: 'Escribe al menos 3 caracteres.',
-  wait: 'Espera unos segundos antes de enviar de nuevo.',
-};
-
-const BROWSERS = [
-  [/Edg\//i, 'Edge'],
-  [/OPR\/|Opera/i, 'Opera'],
-  [/SamsungBrowser/i, 'Samsung'],
-  [/Firefox\/|FxiOS/i, 'Firefox'],
-  [/Chrome\/|CriOS/i, 'Chrome'],
-  [/Safari\//i, 'Safari'],
-];
-
-const STOP = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'];
-
-function detectOS() {
-  const ua = navigator.userAgent || '';
-  if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iOS';
-  if (/Android/i.test(ua)) return 'Android';
-  if (/CrOS/i.test(ua)) return 'ChromeOS';
-  if (/Windows/i.test(ua)) return 'Windows';
-  if (/Mac OS X|Macintosh/i.test(ua)) return 'macOS';
-  if (/Linux/i.test(ua)) return 'Linux';
-  return 'Other';
-}
-
-function detectBrowser() {
-  if (navigator.brave) return 'Brave';
-  const ua = navigator.userAgent || '';
-  const match = BROWSERS.find(([pattern]) => pattern.test(ua));
-  return match ? match[1] : 'Other';
-}
-
-function mediaMatches(query) {
-  return typeof matchMedia === 'function' && matchMedia(query).matches;
-}
-
-function deviceInfo() {
-  return {
-    device: mediaMatches('(pointer: coarse)') ? 'mobile' : 'desktop',
-    os: detectOS(),
-    browser: detectBrowser(),
-    viewport: `${Math.max(10, Math.round(innerWidth / 10) * 10)}x${Math.max(10, Math.round(innerHeight / 10) * 10)}`,
-    lang: (document.documentElement.lang || 'es').slice(0, 2).toLowerCase(),
-    pwa: mediaMatches('(display-mode: standalone)') || navigator.standalone === true,
-  };
-}
-
-function encodeCanvas(src) {
-  if (!src || !src.width || !src.height) return '';
-  const scale = src.width > 480 ? 480 / src.width : 1;
-  const tmp = document.createElement('canvas');
-  tmp.width = Math.max(1, Math.round(src.width * scale));
-  tmp.height = Math.max(1, Math.round(src.height * scale));
-  const ctx = tmp.getContext('2d');
-  if (!ctx) return '';
-  ctx.drawImage(src, 0, 0, tmp.width, tmp.height);
-  for (const quality of [0.72, 0.55]) {
-    let data = tmp.toDataURL('image/webp', quality);
-    if (!data.startsWith('data:image/webp')) data = tmp.toDataURL('image/jpeg', quality);
-    if (data.length <= MAX_SHOT) return data;
-  }
-  return '';
-}
-
-function grabShot(source) {
-  try {
-    const target = typeof source === 'function' ? source() : document.getElementById('game');
-    return encodeCanvas(target);
-  } catch {
-    return '';
-  }
-}
-
-function contextInfo(getContext) {
-  let extra = {};
-  if (typeof getContext === 'function') {
-    try { extra = getContext() || {}; } catch { extra = {}; }
-  }
-  return { dpr: Math.round((devicePixelRatio || 1) * 10) / 10, ...extra };
-}
-
-function buildPayload(game, version, form, getContext) {
-  const payload = {
-    game,
-    message: form.message,
-    hp: form.hp,
-    ...deviceInfo(),
-    app_version: version,
-    context: contextInfo(getContext),
-  };
-  if (form.shot) payload.screenshot = form.shot;
-  return payload;
-}
-
-async function postFeedback(payload) {
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-}
-
-function draftProblem(message, lastSentAt) {
-  if (message.length < 3) return 'tooShort';
-  return Date.now() - lastSentAt < 15000 ? 'wait' : '';
-}
-
-function buildDom(version) {
-  const backdrop = document.createElement('div');
-  backdrop.className = 'fb-backdrop';
-  backdrop.setAttribute('role', 'dialog');
-  backdrop.setAttribute('aria-modal', 'true');
-  backdrop.setAttribute('aria-labelledby', 'gg-fb-title');
-  backdrop.innerHTML = `
-    <div class="fb-box">
-      <div class="fb-head">
-        <h2 id="gg-fb-title">${COPY.title}</h2>
-        <span class="fb-ver">v${version}</span>
-      </div>
-      <textarea id="gg-fb-text" maxlength="${MAX_TEXT}" rows="4" placeholder="${COPY.placeholder}"></textarea>
-      <div class="fb-shot" hidden>
-        <img alt="">
-        <label><input type="checkbox" checked><span>${COPY.shot}</span></label>
-      </div>
-      <input class="fb-hp" id="gg-fb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="fb-meta">
-        <a href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a>
-        <span class="fb-count">0/${MAX_TEXT}</span>
-      </div>
-      <p class="fb-priv">${COPY.privacy}</p>
-      <p class="fb-status" role="status" aria-live="polite"></p>
-      <div class="fb-actions">
-        <button id="gg-fb-cancel" type="button">${COPY.cancel}</button>
-        <button id="gg-fb-send" type="button">${COPY.send}</button>
-      </div>
-    </div>`;
-  document.body.appendChild(backdrop);
-  return backdrop;
-}
-
-function partsOf(backdrop) {
-  const pick = (selector) => backdrop.querySelector(selector);
-  return {
-    text: pick('#gg-fb-text'),
-    shotWrap: pick('.fb-shot'),
-    shotImg: pick('.fb-shot img'),
-    shotChk: pick('.fb-shot input'),
-    hp: pick('.fb-hp'),
-    count: pick('.fb-count'),
-    status: pick('.fb-status'),
-    cancel: pick('#gg-fb-cancel'),
-    send: pick('#gg-fb-send'),
-  };
-}
-
-function mountFeedback({ game, version = '0.1.2', getContext, captureCanvas, onOpen, onClose } = {}) {
-  const backdrop = buildDom(version);
-  const el = partsOf(backdrop);
-  const stage = document.getElementById('stage');
-  let shot = '';
-  let opener = null;
-  let sending = false;
-  let lastSentAt = 0;
-
-  const isOpen = () => backdrop.classList.contains('open');
-
-  function setStatus(text, tone) {
-    el.status.textContent = text;
-    el.status.className = tone ? `fb-status ${tone}` : 'fb-status';
-  }
-
-  function open(via = 'button') {
-    if (isOpen()) return;
-    opener = document.activeElement;
-    shot = grabShot(captureCanvas);
-    el.shotWrap.hidden = !shot;
-    if (shot) el.shotImg.src = shot;
-    setStatus('', '');
-    backdrop.classList.add('open');
-    if (stage) stage.inert = true;
-    if (onOpen) onOpen(via);
-    el.text.focus();
-  }
-
-  function close() {
-    if (!isOpen()) return;
-    backdrop.classList.remove('open');
-    if (stage) stage.inert = false;
-    if (onClose) onClose();
-    const back = opener && opener.isConnected ? opener : null;
-    back?.focus();
-  }
-
-  const guardKey = (event) => {
-    if (!isOpen()) return;
-    event.stopImmediatePropagation();
-    if (event.key === 'Escape') close();
-  };
-
-  function onSend() {
-    const message = el.text.value.trim();
-    const problem = draftProblem(message, lastSentAt);
-    if (problem) {
-      setStatus(COPY[problem], 'err');
-      return;
-    }
-    sending = true;
-    el.send.disabled = true;
-    el.send.textContent = COPY.sending;
-    setStatus('', '');
-    const form = { message, hp: el.hp.value, shot: shot && el.shotChk.checked ? shot : '' };
-    postFeedback(buildPayload(game, version, form, getContext))
-      .then(() => {
-        lastSentAt = Date.now();
-        el.text.value = '';
-        el.count.textContent = `0/${MAX_TEXT}`;
-        setStatus(COPY.ok, 'ok');
-        setTimeout(() => { if (isOpen()) close(); }, 1300);
-      })
-      .catch(() => setStatus(COPY.err, 'err'))
-      .finally(() => {
-        sending = false;
-        el.send.disabled = false;
-        el.send.textContent = COPY.send;
-      });
-  }
-
-  STOP.forEach((name) => backdrop.addEventListener(name, (event) => event.stopPropagation()));
-  window.addEventListener('keydown', guardKey, true);
-  window.addEventListener('keyup', guardKey, true);
-  backdrop.addEventListener('click', (event) => {
-    event.stopPropagation();
-    if (event.target === backdrop) close();
-  });
-  el.cancel.addEventListener('click', close);
-  el.send.addEventListener('click', () => { if (!sending) onSend(); });
-  el.text.addEventListener('input', () => {
-    el.count.textContent = `${el.text.value.length}/${MAX_TEXT}`;
-  });
-
-  return { open, close };
-}
-return { mountFeedback };
 })();
 modules['layout'] = (() => {
 const { clamp, FIELD_H } = modules['micro-core'];
@@ -3252,7 +2991,6 @@ const { gestureOf, stepsOf } = modules['microgames'];
 const { createInput } = modules['input'];
 const { createAudio } = modules['audio'];
 const { createTracker } = modules['telemetry'];
-const { mountFeedback } = modules['feedback'];
 const { fieldMap, layoutFor } = modules['layout'];
 const { paint } = modules['view'];
 const { registerWorker } = modules['install'];
@@ -3489,7 +3227,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-const feedback = mountFeedback({
+const feedback = window.mountFeedback({
   game: GAME_ID,
   version: VERSION,
   captureCanvas: () => canvas,

@@ -1,10 +1,11 @@
 const PREFIX = 'fonda-18-';
-const CACHE = `${PREFIX}v0.1.2`;
+const CACHE = `${PREFIX}v0.1.3`;
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/app.js',
+  './assets/feedback.js',
   './assets/style.css',
   './assets/icon-192.png',
   './assets/icon-512.png',

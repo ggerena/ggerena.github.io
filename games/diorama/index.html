@@ -12,9 +12,8 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>Virtual Shadow Box — Diorama 3D</title>
-    <script type="module" crossorigin src="./assets/index-BzpKn5Z-.js"></script>
-    <script type="module" src="./dev-feedback.mjs?v=1"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-GVm6zLZj.css">
+    <script type="module" crossorigin src="./assets/index-F5G02wGt.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dub7ErR2.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -46,6 +45,32 @@
     <button id="btn-show-hud" class="pill show-hud-btn" type="button" hidden title="Mostrar controles" aria-label="Mostrar controles">
       ⚙
     </button>
+
+    <button id="gg-fb-pill" class="bl" type="button" title="Opina">
+      <span aria-hidden="true">💬</span><span class="gg-fb-word">Opina ·</span><span id="gg-fb-pill-ver">v0.1.2</span>
+    </button>
+    <div id="gg-fb-backdrop" role="dialog" aria-modal="true" aria-labelledby="gg-fb-title">
+      <div id="gg-fb-box">
+        <div id="gg-fb-head">
+          <h2 id="gg-fb-title">Enviar feedback</h2>
+          <span id="gg-fb-ver">v0.1.2</span>
+        </div>
+        <textarea id="gg-fb-text" maxlength="500" rows="4" aria-label="Enviar feedback" placeholder="¿Encontraste un bug o tienes una idea para mejorar el juego?"></textarea>
+        <div id="gg-fb-meta">
+          <a id="gg-fb-home" href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a><span id="gg-fb-count">0/500</span>
+        </div>
+        <div id="gg-fb-shot-wrap" hidden>
+          <img id="gg-fb-shot-img" alt="">
+          <label id="gg-fb-shot-lbl"><input id="gg-fb-shot-chk" type="checkbox"><span id="gg-fb-shot-txt">Adjuntar pantallazo</span></label>
+        </div>
+        <input id="gg-fb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p id="gg-fb-priv">Envío anónimo para mejorar el juego. No incluyas datos personales (nombre, correo o teléfono). Se adjuntan datos técnicos genéricos (navegador, sistema y tamaño de pantalla).</p>
+        <p id="gg-fb-status" role="status" aria-live="polite"></p>
+        <div id="gg-fb-actions">
+          <button id="gg-fb-cancel" type="button">Cerrar</button><button id="gg-fb-send" type="button">Enviar</button>
+        </div>
+      </div>
+    </div>
 
   </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE = 'goma-y-lapiz-v0.3.1';
+const CACHE = 'goma-y-lapiz-v0.3.2';
 const FILES = [
   './',
   './index.html',

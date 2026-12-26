@@ -1,7 +1,7 @@
 import { createTracker } from './assets/telemetry.mjs';
 import { mountFeedback } from './assets/feedback.mjs';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.1.1';
 const LANG_KEY = 'siteLang';
 const COPY = {
   es: {

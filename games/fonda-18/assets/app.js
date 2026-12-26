@@ -563,7 +563,7 @@ const { createRng, settle, shuffle } = modules['core'];
 const { MICRO_IDS, allowsTaps, createMicro, endMicro, limitOf, sendMicro, stepMicro } = modules['micros'];
 
 const GAME_ID = 'fonda-18';
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 const MAX_STARS = 18;
 const DEMO_MS = 1400;
 const FREEZE_MS = 950;
@@ -877,226 +877,6 @@ function createAudio(muted) {
   };
 }
 return { resumeContext, createAudio };
-})();
-modules['device'] = (() => {
-const SYSTEMS = [
-  [/iPhone|iPad|iPod/i, 'iOS'],
-  [/Android/i, 'Android'],
-  [/CrOS/i, 'ChromeOS'],
-  [/Windows/i, 'Windows'],
-  [/Mac OS X|Macintosh/i, 'macOS'],
-  [/Linux/i, 'Linux'],
-];
-const BROWSERS = [
-  [/Edg\//i, 'Edge'],
-  [/OPR\/|Opera/i, 'Opera'],
-  [/SamsungBrowser/i, 'Samsung'],
-  [/Firefox\/|FxiOS/i, 'Firefox'],
-  [/Chrome\/|CriOS/i, 'Chrome'],
-  [/Safari\//i, 'Safari'],
-];
-
-const detect = (list) => list.find(([pattern]) => pattern.test(navigator.userAgent))?.[1] || 'Other';
-const isIpad = () => navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
-const matches = (query) => matchMedia(query).matches;
-const round10 = (value) => Math.max(10, Math.round(value / 10) * 10);
-
-function deviceInfo() {
-  return {
-    device: matches('(pointer: coarse)') ? 'mobile' : 'desktop',
-    os: isIpad() ? 'iOS' : detect(SYSTEMS),
-    browser: navigator.brave ? 'Brave' : detect(BROWSERS),
-    viewport: `${round10(innerWidth)}x${round10(innerHeight)}`,
-    lang: 'es',
-    pwa: matches('(display-mode: standalone)') || navigator.standalone === true,
-  };
-}
-return { deviceInfo };
-})();
-modules['feedback-copy'] = (() => {
-const FEEDBACK_COPY = {
-  btn: 'Opina',
-  title: 'Enviar opinión',
-  placeholder: '¿Encontraste un error o tienes una idea para mejorar el juego?',
-  privacy: 'Envío anónimo. No incluyas datos personales (nombre, correo o teléfono). Se adjuntan datos técnicos genéricos: navegador, sistema y tamaño de pantalla.',
-  send: 'Enviar',
-  sending: 'Enviando…',
-  cancel: 'Cerrar',
-  ok: '¡Gracias! Tu comentario se envió.',
-  tooShort: 'Escribe al menos 3 caracteres.',
-  wait: 'Espera unos segundos antes de enviar otro.',
-  err: 'No se pudo enviar. Intenta de nuevo.',
-  shot: 'Adjuntar pantallazo',
-};
-return { FEEDBACK_COPY };
-})();
-modules['feedback'] = (() => {
-const { deviceInfo } = modules['device'];
-const { FEEDBACK_COPY } = modules['feedback-copy'];
-
-const ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
-const SHOT_WIDTH = 480;
-const SHOT_LIMIT = 92160;
-const WAIT_MS = 15000;
-const CLOSE_MS = 1300;
-const POINTERS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'];
-
-const markup = (version) => `
-  <form id="gg-fb-box" class="fb-box" novalidate>
-    <div class="fb-head"><h2 id="gg-fb-title">${FEEDBACK_COPY.title}</h2><span id="gg-fb-ver">v${version}</span></div>
-    <textarea id="gg-fb-text" maxlength="500" rows="4" aria-labelledby="gg-fb-title" placeholder="${FEEDBACK_COPY.placeholder}"></textarea>
-    <div id="gg-fb-shot-wrap">
-      <img id="gg-fb-shot-img" alt="Pantallazo del juego">
-      <button id="gg-fb-shot" type="button" role="checkbox" aria-checked="false">${FEEDBACK_COPY.shot}</button>
-    </div>
-    <input id="gg-fb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <div class="fb-meta"><a href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a><span id="gg-fb-count">0/500</span></div>
-    <p class="fb-priv">${FEEDBACK_COPY.privacy}</p>
-    <p id="gg-fb-status" class="fb-status" role="status"></p>
-    <div class="fb-actions"><button id="gg-fb-cancel" type="button">${FEEDBACK_COPY.cancel}</button><button id="gg-fb-send" type="submit">${FEEDBACK_COPY.send}</button></div>
-  </form>`;
-
-function draftProblem(message, sinceLast) {
-  if (message.length < 3) return 'tooShort';
-  return sinceLast < WAIT_MS ? 'wait' : '';
-}
-
-function encode(canvas, quality) {
-  const webp = canvas.toDataURL('image/webp', quality);
-  return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', quality);
-}
-
-function screenshot(source) {
-  try {
-    const copy = document.createElement('canvas');
-    const scale = Math.min(1, SHOT_WIDTH / source.width);
-    copy.width = Math.round(source.width * scale);
-    copy.height = Math.round(source.height * scale);
-    copy.getContext('2d').drawImage(source, 0, 0, copy.width, copy.height);
-    return [0.72, 0.55].map((quality) => encode(copy, quality)).find((data) => data.length <= SHOT_LIMIT) || '';
-  } catch {
-    return '';
-  }
-}
-
-async function post(payload) {
-  const response = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-}
-
-function buildDom(version) {
-  const pill = document.createElement('button');
-  pill.id = 'gg-fb-pill';
-  pill.type = 'button';
-  pill.textContent = `💬 v${version}`;
-  pill.setAttribute('aria-label', `${FEEDBACK_COPY.btn} (v${version})`);
-  const backdrop = document.createElement('div');
-  backdrop.id = 'gg-fb-backdrop';
-  backdrop.setAttribute('role', 'dialog');
-  backdrop.setAttribute('aria-modal', 'true');
-  backdrop.setAttribute('aria-labelledby', 'gg-fb-title');
-  backdrop.innerHTML = markup(version);
-  document.body.append(pill, backdrop);
-  const find = (id) => backdrop.querySelector(`#gg-fb-${id}`);
-  return { pill, backdrop, form: find('box'), text: find('text'), wrap: find('shot-wrap'), image: find('shot-img'), check: find('shot'), trap: find('hp'), count: find('count'), status: find('status'), cancel: find('cancel'), submit: find('send') };
-}
-
-function createDialog(dom, canvas) {
-  const { pill, backdrop, text, wrap, image, check, status } = dom;
-  let opener = null;
-  const isOpen = () => backdrop.classList.contains('open');
-  const lock = (value) => [...document.body.children].forEach((node) => { if (node !== backdrop) node.inert = value; });
-
-  function say(key, kind = '') {
-    status.textContent = key ? FEEDBACK_COPY[key] : '';
-    status.className = `fb-status ${kind}`;
-  }
-
-  function open() {
-    const shot = screenshot(canvas);
-    opener = document.activeElement;
-    wrap.hidden = !shot;
-    if (shot) image.src = shot;
-    check.setAttribute('aria-checked', 'false');
-    say('');
-    backdrop.classList.add('open');
-    lock(true);
-    text.focus();
-  }
-
-  function close() {
-    if (!isOpen()) return;
-    backdrop.classList.remove('open');
-    lock(false);
-    (opener?.isConnected ? opener : pill).focus();
-  }
-
-  return { isOpen, open, close, say };
-}
-
-function guardEvents({ pill, backdrop }, dialog) {
-  for (const type of POINTERS) for (const node of [pill, backdrop]) node.addEventListener(type, (event) => event.stopPropagation());
-  addEventListener('keydown', (event) => {
-    if (!dialog.isOpen()) return;
-    event.stopImmediatePropagation();
-    if (event.key === 'Escape') dialog.close();
-  }, true);
-  backdrop.addEventListener('click', (event) => {
-    if (event.target === backdrop) dialog.close();
-  });
-}
-
-function createSender(dom, dialog, { game, version, getContext }) {
-  let lastSent = -Infinity;
-
-  function payload(message) {
-    const data = { game, message, hp: dom.trap.value, ...deviceInfo(), app_version: version, context: { dpr: Math.round(devicePixelRatio * 10) / 10, ...getContext() } };
-    if (!dom.wrap.hidden && dom.check.getAttribute('aria-checked') === 'true') data.screenshot = dom.image.src;
-    return data;
-  }
-
-  function busy(value) {
-    dom.submit.disabled = value;
-    dom.submit.textContent = value ? FEEDBACK_COPY.sending : FEEDBACK_COPY.send;
-  }
-
-  async function deliver(message) {
-    busy(true);
-    try {
-      await post(payload(message));
-      lastSent = Date.now();
-      dom.text.value = '';
-      dom.count.textContent = '0/500';
-      dialog.say('ok', 'ok');
-      setTimeout(dialog.close, CLOSE_MS);
-    } catch {
-      dialog.say('err', 'err');
-    } finally {
-      busy(false);
-    }
-  }
-
-  return (event) => {
-    event.preventDefault();
-    const message = dom.text.value.trim();
-    const problem = draftProblem(message, Date.now() - lastSent);
-    if (problem) dialog.say(problem, 'err');
-    else deliver(message);
-  };
-}
-
-function mountFeedback(options) {
-  const dom = buildDom(options.version);
-  const dialog = createDialog(dom, options.canvas);
-  guardEvents(dom, dialog);
-  dom.pill.addEventListener('click', dialog.open);
-  dom.cancel.addEventListener('click', dialog.close);
-  dom.check.addEventListener('click', () => dom.check.setAttribute('aria-checked', String(dom.check.getAttribute('aria-checked') !== 'true')));
-  dom.text.addEventListener('input', () => { dom.count.textContent = `${dom.text.value.length}/500`; });
-  dom.form.addEventListener('submit', createSender(dom, dialog, options));
-  return { open: dialog.open };
-}
-return { draftProblem, mountFeedback };
 })();
 modules['art'] = (() => {
 const SKY = '#FFBE91';
@@ -2477,7 +2257,6 @@ return { onClick, setMode, focusOn, setText, buildCatalog, syncCatalog, bindLeve
 modules['main'] = (() => {
 const { MAX_STARS, GAME_ID, VERSION, chileDate, createGame, maxStars, recordKey, restartRound, send, steer, tick, totalStars } = modules['game'];
 const { createAudio } = modules['audio'];
-const { mountFeedback } = modules['feedback'];
 const { burst, createFx, rain, stepFx } = modules['fx'];
 const { mountInput } = modules['input'];
 const { mountInstall, registerWorker } = modules['install'];
@@ -2670,10 +2449,10 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-const feedback = mountFeedback({
+const feedback = window.mountFeedback({
   game: GAME_ID,
   version: VERSION,
-  canvas,
+  captureCanvas: () => canvas,
   getContext: () => ({ screen: app.mode, micro: app.game?.micro.id, score: app.game ? totalStars(app.game) : 0 }),
 });
 const input = mountInput({ canvas, win: window, doc: document, pointOf, isPlaying, act, pause, steer: (axis) => isPlaying() && steer(app.game, axis) });

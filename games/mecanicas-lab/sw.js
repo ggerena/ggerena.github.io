@@ -1,4 +1,4 @@
-const CACHE = 'mecanicas-lab-v3';
+const CACHE = 'mecanicas-lab-v4';
 const ASSETS = [
   './',
   './index.html',
