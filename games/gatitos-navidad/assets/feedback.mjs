@@ -168,7 +168,32 @@ function encodeCanvas(src) {
   return '';
 }
 
+const SHOT_HOST_RE = /^(?:(?:.+\.)?ggerena\.cl|.+\.pages\.dev|localhost|127\.0\.0\.1)$/i;
+export const canAttachScreenshot = (hostname = typeof location !== 'undefined' ? location.hostname : '') =>
+  SHOT_HOST_RE.test(String(hostname || ''));
+
+const STOP_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'];
+function stopPointerEvents(...els) {
+  const stop = (e) => e.stopPropagation();
+  for (const el of els) for (const ev of STOP_EVENTS) el.addEventListener(ev, stop);
+}
+
+function draftProblem(message, lastSentAt) {
+  if (message.length < 3) return 'tooShort';
+  return Date.now() - lastSentAt < 15000 ? 'wait' : '';
+}
+
+async function postFeedback(payload) {
+  const res = await fetch(FEEDBACK_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
 function captureCanvasShot(captureCanvas) {
+  if (!canAttachScreenshot()) return '';
   try {
     if (typeof captureCanvas === 'function') {
       const custom = captureCanvas();
@@ -351,7 +376,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
 
   function openModal(via = 'pill', shot = '') {
     opener = document.activeElement;
-    currentShot = shot || '';
+    currentShot = canAttachScreenshot() ? (shot || '') : '';
     shotWrap.hidden = !currentShot;
     if (currentShot) {
       shotImg.src = currentShot;
@@ -373,12 +398,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
     (opener?.isConnected ? opener : pill).focus();
   }
 
-  const stop = (e) => e.stopPropagation();
-  ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach((ev) => {
-    pill.addEventListener(ev, stop);
-    devBtn.addEventListener(ev, stop);
-    backdrop.addEventListener(ev, stop);
-  });
+  stopPointerEvents(pill, devBtn, backdrop);
   const guardKeys = (e) => {
     if (!backdrop.classList.contains('open')) return;
     e.stopImmediatePropagation();
@@ -414,15 +434,10 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
     countEl.textContent = `${textEl.value.length}/500`;
   });
 
-  function draftProblem(message) {
-    if (message.length < 3) return 'tooShort';
-    return Date.now() - lastSentAt < 15000 ? 'wait' : '';
-  }
-
   sendBtn.addEventListener('click', async () => {
     const t = COPY[getLang()];
     const message = textEl.value.trim();
-    const problem = draftProblem(message);
+    const problem = draftProblem(message, lastSentAt);
     if (problem) {
       statusEl.textContent = t[problem];
       statusEl.className = 'err';
@@ -440,12 +455,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
         game, version, message, hpEl.value, getContext, devActive,
         currentShot && shotChk.checked ? currentShot : ''
       );
-      const res = await fetch(FEEDBACK_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await postFeedback(payload);
       lastSentAt = Date.now();
       textEl.value = '';
       countEl.textContent = '0/500';
