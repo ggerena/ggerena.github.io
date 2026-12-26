@@ -62,8 +62,8 @@ const COPY = {
 };
 
 const getLang = () => {
-  const l = (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
-  return COPY[l] ? l : 'es';
+  const l = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+  return COPY[l] ? l : 'en';
 };
 
 function detectOS() {
@@ -123,7 +123,6 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-const POS_CLASS = { 'bottom-right': 'br', 'top-left': 'tl' };
 const DEV_KEY = 'gg_dev';
 
 function initDevMode() {
@@ -239,11 +238,6 @@ function bindVerTapUnlock(verEl, onUnlock) {
 }
 
 const FB_CSS = `
-    #gg-fb-pill{position:fixed;z-index:9990;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,22,28,.76);color:#f4f4f6;font:600 12px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:.01em;cursor:pointer;opacity:.82;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation;box-shadow:0 2px 8px rgba(0,0,0,.28);min-height:28px}
-    #gg-fb-pill:hover,#gg-fb-pill:focus-visible{opacity:1;outline:2px solid #f7c948;outline-offset:2px}
-    #gg-fb-pill.bl{left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
-    #gg-fb-pill.br{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
-    #gg-fb-pill.tl{left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px)}
     #gg-fb-backdrop{position:fixed;inset:0;height:100dvh;box-sizing:border-box;z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px;overflow-y:auto;background:rgba(10,12,18,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
     @media (min-height:700px) and (pointer:fine){#gg-fb-backdrop{align-items:center}}
     #gg-fb-backdrop.open{display:flex}
@@ -272,16 +266,10 @@ const FB_CSS = `
     #gg-fb-shot-lbl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#d6dce8;cursor:pointer}
 `;
 
-function createFeedbackDom(pos, version, devActive) {
+function createFeedbackDom(version, devActive) {
   const style = document.createElement('style');
   style.textContent = FB_CSS;
   document.head.appendChild(style);
-
-  const pill = document.createElement('button');
-  pill.id = 'gg-fb-pill';
-  pill.type = 'button';
-  pill.className = POS_CLASS[pos] || 'bl';
-  pill.innerHTML = `<span aria-hidden="true">💬</span><span class="gg-fb-word"></span><span>v${version}</span>`;
 
   const devBtn = document.createElement('button');
   devBtn.id = 'gg-fb-dev';
@@ -318,16 +306,15 @@ function createFeedbackDom(pos, version, devActive) {
     </div>
   `;
 
-  document.body.appendChild(pill);
   document.body.appendChild(devBtn);
   document.body.appendChild(backdrop);
-  return { pill, devBtn, backdrop };
+  return { devBtn, backdrop };
 }
 
-export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', getContext, onOpen, onClose, captureCanvas } = {}) {
-  if (document.getElementById('gg-fb-pill')) return;
+export function mountFeedback({ game, version = '0.8.0', getContext, onOpen, onClose, captureCanvas } = {}) {
+  if (document.getElementById('gg-fb-backdrop')) return;
   let devActive = initDevMode();
-  const { pill, devBtn, backdrop } = createFeedbackDom(pos, version, devActive);
+  const { devBtn, backdrop } = createFeedbackDom(version, devActive);
 
   const titleEl = backdrop.querySelector('#gg-fb-title');
   const verEl = backdrop.querySelector('#gg-fb-ver');
@@ -361,9 +348,6 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
 
   function syncCopy() {
     const t = COPY[getLang()];
-    pill.setAttribute('aria-label', `${t.btn} (v${version})`);
-    pill.title = `${t.btn} · v${version}`;
-    pill.querySelector('.gg-fb-word').textContent = `${t.btn} ·`;
     titleEl.textContent = t.title;
     textEl.placeholder = t.placeholder;
     privEl.textContent = t.privacy;
@@ -372,7 +356,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
     sendBtn.textContent = sending ? t.sending : t.send;
   }
 
-  function openModal(via = 'pill', shot = '') {
+  function openModal(via = 'button', shot = '') {
     opener = document.activeElement;
     currentShot = canAttachScreenshot() ? (shot || captureCanvasShot(captureCanvas)) : '';
     shotWrap.hidden = !currentShot;
@@ -393,21 +377,16 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ge
     backdrop.classList.remove('open');
     unlockPage();
     try { onClose?.(); } catch (_) {}
-    (opener?.isConnected ? opener : pill).focus();
+    if (opener?.isConnected) opener.focus();
   }
 
-  stopPointerEvents(pill, devBtn, backdrop);
+  stopPointerEvents(devBtn, backdrop);
   const guardKeys = (e) => {
     if (!backdrop.classList.contains('open')) return;
     e.stopImmediatePropagation();
     if (e.key === 'Escape') closeModal();
   };
   window.addEventListener('keydown', guardKeys, true);
-
-  pill.addEventListener('click', (e) => {
-    e.stopPropagation();
-    openModal('pill');
-  });
 
   devBtn.addEventListener('click', (e) => {
     e.stopPropagation();

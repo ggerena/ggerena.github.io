@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="gg-build" content="portal">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#202326">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icon-192.png">
 <title>Classic Racing — History of Racing Games</title>
@@ -25,6 +25,22 @@
   --ink:#1a1e18;
   --btn-ink:#ffffff;
   --btn-shadow:#4d100d;
+}
+body.era-night{
+  --body:#050506;--shell:#1c1d22;--shell-hi:#34363e;--shell-lo:#08080a;
+  --plate:#d8d8d4;--plate-lo:#a4a4a0;--red:#3c3c40;--red-lo:#1a1a1c;--btn-shadow:#000000;
+}
+body.era-monaco{
+  --body:#0c3018;--shell:#1f7a38;--shell-hi:#3cb45c;--shell-lo:#0f4a20;
+  --plate:#f0f4e4;--plate-lo:#c8d4b8;--red:#d8261e;--red-lo:#8c1410;--btn-shadow:#4c0806;
+}
+body.era-rally{
+  --body:#14205c;--shell:#d89018;--shell-hi:#ffc040;--shell-lo:#8c5a08;
+  --plate:#fff0c8;--plate-lo:#e8cc88;--red:#1c50c8;--red-lo:#102c78;--btn-shadow:#081444;
+}
+body.era-turbo{
+  --body:#180830;--shell:#6c2088;--shell-hi:#b044c8;--shell-lo:#34104c;
+  --plate:#ffe4f0;--plate-lo:#e4b0cc;--red:#e83878;--red-lo:#981848;--btn-shadow:#4c0824;
 }
 body.era-eight-bit{
   --body:#0d1b3a;
@@ -247,7 +263,7 @@ canvas#screen{
   padding:10px 18px;border-radius:12px;cursor:pointer;letter-spacing:1px;
   box-shadow:0 4px 0 #7a5c00;
 }
-.result .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.result .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:sticky;bottom:0}
 .result button.share{background:linear-gradient(180deg,#7dedff 0%,#22a8d0 100%);box-shadow:0 4px 0 #0c5c78}
 .result button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a5c00}
 .util-row{
@@ -371,7 +387,13 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
   padding:8px 12px;border-radius:10px;font-size:12px;
   box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:20;
 }
+@media (max-width:600px){
+  #subtitle{display:none}
+}
 @media (max-width:430px){
+  .result{gap:4px;padding:6px}
+  .result .actions{gap:6px}
+  .result button{padding:9px 11px;font-size:12px}
   .shell{padding:10px 10px 12px}
   .faceplate{padding:9px 10px 10px}
   .micro-btn{padding:7px 7px;letter-spacing:.3px}
@@ -383,18 +405,25 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
   .faceplate{padding:8px}
   .pad-btn{height:66px}
 }
+@media (orientation:portrait) and (max-width:600px){
+  html{padding:0}
+  body{align-items:flex-start}
+  .shell{width:100vw;max-height:none;padding:4px 4px 8px;gap:8px;border-width:1px;border-radius:0 0 18px 18px}
+  .faceplate{padding:4px 5px 6px;gap:4px;border-radius:8px}
+  .brand-row{flex-wrap:nowrap;padding-bottom:3px;border-bottom-width:2px}
+  .brand{flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}
+  .brand h1{font-size:clamp(14px,4.2vw,20px);letter-spacing:.5px;white-space:nowrap}
+  .pill-btn.lang-select{padding-top:4px;padding-bottom:4px;max-width:34vw}
+  .bezel{padding:3px;border-width:1px;border-radius:6px}
+  canvas#screen{max-height:46dvh;max-width:min(100%,calc(46dvh * 440 / 320));margin:0 auto}
+  .result{inset:3px}
+  #gg-fb-backdrop{align-items:flex-start!important}
+  .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px)}
+}
 @media (prefers-reduced-motion:reduce){
   .shell,.faceplate,.bezel,.pad-btn{transition:none}
 }
 </style>
-  <meta property="og:title" content="Classic Racing">
-  <meta property="og:description" content="Race through arcade eras from LCD to HD in your browser.">
-  <meta property="og:image" content="https://ggerena.cl/games/classic-racing/assets/icon-512.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@ggerena">
-  <meta name="twitter:title" content="Classic Racing">
-  <meta name="twitter:description" content="Race through arcade eras from LCD to HD in your browser.">
-  <meta name="twitter:image" content="https://ggerena.cl/games/classic-racing/assets/icon-512.png">
 </head>
 <body>
 <main class="shell" aria-label="Classic Racing">
@@ -402,8 +431,8 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
     <header class="brand-row">
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
-        <span id="subtitle">HISTORY OF RACING · 1981 → 2025</span>
-        <button class="ver" id="appVersion" type="button" style="cursor:pointer;background:transparent">v0.7.2</button>
+        <span id="subtitle">HISTORY OF RACING</span>
+        <button class="ver" id="appVersion" type="button" style="cursor:pointer;background:transparent">v0.8.0</button>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>
@@ -414,8 +443,8 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
     </header>
 
     <div class="era-row">
-      <span class="era-badge" id="eraBadge">LCD · 1981</span>
-      <span class="era-progress" id="eraProgress">LCD → 8 BIT · 0/8</span>
+      <span class="era-badge" id="eraBadge">1974 · CRT</span>
+      <span class="era-progress" id="eraProgress">0/6</span>
     </div>
 
     <div class="bezel">
@@ -424,17 +453,15 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
         <h2 id="resultTitle"></h2>
         <div class="sub" id="resultSub"></div>
         <div class="cars" id="resultCars">
-          <figure><canvas id="carLcd" width="60" height="60" aria-hidden="true"></canvas><figcaption>1981</figcaption></figure>
-          <figure><canvas id="carBit" width="60" height="60" aria-hidden="true"></canvas><figcaption>1985</figcaption></figure>
-          <figure><canvas id="carCoast" width="60" height="60" aria-hidden="true"></canvas><figcaption>1991</figcaption></figure>
-          <figure><canvas id="carApex" width="60" height="60" aria-hidden="true"></canvas><figcaption>1993</figcaption></figure>
-          <figure><canvas id="carMeadow" width="60" height="60" aria-hidden="true"></canvas><figcaption>1997</figcaption></figure>
-          <figure><canvas id="carNeon" width="60" height="60" aria-hidden="true"></canvas><figcaption>2001</figcaption></figure>
-          <figure><canvas id="carGolden" width="60" height="60" aria-hidden="true"></canvas><figcaption>2025</figcaption></figure>
+          <figure hidden><canvas width="60" height="60" aria-hidden="true"></canvas><figcaption></figcaption></figure>
+          <figure hidden><canvas width="60" height="60" aria-hidden="true"></canvas><figcaption></figcaption></figure>
+          <figure hidden><canvas width="60" height="60" aria-hidden="true"></canvas><figcaption></figcaption></figure>
+          <figure hidden><canvas width="60" height="60" aria-hidden="true"></canvas><figcaption></figcaption></figure>
+          <figure hidden><canvas width="60" height="60" aria-hidden="true"></canvas><figcaption></figcaption></figure>
         </div>
         <div class="line" id="resultLine"></div>
         <div class="actions">
-          <button id="btnAgain" type="button">RESTART</button>
+          <button id="btnAgain" type="button">RETRY</button>
           <button id="btnShare" class="share" type="button">SHARE</button>
           <button id="btnResultOpina" class="share" type="button">💬</button>
         </div>
@@ -475,6 +502,6 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
   <div class="foot-note" id="footNote">Tap ◄ ► or use ← → keys</div>
 </main>
 <div id="toast" class="toast" hidden></div>
-<script type="module" src="./assets/app.js"></script>
+<script type="module" src="./assets/main.mjs"></script>
 </body>
 </html>

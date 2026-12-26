@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v17';
+const CACHE = 'classic-racing-v0.8.0';
 const FILES = [
   './',
   './index.html',
@@ -9,8 +9,11 @@ const FILES = [
   './assets/engine.mjs',
   './assets/track.mjs',
   './assets/road-sim.mjs',
+  './assets/road-cfgs.mjs',
+  './assets/road-hazards.mjs',
   './assets/render/road-projection.mjs',
   './assets/input.mjs',
+  './assets/gamepad.mjs',
   './assets/audio.mjs',
   './assets/music.mjs',
   './assets/fm-band.mjs',
@@ -24,6 +27,11 @@ const FILES = [
   './assets/telemetry.mjs',
   './assets/feedback.mjs',
   './assets/render/lcd.mjs',
+  './assets/render/arcade-hud.mjs',
+  './assets/render/topdown.mjs',
+  './assets/render/night.mjs',
+  './assets/render/handheld.mjs',
+  './assets/render/turbo.mjs',
   './assets/render/eight-bit.mjs',
   './assets/render/eight-bit-world.mjs',
   './assets/render/eight-bit-cars.mjs',

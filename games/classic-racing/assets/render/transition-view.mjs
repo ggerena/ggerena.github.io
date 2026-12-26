@@ -1,0 +1,190 @@
+import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
+import { eraInfo } from '../eras.mjs';
+import { formatStr } from '../i18n.mjs';
+import { CRT, MONACO, RALLY, topdownGate } from './topdown.mjs';
+import { drawNight, nightView } from './night.mjs';
+import { drawHandheld, screenAt } from './handheld.mjs';
+import { drawTurbo } from './turbo.mjs';
+import { drawEightBit, drawEightBitPlayer } from './eight-bit.mjs';
+import { createView } from './road-projection.mjs';
+import { drawSixteenBit, drawSixteenBitPlayer } from './sixteen-bit.mjs';
+import { createCoastView, project } from './coast-view.mjs';
+import { drawThirtyTwoBit, drawThirtyTwoBitPlayer } from './thirty-two-bit.mjs';
+import { createApexView } from './apex-view.mjs';
+import { sliceAt } from './glide-road.mjs';
+import { SIXTY_FOUR, ONE_TWENTY_EIGHT, MODERN_HD } from './glide.mjs';
+import { GATE_SKINS, gateRect, drawGate } from './evolution-gate.mjs';
+
+const CX = W / 2;
+const COAST_CAR_BOTTOM = 296;
+const ZOOM_SHARE = 0.8;
+
+function groundGate(cfg) {
+  const onRoad = (view, z) => {
+    const { x, y, m } = sliceAt(view, z);
+    return { x, y, half: m * 5.4 };
+  };
+  return (st, progress) => gateRect(createApexView(st, cfg), progress, st.reducedMotion, onRoad);
+}
+
+const quietHandheld = (g, st, opts) => drawHandheld(g, st, { ...opts, T: { ...opts.T, evolveBanner: '' } });
+
+const bitGate = (st, progress) => gateRect(createView(st), progress, st.reducedMotion);
+
+const GATES = {
+  crt: { drawOld: CRT.draw, drawNew: drawNight, drawCar: CRT.drawPlayer, gate: topdownGate, skin: GATE_SKINS.night },
+  night: {
+    drawOld: drawNight,
+    drawNew: MONACO.draw,
+    drawCar: () => {},
+    gate: (st, progress) => gateRect(nightView(st), progress, st.reducedMotion),
+    skin: GATE_SKINS.monaco,
+  },
+  monaco: { drawOld: MONACO.draw, drawNew: RALLY.draw, drawCar: MONACO.drawPlayer, gate: topdownGate, skin: GATE_SKINS.rally },
+  rally: { drawOld: RALLY.draw, drawNew: quietHandheld, drawCar: RALLY.drawPlayer, gate: topdownGate, skin: GATE_SKINS.handheld },
+  turbo: { drawOld: drawTurbo, drawNew: drawEightBit, drawCar: drawEightBitPlayer, gate: bitGate, skin: GATE_SKINS.bits },
+  'eight-bit': { drawOld: drawEightBit, drawNew: drawSixteenBit, drawCar: drawEightBitPlayer, gate: bitGate, skin: GATE_SKINS.pixel },
+  'sixteen-bit': {
+    drawOld: drawSixteenBit,
+    drawNew: drawThirtyTwoBit,
+    drawCar: drawSixteenBitPlayer,
+    gate: (st, progress) => gateRect(createCoastView(st), progress, st.reducedMotion, project),
+    skin: GATE_SKINS.metal,
+  },
+  'thirty-two-bit': {
+    drawOld: drawThirtyTwoBit,
+    drawNew: SIXTY_FOUR.draw,
+    drawCar: drawThirtyTwoBitPlayer,
+    gate: groundGate(),
+    skin: GATE_SKINS.meadow,
+  },
+  'sixty-four-bit': {
+    drawOld: SIXTY_FOUR.draw,
+    drawNew: ONE_TWENTY_EIGHT.draw,
+    drawCar: SIXTY_FOUR.drawPlayer,
+    gate: groundGate(SIXTY_FOUR.theme.cfg),
+    skin: GATE_SKINS.neon,
+  },
+  'one-twenty-eight-bit': {
+    drawOld: ONE_TWENTY_EIGHT.draw,
+    drawNew: MODERN_HD.draw,
+    drawCar: ONE_TWENTY_EIGHT.drawPlayer,
+    gate: groundGate(ONE_TWENTY_EIGHT.theme.cfg),
+    skin: GATE_SKINS.golden,
+  },
+};
+
+function drawSweepBand(g, wy, progress, minY) {
+  // Colored horizontal sweep line, no white flash.
+  const bandH = 14;
+  const y = Math.max(minY, Math.min(H, wy));
+  g.save();
+  g.fillStyle = 'rgba(8, 12, 34, 0.55)';
+  g.fillRect(0, y - bandH / 2 - 3, W, bandH + 6);
+  for (let x = 0; x < W; x += 20) {
+    const k = Math.floor(x / 20) + Math.floor(progress * 20);
+    g.fillStyle = k % 3 === 0 ? '#ff3ea5' : k % 3 === 1 ? '#39d7ff' : '#ffe14d';
+    g.fillRect(x, y - bandH / 2, 16, bandH);
+  }
+  g.fillStyle = '#0c1230';
+  g.fillRect(0, y - bandH / 2 - 3, W, 2);
+  g.fillRect(0, y + bandH / 2 + 1, W, 2);
+  g.restore();
+}
+
+function drawBanner(ctx, text) {
+  ctx.save();
+  ctx.font = '900 15px ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#102058';
+  ctx.fillText(text, CX + 1, 57, W - 40);
+  ctx.fillStyle = '#ffe14d';
+  ctx.fillText(text, CX, 56, W - 40);
+  ctx.restore();
+}
+
+function drawDimVeil(ctx, progress, wy) {
+  // Reduced motion: short console power-on with a calm dim veil, no flashing.
+  const alpha = (1 - progress) * 0.28;
+  ctx.fillStyle = `rgba(10, 16, 44, ${alpha.toFixed(3)})`;
+  ctx.fillRect(0, 0, W, wy);
+  ctx.fillStyle = '#0c1230';
+  ctx.fillRect(0, Math.max(0, wy - 2), W, 3);
+}
+
+function transitionBannerText(st, T) {
+  if (st.mode !== 'era-run') return T.evolveBanner;
+  return formatStr(T.lapBanner, { n: st.lap + 1, era: T[eraInfo(st.nextEra).badge] });
+}
+
+export function createTransitionView(ctx, nextCanvas, nextCtx) {
+  function copyClipped(trace) {
+    ctx.save();
+    ctx.beginPath();
+    trace();
+    ctx.clip();
+    ctx.drawImage(nextCanvas, 0, 0, W, H);
+    ctx.restore();
+  }
+
+  function announceHandheld(st, { T, muted }) {
+    drawHandheld(ctx, st, { T, muted });
+    if (st.mode === 'era-run') drawBanner(ctx, transitionBannerText(st, T));
+  }
+
+  function announceGate(st, { T }) {
+    const { drawOld, drawNew, drawCar, gate, skin } = GATES[st.era];
+    drawOld(ctx, st, { T, hidePlayer: true });
+    drawNew(nextCtx, st, { T, hidePlayer: true });
+    const arch = gate(st, st.transitionProgress);
+    const hole = arch.clip || arch;
+    copyClipped(() => ctx.rect(hole.x, hole.y, hole.w, hole.h));
+    drawGate(ctx, arch, skin);
+    drawCar(ctx, st);
+    drawBanner(ctx, transitionBannerText(st, T));
+  }
+
+  function zoom(t) {
+    const { x, y, w, h } = screenAt(t);
+    ctx.drawImage(nextCanvas, x, y, w, h);
+  }
+
+  const settled = (progress) => Math.min(1, progress / ZOOM_SHARE);
+
+  function wipeIntoHandheld(st, { T, muted }) {
+    drawHandheld(ctx, st, { T, muted });
+    if (st.transitionProgress >= ZOOM_SHARE) return;
+    RALLY.draw(nextCtx, st, { T });
+    zoom(st.reducedMotion ? 1 : settled(st.transitionProgress));
+  }
+
+  function wipeOutOfHandheld(st, { T, muted }) {
+    drawHandheld(ctx, st, { T, muted });
+    drawTurbo(nextCtx, st, { T });
+    zoom(st.reducedMotion ? 0 : 1 - settled(st.transitionProgress));
+  }
+
+  function wipeGate(st, { T }) {
+    const { drawOld, drawNew, drawCar, gate } = GATES[st.era];
+    const wy = st.transitionProgress * H;
+    const playerUnrevealed = wy < COAST_CAR_BOTTOM;
+    drawOld(ctx, st, { T, hidePlayer: true });
+    drawNew(nextCtx, st, { T, hidePlayer: playerUnrevealed, goldBand: !playerUnrevealed });
+    const arch = gate(st, 1);
+    copyClipped(() => {
+      ctx.rect(0, 0, W, wy);
+      ctx.rect(arch.x, arch.y, arch.w, arch.h);
+    });
+    if (st.reducedMotion) drawDimVeil(ctx, st.transitionProgress, wy);
+    else if (playerUnrevealed) drawSweepBand(ctx, wy, st.transitionProgress, 0);
+    if (playerUnrevealed) drawCar(ctx, st);
+  }
+
+  const WIPES = { rally: wipeIntoHandheld, lcd: wipeOutOfHandheld };
+
+  return {
+    renderAnnounce: (st, opts) => (st.era === 'lcd' ? announceHandheld : announceGate)(st, opts),
+    renderWipe: (st, opts) => (WIPES[st.era] || wipeGate)(st, opts),
+  };
+}

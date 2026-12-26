@@ -1,0 +1,543 @@
+// Classic Racing — main loop, DOM wiring, evolution compositing and audio/telemetry.
+import { STR, formatStr } from './i18n.mjs';
+import { createGame } from './engine.mjs';
+import { createAudio } from './audio.mjs';
+import { createTracker } from './telemetry.mjs';
+import { mountFeedback } from './feedback.mjs';
+import { bindInput } from './input.mjs';
+import { ERA_UI, sharpness } from './era-ui.mjs';
+import { shareResult, shareText, shareUrl, shortfall } from './share.mjs';
+import { ERA_ORDER, eraInfo, levelProgress, supportsCockpit } from './eras.mjs';
+import { prepareSky } from './render/apex-sky.mjs';
+import { warmUp } from './render/bakery.mjs';
+import { createTransitionView } from './render/transition-view.mjs';
+import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
+
+const APP_VERSION = '0.8.0';
+const GAME_ID = 'classic-racing';
+const LS_LANG = 'classicRacingLang';
+const LS_BEST = 'classicRacingBest';
+const LS_MUTE = 'classicRacingMute';
+const LS_MODE = 'classicRacingMode';
+const LS_CAM = 'classicRacingCamera';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('screen');
+const ctx = canvas.getContext('2d');
+const nextCanvas = document.createElement('canvas');
+nextCanvas.width = W;
+nextCanvas.height = H;
+const nextCtx = nextCanvas.getContext('2d');
+const transitionView = createTransitionView(ctx, nextCanvas, nextCtx);
+
+function detectLang() {
+  try {
+    const saved = localStorage.getItem(LS_LANG);
+    if (saved && Object.hasOwn(STR, saved)) return saved;
+  } catch (_) {}
+  try {
+    const nav = String(navigator.language || '').slice(0, 2).toLowerCase();
+    if (nav && Object.hasOwn(STR, nav)) return nav;
+  } catch (_) {}
+  return 'en';
+}
+let lang = detectLang();
+let T = STR[lang];
+document.documentElement.lang = T.htmlLang;
+
+const audio = createAudio();
+let muted = false;
+let cameraPref = 'chase';
+let camHintShown = false;
+try {
+  muted = localStorage.getItem(LS_MUTE) === '1';
+  const savedCam = localStorage.getItem(LS_CAM);
+  if (savedCam === 'cockpit' || savedCam === 'chase') cameraPref = savedCam;
+} catch (_) {}
+audio.setMuted(muted);
+
+const game = createGame();
+try {
+  const raw = localStorage.getItem(LS_BEST);
+  game.state.best = Math.max(0, parseInt(raw || '0', 10) || 0);
+  const savedMode = localStorage.getItem(LS_MODE);
+  if (savedMode) game.setMode(savedMode);
+} catch (_) {}
+
+const playContext = () => ({
+  era: game.state.era,
+  mode: game.state.mode,
+  phase: game.state.phase,
+  score: game.state.score,
+  passed: game.state.passed,
+});
+const tel = createTracker(GAME_ID, { version: APP_VERSION, context: playContext });
+const feedback = mountFeedback({
+  game: GAME_ID,
+  version: APP_VERSION,
+  onOpen: (via) => {
+    input.release();
+    const st = game.state;
+    if ((st.phase === 'play' || st.phase === 'crash') && !st.paused) handleEvents(game.togglePause());
+    paintUi();
+    tel.track('feedback_open', { era: st.era, meta: { via } });
+  },
+  getContext: playContext,
+});
+function openFeedback(via) {
+  feedback?.open?.(via);
+}
+
+function saveBest() {
+  try {
+    const saved = parseInt(localStorage.getItem(LS_BEST) || '0', 10) || 0;
+    if (game.state.best > saved) localStorage.setItem(LS_BEST, String(game.state.best));
+  } catch (_) {}
+}
+
+// ------------------------------------------------------------
+// Events (audio, telemetry, persistence)
+// ------------------------------------------------------------
+const GOLD_BAND_S = 0.25;
+const QUIET_ERA = 'modern-hd';
+const BEEP_ERAS = new Set(['crt', 'monaco']);
+let goldUntil = 0;
+
+function finishRace(won) {
+  const st = game.state;
+  audio.sfx[won ? 'win' : 'gameover']();
+  tel.track('race_finished', {
+    era: st.era,
+    score: st.score,
+    duration_s: tel.elapsed(),
+    meta: { won, mode: st.mode, passed: st.passed, pickups: st.pickups, boosts: st.boosts, drifts: st.drifts, best: st.best },
+  });
+}
+
+const ON_EVENT = {
+  tick(ev, st, overtaking) {
+    if (ev.era === 'lcd') audio.sfx.tick(overtaking);
+  },
+  start(ev, st) {
+    goldUntil = 0;
+    audio.sfx.start();
+    tel.start({ era: st.era, meta: { mode: st.mode } });
+  },
+  move: (ev) => audio.sfx.move(ev.dir),
+  bump: () => audio.sfx.bump(),
+  pause: (ev) => audio.sfx.pause(ev.paused),
+  coin: () => audio.sfx.coin(),
+  boost: () => audio.sfx.boost(),
+  overtake: () => audio.sfx.tick(true),
+  passed(ev, st) {
+    if (BEEP_ERAS.has(st.era)) audio.sfx.tick(true);
+  },
+  slip: () => audio.sfx.slip(),
+  drift: (ev) => audio.sfx.drift(ev.chain),
+  life() {
+    audio.sfx.coin();
+    showToast(T.extraLife);
+  },
+  crash(ev, st) {
+    audio.sfx.crash();
+    tel.track('crash', { era: st.era, score: st.score, meta: { lives: st.lives, passed: st.passed } });
+  },
+  gameover: () => finishRace(false),
+  win: () => finishRace(true),
+  evolve_announce(ev) {
+    audio.sfx.evolveAnnounce();
+    tel.track('evolve_announce', { era: ev.from, meta: { to: ev.to, passed: ev.passed } });
+  },
+  evolve_cross(ev) {
+    audio.sfx.evolveIgnite();
+    tel.track('evolve_cross', { era: ev.from, meta: { to: ev.to, passed: ev.passed } });
+  },
+  evolve_done(ev, st) {
+    goldUntil = st.clock + GOLD_BAND_S;
+    if (ev.era !== QUIET_ERA) audio.sfx.evolveDone();
+    if (ev.era === 'thirty-two-bit' && !camHintShown) {
+      camHintShown = true;
+      showToast(T.camNew, 2000);
+    }
+    tel.track('era_reached', { era: ev.era, meta: { from: ev.from, passed: ev.passed, lives: ev.lives } });
+  },
+};
+
+function handleEvents(events) {
+  const overtaking = events.some((ev) => ev.type === 'passed' && ev.gained > 0);
+  for (const ev of events) ON_EVENT[ev.type]?.(ev, game.state, overtaking);
+  saveBest();
+}
+
+// ------------------------------------------------------------
+// DOM painting
+// ------------------------------------------------------------
+let lastEraClass = null;
+
+function pad4(n) {
+  return String(Math.min(9999, Math.max(0, n))).padStart(4, '0');
+}
+
+const RESULT_CARS = 5;
+
+function paintCars(era) {
+  const reached = ERA_ORDER.slice(0, ERA_ORDER.indexOf(era) + 1).slice(-RESULT_CARS);
+  [...$('resultCars').children].forEach((figure, i) => {
+    figure.hidden = i >= reached.length;
+    if (figure.hidden) return;
+    const [car, year] = figure.children;
+    const g = car.getContext('2d');
+    g.clearRect(0, 0, 60, 60);
+    ERA_UI[reached[i]].icon(g, 1, 1, 58);
+    year.textContent = String(eraInfo(reached[i]).year);
+  });
+}
+
+function resultLine(st) {
+  const score = `${T.score}\u00a0${pad4(st.score)}`;
+  if (!st.won) return `${shortfall(st, T)} · ${score}`;
+  return `${score} · ${T.coins} ${st.pickups} · DRIFT ${st.driftPoints}${st.newBest ? ' · ' + T.newHi : ''}`;
+}
+
+function paintResult() {
+  const st = game.state;
+  const show = st.phase === 'over';
+  $('result').hidden = !show;
+  if (!show) return;
+  saveBest();
+  $('result').classList.toggle('postcard', st.won);
+  paintCars(st.era);
+  $('resultTitle').textContent = formatStr(T.reachedEra, { era: T[eraInfo(st.era).badge] });
+  $('resultSub').textContent = st.won ? `${T.winTitle} ${T.winSub}` : T.gameOver;
+  $('resultLine').textContent = resultLine(st);
+  $('btnAgain').textContent = T.retry;
+  $('btnShare').textContent = justCopied ? T.copied : T.share;
+  $('btnResultOpina').textContent = '💬 ' + T.opina;
+}
+
+let justCopied = false;
+
+async function share() {
+  const st = game.state;
+  const via = await shareResult(shareText(st, T, shareUrl(location)));
+  tel.track('share', { era: st.era, score: st.score, meta: { via, won: st.won, mode: st.mode } });
+  if (via === 'failed') showToast(T.shareFailed);
+  if (via !== 'copied') return;
+  showToast(T.shareCopied);
+  justCopied = true;
+  paintResult();
+  setTimeout(() => {
+    justCopied = false;
+    paintResult();
+  }, 2200);
+}
+
+function visualEra(st) {
+  return st.transitionPhase === 'wipe' && st.transitionProgress >= 0.55 ? st.nextEra : st.era;
+}
+
+function paintEra(st) {
+  const era = visualEra(st);
+  if (lastEraClass !== era) {
+    lastEraClass = era;
+    for (const id of ERA_ORDER) document.body.classList.toggle(`era-${id}`, era === id);
+  }
+  $('eraBadge').textContent = T[eraInfo(era).badge];
+  $('eraProgress').textContent = era === st.era ? levelProgress(st).text : '';
+}
+
+function paintUi() {
+  T = STR[lang];
+  const st = game.state;
+  document.documentElement.lang = T.htmlLang;
+  document.title = T.title;
+  $('subtitle').textContent = T.subtitle;
+  $('appVersion').textContent = 'v' + APP_VERSION;
+
+  const racing = st.phase === 'play' || st.phase === 'crash';
+  const hasCam = supportsCockpit(st.era);
+  st.camera = hasCam ? cameraPref : 'chase';
+  $('btnStart').textContent = st.paused ? T.resume : racing ? T.pause : T.start;
+  $('btnMode').textContent = st.mode === 'era-run' ? T.modeEraRun : T.modeClassic;
+  $('btnMode').setAttribute('aria-label', T.modeLabel);
+  $('btnMode').hidden = racing;
+  const camBtn = $('btnCam');
+  if (camBtn) {
+    const isCockpit = st.camera === 'cockpit';
+    camBtn.textContent = '📷 ' + T.cam;
+    camBtn.hidden = !(hasCam && racing && !st.paused);
+    camBtn.classList.toggle('active', isCockpit);
+    camBtn.setAttribute('aria-pressed', String(isCockpit));
+    camBtn.setAttribute('aria-label', isCockpit ? T.camCockpit : T.camChase);
+  }
+  $('btnRestart').textContent = T.restart;
+  $('btnRestart').hidden = !(st.paused || st.phase === 'over');
+  $('btnSound').textContent = (muted ? '✕ ' : '♪ ') + T.sound;
+  $('btnSound').setAttribute('aria-pressed', String(muted));
+  $('btnSound').setAttribute('aria-label', muted ? T.muteOn : T.muteOff);
+  $('btnOpina').textContent = '💬 ' + T.opina;
+  $('btnOpina').hidden = racing && !st.paused;
+  $('btnInstall').textContent = T.install;
+  $('lblLeft').textContent = T.left;
+  $('lblRight').textContent = T.right;
+  $('btnLeft').setAttribute('aria-label', T.left);
+  $('btnRight').setAttribute('aria-label', T.right);
+  $('footNote').textContent = T.controlsNote;
+  $('langSel').value = lang;
+
+  paintEra(st);
+  paintResult();
+}
+
+// ------------------------------------------------------------
+// Rendering
+// ------------------------------------------------------------
+function drawPauseVeil(g) {
+  g.save();
+  g.fillStyle = 'rgba(8, 12, 20, 0.62)';
+  g.fillRect(0, 0, W, H);
+  const label = T.pauseLabel || T.pause;
+  g.font = '900 30px ui-monospace, monospace';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#ffe14d';
+  g.fillText(label, W / 2, H / 2 - 16, W - 40);
+  g.font = '700 11px ui-monospace, monospace';
+  g.fillStyle = '#e8ecf5';
+  g.fillText(T.retryHint, W / 2, H / 2 + 20, W - 40);
+  g.restore();
+}
+
+function renderEra(st) {
+  ERA_UI[st.era].draw(ctx, st, { T, muted, goldBand: st.clock < goldUntil });
+}
+
+let sharp = 1;
+
+function fitScreen(st) {
+  const next = sharpness(st, canvas);
+  if (next === sharp) return;
+  sharp = next;
+  for (const [el, g] of [[canvas, ctx], [nextCanvas, nextCtx]]) {
+    el.width = Math.round(W * sharp);
+    el.height = Math.round(H * sharp);
+    g.setTransform(sharp, 0, 0, sharp, 0, 0);
+  }
+}
+
+function render() {
+  const st = game.state;
+  fitScreen(st);
+  if (st.transitionPhase === 'announce') transitionView.renderAnnounce(st, { T, muted });
+  else if (st.transitionPhase === 'wipe') transitionView.renderWipe(st, { T, muted });
+  else renderEra(st);
+
+  if (st.paused) drawPauseVeil(ctx);
+}
+
+// ------------------------------------------------------------
+// Actions & input
+// ------------------------------------------------------------
+function startOrPause() {
+  audio.resume();
+  input.release();
+  const st = game.state;
+  if (st.phase === 'attract' || st.phase === 'over') {
+    handleEvents(game.start());
+  } else {
+    handleEvents(game.togglePause());
+  }
+  paintUi();
+}
+
+function onMove(dir) {
+  audio.resume();
+  handleEvents(game.move(dir));
+  paintUi();
+}
+
+$('langSel').addEventListener('change', (e) => {
+  lang = STR[e.target.value] ? e.target.value : 'en';
+  try { localStorage.setItem(LS_LANG, lang); } catch (_) {}
+  paintUi();
+});
+
+$('btnStart').addEventListener('click', startOrPause);
+$('btnMode').addEventListener('click', () => {
+  const next = game.state.mode === 'era-run' ? 'classic' : 'era-run';
+  game.setMode(next);
+  try { localStorage.setItem(LS_MODE, next); } catch (_) {}
+  paintUi();
+});
+function restart() {
+  audio.resume();
+  input.release();
+  handleEvents(game.start());
+  paintUi();
+}
+$('btnRestart').addEventListener('click', restart);
+$('btnAgain').addEventListener('click', restart);
+$('btnShare').addEventListener('click', share);
+$('btnOpina').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const st = game.state;
+  openFeedback(st.paused ? 'pause' : st.phase === 'over' ? 'over' : 'title');
+});
+$('btnResultOpina').addEventListener('click', (e) => {
+  e.stopPropagation();
+  openFeedback('result');
+});
+$('appVersion').addEventListener('click', (e) => {
+  e.stopPropagation();
+  openFeedback('version');
+});
+function toggleCamera() {
+  const st = game.state;
+  if (!supportsCockpit(st.era) || st.phase !== 'play' || st.paused || isTransitioning(st)) return;
+  cameraPref = cameraPref === 'cockpit' ? 'chase' : 'cockpit';
+  st.camera = cameraPref;
+  try { localStorage.setItem(LS_CAM, cameraPref); } catch (_) {}
+  audio.resume();
+  if (!muted) audio.sfx.move(cameraPref === 'cockpit' ? 1 : -1);
+  tel.track('camera_toggle', { era: st.era, meta: { camera: cameraPref } });
+  paintUi();
+}
+
+$('btnCam')?.addEventListener('click', toggleCamera);
+$('btnSound').addEventListener('click', () => {
+  muted = !muted;
+  audio.setMuted(muted);
+  try { localStorage.setItem(LS_MUTE, muted ? '1' : '0'); } catch (_) {}
+  audio.resume();
+  if (!muted) audio.sfx.move(1);
+  paintUi();
+});
+
+const input = bindInput({
+  canvas,
+  btnLeft: $('btnLeft'),
+  btnRight: $('btnRight'),
+  getPhase: () => game.state.phase,
+  isRoad: () => game.state.sim.active,
+  isBlocked: () => document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()) || !!$('gg-fb-backdrop')?.classList.contains('open'),
+  onMove,
+  onHold: (dir) => game.steer(dir),
+  onStart: startOrPause,
+  onCamera: toggleCamera,
+  onPause: () => {
+    const st = game.state;
+    if (st.phase === 'play' || st.phase === 'crash') {
+      input.release();
+      handleEvents(game.togglePause());
+      paintUi();
+    }
+  },
+});
+
+// ------------------------------------------------------------
+// Reduced motion & PWA
+// ------------------------------------------------------------
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+function applyReducedMotion() {
+  game.setReducedMotion(motionQuery.matches);
+}
+applyReducedMotion();
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', applyReducedMotion);
+else if (motionQuery.addListener) motionQuery.addListener(applyReducedMotion);
+
+let deferredPrompt = null;
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const ownHost = location.hostname === 'localhost' || location.hostname === 'ggerena.cl' || location.hostname.endsWith('.ggerena.cl');
+const canPwa = window.self === window.top && ownHost;
+let toastTimer = null;
+function showToast(msg, ms = 3500) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, ms);
+}
+if (canPwa) {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!standalone) $('btnInstall').hidden = false;
+  });
+  if (isIOS && !standalone) $('btnInstall').hidden = false;
+  $('btnInstall').addEventListener('click', async () => {
+    tel.track('install_click', { meta: { ios: !deferredPrompt } });
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      $('btnInstall').hidden = true;
+    } else if (isIOS) {
+      showToast(T.installIos);
+    }
+  });
+  try {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  } catch (_) {}
+}
+
+// ------------------------------------------------------------
+// Main loop
+// ------------------------------------------------------------
+paintUi();
+
+let last = performance.now();
+let lastProgress = '';
+let bootAt = null;
+let tabHidden = document.visibilityState === 'hidden';
+if (tabHidden) audio.setHidden(true);
+document.addEventListener('visibilitychange', () => {
+  tabHidden = document.visibilityState === 'hidden';
+  audio.setHidden(tabHidden);
+  if (!tabHidden) {
+    audio.resume();
+    last = performance.now();
+    paintUi();
+  }
+});
+let frames = 0;
+
+function playTrack(st) {
+  const switchAt = st.nextEra === QUIET_ERA ? 1.1 : 0.25;
+  const era = st.transitionPhase === 'wipe' && st.transitionProgress > switchAt ? st.nextEra : st.era;
+  return era === 'lcd' ? null : era;
+}
+
+const inTunnel = ({ sim }) => sim.active && sim.cfg.track.sceneAt(sim.distance) === 'tunnel';
+
+function updateAudio(st, dt) {
+  const racing = st.phase === 'play' || st.phase === 'crash';
+  const live = !tabHidden && !st.paused && racing;
+  const track = live ? playTrack(st) : null;
+  const engine = live && st.sim.active;
+  const speedKmh = st.sim.active ? st.sim.speed : undefined;
+  audio.update(dt, { track, engine, speedKmh, boost: st.sim.boost > 0, skid: racing && st.sim.skid, tunnel: engine && inTunnel(st), paused: st.paused });
+}
+
+function loop(now) {
+  if (bootAt === null) bootAt = now;
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  input.poll();
+  const events = game.update(dt);
+  if (events.length) handleEvents(events);
+
+  const st = game.state;
+  updateAudio(st, dt);
+
+  render();
+  prepareSky(1);
+  if (++frames % 3 === 0) warmUp();
+  const progress = levelProgress(st).text;
+  if (events.length || progress !== lastProgress || isTransitioning(st)) {
+    lastProgress = progress;
+    paintUi();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);

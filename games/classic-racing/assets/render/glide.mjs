@@ -1,0 +1,200 @@
+import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
+import { blinksOut, shake } from './eight-bit.mjs';
+import { isBraking } from './sixteen-bit.mjs';
+import { FAR, anchorAt, createApexView, isCockpitView, lateralOf } from './apex-view.mjs';
+import { drawCockpit } from './cockpit.mjs';
+import { bake, blit, fade } from './bakery.mjs';
+import { drawCar } from './glide-cars.mjs';
+import { MEADOW_THEME, NEON_THEME, GOLDEN_THEME } from './glide-themes.mjs';
+import { drawLine, drawPad, drawRoad, fogAt, inkAt, quad, sceneAt, slabsOf, sliceAt, wall, EDGE } from './glide-road.mjs';
+import {
+  blast, bloom, boostFlames, drawRain, drawSky, glitter, headLights, lensFlare, mirrorSky, speedLines, streak, tailLights, tyreSmoke,
+} from './glide-fx.mjs';
+import { drawAnalogHud, drawArcHud, drawFloatingHud, readout } from './glide-hud.mjs';
+
+const SPOT = 12;
+const CAM_BACK = 7;
+
+const COIN = bake(64, 64, (g, w) => {
+  for (const [radius, color] of [[0.48, '#b86a08'], [0.44, '#ffd23f'], [0.3, '#f0a818'], [0.26, '#ffe88a']]) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(w / 2, w / 2, w * radius, 0, 6.3);
+    g.fill();
+  }
+});
+
+function drawArt(ctx, { art, h, wide, flip = 1 }, spot, mirrored) {
+  const height = h * spot.m;
+  const width = (wide || h * art.aspect) * spot.m;
+  ctx.save();
+  ctx.translate(spot.x, spot.y);
+  ctx.scale(flip, mirrored ? -1 : 1);
+  blit(ctx, art, -width / 2, -height, width, height);
+  ctx.restore();
+}
+
+function drawFlank(ctx, view, theme, { x, h, wide, block }, z) {
+  const face = x - Math.sign(x) * (wide / 2);
+  const [near, far] = [sliceAt(view, z), sliceAt(view, z + block)];
+  wall(ctx, near, far, [face, 0, h], inkAt(theme, x < 0 ? [30, 34, 70] : [16, 18, 44], z));
+  for (let y = 4; y < h - 1; y += 4) wall(ctx, near, far, [face, y, y + 0.45], inkAt(theme, y % 12 ? [96, 84, 110] : [255, 190, 110], z));
+}
+
+function drawProp(ctx, view, theme, { z, prop }, mirrored) {
+  const slice = sliceAt(view, z);
+  const spot = { x: slice.x + prop.x * slice.m, y: slice.y, m: slice.m };
+  const seen = Math.min(1, (FAR - z) / 40) * (1 - fogAt(theme, z) * 0.75);
+  ctx.globalAlpha = seen * (mirrored ? 0.3 : 1);
+  if (prop.block && !mirrored) drawFlank(ctx, view, theme, prop, z);
+  drawArt(ctx, prop, spot, mirrored);
+  ctx.globalAlpha = 1;
+  if (mirrored && prop.light) streak(ctx, { x: spot.x - prop.flip * spot.m * 1.1, y: spot.y }, prop.h * spot.m * seen);
+}
+
+function propsOf(view, theme) {
+  const list = [];
+  for (let k = Math.ceil((view.scroll - 4) / SPOT); k * SPOT - view.scroll < FAR; k++) {
+    const z = k * SPOT - view.scroll;
+    for (const prop of sceneAt(view, theme, z).props(k)) list.push({ z: z + 0.01, prop });
+  }
+  return list.reverse();
+}
+
+function drawRails(ctx, theme, slabs) {
+  if (!theme.rail) return;
+  const [face, top] = theme.rail;
+  for (const { near, far } of slabs) {
+    for (const x of [-EDGE - 0.3, EDGE + 0.3]) {
+      wall(ctx, near, far, [x, 0.25, 0.8], inkAt(theme, face, near.z));
+      wall(ctx, near, far, [x, 0.72, 0.84], inkAt(theme, top, near.z));
+    }
+  }
+}
+
+function spotAt(view, z, x) {
+  const slice = sliceAt(view, z);
+  return { x: slice.x + x * slice.m, y: slice.y, m: slice.m };
+}
+
+const facing = (view, z, x) => anchorAt(view, z).turn - Math.atan((x - view.camX) / Math.max(3, z + (view.camBack ?? CAM_BACK)));
+
+function drawShadow(ctx, spot) {
+  ctx.save();
+  ctx.translate(spot.x, spot.y + spot.m * 0.2);
+  ctx.scale(1, 0.34);
+  ctx.fillStyle = 'rgba(8, 10, 24, 0.42)';
+  ctx.beginPath();
+  ctx.arc(0, 0, spot.m * 1.14, 0, 6.3);
+  ctx.fill();
+  ctx.restore();
+}
+
+const DRAW = {
+  car(ctx, { view, theme }, item, x) {
+    const spot = spotAt(view, item.z, x);
+    const car = theme.cars.rivals[(item.color || 0) % theme.cars.rivals.length];
+    const yaw = facing(view, item.z, x);
+    const alpha = Math.min(1, (FAR - item.z) / 60);
+    if (theme.mirror) drawCar(ctx, car, { ...spot, y: spot.y + 0.5 * spot.m }, yaw, { alpha: 0.3, flip: -0.8 });
+    drawShadow(ctx, spot);
+    drawCar(ctx, car, spot, yaw, { alpha });
+    if (theme.night) tailLights(ctx, spot, { trail: spot.m * 1.5 });
+  },
+  coin(ctx, { view }, item, x) {
+    const spot = spotAt(view, item.z, x);
+    const turn = Math.max(0.15, Math.abs(Math.cos(view.clock * 4 + item.x)));
+    blit(ctx, COIN, spot.x - 0.42 * spot.m * turn, spot.y - 1.15 * spot.m, 0.84 * spot.m * turn, 0.84 * spot.m);
+  },
+};
+
+function drawObjects(ctx, scene, props, sim) {
+  const items = sim.objects.filter((item) => DRAW[item.kind] && item.z > -4 && item.z < FAR - 10);
+  const list = [...props, ...items.map((item) => ({ z: item.z, item }))].sort((a, b) => b.z - a.z);
+  for (const entry of list) {
+    if (entry.prop) drawProp(ctx, scene.view, scene.theme, entry, false);
+    else DRAW[entry.item.kind](ctx, scene, entry.item, lateralOf(sim, entry.item.x));
+  }
+}
+
+function drawPlayer(ctx, { view, theme }, state) {
+  const { sim } = state;
+  const down = state.phase === 'crash' || (state.phase === 'over' && !state.won);
+  if (!down && blinksOut(state)) return;
+  const x = lateralOf(sim);
+  const spot = spotAt(view, 0, x);
+  spot.y += shake(state) * 0.5;
+  const spin = down && !state.reducedMotion ? Math.sin((1.25 - state.crashT) * 6) * 0.6 : 0;
+  const yaw = facing(view, 0, x) + sim.steer * 0.13 + sim.slide * 0.46 + spin;
+  drawShadow(ctx, spot);
+  if (theme.night) headLights(ctx, spot);
+  drawCar(ctx, theme.cars.hero, spot, yaw);
+  if (theme.night || isBraking(sim)) tailLights(ctx, spot, { alpha: isBraking(sim) ? 0.9 : 0.5, trail: theme.night && !state.reducedMotion ? 46 : 0, lean: -sim.steer * 26 });
+  if (sim.boost > 0) boostFlames(ctx, spot, view.clock);
+  if (sim.skid && !down) tyreSmoke(ctx, spot, state);
+  if (down) blast(ctx, spot, state);
+}
+
+function drawGround(ctx, { view, theme }, slabs, props) {
+  drawRoad(ctx, view, theme, slabs);
+  mirrorSky(ctx, view, theme, slabs);
+  glitter(ctx, view, theme, slabs);
+  if (theme.wet) for (const entry of props) drawProp(ctx, view, theme, entry, true);
+  drawRails(ctx, theme, slabs);
+}
+
+function drawWorld(ctx, theme, state, { hidePlayer, goldBand }) {
+  const view = createApexView(state, theme.cfg);
+  const scene = { view, theme };
+  const slabs = slabsOf(view);
+  const props = propsOf(view, theme);
+  drawSky(ctx, view, theme);
+  drawGround(ctx, scene, slabs, props);
+  if (goldBand && !state.reducedMotion) drawLine(ctx, view);
+  for (const item of state.sim.objects) if (item.kind === 'pad' && item.z > -4) drawPad(ctx, view, lateralOf(state.sim, item.x), item);
+  drawObjects(ctx, scene, props, state.sim);
+  if (!hidePlayer && !view.cockpit) drawPlayer(ctx, scene, state);
+  if (theme.wet) drawRain(ctx, state);
+  if (state.sim.boost > 0 && !state.reducedMotion) speedLines(ctx, state.clock);
+  bloom(ctx, theme.bloom);
+  lensFlare(ctx, view, theme);
+  if (view.cockpit) drawCockpit(ctx, state, state.era);
+}
+
+function drawIcon(ctx, theme, [x, y, size]) {
+  ctx.save();
+  ctx.fillStyle = fade(ctx, [0, y, 0, y + size], [[0, `rgb(${theme.fog})`], [0.6, `rgb(${theme.fog})`], [0.62, `rgb(${theme.road})`], [1, `rgb(${theme.road})`]]);
+  ctx.fillRect(x, y, size, size);
+  quad(ctx, [x, y + size, x, y + size * 0.62, x + size * 0.3, y + size * 0.62, x + size * 0.02, y + size], `rgb(${theme.ground})`);
+  drawCar(ctx, theme.cars.hero, { x: x + size / 2, y: y + size * 0.76, m: size * 0.36 }, 0.36);
+  ctx.strokeStyle = '#f4f6fa';
+  ctx.lineWidth = Math.max(2, size * 0.04);
+  ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
+  ctx.restore();
+}
+
+function createEra(theme, drawHud) {
+  return {
+    theme,
+    draw(ctx, state, { T = {}, hidePlayer = false, goldBand = false } = {}) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.clip();
+      drawWorld(ctx, theme, state, { hidePlayer, goldBand });
+      ctx.textBaseline = 'middle';
+      drawHud(ctx, readout(state, T));
+      ctx.restore();
+    },
+    drawPlayer(ctx, state) {
+      if (isCockpitView(state)) return;
+      drawPlayer(ctx, { view: createApexView(state, theme.cfg), theme }, state);
+    },
+    drawIcon: (ctx, x, y, size) => drawIcon(ctx, theme, [x, y, size]),
+  };
+}
+
+export const SIXTY_FOUR = createEra(MEADOW_THEME, drawAnalogHud);
+export const ONE_TWENTY_EIGHT = createEra(NEON_THEME, drawArcHud);
+export const MODERN_HD = createEra(GOLDEN_THEME, drawFloatingHud);
