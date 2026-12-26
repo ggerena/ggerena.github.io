@@ -1,15 +1,13 @@
-import { INK, RED, WASHI, ball, curve, at, sheep } from './art.mjs';
+import { INK, WASHI, LIGHT, ball, curve, at, sheep } from './art.mjs';
 import { pulse } from './micro-core.mjs';
 import { moodOf, progressRing } from './microart-extra.mjs';
 import { BRUSH, EYE, FACE, SLOTS, darumaProgress, komaProgress } from './microgames-final.mjs';
 import { PIECE_SIZE, darumaBody, feature, flatBrow, okame, openEye, rotor, spinTop, woolBrow } from './props-final.mjs';
 
-function dashedSlot(c, kind) {
+function goldSlot(c, kind) {
   const [rx, ry] = PIECE_SIZE[kind];
   const { x, y } = SLOTS[kind];
-  c.setLineDash([7, 6]);
-  ball(c, [x, y, rx, ry], '#FFF1C4', 4);
-  c.setLineDash([]);
+  ball(c, [x, y, rx, ry], LIGHT, 4);
 }
 
 function sneeze(c, age) {
@@ -25,7 +23,7 @@ function drawFukuwarai(c, s, { age }) {
   at(c, { x: lost ? Math.sin(age / 22) * 7 : 0 }, () => {
     at(c, { ...FACE, s: pulse(s, age) }, () => okame(c));
     Object.keys(SLOTS).filter((kind) => !s.pieces.some((one) => one.kind === kind)).forEach((kind) => at(c, SLOTS[kind], () => feature(c, kind, false)));
-    s.pieces.filter((one) => !one.placed).forEach((one) => dashedSlot(c, one.kind));
+    s.pieces.filter((one) => !one.placed).forEach((one) => goldSlot(c, one.kind));
     s.pieces.forEach(({ kind, x, y, placed }) => at(c, { x, y, r: tilt(kind) }, () => feature(c, kind, !placed)));
   });
   if (lost) sneeze(c, age);
@@ -58,7 +56,7 @@ function drawKoma(c, s, { now, age }) {
   });
 }
 
-function inkStroke(c, points) {
+export function inkStroke(c, points) {
   const [first] = points;
   curve(c, INK, BRUSH * 2, () => {
     c.moveTo(first.x, first.y);
@@ -86,9 +84,7 @@ function drawDaruma(c, s, { now, age }) {
     at(c, { x: -EYE.x, y: EYE.y }, () => openEye(c));
     at(c, EYE, () => progressRing(c, 60, darumaProgress(s)));
     ball(c, [EYE.x, EYE.y, 54], '#FFFFFF', 0);
-    c.setLineDash([9, 8]);
-    curve(c, RED, 4, () => c.arc(EYE.x, EYE.y, 40 + 3 * Math.sin(now / 90), 0, Math.PI * 2));
-    c.setLineDash([]);
+    curve(c, LIGHT, 6, () => c.arc(EYE.x, EYE.y, 40 + 3 * Math.sin(now / 90), 0, Math.PI * 2));
     s.strokes.forEach((points) => inkStroke(c, points));
   });
 }

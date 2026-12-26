@@ -4,7 +4,7 @@ export const FACE = { x: 0, y: -60 };
 export const SLOTS = { nose: { x: 0, y: -52 }, mouth: { x: 0, y: -12 }, eyes: { x: 0, y: -92 } };
 const KINDS = Object.keys(SLOTS);
 const SNAP = [36, 32, 28];
-const TRAY = { xs: [-112, 0, 112], y: 124 };
+export const TRAY = { xs: [-112, 0, 112], y: 124 };
 const GRAB_REACH = 62;
 
 function dropPiece(s) {

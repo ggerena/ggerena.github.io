@@ -1,6 +1,6 @@
 import { bump, clamp, finish, mix } from './micro-core.mjs';
 
-export const LOCK_MS = 250;
+export const LOCK_MS = 450;
 export const RING = 46;
 export const PADDLE = { x: 14, y: 84 };
 export const RETURN_MS = 200;
@@ -21,11 +21,14 @@ function connect(s) {
   if (s.hits === s.need) finish(s, true, s.id);
 }
 
+export const canHit = (s, t = s.t) => !s.outcome && t >= s.lockedUntil && isOpen(s);
+
 export function swing(s) {
-  const locked = s.t < s.lockedUntil;
   s.swingAt = s.t;
-  if (!locked && isOpen(s)) connect(s);
-  else s.lockedUntil = s.t + LOCK_MS;
+  if (canHit(s)) return connect(s);
+  const impact = s.impacts[s.next];
+  const until = s.t >= impact - s.lead ? impact + windowMs(s) / 2 + 1 : 0;
+  s.lockedUntil = Math.max(s.lockedUntil, s.t + LOCK_MS, until);
 }
 
 export function watchDrop(s) {

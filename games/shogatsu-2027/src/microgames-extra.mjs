@@ -1,7 +1,7 @@
 import { between, bump, clamp, finish, mark, shuffle } from './micro-core.mjs';
 import { startVolley, swing, watchDrop } from './volley.mjs';
 
-const KITE = [
+export const KITE = [
   { goal: 700, width: 0.35 },
   { goal: 900, width: 0.3 },
   { goal: 1000, width: 0.25 },
@@ -74,7 +74,7 @@ const otoshidama = {
 };
 
 export const PLAY_HEIGHT = 340;
-const SOBA_GOAL = [0.35, 0.5, 0.65].map((share) => share * PLAY_HEIGHT);
+export const SOBA_GOAL = [0.35, 0.5, 0.65].map((share) => share * PLAY_HEIGHT);
 const SOBA_KEY_PULL = 0.1 * PLAY_HEIGHT;
 const SOBA_BOWL_TOP = 10;
 

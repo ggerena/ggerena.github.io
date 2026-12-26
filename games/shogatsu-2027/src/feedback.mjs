@@ -168,9 +168,7 @@ function encodeCanvas(src) {
   return '';
 }
 
-const SHOT_HOST_RE = /^(?:(?:.+\.)?ggerena\.cl|.+\.pages\.dev|localhost|127\.0\.0\.1)$/i;
-export const canAttachScreenshot = (hostname = typeof location !== 'undefined' ? location.hostname : '') =>
-  SHOT_HOST_RE.test(String(hostname || ''));
+export const canAttachScreenshot = () => true;
 
 const STOP_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'];
 function stopPointerEvents(...els) {
@@ -350,6 +348,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   let opener = null;
   let inerted = [];
   let currentShot = '';
+  let closeTimer = 0;
 
   function lockPage() {
     inerted = [...document.body.children].filter((el) => el !== backdrop && !el.inert);
@@ -375,12 +374,13 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   }
 
   function openModal(via = 'pill', shot = '') {
+    clearTimeout(closeTimer);
     opener = document.activeElement;
-    currentShot = canAttachScreenshot() ? (shot || '') : '';
+    currentShot = canAttachScreenshot() ? (shot || captureCanvasShot(captureCanvas)) : '';
     shotWrap.hidden = !currentShot;
+    shotChk.checked = !!devActive;
     if (currentShot) {
       shotImg.src = currentShot;
-      shotChk.checked = true;
     }
     try { onOpen?.(via); } catch (_) {}
     syncCopy();
@@ -392,6 +392,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   }
 
   function closeModal() {
+    clearTimeout(closeTimer);
     backdrop.classList.remove('open');
     unlockPage();
     try { onClose?.(); } catch (_) {}
@@ -408,7 +409,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
 
   pill.addEventListener('click', (e) => {
     e.stopPropagation();
-    openModal('pill', devActive ? captureCanvasShot(captureCanvas) : '');
+    openModal('pill');
   });
 
   devBtn.addEventListener('click', (e) => {
@@ -461,9 +462,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
       countEl.textContent = '0/500';
       statusEl.textContent = t.ok;
       statusEl.className = 'ok';
-      setTimeout(() => {
-        if (backdrop.classList.contains('open')) closeModal();
-      }, 1300);
+      closeTimer = setTimeout(closeModal, 2000);
     } catch {
       statusEl.textContent = t.err;
       statusEl.className = 'err';

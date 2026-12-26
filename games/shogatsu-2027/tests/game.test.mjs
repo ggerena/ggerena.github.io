@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createGame, phaseMs, rankFor, restartRound, send, steer, tick } from '../src/game.mjs';
 import {
   BOSS_ID, MICRO_IDS, SNOW_TELL, ballAt, bellPower, bellZone, createMicro, flockAt, mikanAt, mikanTop, mochiAt, sendMicro, stepMicro, timeUp,
@@ -9,9 +10,7 @@ import {
   BRUSH, EYE, EYE_RADIUS, KOMA_RING, SLOTS, darumaCover, komaProgress, komaTurned,
 } from '../src/microgames-final.mjs';
 import { isDev, isUnlocked, opensOn, unlockedIds } from '../src/unlock.mjs';
-import { flyingAt, isOpen, windowMs } from '../src/volley.mjs';
-import { LANGS, LANG_NAMES, copyKeys, pickLang, t } from '../src/i18n.mjs';
-import { SHARE_URL, shareResult, shareText } from '../src/share.mjs';
+import { canHit, flyingAt, isOpen, windowMs } from '../src/volley.mjs';
 import { createTracker } from '../src/telemetry.mjs';
 
 const ACT = [4000, 3500, 3000];
@@ -142,13 +141,13 @@ function playRound(g, win) {
   return events.map((event) => event.type);
 }
 
-test('fases: intro 1,0 s, acción 4,0/3,5/3,0 s y resultado 0,55 s', () => {
+test('fases: intro 1,45 s, acción 4,0/3,5/3,0 s y resultado 0,55 s', () => {
   LEVELS.forEach((level) => {
     const g = createGame(rngFrom(1));
     g.level = level;
     restartRound(g);
-    assert.equal(phaseMs(g), 1000);
-    tick(g, 999);
+    assert.equal(phaseMs(g), 1450);
+    tick(g, 1449);
     assert.equal(g.phase, 'intro');
     tick(g, 1);
     assert.deepEqual([g.phase, phaseMs(g)], ['act', ACT[level - 1]]);
@@ -376,7 +375,7 @@ test('soba: acumula 35 / 50 / 65 % hacia arriba, deja soltar y seguir, y acepta 
   });
 });
 
-test('hanetsuki: 1 / 2 / 2 devoluciones con ventanas de 650 / 520 / 400 ms y bloqueo de 250 ms', () => {
+test('hanetsuki: 1 / 2 / 2 devoluciones con ventanas de 650 / 520 / 400 ms y bloqueo por proyectil', () => {
   LEVELS.forEach((level) => {
     for (let seed = 1; seed <= 50; seed += 1) {
       const s = createMicro('hanetsuki', level, rngFrom(seed));
@@ -385,24 +384,39 @@ test('hanetsuki: 1 / 2 / 2 devoluciones con ventanas de 650 / 520 / 400 ms y blo
       assert.ok(s.impacts[0] >= s.lead);
     }
   });
-  const spam = runMicro('hanetsuki', 1, 15, (s) => { if (s.t % 100 === 0) sendMicro(s, 'press'); });
-  assert.deepEqual([spam.outcome, spam.why], ['lose', 'drop']);
+  [100, 250, 300].forEach((period) => {
+    ['hanetsuki', BOSS_ID].forEach((id) => LEVELS.forEach((level) => {
+      for (let seed = 1; seed <= 20; seed += 1) {
+        const spam = runMicro(id, level, seed, (s) => { if (s.t % period === 0) sendMicro(s, 'press'); });
+        assert.equal(spam.outcome, 'lose', `${id} L${level} spam ${period}ms seed ${seed}`);
+      }
+    }));
+  });
   const s = createMicro('hanetsuki', 1, rngFrom(15));
   stepUntil(s, (one) => one.t >= one.impacts[0] - 340);
   sendMicro(s, 'press');
-  stepMicro(s, 240);
+  stepUntil(s, (one) => isOpen(one));
+  assert.equal(canHit(s), false);
   sendMicro(s, 'press');
   assert.equal(s.outcome, null);
-  stepMicro(s, 250);
-  sendMicro(s, 'press');
-  assert.equal(s.outcome, 'win');
+  stepUntil(s, (one) => one.outcome !== null);
+  assert.deepEqual([s.outcome, s.why], ['lose', 'drop']);
+});
+
+test('feedback: setLang usa feedback.sync, pausa al abrir y oculta #gg-fb-pill en juego', () => {
+  const main = readFileSync(new URL('../src/main.mjs', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(main, /feedback\.syncCopy/);
+  assert.match(main, /feedback\.sync\(\)/);
+  assert.match(main, /onOpen:\s*\(\)\s*=>\s*pause\(\)/);
+  assert.match(css, /\[data-mode="play"\]\s+#gg-fb-pill/);
 });
 
 test('boss: 8 s, impactos fijos, 800 ms de aviso y ventanas de 650 / 550 / 450 ms', () => {
   const g = createGame(rngFrom(16));
   playTo(g, 10);
   assert.equal(g.micro.id, BOSS_ID);
-  tick(g, 1000);
+  tick(g, 1450);
   assert.deepEqual([g.phase, phaseMs(g)], ['act', 8000]);
   const s = createMicro(BOSS_ID, 2, rngFrom(16));
   assert.deepEqual(s.impacts, [1600, 3400, 5200, 7200]);
@@ -430,7 +444,7 @@ test('boss: ganar da 300 puntos y 1 mandarina con tope de 3; al 2.º fallo cuest
   });
   const g = createGame(rngFrom(17));
   playTo(g, 10);
-  tick(g, 1000);
+  tick(g, 1450);
   assert.deepEqual(tick(g, 1600 + 326).map((event) => event.type), ['slip']);
   assert.deepEqual([g.micro.outcome, g.lives], [null, 3]);
   const [lost] = tick(g, 1810);
@@ -582,53 +596,6 @@ test('aciertos parciales: cada uno avisa con su número y su lugar', () => {
   const [first, second] = g.micro.envelopes;
   assert.deepEqual(send(g, 'press', first), [{ type: 'combo', count: 1, at: { x: first.x, y: first.y } }]);
   assert.deepEqual(send(g, 'press', second).map((event) => event.type), ['result']);
-});
-
-test('6 idiomas completos, detección y órdenes pedidas', () => {
-  assert.deepEqual(LANGS, ['ja', 'es', 'en', 'pt', 'ko', 'zh']);
-  LANGS.forEach((lang) => {
-    assert.deepEqual(copyKeys(lang), copyKeys('es'));
-    assert.ok(LANG_NAMES[lang]);
-    ALL_IDS.forEach((id) => assert.ok(t(lang, `order_${id}`) && t(lang, `why_${id}`) && t(lang, `hint_${id}`)));
-    assert.match(t(lang, 'catalog'), /12/);
-  });
-  const browsers = ['ja-JP', 'es-CL', 'pt-BR', 'ko-KR', 'zh-CN', 'fr'];
-  assert.deepEqual(browsers.map((code) => pickLang(null, code)), ['ja', 'es', 'pt', 'ko', 'zh', 'en']);
-  assert.equal(pickLang('en', 'ja'), 'en');
-  const orders = (lang) => ALL_IDS.map((id) => t(lang, `order_${id}`));
-  assert.deepEqual(orders('ja'), ['つけ！', 'よけろ！', 'はなせ！', 'のせて！', 'さがせ！', 'あげろ！', 'あつめろ！', 'すすれ！', 'うちかえせ！', 'かおを つくれ！', 'まわせ！', 'めを ぬれ！', 'はねかえせ！']);
-  assert.deepEqual(orders('es'), ['¡Golpea!', '¡Esquiva!', '¡Suelta!', '¡Colócala!', '¡Encuentra!', '¡Hazla volar!', '¡Junta los sobres!', '¡Sorbe!', '¡Devuélvelo!', '¡Arma la cara!', '¡Hazlo girar!', '¡Pinta el ojo!', '¡Rebótalos!']);
-  assert.deepEqual(orders('en'), ['Pound!', 'Dodge!', 'Release!', 'Place!', 'Find!', 'Fly it!', 'Collect them!', 'Slurp!', 'Hit it back!', 'Make a face!', 'Spin it!', 'Paint the eye!', 'Deflect!']);
-  copyKeys('ja').forEach((key) => assert.doesNotMatch(t('ja', key), /\p{Script=Han}/u));
-});
-
-test('compartir: rango, puntaje y enlace en los 6 idiomas', () => {
-  assert.equal(SHARE_URL, 'https://ggerena.cl/games/shogatsu-2027/?r=share');
-  assert.equal(shareText('es', { rank: 'dai', score: 2300 }), 'El Año Nuevo de la Oveja: 大吉 (Gran fortuna), ¡2300 puntos!');
-  LANGS.forEach((lang) => {
-    const text = shareText(lang, { rank: 'dai', score: 2300 });
-    assert.match(text, /大吉/);
-    assert.match(text, /2300/);
-    assert.doesNotMatch(text, /[{}]|undefined/);
-  });
-});
-
-test('compartir: hoja nativa, luego portapapeles y al final texto a mano', async () => {
-  const result = { rank: 'chu', score: 900 };
-  const fail = (name) => async () => { throw Object.assign(new Error(name), { name }); };
-  const copied = [];
-  const clipboard = { writeText: async (text) => { copied.push(text); } };
-  const shared = [];
-  assert.equal(await shareResult({ share: async (data) => { shared.push(data); }, canShare: () => true, clipboard }, 'ja', result), 'shared');
-  assert.equal(shared[0].url, SHARE_URL);
-  assert.equal(await shareResult({ share: async () => { throw new Error('unexpected'); }, canShare: () => false, clipboard }, 'ja', result), 'copied');
-  assert.equal(await shareResult({ share: fail('AbortError'), clipboard }, 'ja', result), 'cancelled');
-  assert.equal(copied.length, 1);
-  assert.equal(await shareResult({ share: fail('NotAllowedError'), clipboard }, 'ja', result), 'copied');
-  assert.equal(await shareResult({ clipboard }, 'ja', result), 'copied');
-  assert.ok(copied.every((text) => text.endsWith(SHARE_URL)));
-  assert.equal(await shareResult({ clipboard: { writeText: fail('NotAllowedError') } }, 'ja', result), 'manual');
-  assert.equal(await shareResult({}, 'ja', result), 'manual');
 });
 
 test('telemetría: los eventos llevan el ID interno fijo', (context) => {

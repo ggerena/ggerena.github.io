@@ -1,4 +1,4 @@
-import { INK, RED, WASHI, GOLD, shape, ball, curve, at, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami } from './art.mjs';
+import { INK, RED, WASHI, GOLD, LIGHT, shape, ball, curve, at, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami } from './art.mjs';
 import { EXTRA_SCENES, moodOf } from './microart-extra.mjs';
 import { FINAL_SCENES } from './microart-final.mjs';
 import { SNOW_ONIS, SNOW_TELL, SNOW_Y, MIKAN_TOP, ballAt, bellPower, bellZone, flockAt, mikanAt, mikanTop, mochiAt } from './microgames.mjs';
@@ -36,6 +36,7 @@ function paws(c, amount) {
 }
 
 function strikeDepth(s, age) {
+  if (s.strike !== undefined) return s.strike;
   if (!s.outcome || s.why === 'late') return 0;
   return (s.outcome === 'win' ? 1 : 0.35) * Math.max(0, 1 - Math.max(0, age - 60) / 200);
 }
@@ -121,11 +122,12 @@ function log(c, head) {
   ball(c, [head - 6, 13, 8, 15], '#F3D9AE', 3);
 }
 
+export const gaugeX = (k) => -140 + 280 * k;
+
 function gauge(c, power, zone) {
-  const x = (k) => -140 + 280 * k;
   shape(c, WASHI, () => c.roundRect(-144, 134, 288, 30, 12), 5);
-  shape(c, '#FFC928', () => c.rect(x(zone.from), 137, 280 * (zone.to - zone.from), 24), 3);
-  shape(c, RED, () => c.roundRect(x(power) - 6, 124, 12, 50, 5), 4);
+  shape(c, LIGHT, () => c.rect(gaugeX(zone.from), 137, 280 * (zone.to - zone.from), 24), 3);
+  shape(c, WASHI, () => c.roundRect(gaugeX(power) - 6, 124, 12, 50, 5), 4);
 }
 
 function drawBell(c, s, { now, age }) {
@@ -155,9 +157,7 @@ function drawMikan(c, s, { now }) {
   const won = s.outcome === 'win';
   at(c, { y: MIKAN_TOP + 102 * KAGAMI_S, s: KAGAMI_S }, () => kagami(c, { fruit: false, sway: top.x / KAGAMI_S }));
   if (!won) {
-    c.setLineDash([9, 7]);
-    curve(c, RED, 4, () => c.arc(top.x, top.y, 27 + 3 * Math.sin(now / 90), 0, Math.PI * 2));
-    c.setLineDash([]);
+    ball(c, [top.x, top.y, 25 + 4 * Math.sin(now / 90)], LIGHT);
     gusts(c, s.side, now);
   }
   at(c, { x: -s.side * 138, y: -92, s: 0.66 }, () => oniBust(c, { puff: won ? 0 : 1 }));

@@ -1,5 +1,5 @@
 import { LIVES, phaseMs } from './game.mjs';
-import { INK, RED, WASHI, GOLD, shape, curve, at, label, bigLabel, sheep, oniBust, mikan } from './art.mjs';
+import { INK, RED, WASHI, GOLD, shape, curve, at, label, bigLabel, pillLabel, sheep, oniBust, mikan } from './art.mjs';
 import { BOSS_ID } from './microgames.mjs';
 import { drawGesture } from './gesture.mjs';
 import { rays } from './scenery.mjs';
@@ -45,7 +45,7 @@ const hintOf = ({ lang, game }) => t(lang, `hint_${game.micro.id}`);
 export function drawOrder(c, view) {
   const { layout } = view;
   bigLabel(c, orderOf(view), { x: layout.w / 2, y: layout.orderY, size: 34, width: 330 });
-  bigLabel(c, hintOf(view), { x: layout.w / 2, y: layout.orderY + 31, size: 19, width: 330, color: '#FFE89E' });
+  pillLabel(c, hintOf(view), { x: layout.w / 2, y: layout.orderY + 34, size: 19, width: 330 });
 }
 
 function drawMascots(c, { game, now }) {
@@ -76,17 +76,17 @@ function resultMark(c, win) {
 
 export const OVERLAYS = {
   intro(c, view) {
-    const { game, still, layout } = view;
-    const y = layout.introY;
+    const { game, still, layout, micro } = view;
+    const { y, band: height, order, hint } = layout.intro;
     const pop = still ? 1 : 1 + 0.5 * Math.max(0, 1 - game.t / 160);
-    at(c, { y }, () => band(c, 136, RED));
-    bigLabel(c, orderOf(view), { x: 0, y: y - 16, size: 64, width: 330, pop });
-    bigLabel(c, hintOf(view), { x: 0, y: y + 34, size: 20, width: 330, color: '#FFE89E' });
-    drawGesture(c, game.micro, game.t);
+    at(c, { y }, () => band(c, height, RED));
+    bigLabel(c, orderOf(view), { x: order[0], y: y + order[1], size: order[2], width: 330, pop });
+    pillLabel(c, hintOf(view), { x: hint[0], y: y + hint[1], size: 21, width: 330 });
+    drawGesture(c, micro, game.t);
   },
   act(c, { game }) {
-    if (game.acted || game.t >= 900) return;
-    c.globalAlpha = game.t < 600 ? 0.42 : 0.42 * (1 - (game.t - 600) / 300);
+    if (game.learned) return;
+    c.globalAlpha = 0.6;
     drawGesture(c, game.micro, game.t, true);
     c.globalAlpha = 1;
   },

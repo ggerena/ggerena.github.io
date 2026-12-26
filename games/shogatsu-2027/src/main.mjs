@@ -185,10 +185,11 @@ function frame() {
 
 function setLang(value) {
   app.lang = value;
+  document.documentElement.lang = value;
   ui.save('lang', value);
   ui.syncText(value);
   ui.syncBest(value, app.best);
-  feedback.syncCopy();
+  feedback.sync();
   share.reset();
 }
 
@@ -203,6 +204,7 @@ function toggleSound(event) {
 const feedback = mountFeedback({
   game: GAME_ID,
   version: VERSION,
+  onOpen: () => pause(),
   getContext: () => ({ dpr: devicePixelRatio, screen: app.mode, score: app.game.score, micro: app.game.micro.id }),
 });
 

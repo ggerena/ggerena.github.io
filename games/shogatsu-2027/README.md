@@ -1,4 +1,4 @@
-# ひつじの おしょうがつ！ (`v0.4.4`)
+# ひつじの おしょうがつ！ (`v0.4.9`)
 
 *El Año Nuevo de la Oveja* / *Sheep's New Year*. Microjuegos rápidos de Año Nuevo (Año de la Oveja 未) con 3 mandarinas como vidas, en japonés, español, inglés, portugués, coreano y chino.
 
@@ -6,7 +6,7 @@
 
 | Comando | Uso |
 | --- | --- |
-| `node --test tests/game.test.mjs` | Pruebas de reglas |
+| `npm test` | Pruebas de reglas |
 | `node scripts/build.mjs` | Genera `assets/app.js` desde `src/` |
 | `python scripts/pack_portal.py` | Corre el build y genera `dist/shogatsu-2027-portal-v<versión>.zip` para PLiCy e itch.io |
 | `node scripts/icons.mjs` | Regenera los íconos PNG |
@@ -20,7 +20,7 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app.j
 
 | Fase | Duración |
 | --- | --- |
-| Orden | 1,0 s |
+| Orden | 1,45 s |
 | Acción, niveles 1 / 2 / 3 | 4,0 / 3,5 / 3,0 s |
 | Acción del jefe | 8,0 s en cualquier nivel |
 | Resultado | 0,55 s, con 60 ms de *hitstop* |
@@ -28,6 +28,10 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app.j
 
 - La baraja reparte los microjuegos desbloqueados sin repetir ni juntar dos iguales al barajar de nuevo. Cada 10.ª ronda sale el jefe, sin gastar carta.
 - Tocar durante la orden adelanta la acción y nunca cuesta una vida.
+- La orden tiene 3 palabras como máximo en los 6 idiomas; la pista va en una píldora oscura.
+- Durante la orden, `demo.mjs` muestra el gesto sobre el objeto real antes de 0,5 s, sin tocar el estado de la ronda.
+- Código visual: dorado = zona o momento de acierto, rojo = peligro, línea punteada = recorrido.
+- La guía animada sigue en la acción hasta que `learned.mjs` reconoce el gesto correcto; un toque accidental no la oculta. En `mochi`, `bell` y `sheep` el gesto correcto ya gana la ronda.
 - Cada ronda ganada suma 100 × nivel; el jefe da 300 puntos y 1 mandarina (máximo 3). El nivel máximo es 3; SPEED UP sigue saliendo cada 5 rondas.
 - El omikuji usa las rondas ganadas: 小吉 0–4, 中吉 5–9, 大吉 10–14, 超大吉 15 o más.
 - Tras una pausa, la ronda en curso vuelve a su orden, porque retomar una acción de 3 s a medias sería injusto.
@@ -55,7 +59,7 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app.j
 - En `snow`, la bola se alinea con su marca antes de caer, para que la marca no engañe.
 - `mikan`, `sheep`, `otoshidama`, `fukuwarai` y `daruma` requieren toque o mouse.
 
-- En `hanetsuki` y `boss`, tocar fuera de la ventana bloquea la paleta 250 ms, y tocar bloqueado reinicia el bloqueo: así machacar no gana. El aro se ilumina justo mientras la ventana está abierta.
+- En `hanetsuki` y `boss`, tocar fuera de la ventana bloquea la paleta (450 ms o hasta que pase el proyectil ya lanzado), y tocar bloqueado renueva el bloqueo: así machacar no gana. El aro se ilumina solo mientras la paleta puede acertar.
 - Los aciertos parciales emiten `combo` (estrellas y tono ascendente) y el primer fallo ante el jefe, `slip`.
 - En `koma` cuenta el trazo entre 35 y 135 unidades del centro. Cada trazo suma su mayor avance neto, así que levantar el dedo lo conserva y el vaivén no gana. Cada tecla suma 60°.
 
@@ -76,11 +80,13 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app.j
 - El menú de idiomas es una lista propia, no un `<select>` nativo, que abriría el menú del sistema y sacaría del juego.
 - Compartir usa la hoja del sistema; si falla, copia el texto; si tampoco se puede, lo muestra seleccionado.
 - «Instalar» aparece solo cuando el navegador dispara `beforeinstallprompt`.
+- El aviso de nueva versión es una tarjeta washi con sello rojo, botones de 44 px y textos en los 6 idiomas; se muestra solo en menú y resultado (nunca en partida, pausa ni cierre) y, mientras está visible, oculta la píldora de feedback para no taparla.
+- El modal de feedback se cierra solo 2 s después de un envío exitoso; el temporizador se cancela al abrir o cerrar el modal.
 
 ## Estructura
 
 - `game.mjs` tiene el loop y `microgames.mjs` las reglas de cada microjuego: puros, sin DOM ni reloj propio.
 - `microgames-extra.mjs` suma los 4 microjuegos nuevos y el jefe; `volley.mjs`, la paleta que comparten `hanetsuki` y `boss`; `micro-core.mjs`, lo común.
 - `microgames-final.mjs`, `microart-final.mjs` y `props-final.mjs` tienen `fukuwarai`, `koma` y `daruma`; `unlock.mjs`, las fechas y `?dev=1`.
-- `draw.mjs`, `hud.mjs`, `microart.mjs`, `microart-extra.mjs`, `gesture.mjs`, `props.mjs`, `icons.mjs`, `art.mjs` y `scenery.mjs` dibujan; `fx.mjs` maneja partículas y movimiento; `ui.mjs`, los menús; `input.mjs`, teclado y punteros; `langmenu.mjs`, `share.mjs` e `install.mjs`, lo que dice su nombre.
+- `draw.mjs`, `hud.mjs`, `microart.mjs`, `microart-extra.mjs`, `gesture.mjs`, `gesture-kit.mjs`, `demo.mjs`, `props.mjs`, `icons.mjs`, `art.mjs` y `scenery.mjs` dibujan; `fx.mjs` maneja partículas y movimiento; `ui.mjs`, los menús; `input.mjs`, teclado y punteros; `langmenu.mjs`, `share.mjs` e `install.mjs`, lo que dice su nombre.
 - Los textos están en `copy.mjs` (ja, es, en) y `copy-more.mjs` (pt, ko, zh).

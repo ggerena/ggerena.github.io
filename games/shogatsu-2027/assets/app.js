@@ -39,6 +39,186 @@ function mark(s, progress, spark) {
 const pulse = (s, age = 0) => 1 + 0.15 * Math.max(0, 1 - (s.t + age - s.comboAt) / PULSE_MS);
 return { clamp, distance, between, mix, shuffle, finish, bump, mark, pulse };
 })();
+modules['microgames-final'] = (() => {
+const { bump, clamp, distance, finish, mark, mix, shuffle } = modules['micro-core'];
+
+const FACE = { x: 0, y: -60 };
+const SLOTS = { nose: { x: 0, y: -52 }, mouth: { x: 0, y: -12 }, eyes: { x: 0, y: -92 } };
+const KINDS = Object.keys(SLOTS);
+const SNAP = [36, 32, 28];
+const TRAY = { xs: [-112, 0, 112], y: 124 };
+const GRAB_REACH = 62;
+
+function dropPiece(s) {
+  s.held = null;
+}
+
+function place(s, piece) {
+  Object.assign(piece, SLOTS[piece.kind], { placed: true });
+  s.held = null;
+  bump(s, SLOTS[piece.kind]);
+  if (s.pieces.every((one) => one.placed)) finish(s, true, s.id);
+}
+
+const fukuwarai = {
+  create(level, rng) {
+    const xs = shuffle(TRAY.xs, rng);
+    return { held: null, pieces: KINDS.slice(0, level).map((kind, i) => ({ kind, x: xs[i], y: TRAY.y, placed: false })) };
+  },
+  step() {},
+  press(s, point) {
+    const [near] = s.pieces.filter((one) => !one.placed).sort((a, b) => distance(a, point) - distance(b, point));
+    if (distance(near, point) <= GRAB_REACH) s.held = { piece: near, dx: near.x - point.x, dy: near.y - point.y };
+  },
+  move(s, point) {
+    if (!s.held) return;
+    const { piece, dx, dy } = s.held;
+    piece.x = clamp(point.x + dx, -165, 165);
+    piece.y = clamp(point.y + dy, -150, 150);
+    if (distance(piece, SLOTS[piece.kind]) <= SNAP[s.level - 1]) place(s, piece);
+  },
+  release: dropPiece,
+  cancel: dropPiece,
+};
+
+const DEGREE = Math.PI / 180;
+const KOMA_GOAL = [270, 450, 630].map((degrees) => degrees * DEGREE);
+const KOMA_KEY = 60 * DEGREE;
+const KOMA_JUMP = 120 * DEGREE;
+const KOMA_RING = { min: 35, max: 135 };
+
+const komaTurned = (s) => s.banked + s.peak;
+const komaProgress = (s) => Math.min(1, komaTurned(s) / KOMA_GOAL[s.level - 1]);
+
+function angleAt({ x, y }) {
+  const radius = Math.hypot(x, y);
+  return radius >= KOMA_RING.min && radius <= KOMA_RING.max ? Math.atan2(y, x) : null;
+}
+
+function bankTurn(s, extra = 0) {
+  s.banked += s.peak + extra;
+  s.peak = 0;
+  s.swing = 0;
+}
+
+const markKoma = (s) => mark(s, komaProgress(s), { x: 0, y: -60 });
+
+function spinKey(s) {
+  bankTurn(s, KOMA_KEY);
+  markKoma(s);
+}
+
+function turnBetween(from, to) {
+  if (from === null || to === null) return 0;
+  const turn = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return Math.abs(turn) <= KOMA_JUMP ? turn : 0;
+}
+
+function liftFinger(s) {
+  s.drawing = false;
+}
+
+const koma = {
+  create: () => ({ banked: 0, peak: 0, swing: 0, angle: null, drawing: false, key: 0 }),
+  step(s) {
+    if (s.axis === s.key) return;
+    s.key = s.axis;
+    if (s.key) spinKey(s);
+  },
+  press(s, point) {
+    if (!point) {
+      spinKey(s);
+      return;
+    }
+    bankTurn(s);
+    s.drawing = true;
+    s.angle = angleAt(point);
+  },
+  move(s, point) {
+    if (!s.drawing) return;
+    const angle = angleAt(point);
+    s.swing += turnBetween(s.angle, angle);
+    s.peak = Math.max(s.peak, Math.abs(s.swing));
+    s.angle = angle;
+    markKoma(s);
+  },
+  release: liftFinger,
+  cancel: liftFinger,
+};
+
+const EYE = { x: 66, y: -30 };
+const EYE_RADIUS = 55;
+const BRUSH = 22;
+const DARUMA_GOAL = [0.45, 0.6, 0.75];
+const CELL = 5;
+
+const CELLS = Array.from({ length: 23 * 23 }, (_, i) => ({
+  x: EYE.x + ((i % 23) - 11) * CELL,
+  y: EYE.y + (Math.floor(i / 23) - 11) * CELL,
+})).filter((cell) => distance(cell, EYE) <= EYE_RADIUS);
+
+const darumaCover = (s) => 1 - s.dry.length / CELLS.length;
+const darumaProgress = (s) => Math.min(1, darumaCover(s) / DARUMA_GOAL[s.level - 1]);
+
+function gapToStroke(cell, from, to) {
+  const length = distance(from, to);
+  if (!length) return distance(cell, from);
+  const along = ((cell.x - from.x) * (to.x - from.x) + (cell.y - from.y) * (to.y - from.y)) / length ** 2;
+  return distance(cell, mix(from, to, clamp(along, 0, 1)));
+}
+
+function paint(s, from, to) {
+  s.strokes.at(-1).push(to);
+  s.dry = s.dry.filter((cell) => gapToStroke(cell, from, to) > BRUSH);
+  mark(s, darumaProgress(s), EYE);
+}
+
+function liftBrush(s) {
+  s.brush = null;
+}
+
+const daruma = {
+  create: () => ({ strokes: [], brush: null, dry: CELLS }),
+  step() {},
+  press(s, point) {
+    s.strokes.push([]);
+    s.brush = point;
+    paint(s, point, point);
+  },
+  move(s, point) {
+    if (!s.brush) return;
+    paint(s, s.brush, point);
+    s.brush = point;
+  },
+  release: liftBrush,
+  cancel: liftBrush,
+};
+
+const FINAL_MICROS = { fukuwarai, koma, daruma };
+return { FACE, SLOTS, TRAY, KOMA_RING, komaTurned, komaProgress, EYE, EYE_RADIUS, BRUSH, darumaCover, darumaProgress, FINAL_MICROS };
+})();
+modules['learned'] = (() => {
+const { distance } = modules['micro-core'];
+const { TRAY, darumaCover, komaTurned } = modules['microgames-final'];
+
+const hitOnce = (s) => s.hits > 0;
+
+const LEARNED = {
+  snow: (s) => Math.abs(s.x) > 40,
+  mikan: (s) => Boolean(s.grab) && distance(s.grab, s.home) > 30,
+  kite: (s) => s.good > 200,
+  otoshidama: (s) => s.combo > 0,
+  soba: (s) => s.pulled > 30,
+  hanetsuki: hitOnce,
+  boss: hitOnce,
+  fukuwarai: (s) => s.pieces.some((one) => one.placed || one.y < TRAY.y - 30),
+  koma: (s) => komaTurned(s) > Math.PI / 4,
+  daruma: (s) => darumaCover(s) > 0.08,
+};
+
+const hasLearned = (s) => Boolean(LEARNED[s.id]?.(s));
+return { hasLearned };
+})();
 modules['volley'] = (() => {
 const { bump, clamp, finish, mix } = modules['micro-core'];
 
@@ -242,165 +422,7 @@ const boss = {
 };
 
 const EXTRA_MICROS = { kite, otoshidama, soba, hanetsuki, boss };
-return { kiteAt, kiteZone, kiteProgress, kiteInside, ENVELOPE_HALF, PLAY_HEIGHT, sobaProgress, EXTRA_MICROS };
-})();
-modules['microgames-final'] = (() => {
-const { bump, clamp, distance, finish, mark, mix, shuffle } = modules['micro-core'];
-
-const FACE = { x: 0, y: -60 };
-const SLOTS = { nose: { x: 0, y: -52 }, mouth: { x: 0, y: -12 }, eyes: { x: 0, y: -92 } };
-const KINDS = Object.keys(SLOTS);
-const SNAP = [36, 32, 28];
-const TRAY = { xs: [-112, 0, 112], y: 124 };
-const GRAB_REACH = 62;
-
-function dropPiece(s) {
-  s.held = null;
-}
-
-function place(s, piece) {
-  Object.assign(piece, SLOTS[piece.kind], { placed: true });
-  s.held = null;
-  bump(s, SLOTS[piece.kind]);
-  if (s.pieces.every((one) => one.placed)) finish(s, true, s.id);
-}
-
-const fukuwarai = {
-  create(level, rng) {
-    const xs = shuffle(TRAY.xs, rng);
-    return { held: null, pieces: KINDS.slice(0, level).map((kind, i) => ({ kind, x: xs[i], y: TRAY.y, placed: false })) };
-  },
-  step() {},
-  press(s, point) {
-    const [near] = s.pieces.filter((one) => !one.placed).sort((a, b) => distance(a, point) - distance(b, point));
-    if (distance(near, point) <= GRAB_REACH) s.held = { piece: near, dx: near.x - point.x, dy: near.y - point.y };
-  },
-  move(s, point) {
-    if (!s.held) return;
-    const { piece, dx, dy } = s.held;
-    piece.x = clamp(point.x + dx, -165, 165);
-    piece.y = clamp(point.y + dy, -150, 150);
-    if (distance(piece, SLOTS[piece.kind]) <= SNAP[s.level - 1]) place(s, piece);
-  },
-  release: dropPiece,
-  cancel: dropPiece,
-};
-
-const DEGREE = Math.PI / 180;
-const KOMA_GOAL = [270, 450, 630].map((degrees) => degrees * DEGREE);
-const KOMA_KEY = 60 * DEGREE;
-const KOMA_JUMP = 120 * DEGREE;
-const KOMA_RING = { min: 35, max: 135 };
-
-const komaTurned = (s) => s.banked + s.peak;
-const komaProgress = (s) => Math.min(1, komaTurned(s) / KOMA_GOAL[s.level - 1]);
-
-function angleAt({ x, y }) {
-  const radius = Math.hypot(x, y);
-  return radius >= KOMA_RING.min && radius <= KOMA_RING.max ? Math.atan2(y, x) : null;
-}
-
-function bankTurn(s, extra = 0) {
-  s.banked += s.peak + extra;
-  s.peak = 0;
-  s.swing = 0;
-}
-
-const markKoma = (s) => mark(s, komaProgress(s), { x: 0, y: -60 });
-
-function spinKey(s) {
-  bankTurn(s, KOMA_KEY);
-  markKoma(s);
-}
-
-function turnBetween(from, to) {
-  if (from === null || to === null) return 0;
-  const turn = Math.atan2(Math.sin(to - from), Math.cos(to - from));
-  return Math.abs(turn) <= KOMA_JUMP ? turn : 0;
-}
-
-function liftFinger(s) {
-  s.drawing = false;
-}
-
-const koma = {
-  create: () => ({ banked: 0, peak: 0, swing: 0, angle: null, drawing: false, key: 0 }),
-  step(s) {
-    if (s.axis === s.key) return;
-    s.key = s.axis;
-    if (s.key) spinKey(s);
-  },
-  press(s, point) {
-    if (!point) {
-      spinKey(s);
-      return;
-    }
-    bankTurn(s);
-    s.drawing = true;
-    s.angle = angleAt(point);
-  },
-  move(s, point) {
-    if (!s.drawing) return;
-    const angle = angleAt(point);
-    s.swing += turnBetween(s.angle, angle);
-    s.peak = Math.max(s.peak, Math.abs(s.swing));
-    s.angle = angle;
-    markKoma(s);
-  },
-  release: liftFinger,
-  cancel: liftFinger,
-};
-
-const EYE = { x: 66, y: -30 };
-const EYE_RADIUS = 55;
-const BRUSH = 22;
-const DARUMA_GOAL = [0.45, 0.6, 0.75];
-const CELL = 5;
-
-const CELLS = Array.from({ length: 23 * 23 }, (_, i) => ({
-  x: EYE.x + ((i % 23) - 11) * CELL,
-  y: EYE.y + (Math.floor(i / 23) - 11) * CELL,
-})).filter((cell) => distance(cell, EYE) <= EYE_RADIUS);
-
-const darumaCover = (s) => 1 - s.dry.length / CELLS.length;
-const darumaProgress = (s) => Math.min(1, darumaCover(s) / DARUMA_GOAL[s.level - 1]);
-
-function gapToStroke(cell, from, to) {
-  const length = distance(from, to);
-  if (!length) return distance(cell, from);
-  const along = ((cell.x - from.x) * (to.x - from.x) + (cell.y - from.y) * (to.y - from.y)) / length ** 2;
-  return distance(cell, mix(from, to, clamp(along, 0, 1)));
-}
-
-function paint(s, from, to) {
-  s.strokes.at(-1).push(to);
-  s.dry = s.dry.filter((cell) => gapToStroke(cell, from, to) > BRUSH);
-  mark(s, darumaProgress(s), EYE);
-}
-
-function liftBrush(s) {
-  s.brush = null;
-}
-
-const daruma = {
-  create: () => ({ strokes: [], brush: null, dry: CELLS }),
-  step() {},
-  press(s, point) {
-    s.strokes.push([]);
-    s.brush = point;
-    paint(s, point, point);
-  },
-  move(s, point) {
-    if (!s.brush) return;
-    paint(s, s.brush, point);
-    s.brush = point;
-  },
-  release: liftBrush,
-  cancel: liftBrush,
-};
-
-const FINAL_MICROS = { fukuwarai, koma, daruma };
-return { FACE, SLOTS, KOMA_RING, komaTurned, komaProgress, EYE, EYE_RADIUS, BRUSH, darumaCover, darumaProgress, FINAL_MICROS };
+return { KITE, kiteAt, kiteZone, kiteProgress, kiteInside, ENVELOPE_HALF, PLAY_HEIGHT, SOBA_GOAL, sobaProgress, EXTRA_MICROS };
 })();
 modules['microgames'] = (() => {
 const { between, clamp, distance, finish, shuffle } = modules['micro-core'];
@@ -652,14 +674,15 @@ function timeUp(s) {
   const { survive } = MICROS[s.id];
   finish(s, Boolean(survive), survive ? s.id : 'late');
 }
-return { MICRO_IDS, BOSS_ID, EDGE, SNOW_TELL, SNOW_Y, MIKAN_TOP, mochiAt, SNOW_ONIS, ballAt, bellPower, bellZone, mikanTop, mikanAt, flockAt, createMicro, stepMicro, sendMicro, timeUp };
+return { MICRO_IDS, BOSS_ID, EDGE, SNOW_TELL, SNOW_Y, MIKAN_TOP, mochiAt, SNOW_ONIS, ballAt, BELL, bellPower, bellZone, mikanTop, mikanAt, flockAt, createMicro, stepMicro, sendMicro, timeUp };
 })();
 modules['game'] = (() => {
 const { shuffle } = modules['micro-core'];
+const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.8';
+const VERSION = '0.4.9';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -694,7 +717,7 @@ function enter(g, phase) {
 function startRound(g, id) {
   g.micro = createMicro(id, g.level, g.rng);
   g.micro.axis = g.axis;
-  g.acted = false;
+  g.learned = false;
   enter(g, 'intro');
   return [{ type: 'round', id }];
 }
@@ -718,7 +741,7 @@ function pickRound(g) {
 const nextRound = (g) => startRound(g, pickRound(g));
 
 function createGame(rng = Math.random, { pool = MICRO_IDS, only = '' } = {}) {
-  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, acted: false, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
+  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, learned: false, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
   nextRound(g);
   return g;
 }
@@ -776,6 +799,7 @@ function react(g, action) {
   const { combo, slips } = g.micro;
   action();
   const { micro } = g;
+  g.learned ||= hasLearned(micro);
   if (micro.outcome) return settle(g);
   if (micro.combo > combo) return [{ type: 'combo', count: micro.combo, at: micro.spark }];
   return micro.slips > slips ? [{ type: 'slip' }] : [];
@@ -818,14 +842,12 @@ const ACTIONS = {
 
 function send(g, type, point) {
   const action = ACTIONS[g.phase];
-  if (action && type === 'press') g.acted = true;
   return action ? react(g, () => action(g, type, point)) : [];
 }
 
 function steer(g, axis) {
   g.axis = axis;
   g.micro.axis = axis;
-  if (axis) g.acted = true;
   if (axis && g.phase === 'intro' && ARROW_STARTS.has(g.micro.id)) enter(g, 'act');
 }
 return { GAME_ID, VERSION, LIVES, ROUNDS_PER_LEVEL, MAX_LEVEL, BOSS_EVERY, BOSS_SCORE, HITSTOP_MS, rankFor, phaseMs, createGame, restartRound, tick, send, steer };
@@ -835,6 +857,7 @@ const INK = '#2B2320';
 const RED = '#C8102E';
 const WASHI = '#FFF8E7';
 const GOLD = '#D4A017';
+const LIGHT = '#FFD84A';
 const FONT = '"Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", Meiryo, "Noto Sans JP", "Malgun Gothic", "Noto Sans KR", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
 
 const WOOL = '#FFFDF6';
@@ -894,6 +917,15 @@ function bigLabel(c, text, { x, y, size, width, color = '#FFFFFF', pop = 1 }) {
   const fit = Math.min(1, width / c.measureText(text).width);
   at(c, { x, y, s: fit * pop }, () => {
     label(c, text, { x: 0, y: 0, size, color, align: 'center', outline: size * 0.24 });
+  });
+}
+
+function pillLabel(c, text, { x, y, size, width }) {
+  c.font = `800 ${size}px ${FONT}`;
+  const wide = c.measureText(text).width;
+  at(c, { x, y, s: Math.min(1, (width - 28) / wide) }, () => {
+    shape(c, INK, () => c.roundRect(-wide / 2 - 14, -size * 0.75, wide + 28, size * 1.5, size * 0.75), 0);
+    label(c, text, { x: 0, y: 1, size, color: '#FFE89E', align: 'center' });
   });
 }
 
@@ -1157,7 +1189,7 @@ function kagami(c, { fruit = true, sway = 0 } = {}) {
   ball(c, [sway, -66, 50, 24], '#FFFFFF');
   if (fruit) at(c, { x: sway, y: -102 }, () => mikan(c));
 }
-return { INK, RED, WASHI, GOLD, FONT, shape, ball, curve, at, label, bigLabel, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami };
+return { INK, RED, WASHI, GOLD, LIGHT, FONT, shape, ball, curve, at, label, bigLabel, pillLabel, starPath, bow, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami };
 })();
 modules['props'] = (() => {
 const { INK, RED, WASHI, GOLD, shape, ball, curve, at, oniBust } = modules['art'];
@@ -1294,13 +1326,12 @@ function paperBall(c) {
 return { kite, envelope, bowl, noodles, mask, oniKing, paddle, shuttle, paperBall };
 })();
 modules['microart-extra'] = (() => {
-const { INK, RED, WASHI, GOLD, shape, ball, curve, at, sheep, oniBust } = modules['art'];
+const { INK, RED, WASHI, GOLD, LIGHT, shape, ball, curve, at, sheep, oniBust } = modules['art'];
 const { pulse } = modules['micro-core'];
 const { kiteAt, kiteInside, kiteProgress, kiteZone, sobaProgress } = modules['microgames-extra'];
 const { PADDLE, RETURN_MS, RING, canHit, flyingAt } = modules['volley'];
 const { bowl, envelope, kite, noodles, oniKing, paddle, paperBall, shuttle } = modules['props'];
 
-const LIGHT = '#FFD84A';
 const FADE_MS = 140;
 
 const moodOf = (s) => ({ win: 'joy', lose: 'oops' })[s.outcome] || 'happy';
@@ -1317,9 +1348,9 @@ function goldenBand(c, s) {
   c.globalAlpha = kiteInside(s) ? 0.9 : 0.5;
   shape(c, LIGHT, () => c.roundRect(-160, y(to), 320, y(from) - y(to), 14), 0);
   c.globalAlpha = 1;
-  c.setLineDash([12, 8]);
   curve(c, '#A87400', 4, () => c.roundRect(-160, y(to), 320, y(from) - y(to), 14));
-  c.setLineDash([]);
+  shape(c, WASHI, () => c.roundRect(-148, y(from) - 24, 296, 16, 8), 3);
+  shape(c, '#F07A1E', () => c.roundRect(-146, y(from) - 22, 292 * kiteProgress(s), 12, 6), 0);
 }
 
 function drawKite(c, s, { now, age }) {
@@ -1331,7 +1362,6 @@ function drawKite(c, s, { now, age }) {
   });
   sheep(c, { x: -112, y: 108, s: 0.66, mood: moodOf(s), bob: Math.sin(now / 200) * 2 });
   at(c, { ...place, s: 0.62 * pulse(s, age), r: s.speed * -0.25 + Math.sin(now / 170) * 0.06 }, () => kite(c));
-  at(c, { x: 122, y: place.y }, () => progressRing(c, 20, kiteProgress(s)));
 }
 
 function drawEnvelope(c, one, { t, now }) {
@@ -1387,6 +1417,11 @@ function drawHanetsuki(c, s, view) {
   if (!drawFlying(c, s, view, shuttle)) at(c, s.from, () => shuttle(c));
 }
 
+function hitSlot(c, x, done) {
+  ball(c, [x, 36, 15], done ? LIGHT : WASHI);
+  if (done) curve(c, INK, 4, () => [[-7, 0], [-2, 6], [7, -6]].forEach(([dx, dy]) => c.lineTo(x + dx, 36 + dy)));
+}
+
 function drawBoss(c, s, view) {
   const { now, age } = view;
   const landed = s.t + age - s.hitAt - RETURN_MS;
@@ -1394,7 +1429,7 @@ function drawBoss(c, s, view) {
   at(c, { x: Math.sin(now / 420) * 5, y: -88, s: 1.3 * swell }, () => oniKing(c, s.hits));
   sheep(c, { x: -104, y: 104, s: 0.76, mood: moodOf(s), lost: s.slips, bob: Math.sin(now / 180) * 3 });
   drawPaddle(c, s, view);
-  [0, 1, 2].forEach((i) => ball(c, [92 + i * 27, 36, 10], i < s.hits ? GOLD : WASHI));
+  [82, 118, 154].forEach((x, i) => hitSlot(c, x, i < s.hits));
   drawFlying(c, s, view, paperBall);
 }
 
@@ -1504,18 +1539,16 @@ function flatBrow(c) {
 return { PIECE_SIZE, feature, okame, spinTop, rotor, darumaBody, openEye, woolBrow, flatBrow };
 })();
 modules['microart-final'] = (() => {
-const { INK, RED, WASHI, ball, curve, at, sheep } = modules['art'];
+const { INK, WASHI, LIGHT, ball, curve, at, sheep } = modules['art'];
 const { pulse } = modules['micro-core'];
 const { moodOf, progressRing } = modules['microart-extra'];
 const { BRUSH, EYE, FACE, SLOTS, darumaProgress, komaProgress } = modules['microgames-final'];
 const { PIECE_SIZE, darumaBody, feature, flatBrow, okame, openEye, rotor, spinTop, woolBrow } = modules['props-final'];
 
-function dashedSlot(c, kind) {
+function goldSlot(c, kind) {
   const [rx, ry] = PIECE_SIZE[kind];
   const { x, y } = SLOTS[kind];
-  c.setLineDash([7, 6]);
-  ball(c, [x, y, rx, ry], '#FFF1C4', 4);
-  c.setLineDash([]);
+  ball(c, [x, y, rx, ry], LIGHT, 4);
 }
 
 function sneeze(c, age) {
@@ -1531,7 +1564,7 @@ function drawFukuwarai(c, s, { age }) {
   at(c, { x: lost ? Math.sin(age / 22) * 7 : 0 }, () => {
     at(c, { ...FACE, s: pulse(s, age) }, () => okame(c));
     Object.keys(SLOTS).filter((kind) => !s.pieces.some((one) => one.kind === kind)).forEach((kind) => at(c, SLOTS[kind], () => feature(c, kind, false)));
-    s.pieces.filter((one) => !one.placed).forEach((one) => dashedSlot(c, one.kind));
+    s.pieces.filter((one) => !one.placed).forEach((one) => goldSlot(c, one.kind));
     s.pieces.forEach(({ kind, x, y, placed }) => at(c, { x, y, r: tilt(kind) }, () => feature(c, kind, !placed)));
   });
   if (lost) sneeze(c, age);
@@ -1592,18 +1625,16 @@ function drawDaruma(c, s, { now, age }) {
     at(c, { x: -EYE.x, y: EYE.y }, () => openEye(c));
     at(c, EYE, () => progressRing(c, 60, darumaProgress(s)));
     ball(c, [EYE.x, EYE.y, 54], '#FFFFFF', 0);
-    c.setLineDash([9, 8]);
-    curve(c, RED, 4, () => c.arc(EYE.x, EYE.y, 40 + 3 * Math.sin(now / 90), 0, Math.PI * 2));
-    c.setLineDash([]);
+    curve(c, LIGHT, 6, () => c.arc(EYE.x, EYE.y, 40 + 3 * Math.sin(now / 90), 0, Math.PI * 2));
     s.strokes.forEach((points) => inkStroke(c, points));
   });
 }
 
 const FINAL_SCENES = { fukuwarai: drawFukuwarai, koma: drawKoma, daruma: drawDaruma };
-return { FINAL_SCENES };
+return { inkStroke, FINAL_SCENES };
 })();
 modules['microart'] = (() => {
-const { INK, RED, WASHI, GOLD, shape, ball, curve, at, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami } = modules['art'];
+const { INK, RED, WASHI, GOLD, LIGHT, shape, ball, curve, at, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami } = modules['art'];
 const { EXTRA_SCENES, moodOf } = modules['microart-extra'];
 const { FINAL_SCENES } = modules['microart-final'];
 const { SNOW_ONIS, SNOW_TELL, SNOW_Y, MIKAN_TOP, ballAt, bellPower, bellZone, flockAt, mikanAt, mikanTop, mochiAt } = modules['microgames'];
@@ -1641,6 +1672,7 @@ function paws(c, amount) {
 }
 
 function strikeDepth(s, age) {
+  if (s.strike !== undefined) return s.strike;
   if (!s.outcome || s.why === 'late') return 0;
   return (s.outcome === 'win' ? 1 : 0.35) * Math.max(0, 1 - Math.max(0, age - 60) / 200);
 }
@@ -1726,11 +1758,12 @@ function log(c, head) {
   ball(c, [head - 6, 13, 8, 15], '#F3D9AE', 3);
 }
 
+const gaugeX = (k) => -140 + 280 * k;
+
 function gauge(c, power, zone) {
-  const x = (k) => -140 + 280 * k;
   shape(c, WASHI, () => c.roundRect(-144, 134, 288, 30, 12), 5);
-  shape(c, '#FFC928', () => c.rect(x(zone.from), 137, 280 * (zone.to - zone.from), 24), 3);
-  shape(c, RED, () => c.roundRect(x(power) - 6, 124, 12, 50, 5), 4);
+  shape(c, LIGHT, () => c.rect(gaugeX(zone.from), 137, 280 * (zone.to - zone.from), 24), 3);
+  shape(c, WASHI, () => c.roundRect(gaugeX(power) - 6, 124, 12, 50, 5), 4);
 }
 
 function drawBell(c, s, { now, age }) {
@@ -1760,9 +1793,7 @@ function drawMikan(c, s, { now }) {
   const won = s.outcome === 'win';
   at(c, { y: MIKAN_TOP + 102 * KAGAMI_S, s: KAGAMI_S }, () => kagami(c, { fruit: false, sway: top.x / KAGAMI_S }));
   if (!won) {
-    c.setLineDash([9, 7]);
-    curve(c, RED, 4, () => c.arc(top.x, top.y, 27 + 3 * Math.sin(now / 90), 0, Math.PI * 2));
-    c.setLineDash([]);
+    ball(c, [top.x, top.y, 25 + 4 * Math.sin(now / 90)], LIGHT);
     gusts(c, s.side, now);
   }
   at(c, { x: -s.side * 138, y: -92, s: 0.66 }, () => oniBust(c, { puff: won ? 0 : 1 }));
@@ -1784,15 +1815,65 @@ function drawFlock(c, s, { now }) {
 const SCENES = { mochi: drawMochi, snow: drawSnow, bell: drawBell, mikan: drawMikan, sheep: drawFlock, ...EXTRA_SCENES, ...FINAL_SCENES };
 
 const drawMicro = (c, s, view) => SCENES[s.id](c, s, view);
-return { drawMicro };
+return { gaugeX, drawMicro };
 })();
-modules['gesture'] = (() => {
-const { INK, shape, curve, at, mikan } = modules['art'];
+modules['demo'] = (() => {
+const { SNOW_TELL, BELL } = modules['microgames'];
+const { KITE, SOBA_GOAL } = modules['microgames-extra'];
+
+const HIT_AT = 400;
+const SHOW_AT = 200;
+const RISE_MS = 450;
+const ramp = (t, from, ms) => Math.min(1, Math.max(0, (t - from) / ms));
+
+function volley(s, t) {
+  const [hitAt] = s.impacts;
+  const now = hitAt - HIT_AT + t;
+  if (t < HIT_AT) return { t: now };
+  return { t: now, hits: 1, next: 1, impacts: [hitAt, Infinity], hitAt, swingAt: hitAt, comboAt: hitAt };
+}
+
+const DEMOS = {
+  mochi(s, t) {
+    const { start, open } = s.beats.reduce((last, open) => ({ start: last.start + last.open.ms, open }), { start: 0, open: { ms: 0 } });
+    if (t < SHOW_AT) return { t: start - 1 };
+    const down = ramp(t, SHOW_AT, HIT_AT - SHOW_AT);
+    return {
+      t: start + Math.min(open.ms - 1, t - SHOW_AT),
+      strike: down < 1 ? down : 1 - ramp(t, HIT_AT + 120, 200),
+      outcome: down < 1 ? null : 'win',
+      age: Math.max(0, t - HIT_AT),
+    };
+  },
+  snow: (s, t) => ({ balls: [{ oni: 1, from: 0, to: 0, age: Math.min(SNOW_TELL - 1, t), flight: 1 }] }),
+  bell(s, t) {
+    const k = ramp(t % 1450, 0, RISE_MS);
+    return { holding: k < 1, held: k * s.center * BELL[s.level - 1].rise };
+  },
+  kite(s, t) {
+    const k = ramp(t, 0, RISE_MS);
+    const wave = (Math.max(0, t - RISE_MS) / 1000) * Math.PI * 2;
+    const rising = Math.cos(wave) > 0;
+    return {
+      height: s.center * k + 0.1 * Math.sin(wave),
+      holding: rising,
+      speed: rising ? 0.6 : -0.6,
+      good: KITE[s.level - 1].goal * ramp(t, RISE_MS - 60, 1000),
+    };
+  },
+  soba: (s, t) => ({ pulled: SOBA_GOAL[s.level - 1] * ramp(t % 900, 60, 600), grab: { x: 0, y: 0 } }),
+  hanetsuki: volley,
+  boss: volley,
+};
+
+const demoOf = (s, t) => ({ ...s, age: 0, ...DEMOS[s.id]?.(s, t) });
+return { demoOf };
+})();
+modules['gesture-kit'] = (() => {
+const { INK, RED, LIGHT, shape, curve, at } = modules['art'];
 const { mix } = modules['micro-core'];
-const { mikanTop, mochiAt } = modules['microgames'];
-const { EYE, SLOTS } = modules['microgames-final'];
-const { feature } = modules['props-final'];
-const { isOpen } = modules['volley'];
+
+const FULL = Math.PI * 2;
 
 function hand(c) {
   shape(c, '#FFFDF6', () => {
@@ -1808,99 +1889,176 @@ function hand(c) {
   }, 5);
 }
 
-function holdRing(c, fill, lift) {
-  curve(c, INK, 13, () => c.arc(0, 0, 30, 0, Math.PI * 2));
-  curve(c, '#FFD84A', 8, () => c.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + fill * Math.PI * 2));
-  at(c, { y: lift }, () => hand(c));
+function outlined(c, color, width, path) {
+  curve(c, INK, width + 6, path);
+  curve(c, color, width, path);
 }
 
-function strokeGuide(c, draw) {
-  curve(c, INK, 14, draw);
-  curve(c, '#FFD84A', 7, draw);
+function finger(c, { x, y, s = 0.9 }, down) {
+  at(c, { x, y, s }, () => {
+    if (down) outlined(c, LIGHT, 6, () => c.arc(0, 0, 24, 0, FULL));
+    at(c, { y: down ? 2 : 26 }, () => hand(c));
+  });
 }
 
-const GESTURES = {
-  tap(c, now) {
-    const k = (now % 500) / 500;
-    curve(c, '#FFD84A', 6, () => c.arc(0, 0, 10 + k * 26, 0, Math.PI * 2));
-    at(c, { y: 4 + Math.abs(Math.sin(k * Math.PI)) * 14 }, () => hand(c));
-  },
-  hold(c, now) {
-    const k = Math.min(1, (now % 1000) / 700);
-    holdRing(c, k, k < 1 ? 2 : 20);
-  },
-  drag(c, now) {
-    strokeGuide(c, () => {
-      c.moveTo(-62, 0);
-      c.lineTo(62, 0);
-      c.moveTo(-48, -13); c.lineTo(-62, 0); c.lineTo(-48, 13);
-      c.moveTo(48, -13); c.lineTo(62, 0); c.lineTo(48, 13);
-    });
-    at(c, { x: Math.sin(now / 190) * 46, y: 2 }, () => hand(c));
-  },
-  pull(c, now) {
-    const k = Math.min(1, (now % 800) / 600);
-    strokeGuide(c, () => {
-      c.moveTo(0, 30);
-      c.lineTo(0, -110);
-      c.moveTo(-14, -94);
-      c.lineTo(0, -110);
-      c.lineTo(14, -94);
-    });
-    at(c, { y: 30 - k * 120 }, () => hand(c));
-  },
-};
-const GESTURE_OF = { snow: 'drag', kite: 'hold', soba: 'pull' };
+function burst(c, { x, y }) {
+  outlined(c, LIGHT, 5, () => [-2.4, -1.57, -0.74].forEach((angle) => {
+    c.moveTo(x + Math.cos(angle) * 24, y + Math.sin(angle) * 24);
+    c.lineTo(x + Math.cos(angle) * 38, y + Math.sin(angle) * 38);
+  }));
+}
 
-function carryGesture(c, { from, to, paint }, now) {
-  const { x, y } = mix(from, to, Math.min(1, (now % 900) / 650));
-  c.setLineDash([12, 10]);
-  curve(c, '#F07A1E', 7, () => {
+function route(c, from, to) {
+  c.setLineDash([7, 15]);
+  outlined(c, '#FFFFFF', 5, () => {
     c.moveTo(from.x, from.y);
     c.lineTo(to.x, to.y);
   });
   c.setLineDash([]);
-  at(c, { x, y }, () => paint(c));
-  at(c, { x, y: y + 8 }, () => hand(c));
 }
 
-const SCENE_GESTURES = {
-  bell(c, _, now) {
-    const phase = (now % 900) / 900;
-    const hold = Math.min(1, phase / 0.65);
-    const lift = Math.max(0, (phase - 0.65) / 0.35);
-    at(c, { y: 65, s: 0.65 }, () => holdRing(c, hold, 2 + lift * 26));
+function ghost(c, place, paint) {
+  at(c, place, () => {
+    c.globalAlpha *= 0.65;
+    paint();
+  });
+}
+
+function carry(c, { from, to, k, paint }) {
+  const spot = mix(from, to, k);
+  route(c, from, to);
+  ghost(c, spot, () => paint(c));
+  finger(c, { x: spot.x, y: spot.y + 8 }, true);
+}
+
+function arrow(c, { x, y }, side) {
+  outlined(c, '#FFFFFF', 6, () => {
+    c.moveTo(x, y + side * 18);
+    c.lineTo(x, y - side * 18);
+    c.moveTo(x - 11, y - side * 6);
+    c.lineTo(x, y - side * 18);
+    c.lineTo(x + 11, y - side * 6);
+  });
+}
+
+const TICK = [[-13, 0], [-3, 12], [16, -14]];
+const CROSS = [[-13, -12], [13, 12], [0, 0], [13, -12], [-13, 12]];
+
+function verdict(c, good) {
+  outlined(c, good ? LIGHT : RED, 7, () => (good ? TICK : CROSS).forEach(([x, y]) => c.lineTo(x, y)));
+}
+return { FULL, outlined, finger, burst, route, ghost, carry, arrow, verdict };
+})();
+modules['gesture'] = (() => {
+const { RED, WASHI, LIGHT, shape, at, bow, mikan, sheep } = modules['art'];
+const { FULL, arrow, burst, carry, finger, ghost, outlined, route, verdict } = modules['gesture-kit'];
+const { mix } = modules['micro-core'];
+const { SNOW_Y, bellPower, bellZone, mikanTop, mochiAt } = modules['microgames'];
+const { sobaProgress } = modules['microgames-extra'];
+const { EYE, SLOTS } = modules['microgames-final'];
+const { inkStroke } = modules['microart-final'];
+const { gaugeX } = modules['microart'];
+const { envelope } = modules['props'];
+const { PIECE_SIZE, feature } = modules['props-final'];
+const { PADDLE, canHit } = modules['volley'];
+
+const loop = (now, period, travel) => Math.min(1, (now % period) / travel);
+const tapping = (now) => now % 360 < 200;
+
+function freeSpot(s) {
+  const room = (x) => Math.min(...s.balls.map((one) => Math.abs(one.to - x)), 999);
+  return [115, -115, 0].sort((a, b) => room(b) - room(a))[0];
+}
+
+function example(c, x, oni) {
+  at(c, { x, y: 158, s: 0.5 }, () => envelope(c, oni));
+  at(c, { x: x + 36, y: 158 }, () => verdict(c, !oni));
+}
+
+function glow(c, { x, y }, kind, now) {
+  const [rx, ry] = PIECE_SIZE[kind];
+  const grow = 12 + 4 * Math.sin(now / 70);
+  outlined(c, LIGHT, 6, () => c.ellipse(x, y, rx + grow, ry + grow, 0, 0, FULL));
+}
+
+function timedTap(c, place, { now, active, ready, struck }) {
+  if (!active) finger(c, place, struck);
+  else if (ready) finger(c, place, tapping(now));
+}
+
+function volley(c, s, now, active) {
+  route(c, mix(s.from, PADDLE, 0.35), PADDLE);
+  timedTap(c, { x: PADDLE.x + 8, y: PADDLE.y + 22 }, { now, active, ready: canHit(s), struck: s.t - s.swingAt < 260 });
+}
+
+const RUB = Array.from({ length: 40 }, (_, i) => ({ x: EYE.x + Math.sin(i / 2.6) * 26, y: EYE.y - 26 + i * 1.35 }));
+
+const GUIDES = {
+  mochi(c, s, now, active) {
+    timedTap(c, { x: 0, y: 92, s: 1.1 }, { now, active, ready: mochiAt(s).kind === 'open', struck: Math.abs(now - 540) < 160 });
   },
-  mikan: (c, s, now) => carryGesture(c, { from: s.home, to: mikanTop(s), paint: mikan }, now),
-  fukuwarai(c, { pieces: [piece] }, now) {
-    carryGesture(c, { from: piece, to: SLOTS[piece.kind], paint: () => feature(c, piece.kind, true) }, now);
+  snow(c, s, now) {
+    const from = { x: s.x, y: SNOW_Y };
+    const to = { x: freeSpot(s), y: SNOW_Y };
+    const { x } = mix(from, to, loop(now, 800, 450));
+    route(c, from, to);
+    ghost(c, { x, y: SNOW_Y }, () => sheep(c, { x: 0, y: 0, s: 0.72, mood: 'joy' }));
+    finger(c, { x, y: SNOW_Y + 22 }, true);
+  },
+  bell(c, s, now, active) {
+    const power = bellPower(s);
+    const { from, to } = bellZone(s);
+    const inGold = power >= from && power <= to;
+    const place = { x: gaugeX(power), y: 148, s: 0.75 };
+    finger(c, place, !inGold && (s.holding || now % 700 > 200));
+    if (inGold) burst(c, place);
+  },
+  mikan: (c, s, now) => carry(c, { from: s.home, to: mikanTop(s), k: loop(now, 900, 500), paint: mikan }),
+  sheep(c, _, now) {
+    at(c, { y: 154, s: 1 + 0.06 * Math.sin(now / 110) }, () => {
+      shape(c, WASHI, () => c.roundRect(-52, -30, 104, 60, 22), 5);
+      at(c, { s: 1.5 }, () => bow(c, RED));
+    });
+  },
+  kite(c, s, now, active) {
+    const rise = active ? s.height + s.speed * 0.12 < s.center : s.holding;
+    finger(c, { x: 122, y: 92 }, rise);
+    arrow(c, { x: 88, y: 120 - s.height * 270 }, rise ? 1 : -1);
   },
   otoshidama(c, s, now) {
     const red = s.envelopes.find((one) => !one.oni && one.takenAt === null);
-    if (red) at(c, { x: red.x, y: red.y + 8 }, () => GESTURES.tap(c, now));
+    if (red) finger(c, { x: red.x, y: red.y + 12 }, tapping(now));
+    example(c, -118, false);
+    example(c, 78, true);
+  },
+  soba(c, s, now, active) {
+    const from = { x: 0, y: 88 };
+    const to = { x: 0, y: -46 };
+    route(c, from, to);
+    finger(c, mix(from, to, active ? loop(now, 900, 600) : sobaProgress(s)), true);
+  },
+  hanetsuki: volley,
+  boss: volley,
+  fukuwarai(c, s, now) {
+    const loose = s.pieces.filter((one) => !one.placed);
+    const { kind, x, y } = loose[Math.floor(now / 480) % loose.length];
+    glow(c, { x, y }, kind, now);
+    glow(c, SLOTS[kind], kind, now);
+    carry(c, { from: { x, y }, to: SLOTS[kind], k: loop(now, 480, 360), paint: () => feature(c, kind, true) });
   },
   koma(c, _, now) {
-    const angle = now / 160;
-    strokeGuide(c, () => c.arc(0, 0, 112, angle - 0.9, angle));
-    at(c, { x: Math.cos(angle) * 112, y: Math.sin(angle) * 112 }, () => hand(c));
+    const end = -Math.PI / 2 + loop(now, 1200, 900) * FULL;
+    outlined(c, LIGHT, 11, () => c.arc(0, 0, 112, -Math.PI / 2, end));
+    finger(c, { x: Math.cos(end) * 112, y: Math.sin(end) * 112 }, true);
   },
   daruma(c, _, now) {
-    at(c, { x: EYE.x + Math.sin(now / 90) * 34, y: EYE.y + Math.sin(now / 400) * 30 }, () => hand(c));
+    const points = RUB.slice(0, 1 + Math.floor(loop(now, 1000, 750) * (RUB.length - 1)));
+    inkStroke(c, points);
+    finger(c, points.at(-1), true);
   },
 };
 
-const TIMED_WAIT = {
-  mochi: (s) => mochiAt(s).kind !== 'open',
-  hanetsuki: (s) => !isOpen(s),
-  boss: (s) => !isOpen(s),
-};
-
-function drawGesture(c, s, now, active = false) {
-  if (active && TIMED_WAIT[s.id]?.(s)) return;
-  const own = SCENE_GESTURES[s.id];
-  if (own) own(c, s, now);
-  else at(c, { y: 84, s: 1.15 }, () => GESTURES[GESTURE_OF[s.id] || 'tap'](c, now));
-}
+const drawGesture = (c, s, now, active = false) => GUIDES[s.id](c, s, now, active);
 return { drawGesture };
 })();
 modules['scenery'] = (() => {
@@ -2027,11 +2185,11 @@ const MORE_COPY = {
     sound: 'Som',
     score: 'Pontos',
     speed: 'MAIS RÁPIDO!',
-    order_mochi: 'Bata!',
+    order_mochi: 'Bata no ○!',
     order_snow: 'Desvie!',
-    order_bell: 'Solte!',
-    order_mikan: 'Coloque!',
-    order_sheep: 'Encontre!',
+    order_bell: 'Solte no dourado!',
+    order_mikan: 'Coloque no topo!',
+    order_sheep: 'Ache o laço!',
     why_mochi: 'Bela batida!',
     why_snow: 'Desviou de tudo!',
     why_bell: 'Goong!',
@@ -2063,11 +2221,11 @@ const MORE_COPY = {
     share: 'Compartilhar',
     copied: 'Copiado!',
     shareText: '{title}: {rank}, {n} pontos!',
-    order_kite: 'Faça voar!',
-    order_otoshidama: 'Junte os envelopes!',
-    order_soba: 'Sorva!',
-    order_hanetsuki: 'Devolva!',
-    order_boss: 'Rebata!',
+    order_kite: 'Fique no dourado!',
+    order_otoshidama: 'Toque os vermelhos!',
+    order_soba: 'Deslize para cima!',
+    order_hanetsuki: 'Bata ao brilhar!',
+    order_boss: 'Devolva três!',
     why_kite: 'Voou alto!',
     why_otoshidama: 'Pegou todos!',
     why_soba: 'Sluuurp!',
@@ -2076,8 +2234,8 @@ const MORE_COPY = {
     why_drop: 'A peteca caiu!',
     why_smash: 'O Rei Oni venceu!',
     order_fukuwarai: 'Monte o rosto!',
-    order_koma: 'Faça girar!',
-    order_daruma: 'Pinte o olho!',
+    order_koma: 'Desenhe círculos!',
+    order_daruma: 'Esfregue o olho!',
     why_fukuwarai: 'Que carinha linda!',
     why_koma: 'Decolou!',
     why_daruma: 'Olhos bem abertos!',
@@ -2086,7 +2244,7 @@ const MORE_COPY = {
     hint_bell: 'Segure e solte no dourado',
     hint_mikan: 'Arraste e solte no topo',
     hint_sheep: 'Toque na que tem laço',
-    hint_kite: 'Segure e solte na faixa',
+    hint_kite: 'Segure: sobe · Solte: desce',
     hint_otoshidama: 'Toque em todos os vermelhos',
     hint_soba: 'Deslize da tigela para cima',
     hint_hanetsuki: 'Toque quando o aro brilhar',
@@ -2102,11 +2260,11 @@ const MORE_COPY = {
     sound: '소리',
     score: '점수',
     speed: '스피드 업!',
-    order_mochi: '쳐라!',
+    order_mochi: '○에 쳐라!',
     order_snow: '피해라!',
-    order_bell: '놓아라!',
-    order_mikan: '올려라!',
-    order_sheep: '찾아라!',
+    order_bell: '금색에서 놓아라!',
+    order_mikan: '위에 올려라!',
+    order_sheep: '리본을 찾아라!',
     why_mochi: '철썩!',
     why_snow: '모두 피했다!',
     why_bell: '댕~!',
@@ -2138,11 +2296,11 @@ const MORE_COPY = {
     share: '공유하기',
     copied: '복사했어요!',
     shareText: '{title}: {rank}, {n}점!',
-    order_kite: '날려라!',
-    order_otoshidama: '모아라!',
-    order_soba: '후루룩!',
-    order_hanetsuki: '받아쳐라!',
-    order_boss: '튕겨내라!',
+    order_kite: '금색을 지켜라!',
+    order_otoshidama: '빨간 봉투 탭!',
+    order_soba: '위로 밀어라!',
+    order_hanetsuki: '빛날 때 쳐라!',
+    order_boss: '세 번 받아쳐라!',
     why_kite: '높이 날았다!',
     why_otoshidama: '모두 모았다!',
     why_soba: '후루루룩!',
@@ -2151,8 +2309,8 @@ const MORE_COPY = {
     why_drop: '깃털공이 떨어졌다!',
     why_smash: '오니 대왕의 승리!',
     order_fukuwarai: '얼굴을 만들어라!',
-    order_koma: '돌려라!',
-    order_daruma: '눈을 칠해라!',
+    order_koma: '원을 그려라!',
+    order_daruma: '눈을 문질러라!',
     why_fukuwarai: '예쁜 얼굴!',
     why_koma: '날아올랐다!',
     why_daruma: '눈이 번쩍!',
@@ -2161,7 +2319,7 @@ const MORE_COPY = {
     hint_bell: '누르다가 금색에서 떼기',
     hint_mikan: '위로 끌어서 놓기',
     hint_sheep: '리본 달린 양을 탭',
-    hint_kite: '눌렀다 떼며 금색 유지',
+    hint_kite: '누르면 위로, 떼면 아래로',
     hint_otoshidama: '빨간 봉투 모두 탭',
     hint_soba: '그릇에서 위로 밀기',
     hint_hanetsuki: '고리가 빛날 때 탭',
@@ -2177,11 +2335,11 @@ const MORE_COPY = {
     sound: '声音',
     score: '分数',
     speed: '加速！',
-    order_mochi: '捶！',
+    order_mochi: '出现○就捶！',
     order_snow: '躲开！',
-    order_bell: '松手！',
-    order_mikan: '放上去！',
-    order_sheep: '找出来！',
+    order_bell: '金色时松手！',
+    order_mikan: '放到顶上！',
+    order_sheep: '找蝴蝶结！',
     why_mochi: '捶得好！',
     why_snow: '全躲开了！',
     why_bell: '咚——！',
@@ -2213,11 +2371,11 @@ const MORE_COPY = {
     share: '分享',
     copied: '已复制！',
     shareText: '{title}：{rank}，{n}分！',
-    order_kite: '放飞它！',
-    order_otoshidama: '收红包！',
-    order_soba: '吸面！',
-    order_hanetsuki: '打回去！',
-    order_boss: '弹回去！',
+    order_kite: '留在金色区！',
+    order_otoshidama: '点红包！',
+    order_soba: '向上滑！',
+    order_hanetsuki: '发光就打！',
+    order_boss: '打回三次！',
     why_kite: '飞得真高！',
     why_otoshidama: '全收到了！',
     why_soba: '吸溜——！',
@@ -2226,7 +2384,7 @@ const MORE_COPY = {
     why_drop: '毽子掉了！',
     why_smash: '鬼王赢了！',
     order_fukuwarai: '拼出笑脸！',
-    order_koma: '转起来！',
+    order_koma: '画圆圈！',
     order_daruma: '涂眼睛！',
     why_fukuwarai: '真好看！',
     why_koma: '起飞啦！',
@@ -2236,7 +2394,7 @@ const MORE_COPY = {
     hint_bell: '按住，到金色区松手',
     hint_mikan: '拖到顶端松手',
     hint_sheep: '点击戴蝴蝶结的羊',
-    hint_kite: '按住或松手，留在金色区',
+    hint_kite: '按住上升，松手下降',
     hint_otoshidama: '点击所有红包',
     hint_soba: '从碗里向上滑',
     hint_hanetsuki: '光圈亮起时点击',
@@ -2259,11 +2417,11 @@ const COPY = {
     sound: 'おと',
     score: 'てんすう',
     speed: 'スピードアップ！',
-    order_mochi: 'つけ！',
+    order_mochi: 'まるで つけ！',
     order_snow: 'よけろ！',
-    order_bell: 'はなせ！',
-    order_mikan: 'のせて！',
-    order_sheep: 'さがせ！',
+    order_bell: 'きんで はなせ！',
+    order_mikan: 'うえに のせて！',
+    order_sheep: 'リボンを さがせ！',
     why_mochi: 'ペッタン！',
     why_snow: 'ぜんぶ よけた！',
     why_bell: 'ゴーン！',
@@ -2295,11 +2453,11 @@ const COPY = {
     share: 'シェアする',
     copied: 'コピーしたよ！',
     shareText: '{title} {rank} {n}てん！',
-    order_kite: 'あげろ！',
-    order_otoshidama: 'あつめろ！',
-    order_soba: 'すすれ！',
-    order_hanetsuki: 'うちかえせ！',
-    order_boss: 'はねかえせ！',
+    order_kite: 'きんを キープ！',
+    order_otoshidama: 'あかを タップ！',
+    order_soba: 'うえに すすれ！',
+    order_hanetsuki: 'ひかったら うて！',
+    order_boss: 'みっつ かえせ！',
     why_kite: 'たかく あがった！',
     why_otoshidama: 'ぜんぶ あつめた！',
     why_soba: 'ズズズッ！',
@@ -2308,8 +2466,8 @@ const COPY = {
     why_drop: 'はねが おちた！',
     why_smash: 'おにのおうさまの かち！',
     order_fukuwarai: 'かおを つくれ！',
-    order_koma: 'まわせ！',
-    order_daruma: 'めを ぬれ！',
+    order_koma: 'ぐるぐる まわせ！',
+    order_daruma: 'めを こすれ！',
     why_fukuwarai: 'かわいい かお！',
     why_koma: 'とんでった！',
     why_daruma: 'おめめ パッチリ！',
@@ -2318,7 +2476,7 @@ const COPY = {
     hint_bell: 'おしてきんいろではなす',
     hint_mikan: 'うえにはこんではなす',
     hint_sheep: 'リボンのこをタップ',
-    hint_kite: 'おしたりはなしてきんいろに',
+    hint_kite: 'おすとうえ、はなすとした',
     hint_otoshidama: 'あかいふくろをぜんぶタップ',
     hint_soba: 'どんぶりからうえへ',
     hint_hanetsuki: 'わがひかったらタップ',
@@ -2334,11 +2492,11 @@ const COPY = {
     sound: 'Sonido',
     score: 'Puntos',
     speed: '¡MÁS RÁPIDO!',
-    order_mochi: '¡Golpea!',
+    order_mochi: '¡Golpea en ○!',
     order_snow: '¡Esquiva!',
-    order_bell: '¡Suelta!',
-    order_mikan: '¡Colócala!',
-    order_sheep: '¡Encuentra!',
+    order_bell: '¡Suelta en oro!',
+    order_mikan: '¡Ponla arriba!',
+    order_sheep: '¡Busca el lazo!',
     why_mochi: '¡Buen golpe!',
     why_snow: '¡Esquivaste todo!',
     why_bell: '¡Goong!',
@@ -2370,11 +2528,11 @@ const COPY = {
     share: 'Compartir',
     copied: '¡Copiado!',
     shareText: '{title}: {rank}, ¡{n} puntos!',
-    order_kite: '¡Hazla volar!',
-    order_otoshidama: '¡Junta los sobres!',
-    order_soba: '¡Sorbe!',
-    order_hanetsuki: '¡Devuélvelo!',
-    order_boss: '¡Rebótalos!',
+    order_kite: '¡Mantén en oro!',
+    order_otoshidama: '¡Toca los rojos!',
+    order_soba: '¡Desliza arriba!',
+    order_hanetsuki: '¡Golpea al brillar!',
+    order_boss: '¡Devuelve tres!',
     why_kite: '¡Voló alto!',
     why_otoshidama: '¡Juntaste todos!',
     why_soba: '¡Sluuurp!',
@@ -2383,8 +2541,8 @@ const COPY = {
     why_drop: '¡Cayó el volante!',
     why_smash: '¡Ganó el Rey Oni!',
     order_fukuwarai: '¡Arma la cara!',
-    order_koma: '¡Hazlo girar!',
-    order_daruma: '¡Pinta el ojo!',
+    order_koma: '¡Dibuja círculos!',
+    order_daruma: '¡Frota el ojo!',
     why_fukuwarai: '¡Qué linda cara!',
     why_koma: '¡Despegó!',
     why_daruma: '¡Ojos bien abiertos!',
@@ -2393,7 +2551,7 @@ const COPY = {
     hint_bell: 'Mantén y suelta en oro',
     hint_mikan: 'Arrastra y suelta arriba',
     hint_sheep: 'Toca la del lazo',
-    hint_kite: 'Mantén y suelta en la franja',
+    hint_kite: 'Mantén: sube · Suelta: baja',
     hint_otoshidama: 'Toca todos los rojos',
     hint_soba: 'Desliza desde el tazón ↑',
     hint_hanetsuki: 'Toca al brillar el aro',
@@ -2409,11 +2567,11 @@ const COPY = {
     sound: 'Sound',
     score: 'Score',
     speed: 'SPEED UP!',
-    order_mochi: 'Pound!',
+    order_mochi: 'Pound on ○!',
     order_snow: 'Dodge!',
-    order_bell: 'Release!',
-    order_mikan: 'Place!',
-    order_sheep: 'Find!',
+    order_bell: 'Release in gold!',
+    order_mikan: 'Place on top!',
+    order_sheep: 'Find the bow!',
     why_mochi: 'Nice pound!',
     why_snow: 'Dodged them all!',
     why_bell: 'Goong!',
@@ -2445,11 +2603,11 @@ const COPY = {
     share: 'Share',
     copied: 'Copied!',
     shareText: '{title}: {rank}, {n} points!',
-    order_kite: 'Fly it!',
-    order_otoshidama: 'Collect them!',
-    order_soba: 'Slurp!',
-    order_hanetsuki: 'Hit it back!',
-    order_boss: 'Deflect!',
+    order_kite: 'Stay in gold!',
+    order_otoshidama: 'Tap the reds!',
+    order_soba: 'Swipe up!',
+    order_hanetsuki: 'Hit when glowing!',
+    order_boss: 'Return three!',
     why_kite: 'Flying high!',
     why_otoshidama: 'Got them all!',
     why_soba: 'Sluuurp!',
@@ -2457,9 +2615,9 @@ const COPY = {
     why_boss: 'The Oni smiled!',
     why_drop: 'It hit the ground!',
     why_smash: 'The Oni King wins!',
-    order_fukuwarai: 'Make a face!',
-    order_koma: 'Spin it!',
-    order_daruma: 'Paint the eye!',
+    order_fukuwarai: 'Build the face!',
+    order_koma: 'Draw circles!',
+    order_daruma: 'Rub the eye!',
     why_fukuwarai: 'What a face!',
     why_koma: 'Lift-off!',
     why_daruma: 'Eyes wide open!',
@@ -2468,7 +2626,7 @@ const COPY = {
     hint_bell: 'Hold, release on gold',
     hint_mikan: 'Drag and drop on top',
     hint_sheep: 'Tap the one with a bow',
-    hint_kite: 'Hold and release to stay in gold',
+    hint_kite: 'Hold: up · Let go: down',
     hint_otoshidama: 'Tap all red envelopes',
     hint_soba: 'Swipe up from the bowl',
     hint_hanetsuki: 'Tap when the ring glows',
@@ -2506,7 +2664,7 @@ return { LANGS, LANG_NAMES, RANK_KANJI, t, pickLang, copyKeys };
 })();
 modules['hud'] = (() => {
 const { LIVES, phaseMs } = modules['game'];
-const { INK, RED, WASHI, GOLD, shape, curve, at, label, bigLabel, sheep, oniBust, mikan } = modules['art'];
+const { INK, RED, WASHI, GOLD, shape, curve, at, label, bigLabel, pillLabel, sheep, oniBust, mikan } = modules['art'];
 const { BOSS_ID } = modules['microgames'];
 const { drawGesture } = modules['gesture'];
 const { rays } = modules['scenery'];
@@ -2552,7 +2710,7 @@ const hintOf = ({ lang, game }) => t(lang, `hint_${game.micro.id}`);
 function drawOrder(c, view) {
   const { layout } = view;
   bigLabel(c, orderOf(view), { x: layout.w / 2, y: layout.orderY, size: 34, width: 330 });
-  bigLabel(c, hintOf(view), { x: layout.w / 2, y: layout.orderY + 31, size: 21, width: 330, color: '#FFE89E' });
+  pillLabel(c, hintOf(view), { x: layout.w / 2, y: layout.orderY + 34, size: 19, width: 330 });
 }
 
 function drawMascots(c, { game, now }) {
@@ -2583,17 +2741,17 @@ function resultMark(c, win) {
 
 const OVERLAYS = {
   intro(c, view) {
-    const { game, still, layout } = view;
-    const y = layout.introY;
+    const { game, still, layout, micro } = view;
+    const { y, band: height, order, hint } = layout.intro;
     const pop = still ? 1 : 1 + 0.5 * Math.max(0, 1 - game.t / 160);
-    at(c, { y }, () => band(c, 136, RED));
-    bigLabel(c, orderOf(view), { x: 0, y: y - 16, size: 64, width: 330, pop });
-    bigLabel(c, hintOf(view), { x: 0, y: y + 34, size: 22, width: 330, color: '#FFE89E' });
-    drawGesture(c, game.micro, game.t);
+    at(c, { y }, () => band(c, height, RED));
+    bigLabel(c, orderOf(view), { x: order[0], y: y + order[1], size: order[2], width: 330, pop });
+    pillLabel(c, hintOf(view), { x: hint[0], y: y + hint[1], size: 21, width: 330 });
+    drawGesture(c, micro, game.t);
   },
   act(c, { game }) {
-    if (game.acted || game.t >= 1500) return;
-    c.globalAlpha = game.t < 1000 ? 0.46 : 0.46 * (1 - (game.t - 1000) / 500);
+    if (game.learned) return;
+    c.globalAlpha = 0.6;
     drawGesture(c, game.micro, game.t, true);
     c.globalAlpha = 1;
   },
@@ -2699,6 +2857,7 @@ modules['draw'] = (() => {
 const { LIVES } = modules['game'];
 const { GOLD, shape, ball, at, starPath, sheep, kagami } = modules['art'];
 const { drawMicro } = modules['microart'];
+const { demoOf } = modules['demo'];
 const { OVERLAYS, drawHud, drawOrder, drawTime } = modules['hud'];
 const { backdrop } = modules['scenery'];
 const { shakeAt } = modules['fx'];
@@ -2715,7 +2874,7 @@ const LAYOUTS = {
     finale: { x: 250, y: 400, s: 1.1 },
     menuSheep: { x: 200, y: 360, s: 1.7 },
     orderY: 84,
-    introY: -144,
+    intro: { y: -176, band: 66, order: [-185, 0, 44], hint: [185, 0] },
     time: [165, 518, 580],
   },
   tall: {
@@ -2729,7 +2888,7 @@ const LAYOUTS = {
     finale: { x: 195, y: 605, s: 0.62 },
     menuSheep: { x: 195, y: 620, s: 0.95 },
     orderY: 116,
-    introY: -204,
+    intro: { y: -204, band: 116, order: [0, -20, 54], hint: [0, 33] },
     time: [16, 632, 358],
   },
 };
@@ -2762,11 +2921,19 @@ function inScene(c, place, [dx, dy], paint) {
   at(c, { x: place.x + dx, y: place.y + dy, s: place.s }, paint);
 }
 
+function onStage(view) {
+  const { game } = view;
+  if (game.phase !== 'intro') return { ...view, micro: game.micro };
+  const micro = demoOf(game.micro, game.t);
+  return { ...view, micro, age: micro.age };
+}
+
 function drawPlay(c, view) {
   const { layout, game, fx, now, still } = view;
+  const shown = onStage(view);
   inScene(c, layout.scene, still ? [0, 0] : shakeAt(fx, now), () => {
-    if (game.phase !== 'speed') drawMicro(c, game.micro, view);
-    OVERLAYS[game.phase](c, view);
+    if (game.phase !== 'speed') drawMicro(c, shown.micro, shown);
+    OVERLAYS[game.phase](c, shown);
     drawParticles(c, fx.particles);
   });
   drawHud(c, view);

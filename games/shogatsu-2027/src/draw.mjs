@@ -1,6 +1,7 @@
 import { LIVES } from './game.mjs';
 import { GOLD, shape, ball, at, starPath, sheep, kagami } from './art.mjs';
 import { drawMicro } from './microart.mjs';
+import { demoOf } from './demo.mjs';
 import { OVERLAYS, drawHud, drawOrder, drawTime } from './hud.mjs';
 import { backdrop } from './scenery.mjs';
 import { shakeAt } from './fx.mjs';
@@ -17,7 +18,7 @@ export const LAYOUTS = {
     finale: { x: 250, y: 400, s: 1.1 },
     menuSheep: { x: 200, y: 360, s: 1.7 },
     orderY: 84,
-    introY: -144,
+    intro: { y: -176, band: 66, order: [-185, 0, 44], hint: [185, 0] },
     time: [165, 518, 580],
   },
   tall: {
@@ -31,7 +32,7 @@ export const LAYOUTS = {
     finale: { x: 195, y: 605, s: 0.62 },
     menuSheep: { x: 195, y: 620, s: 0.95 },
     orderY: 116,
-    introY: -204,
+    intro: { y: -204, band: 116, order: [0, -20, 54], hint: [0, 33] },
     time: [16, 632, 358],
   },
 };
@@ -64,11 +65,19 @@ function inScene(c, place, [dx, dy], paint) {
   at(c, { x: place.x + dx, y: place.y + dy, s: place.s }, paint);
 }
 
+function onStage(view) {
+  const { game } = view;
+  if (game.phase !== 'intro') return { ...view, micro: game.micro };
+  const micro = demoOf(game.micro, game.t);
+  return { ...view, micro, age: micro.age };
+}
+
 function drawPlay(c, view) {
   const { layout, game, fx, now, still } = view;
+  const shown = onStage(view);
   inScene(c, layout.scene, still ? [0, 0] : shakeAt(fx, now), () => {
-    if (game.phase !== 'speed') drawMicro(c, game.micro, view);
-    OVERLAYS[game.phase](c, view);
+    if (game.phase !== 'speed') drawMicro(c, shown.micro, shown);
+    OVERLAYS[game.phase](c, shown);
     drawParticles(c, fx.particles);
   });
   drawHud(c, view);

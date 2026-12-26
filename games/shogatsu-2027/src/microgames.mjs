@@ -92,7 +92,7 @@ const snow = {
   move: aim,
 };
 
-const BELL = [
+export const BELL = [
   { rise: 1200, width: 0.3, min: 0.72, max: 0.72, sway: 0 },
   { rise: 1000, width: 0.23, min: 0.5, max: 0.8, sway: 0 },
   { rise: 850, width: 0.2, min: 0.55, max: 0.75, sway: 0.1 },

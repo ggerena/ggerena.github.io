@@ -2,6 +2,7 @@ export const INK = '#2B2320';
 export const RED = '#C8102E';
 export const WASHI = '#FFF8E7';
 export const GOLD = '#D4A017';
+export const LIGHT = '#FFD84A';
 export const FONT = '"Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", Meiryo, "Noto Sans JP", "Malgun Gothic", "Noto Sans KR", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
 
 const WOOL = '#FFFDF6';
@@ -61,6 +62,15 @@ export function bigLabel(c, text, { x, y, size, width, color = '#FFFFFF', pop = 
   const fit = Math.min(1, width / c.measureText(text).width);
   at(c, { x, y, s: fit * pop }, () => {
     label(c, text, { x: 0, y: 0, size, color, align: 'center', outline: size * 0.24 });
+  });
+}
+
+export function pillLabel(c, text, { x, y, size, width }) {
+  c.font = `800 ${size}px ${FONT}`;
+  const wide = c.measureText(text).width;
+  at(c, { x, y, s: Math.min(1, (width - 28) / wide) }, () => {
+    shape(c, INK, () => c.roundRect(-wide / 2 - 14, -size * 0.75, wide + 28, size * 1.5, size * 0.75), 0);
+    label(c, text, { x: 0, y: 1, size, color: '#FFE89E', align: 'center' });
   });
 }
 
@@ -143,7 +153,7 @@ function face(c, mood) {
   MOUTHS[mood](c);
 }
 
-function bow(c, color) {
+export function bow(c, color) {
   [-1, 1].forEach((side) => {
     shape(c, color, () => {
       c.moveTo(0, 0);

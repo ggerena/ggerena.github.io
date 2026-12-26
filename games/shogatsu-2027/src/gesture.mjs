@@ -1,114 +1,109 @@
-import { INK, shape, curve, at, mikan } from './art.mjs';
+import { RED, WASHI, LIGHT, shape, at, bow, mikan, sheep } from './art.mjs';
+import { FULL, arrow, burst, carry, finger, ghost, outlined, route, verdict } from './gesture-kit.mjs';
 import { mix } from './micro-core.mjs';
-import { mikanTop, mochiAt } from './microgames.mjs';
+import { SNOW_Y, bellPower, bellZone, mikanTop, mochiAt } from './microgames.mjs';
+import { sobaProgress } from './microgames-extra.mjs';
 import { EYE, SLOTS } from './microgames-final.mjs';
-import { feature } from './props-final.mjs';
-import { isOpen } from './volley.mjs';
+import { inkStroke } from './microart-final.mjs';
+import { gaugeX } from './microart.mjs';
+import { envelope } from './props.mjs';
+import { PIECE_SIZE, feature } from './props-final.mjs';
+import { PADDLE, canHit } from './volley.mjs';
 
-function hand(c) {
-  shape(c, '#FFFDF6', () => {
-    c.moveTo(-9, 0);
-    c.quadraticCurveTo(0, -12, 9, 0);
-    c.lineTo(9, 26);
-    c.lineTo(30, 32);
-    c.quadraticCurveTo(38, 40, 32, 66);
-    c.lineTo(-10, 66);
-    c.quadraticCurveTo(-28, 48, -24, 34);
-    c.lineTo(-9, 40);
-    c.closePath();
-  }, 5);
+const loop = (now, period, travel) => Math.min(1, (now % period) / travel);
+const tapping = (now) => now % 360 < 200;
+
+function freeSpot(s) {
+  const room = (x) => Math.min(...s.balls.map((one) => Math.abs(one.to - x)), 999);
+  return [115, -115, 0].sort((a, b) => room(b) - room(a))[0];
 }
 
-function holdRing(c, fill, lift) {
-  curve(c, INK, 13, () => c.arc(0, 0, 30, 0, Math.PI * 2));
-  curve(c, '#FFD84A', 8, () => c.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + fill * Math.PI * 2));
-  at(c, { y: lift }, () => hand(c));
+function example(c, x, oni) {
+  at(c, { x, y: 158, s: 0.5 }, () => envelope(c, oni));
+  at(c, { x: x + 36, y: 158 }, () => verdict(c, !oni));
 }
 
-function strokeGuide(c, draw) {
-  curve(c, INK, 14, draw);
-  curve(c, '#FFD84A', 7, draw);
+function glow(c, { x, y }, kind, now) {
+  const [rx, ry] = PIECE_SIZE[kind];
+  const grow = 12 + 4 * Math.sin(now / 70);
+  outlined(c, LIGHT, 6, () => c.ellipse(x, y, rx + grow, ry + grow, 0, 0, FULL));
 }
 
-const GESTURES = {
-  tap(c, now) {
-    const k = (now % 500) / 500;
-    curve(c, '#FFD84A', 6, () => c.arc(0, 0, 10 + k * 26, 0, Math.PI * 2));
-    at(c, { y: 4 + Math.abs(Math.sin(k * Math.PI)) * 14 }, () => hand(c));
+function timedTap(c, place, { now, active, ready, struck }) {
+  if (!active) finger(c, place, struck);
+  else if (ready) finger(c, place, tapping(now));
+}
+
+function volley(c, s, now, active) {
+  route(c, mix(s.from, PADDLE, 0.35), PADDLE);
+  timedTap(c, { x: PADDLE.x + 8, y: PADDLE.y + 22 }, { now, active, ready: canHit(s), struck: s.t - s.swingAt < 260 });
+}
+
+const RUB = Array.from({ length: 40 }, (_, i) => ({ x: EYE.x + Math.sin(i / 2.6) * 26, y: EYE.y - 26 + i * 1.35 }));
+
+const GUIDES = {
+  mochi(c, s, now, active) {
+    timedTap(c, { x: 0, y: 92, s: 1.1 }, { now, active, ready: mochiAt(s).kind === 'open', struck: Math.abs(now - 540) < 160 });
   },
-  hold(c, now) {
-    const k = Math.min(1, (now % 1000) / 700);
-    holdRing(c, k, k < 1 ? 2 : 20);
+  snow(c, s, now) {
+    const from = { x: s.x, y: SNOW_Y };
+    const to = { x: freeSpot(s), y: SNOW_Y };
+    const { x } = mix(from, to, loop(now, 800, 450));
+    route(c, from, to);
+    ghost(c, { x, y: SNOW_Y }, () => sheep(c, { x: 0, y: 0, s: 0.72, mood: 'joy' }));
+    finger(c, { x, y: SNOW_Y + 22 }, true);
   },
-  drag(c, now) {
-    strokeGuide(c, () => {
-      c.moveTo(-62, 0);
-      c.lineTo(62, 0);
-      c.moveTo(-48, -13); c.lineTo(-62, 0); c.lineTo(-48, 13);
-      c.moveTo(48, -13); c.lineTo(62, 0); c.lineTo(48, 13);
+  bell(c, s, now, active) {
+    const power = bellPower(s);
+    const { from, to } = bellZone(s);
+    const inGold = power >= from && power <= to;
+    const place = { x: gaugeX(power), y: 148, s: 0.75 };
+    finger(c, place, !inGold && (s.holding || now % 700 > 200));
+    if (inGold) burst(c, place);
+  },
+  mikan: (c, s, now) => carry(c, { from: s.home, to: mikanTop(s), k: loop(now, 900, 500), paint: mikan }),
+  sheep(c, _, now) {
+    at(c, { y: 154, s: 1 + 0.06 * Math.sin(now / 110) }, () => {
+      shape(c, WASHI, () => c.roundRect(-52, -30, 104, 60, 22), 5);
+      at(c, { s: 1.5 }, () => bow(c, RED));
     });
-    at(c, { x: Math.sin(now / 190) * 46, y: 2 }, () => hand(c));
   },
-  pull(c, now) {
-    const k = Math.min(1, (now % 800) / 600);
-    strokeGuide(c, () => {
-      c.moveTo(0, 30);
-      c.lineTo(0, -110);
-      c.moveTo(-14, -94);
-      c.lineTo(0, -110);
-      c.lineTo(14, -94);
-    });
-    at(c, { y: 30 - k * 120 }, () => hand(c));
-  },
-};
-const GESTURE_OF = { snow: 'drag', kite: 'hold', soba: 'pull' };
-
-function carryGesture(c, { from, to, paint }, now) {
-  const { x, y } = mix(from, to, Math.min(1, (now % 900) / 650));
-  c.setLineDash([12, 10]);
-  curve(c, '#F07A1E', 7, () => {
-    c.moveTo(from.x, from.y);
-    c.lineTo(to.x, to.y);
-  });
-  c.setLineDash([]);
-  at(c, { x, y }, () => paint(c));
-  at(c, { x, y: y + 8 }, () => hand(c));
-}
-
-const SCENE_GESTURES = {
-  bell(c, _, now) {
-    const phase = (now % 900) / 900;
-    const hold = Math.min(1, phase / 0.65);
-    const lift = Math.max(0, (phase - 0.65) / 0.35);
-    at(c, { y: 65, s: 0.65 }, () => holdRing(c, hold, 2 + lift * 26));
-  },
-  mikan: (c, s, now) => carryGesture(c, { from: s.home, to: mikanTop(s), paint: mikan }, now),
-  fukuwarai(c, { pieces: [piece] }, now) {
-    carryGesture(c, { from: piece, to: SLOTS[piece.kind], paint: () => feature(c, piece.kind, true) }, now);
+  kite(c, s, now, active) {
+    const rise = active ? s.height + s.speed * 0.12 < s.center : s.holding;
+    finger(c, { x: 122, y: 92 }, rise);
+    arrow(c, { x: 88, y: 120 - s.height * 270 }, rise ? 1 : -1);
   },
   otoshidama(c, s, now) {
     const red = s.envelopes.find((one) => !one.oni && one.takenAt === null);
-    if (red) at(c, { x: red.x, y: red.y + 8 }, () => GESTURES.tap(c, now));
+    if (red) finger(c, { x: red.x, y: red.y + 12 }, tapping(now));
+    example(c, -118, false);
+    example(c, 78, true);
+  },
+  soba(c, s, now, active) {
+    const from = { x: 0, y: 88 };
+    const to = { x: 0, y: -46 };
+    route(c, from, to);
+    finger(c, mix(from, to, active ? loop(now, 900, 600) : sobaProgress(s)), true);
+  },
+  hanetsuki: volley,
+  boss: volley,
+  fukuwarai(c, s, now) {
+    const loose = s.pieces.filter((one) => !one.placed);
+    const { kind, x, y } = loose[Math.floor(now / 480) % loose.length];
+    glow(c, { x, y }, kind, now);
+    glow(c, SLOTS[kind], kind, now);
+    carry(c, { from: { x, y }, to: SLOTS[kind], k: loop(now, 480, 360), paint: () => feature(c, kind, true) });
   },
   koma(c, _, now) {
-    const angle = now / 160;
-    strokeGuide(c, () => c.arc(0, 0, 112, angle - 0.9, angle));
-    at(c, { x: Math.cos(angle) * 112, y: Math.sin(angle) * 112 }, () => hand(c));
+    const end = -Math.PI / 2 + loop(now, 1200, 900) * FULL;
+    outlined(c, LIGHT, 11, () => c.arc(0, 0, 112, -Math.PI / 2, end));
+    finger(c, { x: Math.cos(end) * 112, y: Math.sin(end) * 112 }, true);
   },
   daruma(c, _, now) {
-    at(c, { x: EYE.x + Math.sin(now / 90) * 34, y: EYE.y + Math.sin(now / 400) * 30 }, () => hand(c));
+    const points = RUB.slice(0, 1 + Math.floor(loop(now, 1000, 750) * (RUB.length - 1)));
+    inkStroke(c, points);
+    finger(c, points.at(-1), true);
   },
 };
 
-const TIMED_WAIT = {
-  mochi: (s) => mochiAt(s).kind !== 'open',
-  hanetsuki: (s) => !isOpen(s),
-  boss: (s) => !isOpen(s),
-};
-
-export function drawGesture(c, s, now, active = false) {
-  if (active && TIMED_WAIT[s.id]?.(s)) return;
-  const own = SCENE_GESTURES[s.id];
-  if (own) own(c, s, now);
-  else at(c, { y: 84, s: 1.15 }, () => GESTURES[GESTURE_OF[s.id] || 'tap'](c, now));
-}
+export const drawGesture = (c, s, now, active = false) => GUIDES[s.id](c, s, now, active);
