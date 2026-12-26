@@ -39,6 +39,7 @@ export class World{
     this.status='play';this.reason='';this.mood='wait';
     this.laser={on:false,x:level.start,y:-12};
     this.anchor=null;this.stillT=0;this.offT=-3;this.farT=0;this.lastCatch=null;this.catchCount=0;this.touched=false;
+    this.armed=index!==0;this.firstAim=null;
     this.target=null;this.reach=false;this.short=false;this.ghost=false;this.safeUntil=0;
     this.roomba=makeRoomba(level.roomba);
     this.dog=makeDog(level.dog);
@@ -128,8 +129,14 @@ export class World{
     const L=this.laser;
     const x=clamp(input.x,1,W-1),y=clamp(input.y,this.level.top+4,0);
     L.on=true;L.x=x;L.y=y;this.touched=true;this.offT=0;
+    if(!this.armed)this.arm(x,y);
     if(!this.anchor||Math.hypot(x-this.anchor.x,y-this.anchor.y)>=RULES.stillMove){this.anchor={x,y};this.stillT=0;}
     else this.stillT+=dt;
+  }
+
+  arm(x,y){
+    this.firstAim??={x,y};
+    this.armed=Math.hypot(x-this.firstAim.x,y-this.firstAim.y)>=RULES.stillMove;
   }
 
   canCatch(){
@@ -160,7 +167,7 @@ export class World{
     const on=this.laser.on;
     if(this.farT>0)return this.farT>RULES.farGrace?{mood:'far',drain:RULES.drainFar,why:'far'}:{mood:'confused',drain:0,why:''};
     const idle=on?this.stillT-RULES.stillGrace:this.offT-RULES.offGrace;
-    if(idle<=0)return {mood:on?'chase':'wait',drain:0,why:''};
+    if(!this.armed||idle<=0)return {mood:on?'chase':'wait',drain:0,why:''};
     const angry=idle>RULES.angryAfter;
     return {mood:angry?'angry':'bored',drain:angry?RULES.drainAngry:RULES.drainBored,why:'bored'};
   }

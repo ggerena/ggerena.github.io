@@ -50,6 +50,44 @@ const GESTURES={
   },
 };
 
+const GHOST={touch:['hand',-5,10],mouse:['cursor',2,3]};
+export const demoLifting=(path,k)=>path.lift&&k>=.6;
+
+function ghost(ctx,[x,y],mode,k,lifting){
+  const art=GHOST[mode];
+  if(!lifting)dot(ctx,x,y);
+  if(!art)return;
+  const [name,dx,dy]=art;
+  ctx.globalAlpha=lifting?.35:Math.min(1,.3+k*4);
+  blit(ctx,name,x+dx,y+dy+(lifting?12:0));
+  ctx.globalAlpha=1;
+}
+
+function bounceLine(ctx,[x0,y0],[x1,y1],p){
+  ctx.save();
+  ctx.globalAlpha=.75;ctx.strokeStyle=C.laser;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+(x1-x0)*p,y0+(y1-y0)*p);ctx.stroke();
+  ctx.restore();
+}
+
+function glow(ctx,[x,y],color,r){
+  ctx.save();
+  ctx.globalAlpha=.8;ctx.strokeStyle=color;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
+  ctx.restore();
+}
+
+export function drawMirrorDemo(ctx,{view,scene,path,k,mode,calm}){
+  const at=p=>scene.toScreen(p.x,p.y).map(v=>v/view.u);
+  const from=at(path.from),to=at(path.to),lifting=demoLifting(path,k),ray=calm?1:Math.max(0,Math.min(1,(k-.2)/.2));
+  if(path.bounce&&!lifting)bounceLine(ctx,from,to,ray);
+  if(ray===1||lifting){
+    glow(ctx,to,lifting?'#b6ff9e':C.laser,calm?7:7+Math.sin(k*30)*1.5);
+    dot(ctx,...to);
+  }
+  ghost(ctx,from,mode,calm?1:k,lifting);
+}
+
 function layout(ctx,text,w){
   const lines=wrap(ctx,text,9,w-ICON_W-6);
   return {w,lines,h:Math.max(34,12+lines.length*11)};

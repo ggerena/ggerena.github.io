@@ -22,7 +22,7 @@ Abrir <http://localhost:8080/>. Todas las rutas son relativas: sirve publicar la
 
 ## Reglas
 
-- **Puntos Humanos (0–100, parte en 80):** bajan si el láser está fuera del alcance del gato (`?` y luego `💢`), si queda quieto más de 2,5 s o apagado más de 1 s (`💤` y luego `💢`). En 0 se acaba la partida.
+- **Puntos Humanos (0–100, parte en 80):** bajan si el láser está fuera del alcance del gato (`?` y luego `💢`), si queda quieto más de 2,5 s o apagado más de 1 s (`💤` y luego `💢`). En 0 se acaba la partida. En el nivel 1 el aburrimiento empieza a contar recién cuando el jugador mueve el láser por primera vez (5 px); antes no se gana ni se pierde nada.
 - **Alcance:** el gato solo sube una repisa por salto (hasta 44 px de alto y 44 px de distancia; 64 px de alto si salta desde un cojín). Apuntar hasta 10 px bajo el borde de una repisa cuenta como apuntarle. Las repisas a las que puede saltar tienen un punteado tenue; la que apunta el láser se destaca con línea clara y patitas si el gato alcanza, o con un borde rojo punteado si no.
 - **Cajas de cartón:** al pisarlas tiemblan 1,8 s y se caen; vuelven 2,5 s después. Si el gato seguía encima, cae a la repisa de abajo.
 - **Puntaje y combos:** cazar el punto, pisar una repisa nueva, botar adornos (taza, maceta, libros, florero, despertador, ovillo, portarretrato y botellita) y comer galletas suman puntaje con combo `x2`…`x5` y recuperan Puntos Humanos.
@@ -47,7 +47,7 @@ Al completar los 40 niveles queda una corona 👑 permanente en el menú.
 
 ## Especial Neko no Hi (2/22)
 
-Fiesta por el Día del Gato en Japón: 22 pescaditos, seis adornos para el caos total y dos alfombras de zoomies. Se juega siempre desde el botón `2/22` de la portada y también es el nivel secreto de la puerta del Capítulo 4.
+Fiesta por el Día del Gato en Japón: 22 pescaditos, seis adornos para el caos total y dos alfombras de zoomies. Se juega siempre desde el botón `2/22` de la portada y también es el nivel secreto de la puerta del Capítulo 4. La caja de cartón es la meta. Durante el nivel se ve el contador `🐟 X/22`; el récord se guarda al ganar y aparece en la tarjeta y en el resultado, que ofrece «Intentar los 22» mientras falten pescaditos.
 
 ## Niveles
 
@@ -94,7 +94,7 @@ Se desbloquea al completar el nivel 16. Guarda avance y récords y envía teleme
 
 ### Capítulo 4 · La casa de los reflejos
 
-Se desbloquea al completar el nivel 24. Guarda avance y récords y envía telemetría como los demás capítulos.
+Se desbloquea al completar el nivel 24. Guarda avance y récords y envía telemetría como los demás capítulos. Tras 2 derrotas en un mismo nivel con espejo o persiana (25–28 y 32), al acercarse a la repisa tapada aparece una pista animada de hasta 9 s que muestra el rebote y cuándo levantar el dedo; se va apenas el jugador lo logra.
 
 | Nivel | Novedad |
 | --- | --- |
@@ -122,6 +122,10 @@ Se desbloquea al completar el nivel 32 y cierra la campaña.
 | 39 · El último reflejo | Espejo, franja, persiana y láser apagado; mantita y último robot taxi |
 | 40 · La noche de los gatos | Final en tres actos: el pajarito coronado escapa dos veces y a la tercera se queda |
 
+## Modo desarrollador
+
+Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquete de portales. `?unlock=1` abre todos los niveles y 7 toques en la versión abren el menú de desarrollador. Usa un guardado aparte (`redDot:dev:v1`) hasta recargar la página, así que no toca el avance normal (`redDot:v1`).
+
 ## Archivos
 
 | Archivo | Rol |
@@ -134,6 +138,7 @@ Se desbloquea al completar el nivel 32 y cierra la campaña.
 | `assets/fish.mjs`, `assets/rewards.mjs`, `assets/dream-levels.mjs` | Pescaditos, premios por capítulo y niveles secretos (sin DOM) |
 | `assets/fish-art.mjs`, `assets/laser-art.mjs`, `assets/outfit.mjs`, `assets/dream-art.mjs`, `assets/extras.mjs` | Dibujo del pescadito, láser mágico, trajes, sueños, y fila de premios y armario del menú |
 | `assets/scene.mjs`, `assets/pixel.mjs` | Dibujo pixel-art del living, gato, láser e interfaz |
+| `assets/share-card.mjs` | Logo e imagen para compartir |
 | `assets/intro.mjs` | Historieta 4-koma sin texto |
 | `assets/save.mjs` | Carga y limpieza del avance guardado |
 | `assets/game.mjs` | Pantallas, entrada, HUD, telemetría y feedback |

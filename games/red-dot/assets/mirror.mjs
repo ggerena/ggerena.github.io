@@ -2,6 +2,7 @@
 import {clamp} from './util.mjs';
 
 export const MEMORY=1.8;
+export const DEMO={fails:2,loop:3,time:9};
 
 export const within=(r,x,y)=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;
 
@@ -28,6 +29,28 @@ export function mirrorTip(world){
   if(shut&&(L.raw||world.blockedByShutter()))return world.mark?'tipShutter':'tipStripe';
   return L.raw?'tipMirror':'';
 }
+
+function demoShelf(world){
+  const {level,cat}=world,id=level.shutter??level.mirror?.to,shelf=world.plats.find(p=>p.id===id);
+  if(!shelf||world.shutterDone||shelf.visited||cat.air||!world.canReach(cat.plat,shelf))return null;
+  return shelf;
+}
+
+const middle=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
+
+export function demoPath(world){
+  const shelf=demoShelf(world);
+  if(!shelf)return null;
+  const {mirror:m,stripes=[]}=world.level,x=shelf.x+shelf.w/2;
+  if(m){
+    const to={x,y:shelf.y-4};
+    return {from:mirrorSource(m,shelf,x),to,bounce:true,lift:stripes.some(r=>within(r,to.x,to.y))};
+  }
+  const to=stripes.map(middle).find(p=>world.surfaceUnder(p.x,p.y)===shelf);
+  return to?{from:to,to,bounce:false,lift:true}:null;
+}
+
+export const demoLearned=(world,path)=>path.lift?!!world.laser.memory:!!world.laser.raw;
 
 export const mirror={
   mirrorStep(){

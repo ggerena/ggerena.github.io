@@ -32,4 +32,7 @@ export function owns(fish,kind,id){
   return perks(fish,n)[kind==='cat'?'look':'trophy'];
 }
 
+const PARTY_LEVEL=DREAM_LEVELS.find(level=>level.party);
+export const partyTotal=level=>level.party?level.items.filter(it=>it.look==='fish').length:0;
+export const cleanParty=n=>Number.isInteger(n)?Math.max(0,Math.min(partyTotal(PARTY_LEVEL),n)):0;
 export const dreamOf=n=>DREAM_LEVELS.find(level=>level.dream===n);

@@ -83,10 +83,10 @@ export const DREAM_LEVELS=[
     code:104,theme:'dream4',top:-440,start:100,party:true,
     name:{es:'Especial Neko no Hi',en:'Neko no Hi Special',pt:'Especial Neko no Hi',ja:'ねこのひ スペシャル'},
     goal:{
-      es:'¡2/22, el Día del Gato en Japón! Fiesta con 22 pescaditos, mucho caos y zoomies en las alfombras.',
-      en:'2/22 is Cat Day in Japan! Party with 22 little fish, plenty of chaos and zoomies on the rugs.',
-      pt:'2/22, o Dia do Gato no Japão! Festa com 22 peixinhos, muito caos e zoomies nos tapetes.',
-      ja:'2がつ 22にちは ねこのひ！ さかな 22ひきの パーティー。ラグで ダッシュして おおさわぎ しよう。',
+      es:'¡2/22, el Día del Gato en Japón! Junta los 22 pescaditos con zoomies en las alfombras. La caja de cartón es la meta: al entrar, termina la fiesta.',
+      en:'2/22 is Cat Day in Japan! Collect all 22 little fish with zoomies on the rugs. The cardboard box is the goal: jumping in ends the party.',
+      pt:'2/22, o Dia do Gato no Japão! Junte os 22 peixinhos com zoomies nos tapetes. A caixa de papelão é a meta: ao entrar, a festa acaba.',
+      ja:'2がつ 22にちは ねこのひ！ ラグで ダッシュして さかなを 22ひき あつめよう。ダンボールの はこが ゴール。はいると パーティーは おしまい。',
     },
     win:{es:'¡Nyan, nyan, nyan! El gato duerme feliz en su día.',en:'Nyan, nyan, nyan! The cat naps happily on its day.',pt:'Nyan, nyan, nyan! O gato dorme feliz no seu dia.',ja:'にゃん にゃん にゃん！ ねこのひに ぐっすり すやすや。'},
     plats:[

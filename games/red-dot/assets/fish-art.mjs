@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-import {oval,rect,tri,bitmap} from './pixel.mjs';
+import {C,SKIN,box,label,measure,oval,rect,tri,bitmap} from './pixel.mjs';
 
 const INK='#2b1d2e',GOLD='#ffc63f',GOLD_L='#fff09a',GOLD_D='#d2801f',PINK='#ff6f95';
 
@@ -20,6 +20,13 @@ export function fishShape(g,x,y,t,calm){
   rect(g,x-2,y-2,4,1,GOLD_L);
   rect(g,x+2,y-1,1,1,INK);
   rect(g,x-1,y+1,3,1,GOLD_D);
+}
+
+export function drawPartyCount(ctx,x,y,text,t,calm){
+  const w=measure(ctx,text,11)+27;
+  box(ctx,x,y,w,14,SKIN.cream,{r:2,line:1,lip:2});
+  fishShape(ctx,x+12,y+6.5,t,calm);
+  label(ctx,text,x+20,y+10.5,11,C.ink,{align:'left'});
 }
 
 function twinkle(g,x,y,t){
