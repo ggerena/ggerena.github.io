@@ -563,7 +563,7 @@ const { createRng, settle, shuffle } = modules['core'];
 const { MICRO_IDS, allowsTaps, createMicro, endMicro, limitOf, sendMicro, stepMicro } = modules['micros'];
 
 const GAME_ID = 'fonda-18';
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 const MAX_STARS = 18;
 const DEMO_MS = 1400;
 const FREEZE_MS = 950;
@@ -1333,9 +1333,52 @@ return { mountInput };
 modules['install'] = (() => {
 const hasManifest = () => Boolean(document.querySelector('link[rel="manifest"]'));
 
+function makeBtn(cls, text, onClick, aria) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = cls;
+  btn.textContent = text;
+  if (aria) btn.setAttribute('aria-label', aria);
+  btn.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+  return btn;
+}
+
+function showUpdateBanner(onReload) {
+  if (document.getElementById('pwa-update-banner')) return;
+  const bar = document.createElement('div');
+  bar.id = 'pwa-update-banner';
+  bar.className = 'pwa-update';
+  bar.setAttribute('role', 'status');
+  const label = document.createElement('span');
+  label.textContent = '✨ Nueva versión';
+  bar.append(label, makeBtn('pwa-update-btn', 'Actualizar', onReload), makeBtn('pwa-update-close', '✕', () => bar.remove(), 'Cerrar'));
+  document.body.appendChild(bar);
+}
+
+function watchInstalling(nw, notify) {
+  if (!nw) return;
+  nw.addEventListener('statechange', () => {
+    if (nw.state === 'installed' && navigator.serviceWorker.controller) notify(nw);
+  });
+}
+
 function registerWorker() {
   if (!('serviceWorker' in navigator) || !hasManifest() || !location.protocol.startsWith('http')) return;
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let waiting = null;
+  let reloading = false;
+  const reload = () => {
+    if (reloading) return;
+    reloading = true;
+    waiting?.postMessage({ type: 'SKIP_WAITING' });
+    location.reload();
+  };
+  const notify = (w) => { if (w) waiting = w; showUpdateBanner(reload); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading) notify(null); });
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    if (reg.waiting && hadController) notify(reg.waiting);
+    reg.addEventListener('updatefound', () => watchInstalling(reg.installing, notify));
+  }).catch(() => {});
 }
 
 function mountInstall() {

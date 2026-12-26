@@ -423,6 +423,9 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
 @media (prefers-reduced-motion:reduce){
   .shell,.faceplate,.bezel,.pad-btn{transition:none}
 }
+.pwa-upd{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:6px 8px 6px 12px;border:2px solid var(--shell-hi);border-radius:8px;background:var(--shell);color:var(--plate);box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 var(--shell-hi);font:700 13px/1.1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.03em}
+.pwa-upd-act{border:1px solid var(--red-lo);border-radius:5px;background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-lo);padding:5px 10px;font:inherit;cursor:pointer;white-space:nowrap}
+.pwa-upd-x{border:0;background:transparent;color:var(--plate);font:inherit;padding:3px 6px;cursor:pointer;line-height:1}
 </style>
 </head>
 <body>
@@ -432,7 +435,7 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
         <span id="subtitle">HISTORY OF RACING</span>
-        <button class="ver" id="appVersion" type="button" style="cursor:pointer;background:transparent">v0.8.2</button>
+        <button class="ver" id="appVersion" type="button" style="cursor:pointer;background:transparent">v0.8.3</button>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>

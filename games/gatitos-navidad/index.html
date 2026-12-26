@@ -26,6 +26,10 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--kraft);font:400 1.35rem/1.1 "Jersey 10",system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 body{position:fixed;inset:0;width:100%}
 #app{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;touch-action:none;background:var(--kraft)}
+.pwa-upd{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:5px 7px 5px 11px;background:var(--cream);color:var(--ink);box-shadow:var(--frameU),inset 0 calc(var(--u)*-2) var(--creamD);font:400 1.2rem/1 "Jersey 10",system-ui,sans-serif}
+:lang(ja) .pwa-upd{font-family:"DotGothic16","Jersey 10",sans-serif;font-size:.95rem}
+.pwa-upd-act{border:0;background:var(--red);color:var(--cream);box-shadow:var(--frameU),inset 0 -2px 0 var(--redD);padding:4px 10px;font:inherit;cursor:pointer;white-space:nowrap}
+.pwa-upd-x{border:0;background:transparent;color:var(--ink);font:inherit;padding:2px 6px;cursor:pointer;line-height:1}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;visibility:hidden}
 #ui{position:absolute;inset:0;pointer-events:none}
 [hidden]{display:none!important}
@@ -272,14 +276,6 @@ html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
 #app:has(#start:not([hidden])) ~ #gg-fb-pill{font-size:15px;min-height:40px;padding:8px 14px}
 }
 </style>
-  <meta property="og:title" content="Gatitos de Navidad">
-  <meta property="og:description" content="12 quick Christmas microgames in your browser.">
-  <meta property="og:image" content="https://ggerena.cl/games/gatitos-navidad/assets/icon-512.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@ggerena">
-  <meta name="twitter:title" content="Gatitos de Navidad">
-  <meta name="twitter:description" content="12 quick Christmas microgames in your browser.">
-  <meta name="twitter:image" content="https://ggerena.cl/games/gatitos-navidad/assets/icon-512.png">
 </head>
 <body>
 <div id="app">
@@ -375,7 +371,13 @@ html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
 try{window.__lang=localStorage.getItem('gatitosLang');}catch(_){}
 if(!/^(es|en|pt|ja|zh|ko|nl|it|fr|de)$/.test(window.__lang||''))window.__lang=/^zh/i.test(navigator.language)?'zh':/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':/^nl/i.test(navigator.language)?'nl':/^it/i.test(navigator.language)?'it':/^fr/i.test(navigator.language)?'fr':/^de/i.test(navigator.language)?'de':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 window.setTimeout(function(){if(!window.__ready){var m=document.getElementById('msg');if(m)m.textContent=window.__slow||({es:'La carga está tardando. Revisa tu conexión.',en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっているよ。インターネットを たしかめてね。',zh:'加载较慢，请检查网络连接。',ko:'불러오는 데 시간이 걸려요. 인터넷 연결을 확인하세요.',nl:'Laden duurt even. Controleer je verbinding.',it:'Il caricamento è lento. Controlla la connessione.',fr:'Le chargement est lent. Vérifie ta connexion.',de:'Das Laden dauert. Prüfe deine Verbindung.'})[window.__lang];}},15000);
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){
+var had=Boolean(navigator.serviceWorker.controller),wait=null,rel=false;
+var copy={es:['✨ Nueva versión','Actualizar','Cerrar'],en:['✨ New version','Update','Close'],pt:['✨ Nova versão','Atualizar','Fechar'],ja:['✨ しんバージョン','こうしん','とじる'],zh:['✨ 新版本','更新','关闭'],ko:['✨ 새 버전','업데이트','닫기'],nl:['✨ Nieuwe versie','Vernieuwen','Sluiten'],it:['✨ Nuova versione','Aggiorna','Chiudi'],fr:['✨ Nouvelle version','Mettre à jour','Fermer'],de:['✨ Neue Version','Aktualisieren','Schließen']};
+function show(w){if(w)wait=w;if(document.getElementById('pwa-upd'))return;var l=(document.documentElement.lang||window.__lang||'es').slice(0,2).toLowerCase(),c=copy[l]||copy.en,b=document.createElement('div'),s=document.createElement('span'),a=document.createElement('button'),x=document.createElement('button');b.id='pwa-upd';b.className='pwa-upd';b.setAttribute('role','status');s.textContent=c[0];a.type='button';a.className='pwa-upd-act';a.textContent=c[1];a.addEventListener('click',function(e){e.stopPropagation();if(rel)return;rel=true;if(wait)wait.postMessage({type:'SKIP_WAITING'});location.reload();});x.type='button';x.className='pwa-upd-x';x.textContent='✕';x.setAttribute('aria-label',c[2]);x.addEventListener('click',function(e){e.stopPropagation();b.remove();});b.append(s,a,x);document.body.appendChild(b);}
+navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!rel)show(null);});
+navigator.serviceWorker.register('./sw.js').then(function(reg){if(reg.waiting&&had)show(reg.waiting);reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)show(nw);});});}).catch(function(){});
+});
 document.addEventListener('touchmove',function(e){if(!(e.target.closest&&e.target.closest('#picker,.card,#over,#gg-fb-backdrop')))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -395,7 +397,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.30';
+const APP_VERSION='0.5.31';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});

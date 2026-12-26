@@ -1,4 +1,4 @@
-const CACHE='gatitos-v50';
+const CACHE='gatitos-v51';
 const FILES=[
   './',
   './index.html',

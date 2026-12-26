@@ -16,7 +16,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.2';
+const APP_VERSION = '0.8.3';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -483,8 +483,75 @@ if (canPwa) {
     }
   });
   try {
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) registerSwWithUpdate();
   } catch (_) {}
+}
+
+const PWA_UPDATE_COPY = {
+  es: ['✨ Nueva versión', 'Actualizar', 'Cerrar'],
+  en: ['✨ New version', 'Update', 'Close'],
+  ja: ['✨ しんバージョン', 'こうしん', 'とじる'],
+  pt: ['✨ Nova versão', 'Atualizar', 'Fechar'],
+};
+
+function showPwaUpdateBanner(onReload) {
+  if (document.getElementById('pwa-upd')) return;
+  const code = (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
+  const [msg, act, closeLabel] = PWA_UPDATE_COPY[code] || PWA_UPDATE_COPY.en;
+  const bar = document.createElement('div');
+  bar.id = 'pwa-upd';
+  bar.className = 'pwa-upd';
+  bar.setAttribute('role', 'status');
+  const label = document.createElement('span');
+  label.textContent = msg;
+  const action = document.createElement('button');
+  action.type = 'button';
+  action.className = 'pwa-upd-act';
+  action.textContent = act;
+  action.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onReload();
+  });
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'pwa-upd-x';
+  close.textContent = '✕';
+  close.setAttribute('aria-label', closeLabel);
+  close.addEventListener('click', (e) => {
+    e.stopPropagation();
+    bar.remove();
+  });
+  bar.append(label, action, close);
+  document.body.appendChild(bar);
+}
+
+function registerSwWithUpdate() {
+  const sw = navigator.serviceWorker;
+  const had = Boolean(sw.controller);
+  let waiting = null;
+  let reloading = false;
+  const reload = () => {
+    if (reloading) return;
+    reloading = true;
+    waiting?.postMessage?.({ type: 'SKIP_WAITING' });
+    location.reload();
+  };
+  const notify = (w) => {
+    if (w) waiting = w;
+    showPwaUpdateBanner(reload);
+  };
+  sw.addEventListener?.('controllerchange', () => {
+    if (had && !reloading) notify(null);
+  });
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    if (reg?.waiting && had) notify(reg.waiting);
+    reg?.addEventListener?.('updatefound', () => {
+      const nw = reg.installing;
+      nw?.addEventListener?.('statechange', () => {
+        if (nw.state === 'installed' && sw.controller) notify(nw);
+      });
+    });
+  }).catch(() => {});
 }
 
 // ------------------------------------------------------------

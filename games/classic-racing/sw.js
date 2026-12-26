@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v0.8.2';
+const CACHE = 'classic-racing-v0.8.3';
 const FILES = [
   './',
   './index.html',
@@ -79,6 +79,9 @@ self.addEventListener('install', e => {
       .then(c => c.addAll(FILES))
       .then(() => self.skipWaiting())
   );
+});
+self.addEventListener('message', e => {
+  if (e.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', e => {
