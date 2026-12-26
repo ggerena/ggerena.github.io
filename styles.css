@@ -420,7 +420,8 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
 }
 .specs {
   grid-row: 2;
-  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 1rem;
   border-top: 1px dashed var(--border);
   font-size: 0.9375rem;
   line-height: 1.45;
