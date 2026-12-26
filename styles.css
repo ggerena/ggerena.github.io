@@ -1,18 +1,18 @@
 @font-face {
   font-family: "Jersey 10";
-  src: url("/assets/fonts/jersey10.ttf") format("truetype");
+  src: url("/assets/fonts/jersey10.woff2") format("woff2"), url("/assets/fonts/jersey10.ttf") format("truetype");
   font-display: swap;
 }
 @font-face {
   font-family: "DotGothic16 JA";
-  src: url("/assets/fonts/dotgothic16-ja.ttf") format("truetype");
+  src: url("/assets/fonts/dotgothic16-ja.woff2") format("woff2"), url("/assets/fonts/dotgothic16-ja.ttf") format("truetype");
   font-display: swap;
   size-adjust: 85.714%;
   unicode-range: U+3000-9FFF, U+FF00-FFEF;
 }
 @font-face {
   font-family: "DotGothic16 Body";
-  src: url("/assets/fonts/dotgothic16-ja.ttf") format("truetype");
+  src: url("/assets/fonts/dotgothic16-ja.woff2") format("woff2"), url("/assets/fonts/dotgothic16-ja.ttf") format("truetype");
   font-display: swap;
 }
 :root {
