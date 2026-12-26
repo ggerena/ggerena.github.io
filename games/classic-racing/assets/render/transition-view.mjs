@@ -4,7 +4,7 @@ import { formatStr } from '../i18n.mjs';
 import { CRT, MONACO, RALLY, topdownGate } from './topdown.mjs';
 import { drawNight, nightView } from './night.mjs';
 import { drawHandheld, screenAt } from './handheld.mjs';
-import { drawTurbo } from './turbo.mjs';
+import { drawTurbo, drawTurboPlayer } from './turbo.mjs';
 import { drawEightBit, drawEightBitPlayer } from './eight-bit.mjs';
 import { createView } from './road-projection.mjs';
 import { drawSixteenBit, drawSixteenBitPlayer } from './sixteen-bit.mjs';
@@ -42,7 +42,7 @@ const GATES = {
   },
   monaco: { drawOld: MONACO.draw, drawNew: RALLY.draw, drawCar: MONACO.drawPlayer, gate: topdownGate, skin: GATE_SKINS.rally },
   rally: { drawOld: RALLY.draw, drawNew: quietHandheld, drawCar: RALLY.drawPlayer, gate: topdownGate, skin: GATE_SKINS.handheld },
-  turbo: { drawOld: drawTurbo, drawNew: drawEightBit, drawCar: drawEightBitPlayer, gate: bitGate, skin: GATE_SKINS.bits },
+  turbo: { drawOld: drawTurbo, drawNew: drawEightBit, drawCar: drawTurboPlayer, gate: bitGate, skin: GATE_SKINS.bits },
   'eight-bit': { drawOld: drawEightBit, drawNew: drawSixteenBit, drawCar: drawEightBitPlayer, gate: bitGate, skin: GATE_SKINS.pixel },
   'sixteen-bit': {
     drawOld: drawSixteenBit,

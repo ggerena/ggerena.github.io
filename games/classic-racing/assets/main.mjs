@@ -13,7 +13,7 @@ import { warmUp } from './render/bakery.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.0';
+const APP_VERSION = '0.8.1';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_BEST = 'classicRacingBest';

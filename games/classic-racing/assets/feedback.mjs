@@ -311,7 +311,7 @@ function createFeedbackDom(version, devActive) {
   return { devBtn, backdrop };
 }
 
-export function mountFeedback({ game, version = '0.8.0', getContext, onOpen, onClose, captureCanvas } = {}) {
+export function mountFeedback({ game, version = '0.8.1', getContext, onOpen, onClose, captureCanvas } = {}) {
   if (document.getElementById('gg-fb-backdrop')) return;
   let devActive = initDevMode();
   const { devBtn, backdrop } = createFeedbackDom(version, devActive);

@@ -50,9 +50,9 @@ export const NIGHT = [
 ];
 
 export const TURBO = [
-  [120, 0, 0, 'city'], [130, 0.7, 0, 'city'], [70, 0, 0, 'city'],
-  [60, 0, 0, 'tunnel'], [130, -0.8, 0, 'tunnel'], [40, 0, 0, 'tunnel'],
-  [70, 0, 0, 'coast'], [150, 0.8, 0, 'coast'], [80, 0, 0, 'coast'], [150, -0.7, 0, 'coast'], [80, 0, 0, 'coast'],
+  [120, 0, 0, 'city'], [130, 0.15, 0, 'city'], [70, 0, 0, 'city'],
+  [60, 0, 0, 'tunnel'], [130, -0.15, 0, 'tunnel'], [40, 0, 0, 'tunnel'],
+  [70, 0, 0, 'coast'], [150, 0.15, 0, 'coast'], [80, 0, 0, 'coast'], [150, -0.15, 0, 'coast'], [80, 0, 0, 'coast'],
 ];
 
 function locate(segments, lap, distance) {

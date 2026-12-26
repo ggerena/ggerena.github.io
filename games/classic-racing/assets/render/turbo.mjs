@@ -1,9 +1,9 @@
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
 import { TURBO_CFG } from '../road-cfgs.mjs';
 import { px, drawStrip } from './eight-bit-world.mjs';
-import { STRIPS, VIEW_HORIZON_Y as HORIZON, createView, projectPoint } from './road-projection.mjs';
-import { drawPixelPlayer } from './eight-bit-cars.mjs';
-import { drawTraffic, drawPlayerCar, playerScreenX } from './eight-bit.mjs';
+import { STRIPS, VIEW_HORIZON_Y as HORIZON, PLAYER_Y, createView, projectPoint } from './road-projection.mjs';
+import { drawExplosion, drawSmoke } from './eight-bit-cars.mjs';
+import { drawTraffic, playerScreenX, poseFor, blinksOut, shake } from './eight-bit.mjs';
 import { drawArcadeHud, drawArcadeSigns } from './arcade-hud.mjs';
 
 const HUD = { strip: '#180830', label: '#ff70c0', ink: '#ffe14d', life: '#ff4060', spent: '#48285c' };
@@ -111,6 +111,32 @@ function drawPlace(ctx, view, { scene, next, z }) {
   if (next === 'tunnel') drawEntrance(ctx, projectPoint(view, z));
 }
 
+function drawTurboCar(ctx, x, y, pose = 0) {
+  const lean = pose * 5;
+  px(ctx, x - 44, y + 18, 88, 7, 'rgba(0,0,0,0.38)');
+  for (const side of [-1, 1]) px(ctx, x + side * 34 - 10, y - 4, 20, 26, '#141418');
+  px(ctx, x - 38 + lean * 0.3, y - 2, 76, 20, '#d81c28');
+  px(ctx, x - 34 + lean * 0.4, y - 14, 68, 14, '#ff2c38');
+  px(ctx, x - 24 + lean * 0.6, y - 28, 48, 14, '#203878');
+  px(ctx, x - 20 + lean * 0.6, y - 24, 40, 8, '#68b8ff');
+  px(ctx, x - 42 + lean * 0.4, y - 10, 84, 6, '#f4f4f4');
+  for (const side of [-1, 1]) {
+    px(ctx, x + side * 24 - 9 + lean * 0.3, y + 2, 18, 8, '#ffe14d');
+    px(ctx, x + side * 24 - 6 + lean * 0.3, y + 4, 12, 4, '#ff3020');
+  }
+  px(ctx, x - 12 + lean * 0.3, y + 12, 24, 6, '#181820');
+}
+
+export function drawTurboPlayer(ctx, state, x = playerScreenX(state)) {
+  if (state.phase === 'crash') {
+    drawExplosion(ctx, x, PLAYER_Y - 6, 1.05, state.blinkPhase);
+    return;
+  }
+  if ((state.phase === 'over' && !state.won) || blinksOut(state)) return;
+  if (state.sim?.skid) drawSmoke(ctx, x, PLAYER_Y + 16, state.clock);
+  drawTurboCar(ctx, x, PLAYER_Y + shake(state), poseFor(state));
+}
+
 export function drawTurbo(ctx, state, { T = {}, hidePlayer = false } = {}) {
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -120,7 +146,7 @@ export function drawTurbo(ctx, state, { T = {}, hidePlayer = false } = {}) {
   for (let i = 0; i < STRIPS; i++) drawStrip(ctx, view, i, ROADS[place.scene]);
   drawTraffic(ctx, state, view);
   const x = playerScreenX(state, view);
-  if (!hidePlayer) drawPlayerCar(ctx, state, x);
+  if (!hidePlayer) drawTurboPlayer(ctx, state, x);
   drawArcadeHud(ctx, state, T, HUD);
   drawArcadeSigns(ctx, state, T, HUD, x);
   ctx.restore();
@@ -134,6 +160,6 @@ export function drawTurboIcon(ctx, x, y, size) {
   px(ctx, x + size * 0.22, y + size / 2, size * 0.56, size / 2, '#3c3c4c');
   ctx.translate(x + size / 2, y + size * 0.74);
   ctx.scale(size / 126, size / 126);
-  drawPixelPlayer(ctx, 0, 0);
+  drawTurboCar(ctx, 0, 0);
   ctx.restore();
 }

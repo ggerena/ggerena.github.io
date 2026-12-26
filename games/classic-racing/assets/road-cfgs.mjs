@@ -71,16 +71,34 @@ const TOPDOWN_CFG = {
   twoCarChance: () => 0,
 };
 
-export const CRT_CFG = { ...TOPDOWN_CFG, TRUCK_EVERY: 4, HAZARD: 'oil', HAZARD_FIRST: 5, HAZARD_S: 3.4 };
-
-export const NIGHT_CFG = {
-  ...ROAD, ...DIRECT, START_KMH: 90, CRUISE_KMH: 130, RESPAWN_KMH: 80, FIRST_ROW_S: 3, ROW_S: 4, track: NIGHT_ROAD, twoCarChance: () => 0,
+export const CRT_CFG = {
+  ...TOPDOWN_CFG, STEER_IN_S: 0.016, STEER_OUT_S: 0.016, LATERAL: 1.5, TRUCK_EVERY: 4, HAZARD: 'oil', HAZARD_FIRST: 5, HAZARD_S: 3.4,
 };
 
-export const MONACO_CFG = { ...TOPDOWN_CFG, HAZARD: 'bridge', HAZARD_FIRST: 2, HAZARD_S: 3 };
+export const NIGHT_CFG = {
+  ...ROAD,
+  ...DIRECT,
+  STEER_IN_S: 0.08,
+  STEER_OUT_S: 0.033,
+  LATERAL: 1.65,
+  START_KMH: 90,
+  CRUISE_KMH: 130,
+  RESPAWN_KMH: 80,
+  FIRST_ROW_S: 3,
+  ROW_S: 4,
+  track: NIGHT_ROAD,
+  twoCarChance: () => 0,
+};
+
+export const MONACO_CFG = {
+  ...TOPDOWN_CFG, STEER_IN_S: 0.033, STEER_OUT_S: 0.016, LATERAL: 1.65, HAZARD: 'bridge', HAZARD_FIRST: 2, HAZARD_S: 3,
+};
 
 export const RALLY_CFG = {
   ...TOPDOWN_CFG,
+  STEER_IN_S: 0.016,
+  STEER_OUT_S: 0.016,
+  LATERAL: 1.75,
   ROW_S: 1.6,
   CLOSING: { base: 17, extra: 3, span: 6 },
   COIN_CHANCE: 0.9,
@@ -92,13 +110,17 @@ export const RALLY_CFG = {
 export const TURBO_CFG = {
   ...ROAD,
   ...DIRECT,
+  STEER_IN_S: 0.05,
+  STEER_OUT_S: 0.033,
+  LATERAL: 1.85,
+  PUSH: 0.12,
   START_KMH: 120,
   CRUISE_KMH: 190,
   ROW_S: 1.75,
   FIRST_ROW_S: 1,
   CLOSING: { base: 42, extra: 10, span: 8 },
   track: TURBO_ROAD,
-  twoCarChance: (passed) => (passed >= 4 ? 0.25 : 0),
+  twoCarChance: (passed) => (passed >= 3 ? 0.4 : 0),
 };
 
 export const COAST_CFG = {
