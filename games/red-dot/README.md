@@ -122,6 +122,10 @@ Se desbloquea al completar el nivel 32 y cierra la campaña.
 | 39 · El último reflejo | Espejo, franja, persiana y láser apagado; mantita y último robot taxi |
 | 40 · La noche de los gatos | Final en tres actos: el pajarito coronado escapa dos veces y a la tercera se queda |
 
+### Cajas secretas de ratones
+
+En los niveles 6, 13, 16 y 30 hay una caja turquesa. Si el gato se queda 0,4 s encima sin irse a otra repisa, se hunde en ella y empieza el minijuego; tocar la caja o Enter la abre al instante. Se usa una vez por partida.
+
 ### Aspiradora glotona
 
 En los niveles con aspiradora o robot taxi (10, 12, 14, 18, 24, 30, 33, 34, 37, 39 y 40), los adornos que caen cerca se aspiran: hasta 3 cargas, visibles en 3 luces y en el tamaño. Si el gato cae encima con cargas, la aspiradora estornuda y lo lanza (52, 80 o 112 px; el láser lo guía en el aire), da 100 puntos por carga y se vacía. Sin cargas solo lo lleva. En el nivel 24, el único con aspiradora y medidor de ruido, su zumbido reduce 60 % el ruido de lo que se rompe a menos de 46 px. Reglas en `assets/vacuum.mjs`.
@@ -152,7 +156,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | `assets/i18n.mjs` | Textos ES / EN / PT / JA |
 | `assets/telemetry.mjs`, `assets/feedback.mjs` | Kit común de los juegos de ggerena.cl |
 | `scripts/verify.mjs` | Sintaxis, caché offline, PNG y simulaciones de balance |
-| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs`, `scripts/verify-vacuum.mjs`, `scripts/verify-paths.mjs` | Premios de caminos dobles, aspiradora glotona, Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
+| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs`, `scripts/verify-vacuum.mjs`, `scripts/verify-paths.mjs`, `scripts/verify-secret.mjs` | Premios de caminos dobles, aspiradora glotona, Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
 | `scripts/build_icons.py` | Genera `icon-192.png` e `icon-512.png` (Pillow) |
 
 ## Verificar

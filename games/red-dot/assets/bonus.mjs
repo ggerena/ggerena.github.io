@@ -1,7 +1,7 @@
 import {W,BOX,MAX_HP} from './world.mjs';
 import {clamp} from './util.mjs';
 
-export const BONUS={time:15,mice:6,pts:100,clear:400,sink:.35,flap:.2,done:1};
+export const BONUS={time:15,mice:6,pts:100,clear:400,dwell:.4,dip:.35,sink:.35,flap:.2,done:1};
 export const BONUS_PLATS=[
   {id:'floor',x:0,w:W,y:0},
   {id:'r1',x:16,w:64,y:-24},
@@ -30,11 +30,27 @@ export function secretBoxAt(world){
   return world&&!world.demo&&world.status==='play'&&!world.cat.air&&p?.secret&&!p.secretUsed&&p.state==='shake'?p:null;
 }
 
+function leaving(world,p){
+  const cat=world.cat,T=world.target;
+  return !!(world.reach&&T&&T!==p||cat.crouch>0&&cat.plan&&cat.plan.to!==p);
+}
+
+export function secretDwell(world,dt){
+  const p=secretBoxAt(world);
+  if(!p||leaving(world,p)){
+    for(const q of world?.plats??[])if(q.openK)q.openK=q.dwellT=0;
+    return null;
+  }
+  p.dwellT=(p.dwellT??0)+dt;
+  p.openK=BONUS.dip*Math.min(1,p.dwellT/BONUS.dwell);
+  return p.dwellT>=BONUS.dwell?p:null;
+}
+
 export function applyBonusReturn(world,bonus){
   world.hp=MAX_HP;
   world.score+=bonus.score;
   const p=bonus.box;
-  p.secretUsed=true;p.state='shake';p.timer=BOX.shake;p.changed=world.time;
+  p.openK=p.dwellT=0;p.secretUsed=true;p.state='shake';p.timer=BOX.shake;p.changed=world.time;
   world.laser={on:false,x:world.cat.x,y:world.cat.y-6};
 }
 
@@ -59,6 +75,7 @@ export class BonusRun{
     const events=[];
     this.phaseT+=dt;
     this.pulse=Math.max(0,this.pulse-dt*4);
+    this.box.openK=this.phase==='sink'?BONUS.dip+(1-BONUS.dip)*Math.min(1,this.phaseT/BONUS.sink):1;
     if(this.phase==='play'){this.stepPlay(dt,input,events);return events;}
     const tr=TRANS[this.phase];
     if(tr&&this.phaseT>=tr.at){

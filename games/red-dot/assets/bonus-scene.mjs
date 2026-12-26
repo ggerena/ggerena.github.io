@@ -25,6 +25,10 @@ export function drawSecretHint(ctx,p,now,onBox,calm){
   ctx.arc(cx,y+5,8+(calm?0:Math.sin(now*6)*1.5),0,Math.PI*2);
   ctx.stroke();
   ctx.restore();
+  if(!p.openK)return;
+  const k=Math.min(1,p.openK/BONUS.dip),w=p.w+6,x=Math.round(p.x-3);
+  rect(ctx,x-1,y+14,w+2,5,'#0a3d44');
+  rect(ctx,x,y+15,w*k,3,'#fff09a');
 }
 
 export function drawSinkMask(ctx,p,progress){
@@ -89,7 +93,7 @@ export function drawBonusRoom(ctx,bonus,view,now,calm){
 }
 
 function drawBonusHud(ctx,bonus,uw,uh){
-  const y=12,left=Math.max(0,BONUS.mice-bonus.caught),pulse=bonus.pulse??0;
+  const y=32,left=Math.max(0,BONUS.mice-bonus.caught),pulse=bonus.pulse??0;
   box(ctx,12,y,68,20,SKIN.cream,{r:3,line:1,drop:2,lip:2});
   ctx.save();
   ctx.translate(46,y+10);ctx.scale(1+pulse*.18,1+pulse*.18);ctx.translate(-46,-(y+10));

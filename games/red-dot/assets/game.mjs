@@ -19,10 +19,10 @@ import {earnPaws,pawBadge,pawRow,pawCount} from './medals.mjs';
 import {finished,chapterFull,chapterLine,totalsLine,pawsIn,progressRow,progressLabel,playLabel} from './progress.mjs';
 import {endTime,staying,skipEnding} from './celebrate.mjs';
 import {drawBanner,drawGesture,drawFarewell,drawMirrorDemo,demoLifting,BANNER} from './coach.mjs';
-import {BonusRun,secretBoxAt,applyBonusReturn} from './bonus.mjs';
+import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.5',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.6',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -564,7 +564,11 @@ function onPointerDown(event){
 }
 function onPointerMove(event){
   if(S.screen!=='play'||!ownsPointer(event))return;
-  if(event.pointerType!=='mouse'){if(S.pointer.on)pointAt(event);return;}
+  if(event.pointerType!=='mouse'){
+    if(!S.pointer.on&&!S.pointer.cut&&S.pointer.id===event.pointerId)S.pointer.on=true;
+    if(S.pointer.on)pointAt(event);
+    return;
+  }
   if(S.pointer.cut)return;
   pointAt(event);S.pointer.on=true;S.pointer.id=null;
 }
@@ -701,8 +705,11 @@ function stepIntro(){
   intro.draw(S.since,S.t,still.matches);
   if((still.matches||S.since>=REVEAL)&&$('introGo').hidden)$('introGo').hidden=false;
 }
-function enterBonus(box){
-  S.bonus=new BonusRun(box);S.pointer.on=false;S.kl.on=false;sfx.cardboard();
+function enterBonus(box,held=false){
+  S.bonus=new BonusRun(box);
+  if(held)Object.assign(S.kl,{x:W/2,y:-12});
+  else{S.pointer.on=false;S.kl.on=false;}
+  sfx.cardboard();
   tel.track('bonus_enter',{meta:{level:S.world?.level?.code}});
 }
 const BONUS_SFX={cardboard:()=>sfx.cardboard(),squeak:e=>sfx.squeak(e.n),mouse_catch:e=>sfx.squeak(e.n),bonus_clear:()=>sfx.chaos()};
@@ -727,6 +734,8 @@ function update(dt){
     S.banner=Math.max(0,S.banner-dt);
     if(S.hold>STEP/2)S.hold-=dt;
     else if(!S.ended)react(world.step(dt,laserInput(dt)));
+    const opened=S.ended?null:secretDwell(world,dt);
+    if(opened){enterBonus(opened,true);return;}
     stepDemo(dt,world);
     if(S.ended&&(world.status==='won'?(world.goal?.endT??0)>=endTime(world.level):S.since>LOSE_WAIT))showResult();
   }

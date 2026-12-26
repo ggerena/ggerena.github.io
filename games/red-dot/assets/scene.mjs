@@ -509,8 +509,10 @@ export class Scene{
     const P=world.tempt?{...r.P,ear:Math.min(r.P.ear,-.4)}:r.P;
     paint(g,catShapes(P,{eyes,lx:r.lx,ly:r.ly,blink:!this.calm&&r.clock%3.6<.11,angles:r.ang,claw:r.w.swipe>.5,wear:this.wearOf(r,c)}),R);
     const [dx,dy]=this.endShift(world,c);
+    const into=c.air?0:c.plat?.openK??0;
     ctx.save();
-    ctx.translate(c.x+dx,c.y+dy-6);
+    if(into){ctx.beginPath();ctx.rect(c.x-60,c.y-90,120,91);ctx.clip();}
+    ctx.translate(c.x+dx,c.y+dy-6+into*30);
     ctx.rotate(c.face*r.tilt);
     ctx.translate(0,6);
     ctx.scale(c.face*r.sx,r.sy);
