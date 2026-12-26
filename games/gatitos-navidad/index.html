@@ -65,7 +65,7 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 #over .btns{flex-wrap:wrap;gap:14px 12px}
 #again{flex:1 0 100%}
 #share{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
-#opinaOver,#rateItch{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
+#opinaOver,#opinaPause,#rateItch{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 #practiceLast{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;font-size:1.35rem}
 #over #wins{font-size:.95rem;line-height:1.15;color:var(--pine);margin:4px 0 0;overflow-wrap:anywhere}
 #play{width:82%;min-height:64px;font-size:2.3rem}
@@ -320,6 +320,7 @@ html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
 <h2 id="pauseTitle" data-i18n="pause"></h2>
 <div class="btns">
 <button id="resume" type="button" data-i18n="resume" autofocus></button>
+<button id="opinaPause" type="button" data-i18n="opina">Opina</button>
 <button id="pauseHome" type="button" aria-describedby="quitNote" data-i18n="pickClose"></button>
 </div>
 <p id="quitNote"></p>
@@ -386,7 +387,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.29';
+const APP_VERSION='0.5.30';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -1387,6 +1388,7 @@ el.share.addEventListener('click',()=>shareCard(false));
 el.invite.addEventListener('click',()=>shareCard(true));
 el.install.addEventListener('click',installGame);
 $('opinaOver').addEventListener('click',e=>{e.stopPropagation();openFeedback('over');});
+$('opinaPause').addEventListener('click',e=>{e.stopPropagation();paused.close();openFeedback('pause');});
 $('rateItch').hidden=PORTAL;
 $('rateItch').addEventListener('click',()=>{tel.track('itch_click',{meta:{via:'over'}});window.open('https://ggerena.itch.io/christmas-kittens','_blank','noopener,noreferrer');});
 

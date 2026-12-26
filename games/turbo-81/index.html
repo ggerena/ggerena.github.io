@@ -240,6 +240,7 @@ body > #gg-fb-pill.bl::before{content:"";position:absolute;inset:-7px 0}
       <button id="btnStart" class="main-btn" type="button">INICIO</button>
       <button id="btnDiff" class="side-btn" type="button" aria-disabled="false">DIFICULTAD</button>
       <button id="btnRestart" class="side-btn" type="button" hidden>REINICIAR</button>
+      <button id="btnFb" class="side-btn" type="button" hidden>💬 OPINA</button>
     </div>
   </section>
 
@@ -273,7 +274,7 @@ import { LANES, ROWS, NEAR_MISS, createGame } from './assets/engine.mjs?v=3';
 import { createTracker } from './assets/telemetry.mjs?v=3';
 import { mountFeedback } from './assets/feedback.mjs?v=8';
 import { langMenu } from './assets/lang-menu.mjs?v=2';
-const APP_VERSION = '0.6.2';
+const APP_VERSION = '0.6.3';
 const playContext = () => ({ phase: game.state.phase, mode: 'G' + game.state.difficulty, difficulty: game.state.difficulty, level: 'LV ' + game.state.level, score: game.state.score });
 const tel = createTracker('turbo-81', { version: APP_VERSION, context: playContext });
 const feedback = mountFeedback({ game: 'turbo-81', version: APP_VERSION, pos: 'bottom-left', onOpen: via => tel.track('feedback_open', { meta: { via } }), getContext: playContext });
@@ -415,6 +416,8 @@ function paintUi() {
   $('btnStart').textContent = st.paused ? T.resume : racing ? T.pause : T.start;
   $('btnRestart').textContent = T.restart;
   $('btnRestart').hidden = !st.paused;
+  $('btnFb').textContent = `💬 ${T.feedback}`;
+  $('btnFb').hidden = !(st.paused || st.phase === 'gameover');
   $('btnDiff').hidden = st.paused;
   document.body.classList.toggle('racing', racing && !st.paused);
   $('btnDiff').setAttribute('aria-label', `${T.diffAria}: ${T.diffNames[st.difficulty - 1]}`);
@@ -452,6 +455,7 @@ $('btnStart').addEventListener('click', () => {
   else startGame();
 });
 $('btnRestart').addEventListener('click', startGame);
+$('btnFb').addEventListener('click', () => feedback?.open?.(game.state.paused ? 'pause' : 'gameover'));
 $('btnSound').addEventListener('click', () => {
   muted = !muted;
   try { localStorage.setItem('turbo81Mute', muted ? '1' : '0'); } catch (_) {}
