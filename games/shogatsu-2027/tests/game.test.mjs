@@ -603,7 +603,7 @@ test('6 idiomas completos, detección y órdenes pedidas', () => {
 });
 
 test('compartir: rango, puntaje y enlace en los 6 idiomas', () => {
-  assert.equal(SHARE_URL, 'https://ggerena.cl/games/shogatsu-2027/');
+  assert.equal(SHARE_URL, 'https://ggerena.cl/games/shogatsu-2027/?r=share');
   assert.equal(shareText('es', { rank: 'dai', score: 2300 }), 'El Año Nuevo de la Oveja: 大吉 (Gran fortuna), ¡2300 puntos!');
   LANGS.forEach((lang) => {
     const text = shareText(lang, { rank: 'dai', score: 2300 });
@@ -619,10 +619,11 @@ test('compartir: hoja nativa, luego portapapeles y al final texto a mano', async
   const copied = [];
   const clipboard = { writeText: async (text) => { copied.push(text); } };
   const shared = [];
-  assert.equal(await shareResult({ share: async (data) => { shared.push(data); }, clipboard }, 'ja', result), 'shared');
+  assert.equal(await shareResult({ share: async (data) => { shared.push(data); }, canShare: () => true, clipboard }, 'ja', result), 'shared');
   assert.equal(shared[0].url, SHARE_URL);
+  assert.equal(await shareResult({ share: async () => { throw new Error('unexpected'); }, canShare: () => false, clipboard }, 'ja', result), 'copied');
   assert.equal(await shareResult({ share: fail('AbortError'), clipboard }, 'ja', result), 'cancelled');
-  assert.equal(copied.length, 0);
+  assert.equal(copied.length, 1);
   assert.equal(await shareResult({ share: fail('NotAllowedError'), clipboard }, 'ja', result), 'copied');
   assert.equal(await shareResult({ clipboard }, 'ja', result), 'copied');
   assert.ok(copied.every((text) => text.endsWith(SHARE_URL)));

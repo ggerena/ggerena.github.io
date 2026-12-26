@@ -206,7 +206,10 @@ const feedback = mountFeedback({
   getContext: () => ({ dpr: devicePixelRatio, screen: app.mode, score: app.game.score, micro: app.game.micro.id }),
 });
 
-const share = mountShare(() => ({ lang: app.lang, rank: app.result.rank, score: app.result.game.score }));
+const share = mountShare(
+  () => ({ lang: app.lang, rank: app.result.rank, score: app.result.game.score }),
+  (method, result) => tracker.track('share', { meta: { method, rank: result.rank } }),
+);
 const input = mountInput({
   canvas,
   getLayout: () => app.layout,

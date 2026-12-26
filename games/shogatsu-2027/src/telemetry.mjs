@@ -8,11 +8,21 @@ const isMobile = () => typeof matchMedia === 'function' && matchMedia('(pointer:
 const isPwa = () => (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || (typeof navigator !== 'undefined' && navigator.standalone === true);
 const curLang = () => (typeof document !== 'undefined' ? (document.documentElement.lang || 'es').slice(0, 2).toLowerCase() : 'es');
 
+function addLocationMeta(meta) {
+  if (typeof location === 'undefined') return;
+  if (location.hostname) meta.host = location.hostname;
+  const params = new URLSearchParams(location.search);
+  const r = params.get('r');
+  const c = params.get('c');
+  if (r) meta.r = r.slice(0, 32);
+  if (c) meta.c = c.slice(0, 48);
+}
+
 function pageMeta({ version, dev }) {
   const meta = { v: version };
   if (dev) meta.dev = true;
   try {
-    if (typeof location !== 'undefined' && location.hostname) meta.host = location.hostname;
+    addLocationMeta(meta);
     if (typeof document !== 'undefined') {
       meta.ref = document.referrer ? new URL(document.referrer).hostname : 'direct';
     }

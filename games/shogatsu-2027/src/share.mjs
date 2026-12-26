@@ -1,6 +1,6 @@
 import { RANK_KANJI, t } from './i18n.mjs';
 
-export const SHARE_URL = 'https://ggerena.cl/games/shogatsu-2027/';
+export const SHARE_URL = 'https://ggerena.cl/games/shogatsu-2027/?r=share';
 const COPIED_MS = 2200;
 
 export function shareText(lang, { rank, score }) {
@@ -9,16 +9,20 @@ export function shareText(lang, { rank, score }) {
   return t(lang, 'shareText', { title: t(lang, 'title'), rank: kanji === name ? kanji : `${kanji} (${name})`, n: score });
 }
 
+async function tryNativeShare(nav, payload) {
+  if (!nav.share || (nav.canShare && !nav.canShare(payload))) return null;
+  try {
+    await nav.share(payload);
+    return 'shared';
+  } catch (error) {
+    return error.name === 'AbortError' ? 'cancelled' : null;
+  }
+}
+
 export async function shareResult(nav, lang, result) {
   const text = shareText(lang, result);
-  if (nav.share) {
-    try {
-      await nav.share({ title: t(lang, 'title'), text, url: SHARE_URL });
-      return 'shared';
-    } catch (error) {
-      if (error.name === 'AbortError') return 'cancelled';
-    }
-  }
+  const native = await tryNativeShare(nav, { title: t(lang, 'title'), text, url: SHARE_URL });
+  if (native) return native;
   try {
     await nav.clipboard.writeText(`${text}\n${SHARE_URL}`);
     return 'copied';
@@ -27,7 +31,7 @@ export async function shareResult(nav, lang, result) {
   }
 }
 
-export function mountShare(getResult) {
+export function mountShare(getResult, onShare) {
   const button = document.getElementById('btn-share');
   const area = document.getElementById('share-text');
   let timer = 0;
@@ -54,7 +58,11 @@ export function mountShare(getResult) {
   button.addEventListener('click', async () => {
     const { lang, ...result } = getResult();
     reset();
-    AFTER[await shareResult(navigator, lang, result)]?.(lang, result);
+    const outcome = await shareResult(navigator, lang, result);
+    if (outcome !== 'cancelled') {
+      if (typeof onShare === 'function') onShare(outcome, result);
+      AFTER[outcome]?.(lang, result);
+    }
   });
   return { reset };
 }
