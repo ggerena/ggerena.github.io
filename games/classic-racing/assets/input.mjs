@@ -25,7 +25,7 @@ export function createHeld(onHold = () => {}) {
 
 const KEY_DIRS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
 
-export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, onMove, onHold, onStart, onPause, onCamera, isBlocked }) {
+export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, onMove, onHold, onStart, onPause, onCamera, onLeave, isBlocked }) {
   const held = createHeld(onHold);
   const SWIPE_MIN = 34;
   let swipeId = null;
@@ -189,9 +189,13 @@ export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, onMove,
   };
 
   window.addEventListener('keyup', (e) => held.release(e.code));
-  window.addEventListener('blur', releaseAll);
-  window.addEventListener('pagehide', releaseAll);
-  document.addEventListener('visibilitychange', releaseAll);
+  const leave = () => {
+    releaseAll();
+    onLeave?.();
+  };
+  window.addEventListener('blur', leave);
+  window.addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? leave : releaseAll)());
 
   return { release: releaseAll, poll };
 }

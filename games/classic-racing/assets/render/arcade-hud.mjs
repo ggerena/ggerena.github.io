@@ -33,6 +33,8 @@ function plate(ctx, text, y, { ink, strip }, size = 18) {
   write(ctx, text, W / 2, y, { color: ink, size, align: 'center', max: W - 44 });
 }
 
+export const drawGoalSign = (ctx, text) => plate(ctx, text, 67, { ink: '#ffe14d', strip: '#0c1230' }, 17);
+
 const cueVisible = (state) => state.phase === 'play' && !state.movedOnce && state.cueT < 3.5 && !state.blinkPhase && !isTransitioning(state);
 
 export function drawArcadeSigns(ctx, state, T, inks, x) {

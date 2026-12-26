@@ -433,5 +433,5 @@ export function createAudio() {
     scheduleMusic();
   }
 
-  return { ensure, resume, setHidden, setMuted, isMuted, sfx, update };
+  return { ensure, resume, setHidden, setMuted, isMuted, silence, sfx, update };
 }

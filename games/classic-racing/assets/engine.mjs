@@ -183,6 +183,7 @@ function makeInitialState() {
   return {
     phase: 'attract',
     mode: 'classic',
+    nextMode: 'classic',
     lap: 1,
     lapT: 0,
     era: START_ERA,
@@ -197,6 +198,7 @@ function makeInitialState() {
     won: false,
     score: 0,
     best: 0,
+    bests: { classic: 0, 'era-run': 0 },
     newBest: false,
     lives: MAX_LIVES,
     passed: 0,
@@ -234,12 +236,15 @@ export function createGame(rng = Math.random) {
 
   const clearGrid = () => clearGridFor(state);
 
+  function raiseBest() {
+    if (state.score <= state.best) return;
+    setBest(state.mode, state.score);
+    state.newBest = true;
+  }
+
   function addScore(points) {
     state.score += points;
-    if (state.score > state.best) {
-      state.best = state.score;
-      state.newBest = true;
-    }
+    raiseBest();
   }
 
   function collectCoin() {
@@ -283,7 +288,7 @@ export function createGame(rng = Math.random) {
     if (!isWonState(state)) return false;
     state.phase = 'over';
     state.won = true;
-    state.best = Math.max(state.best, state.score);
+    raiseBest();
     events.push({ type: 'win', score: state.score, best: state.best, pickups: state.pickups });
     return true;
   }
@@ -315,14 +320,23 @@ export function createGame(rng = Math.random) {
     }];
   }
 
+  function setBest(mode, best) {
+    state.bests[mode] = best;
+    if (mode === state.mode) state.best = best;
+  }
+
   function setMode(mode) {
-    if (MODES.includes(mode)) state.mode = mode;
+    if (!MODES.includes(mode)) return;
+    state.nextMode = mode;
+    if (state.phase !== 'attract') return;
+    state.mode = mode;
+    state.best = state.bests[mode];
   }
 
   function start(mode) {
     setMode(mode);
-    const { best, reducedMotion } = state;
-    Object.assign(state, makeInitialState(), { phase: 'play', mode: state.mode, best, reducedMotion, bannerT: 1.2, gapSinceSpawn: 1 });
+    const { bests, nextMode, reducedMotion } = state;
+    Object.assign(state, makeInitialState(), { phase: 'play', mode: nextMode, nextMode, bests, best: bests[nextMode], reducedMotion, bannerT: 1.2, gapSinceSpawn: 1 });
     return [{ type: 'start', era: state.era, mode: state.mode }];
   }
 
@@ -337,10 +351,7 @@ export function createGame(rng = Math.random) {
     state.crashLane = state.playerLane;
     state.crashT = 1.25;
     state.phase = 'crash';
-    if (state.score > state.best) {
-      state.best = state.score;
-      state.newBest = true;
-    }
+    raiseBest();
     return [{ type: 'crash', lives: state.lives, gameOver: state.lives <= 0 }];
   }
 
@@ -459,7 +470,7 @@ export function createGame(rng = Math.random) {
     state.reducedMotion = !!flag;
   }
 
-  return { state, start, move, steer, update, togglePause, setReducedMotion, setMode };
+  return { state, start, move, steer, update, togglePause, setReducedMotion, setMode, setBest };
 }
 
 export { ERA_RUN_LAP_S, META_PASSES, ERAS };

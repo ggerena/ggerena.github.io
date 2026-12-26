@@ -1,22 +1,24 @@
 // Classic Racing — main loop, DOM wiring, evolution compositing and audio/telemetry.
 import { STR, formatStr } from './i18n.mjs';
-import { createGame } from './engine.mjs';
+import { createGame, MODES } from './engine.mjs';
 import { createAudio } from './audio.mjs';
 import { createTracker } from './telemetry.mjs';
 import { mountFeedback } from './feedback.mjs';
 import { bindInput } from './input.mjs';
 import { ERA_UI, sharpness } from './era-ui.mjs';
 import { shareResult, shareText, shareUrl, shortfall } from './share.mjs';
+import { defeatCause, goalText, goalVisible } from './objective.mjs';
+import { loadRecord, saveRecord } from './records.mjs';
 import { ERA_ORDER, eraInfo, levelProgress, supportsCockpit } from './eras.mjs';
 import { prepareSky } from './render/apex-sky.mjs';
 import { warmUp } from './render/bakery.mjs';
+import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.1';
+const APP_VERSION = '0.8.2';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
-const LS_BEST = 'classicRacingBest';
 const LS_MUTE = 'classicRacingMute';
 const LS_MODE = 'classicRacingMode';
 const LS_CAM = 'classicRacingCamera';
@@ -57,9 +59,8 @@ try {
 audio.setMuted(muted);
 
 const game = createGame();
+for (const mode of MODES) game.setBest(mode, loadRecord(mode));
 try {
-  const raw = localStorage.getItem(LS_BEST);
-  game.state.best = Math.max(0, parseInt(raw || '0', 10) || 0);
   const savedMode = localStorage.getItem(LS_MODE);
   if (savedMode) game.setMode(savedMode);
 } catch (_) {}
@@ -88,12 +89,7 @@ function openFeedback(via) {
   feedback?.open?.(via);
 }
 
-function saveBest() {
-  try {
-    const saved = parseInt(localStorage.getItem(LS_BEST) || '0', 10) || 0;
-    if (game.state.best > saved) localStorage.setItem(LS_BEST, String(game.state.best));
-  } catch (_) {}
-}
+const saveBest = () => saveRecord(game.state.mode, game.state.best);
 
 // ------------------------------------------------------------
 // Events (audio, telemetry, persistence)
@@ -208,7 +204,7 @@ function paintResult() {
   $('result').classList.toggle('postcard', st.won);
   paintCars(st.era);
   $('resultTitle').textContent = formatStr(T.reachedEra, { era: T[eraInfo(st.era).badge] });
-  $('resultSub').textContent = st.won ? `${T.winTitle} ${T.winSub}` : T.gameOver;
+  $('resultSub').textContent = st.won ? `${T.winTitle} ${T.winSub}` : defeatCause(st, T);
   $('resultLine').textContent = resultLine(st);
   $('btnAgain').textContent = T.retry;
   $('btnShare').textContent = justCopied ? T.copied : T.share;
@@ -258,7 +254,7 @@ function paintUi() {
   const hasCam = supportsCockpit(st.era);
   st.camera = hasCam ? cameraPref : 'chase';
   $('btnStart').textContent = st.paused ? T.resume : racing ? T.pause : T.start;
-  $('btnMode').textContent = st.mode === 'era-run' ? T.modeEraRun : T.modeClassic;
+  $('btnMode').textContent = st.nextMode === 'era-run' ? T.modeEraRun : T.modeClassic;
   $('btnMode').setAttribute('aria-label', T.modeLabel);
   $('btnMode').hidden = racing;
   const camBtn = $('btnCam');
@@ -332,6 +328,7 @@ function render() {
   else if (st.transitionPhase === 'wipe') transitionView.renderWipe(st, { T, muted });
   else renderEra(st);
 
+  if (goalVisible(st)) drawGoalSign(ctx, goalText(st, T));
   if (st.paused) drawPauseVeil(ctx);
 }
 
@@ -364,7 +361,7 @@ $('langSel').addEventListener('change', (e) => {
 
 $('btnStart').addEventListener('click', startOrPause);
 $('btnMode').addEventListener('click', () => {
-  const next = game.state.mode === 'era-run' ? 'classic' : 'era-run';
+  const next = game.state.nextMode === 'era-run' ? 'classic' : 'era-run';
   game.setMode(next);
   try { localStorage.setItem(LS_MODE, next); } catch (_) {}
   paintUi();
@@ -413,6 +410,14 @@ $('btnSound').addEventListener('click', () => {
   paintUi();
 });
 
+function pauseOnLeave() {
+  const { phase, paused } = game.state;
+  if (paused || (phase !== 'play' && phase !== 'crash')) return;
+  game.togglePause();
+  audio.silence(true);
+  paintUi();
+}
+
 const input = bindInput({
   canvas,
   btnLeft: $('btnLeft'),
@@ -424,6 +429,7 @@ const input = bindInput({
   onHold: (dir) => game.steer(dir),
   onStart: startOrPause,
   onCamera: toggleCamera,
+  onLeave: pauseOnLeave,
   onPause: () => {
     const st = game.state;
     if (st.phase === 'play' || st.phase === 'crash') {
