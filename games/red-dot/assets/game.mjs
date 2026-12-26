@@ -19,7 +19,7 @@ import {finished,chapterFull,chapterLine,totalsLine,pawsIn,progressRow,progressL
 import {endTime,staying,skipEnding} from './celebrate.mjs';
 import {drawBanner,drawGesture,drawFarewell,BANNER} from './coach.mjs';
 
-const APP_VERSION='0.16.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.17.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
