@@ -1,6 +1,6 @@
 // © Gery Gerena — https://ggerena.cl
 import {LEVELS,CHAPTERS,W} from './levels.mjs';
-import {JUMP_H,JUMP_H_BOOST,JUMP_X,BAND,UNDER,REACH_X,START_HP,MAX_HP,BOX,RULES,POINTS,HEAL,ORNAMENTS} from './rules.mjs';
+import {JUMP_H,JUMP_H_BOOST,JUMP_X,BAND,UNDER,REACH_X,START_HP,MAX_HP,BOX,RULES,POINTS,HEAL,ORNAMENTS,reachLimit} from './rules.mjs';
 import {clamp} from './util.mjs';
 import {hazards} from './hazards.mjs';
 import {brain} from './brain.mjs';
@@ -23,6 +23,7 @@ const makeDog=D=>D?{x:D.x0,min:D.x0,max:D.x1,speed:D.speed,dir:1,every:D.every,s
 const sway=p=>Math.abs(p.swing??p.slide??0);
 const BOOSTS={cushion:JUMP_H_BOOST,ambush:AMBUSH.height,bed:BED.height};
 const jumpHeight=from=>BOOSTS[from.kind]??JUMP_H;
+const jumpExtra=(from,z)=>from.kind==='zoom'&&z?ZOOM.x-JUMP_X:0;
 
 export class World{
   constructor(source,{demo=false}={}){
@@ -62,8 +63,8 @@ export class World{
     if(!fixed&&(from.state==='gone'||to.state==='gone'))return false;
     const fx=fixed?from.base:from.x,tx=fixed?to.base:to.x,span=fixed?sway(from)+sway(to):0;
     const rise=from.y-to.y,gap=Math.max(0,tx-(fx+from.w),fx-(tx+to.w))-span;
-    const reach=from.kind==='zoom'&&(zoom||this.cat.zoomT>0)?ZOOM.x:JUMP_X;
-    return rise<=0?gap<=reach+30:rise<=jumpHeight(from)&&gap<=reach;
+    const lim=reachLimit(jumpHeight(from),rise,jumpExtra(from,zoom||this.cat.zoomT>0));
+    return lim>=0&&gap<=lim;
   }
 
   surfaceUnder(x,y){
@@ -112,8 +113,10 @@ export class World{
 
   nearMiss(from,to){
     if(!from||!to||from===to||from.state==='gone'||to.state==='gone')return false;
-    const rise=from.y-to.y,gap=Math.max(0,to.x-(from.x+from.w),from.x-(to.x+to.w)),lim=rise<=0?JUMP_X+30:JUMP_X;
-    return rise<=jumpHeight(from)&&gap>lim&&gap<=lim+12;
+    const rise=from.y-to.y,gap=Math.max(0,to.x-(from.x+from.w),from.x-(to.x+to.w));
+    if(rise>jumpHeight(from))return false;
+    const lim=reachLimit(jumpHeight(from),rise,jumpExtra(from,this.cat.zoomT>0));
+    return lim>=0&&gap>lim&&gap<=lim+5;
   }
 
   readLaser(input,dt){

@@ -23,11 +23,12 @@
 @font-face{font-family:"DotGothic16";src:url("./assets/dotgothic16-ja.woff2") format("woff2"),url("./assets/dotgothic16-ja.ttf") format("truetype");font-display:swap}
 :root{color-scheme:only light;--ink:#2b1d2e}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7ead5;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;font:400 1.4rem/1.15 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink)}
 :lang(ja) #app{font-family:"DotGothic16","Jersey 10",sans-serif;font-size:1.05rem}
 :lang(ja) .row .btn{font-size:.95rem}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+@media (pointer:coarse){#view{cursor:none}}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #safe{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #ui{position:absolute;inset:0;pointer-events:none}
@@ -57,7 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
 .lm-opt[aria-selected=true]::before{content:"\25B6  "}
 .lm-opt:active{transform:translateY(2px)}
 .lm-opt:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 60px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 54px) calc(env(safe-area-inset-left) + 12px)}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:auto;overflow-x:hidden;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 60px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 54px) calc(env(safe-area-inset-left) + 12px)}
 .screen.on{display:flex}
 .panel{pointer-events:auto;position:relative;background:#fff6e2;border:3px solid var(--ink);border-radius:6px;box-shadow:inset 0 -5px 0 #e9c99a,inset 0 3px 0 #fff,0 5px 0 #2b1d2e55;padding:16px 14px 16px;width:min(100%,340px);margin:auto;text-align:center;display:flex;flex-direction:column;gap:10px}
 .panel p{margin:0}
@@ -242,7 +243,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f7ead5;overscroll-beh
       <div class="row">
         <button type="button" class="btn" id="resAgain" data-act="again" data-t="again"></button>
         <button type="button" class="btn" id="resMenu" data-act="menu" data-t="menu"></button>
-        <button type="button" class="btn fb" id="resFb" data-act="feedback" hidden><span aria-hidden="true">💬</span> <span data-t="feedback"></span></button>
+        <button type="button" class="btn fb" id="resFb" data-act="feedback"><span aria-hidden="true">💬</span> <span data-t="feedback"></span></button>
       </div>
     </div>
   </section>

@@ -19,7 +19,7 @@ import {finished,chapterFull,chapterLine,totalsLine,pawsIn,progressRow,progressL
 import {endTime,staying,skipEnding} from './celebrate.mjs';
 import {drawBanner,drawGesture,drawFarewell,BANNER} from './coach.mjs';
 
-const APP_VERSION='0.16.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.16.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -32,7 +32,7 @@ const TOUCH_LIFT=92;
 
 const playContext=()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null});
 const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
-const S={screen:'menu',banner:0,jumped:false,level:0,dream:null,perks:[],paws:0,chapter:0,world:null,t:0,since:0,via:'play',mode:coarse.matches?'touch':'mouse',
+const S={screen:'menu',banner:0,jumped:false,level:0,dream:null,perks:[],paws:0,chapter:0,world:null,t:0,since:0,via:'play',mode:(coarse.matches||'ontouchstart' in window||navigator.maxTouchPoints>0)?'touch':'mouse',
   pointer:{on:false,x:0,y:0,fingerX:0,fingerY:0,cut:false},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{if(S.screen==='play')show('pause');tel.track('feedback_open',{meta:{via}});},
   onVersionSecret:()=>{openDev();return true;},
@@ -367,7 +367,6 @@ function fillResult(){
   main.dataset.act=won?last?'menu':'next':'again';
   $('resAgain').hidden=!won;
   $('resMenu').hidden=won&&last;
-  $('resFb').hidden=won;
 }
 function showResult(){
   fillResult();

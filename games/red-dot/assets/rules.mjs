@@ -10,3 +10,7 @@ export const POINTS={catch:50,shelf:100,knock:150,treat:300,goal:1000,swat:200,c
 export const HEAL={catch:3,shelf:8,knock:6,treat:20,goal:0,swat:10};
 export const ORNAMENTS=new Set(['mug','plant','books','vase','clock','yarn','frame','bottle']);
 export const quakes=(level,p)=>!!level.dog&&p.y>=level.dog.reach&&(p.kind==='shelf'||p.kind==='slip');
+export function reachLimit(maxH,rise,extra=0){
+  if(rise>maxH+4)return -1;
+  return JUMP_X+extra+(rise<=0?30:rise<=maxH?10*(1-rise/maxH):(maxH-rise)*8);
+}
