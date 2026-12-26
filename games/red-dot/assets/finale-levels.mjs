@@ -66,7 +66,7 @@ export const FINALE_LEVELS=[
       {id:'s2',kind:'shelf',x:18,w:46,y:-158},
       {id:'r2',kind:'robot',x:94,w:46,y:-194,slide:14,period:9,phase:3},
       {id:'s3',kind:'shelf',x:154,w:46,y:-228},
-      {id:'b2',kind:'box',x:100,w:32,y:-262},
+      {id:'b2',kind:'box',x:100,w:32,y:-262,secret:true},
       {id:'s4',kind:'slip',x:26,w:56,y:-296,dir:1},
       {id:'side',kind:'shelf',x:0,w:22,y:-328},
       {id:'r3',kind:'robot',x:98,w:42,y:-326,slide:18,period:8},

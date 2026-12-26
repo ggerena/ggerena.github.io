@@ -1,11 +1,13 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v29';
+const CACHE='reddot-v30';
 const FILES=[
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/air-fx.mjs',
   './assets/backdrop.mjs',
+  './assets/bonus-scene.mjs',
+  './assets/bonus.mjs',
   './assets/brain.mjs',
   './assets/celebrate.mjs',
   './assets/coach.mjs',

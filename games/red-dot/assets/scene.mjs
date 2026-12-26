@@ -12,6 +12,7 @@ import {drawFish,drawHeart,PINK_BANG} from './fish-art.mjs';
 import {magicDot,drawMarks,LASER_STYLE} from './laser-art.mjs';
 import {wearBack,wearNeck,wearTop,WEAR_COLORS} from './outfit.mjs';
 import {drawPillow,drawSkyFish,bigBoxBack,bigBoxFront} from './dream-art.mjs';
+import {drawSecretHint} from './bonus-scene.mjs';
 import {AirFX} from './air-fx.mjs';
 import {drawDark} from './dark-art.mjs';
 import {drawRoofSky,drawPawStars} from './roof-art.mjs';
@@ -476,7 +477,7 @@ export class Scene{
     ctx.fillStyle='#6f5a6c';ctx.fillRect(Math.round(cx-3),top,7,3);
     ctx.drawImage(art,lx-art.width/2,p.y-2);
   }
-  box(ctx,p,now,calm,t=0){
+  box(ctx,p,now,calm,t=0,onBox=false){
     const age=now-p.changed,art=p.kind==='box'?drawBox:p.kind==='slip'?(g,x,y,w)=>drawSlip(g,x,y,w,p.dir??1,t):drawShelf;
     if(p.state==='rest'){
       const pop=calm||age>.3?1:clamp(age/.3,0,1);
@@ -488,6 +489,7 @@ export class Scene{
     }else if(!calm&&age<.6){
       this.stamp(ctx,g=>art(g,-p.w/2,-11,p.w),p.x+p.w/2,p.y+11+.5*G_FALL*age*age,{w:p.w+12,h:20,ox:p.w/2+6,oy:16,rot:age*3,alpha:1-age/.6,pivot:-5});
     }
+    if(p.secret)drawSecretHint(ctx,p,now,onBox,calm);
   }
   drawCatRig(ctx,world){
     const r=this.rigFor(world),c=world.cat;
@@ -537,7 +539,7 @@ export class Scene{
       else if(p.kind==='lamp')this.lamp(ctx,p,top);
       else if(p.kind==='slide')drawTray(ctx,p.x,p.y,p.w);
       else if(p.kind==='cushion')drawCushion(ctx,p.x,p.y,p.w,ft,calm?9:world.time-p.hitT);
-      else if(p.kind==='box'||p.kind==='slip'||quakes(world.level,p))this.box(ctx,p,world.time,calm,ft);
+      else if(p.kind==='box'||p.kind==='slip'||quakes(world.level,p))this.box(ctx,p,world.time,calm,ft,!world.cat.air&&world.cat.plat===p);
     }
   }
   drawTarget(ctx,world){

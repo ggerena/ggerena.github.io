@@ -78,6 +78,8 @@ function noise(length,{volume=.2,delay=0,freq=1800}={}){
 const rung=n=>SCALE[n%7]*2**Math.floor(n/7);
 export const sfx={
   tap(){tone(620,.08,{to:880,volume:.12});},
+  squeak(n=0){const f=1180+n*140;tone(f,.09,{to:f*1.32,type:'sine',volume:.13});},
+  cardboard(){noise(.12,{volume:.14,freq:480});tone(140,.1,{to:88,type:'triangle',volume:.1});},
   start(){[0,2,4,7].forEach((n,i)=>tone(rung(n),.12,{type:'triangle',volume:.12,delay:i*.08}));},
   laser(){tone(1800,.05,{to:2400,type:'square',volume:.025});},
   jump(){tone(320,.16,{to:720,type:'triangle',volume:.12});},
