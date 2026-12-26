@@ -1,5 +1,5 @@
 const PREFIX = 'shogatsu-2027-';
-const CACHE = `${PREFIX}v0.4.5`;
+const CACHE = `${PREFIX}v0.4.6`;
 const FILES = [
   './',
   './index.html',

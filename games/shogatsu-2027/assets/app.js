@@ -42,7 +42,7 @@ return { clamp, distance, between, mix, shuffle, finish, bump, mark, pulse };
 modules['volley'] = (() => {
 const { bump, clamp, finish, mix } = modules['micro-core'];
 
-const LOCK_MS = 250;
+const LOCK_MS = 450;
 const RING = 46;
 const PADDLE = { x: 14, y: 84 };
 const RETURN_MS = 200;
@@ -63,11 +63,14 @@ function connect(s) {
   if (s.hits === s.need) finish(s, true, s.id);
 }
 
+const canHit = (s, t = s.t) => !s.outcome && t >= s.lockedUntil && isOpen(s);
+
 function swing(s) {
-  const locked = s.t < s.lockedUntil;
   s.swingAt = s.t;
-  if (!locked && isOpen(s)) connect(s);
-  else s.lockedUntil = s.t + LOCK_MS;
+  if (canHit(s)) return connect(s);
+  const impact = s.impacts[s.next];
+  const until = s.t >= impact - s.lead ? impact + windowMs(s) / 2 + 1 : 0;
+  s.lockedUntil = Math.max(s.lockedUntil, s.t + LOCK_MS, until);
 }
 
 function watchDrop(s) {
@@ -97,7 +100,7 @@ function flyingAt(s, age = 0) {
   const waiting = s.outcome === 'win' || t < s.impacts[s.next] - s.lead;
   return waiting ? null : incoming(s, t);
 }
-return { LOCK_MS, RING, PADDLE, RETURN_MS, startVolley, windowMs, isOpen, swing, watchDrop, flyingAt };
+return { LOCK_MS, RING, PADDLE, RETURN_MS, startVolley, windowMs, isOpen, canHit, swing, watchDrop, flyingAt };
 })();
 modules['microgames-extra'] = (() => {
 const { between, bump, clamp, finish, mark, shuffle } = modules['micro-core'];
@@ -656,7 +659,7 @@ const { shuffle } = modules['micro-core'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.5';
+const VERSION = '0.4.6';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -1294,7 +1297,7 @@ modules['microart-extra'] = (() => {
 const { INK, RED, WASHI, GOLD, shape, ball, curve, at, sheep, oniBust } = modules['art'];
 const { pulse } = modules['micro-core'];
 const { kiteAt, kiteInside, kiteProgress, kiteZone, sobaProgress } = modules['microgames-extra'];
-const { PADDLE, RETURN_MS, RING, flyingAt, isOpen } = modules['volley'];
+const { PADDLE, RETURN_MS, RING, canHit, flyingAt } = modules['volley'];
 const { bowl, envelope, kite, noodles, oniKing, paddle, paperBall, shuttle } = modules['props'];
 
 const LIGHT = '#FFD84A';
@@ -1365,7 +1368,7 @@ function drawPaddle(c, s, { now, age }) {
   at(c, { ...PADDLE, s: pulse(s, age), r: 0.06 - swing * 0.3 }, () => {
     c.globalAlpha = locked ? 0.5 : 1;
     paddle(c);
-    hitRing(c, !s.outcome && isOpen(s), now);
+    hitRing(c, canHit(s, t), now);
     c.globalAlpha = 1;
   });
 }
@@ -4128,10 +4131,11 @@ function frame() {
 
 function setLang(value) {
   app.lang = value;
+  document.documentElement.lang = value;
   ui.save('lang', value);
   ui.syncText(value);
   ui.syncBest(value, app.best);
-  feedback.syncCopy();
+  feedback.sync();
   share.reset();
 }
 
@@ -4146,6 +4150,7 @@ function toggleSound(event) {
 const feedback = mountFeedback({
   game: GAME_ID,
   version: VERSION,
+  onOpen: () => pause(),
   getContext: () => ({ dpr: devicePixelRatio, screen: app.mode, score: app.game.score, micro: app.game.micro.id }),
 });
 

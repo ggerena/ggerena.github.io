@@ -210,7 +210,8 @@ h1, h2, p { margin: 0; }
     font-size: 15px;
   }
 }
-[data-mode="play"] .fb-pill { display: none; }
+[data-mode="play"] .fb-pill,
+[data-mode="play"] #gg-fb-pill { display: none !important; }
 
 .fb-backdrop {
   position: fixed;
