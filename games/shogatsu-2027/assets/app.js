@@ -3226,9 +3226,7 @@ function encodeCanvas(src) {
   return '';
 }
 
-const SHOT_HOST_RE = /^(?:(?:.+\.)?ggerena\.cl|.+\.pages\.dev|localhost|127\.0\.0\.1)$/i;
-const canAttachScreenshot = (hostname = typeof location !== 'undefined' ? location.hostname : '') =>
-  SHOT_HOST_RE.test(String(hostname || ''));
+const canAttachScreenshot = () => true;
 
 const STOP_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'];
 function stopPointerEvents(...els) {
@@ -3434,11 +3432,11 @@ function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = tr
 
   function openModal(via = 'pill', shot = '') {
     opener = document.activeElement;
-    currentShot = canAttachScreenshot() ? (shot || '') : '';
+    currentShot = canAttachScreenshot() ? (shot || captureCanvasShot(captureCanvas)) : '';
     shotWrap.hidden = !currentShot;
+    shotChk.checked = !!devActive;
     if (currentShot) {
       shotImg.src = currentShot;
-      shotChk.checked = true;
     }
     try { onOpen?.(via); } catch (_) {}
     syncCopy();
@@ -3466,7 +3464,7 @@ function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = tr
 
   pill.addEventListener('click', (e) => {
     e.stopPropagation();
-    openModal('pill', devActive ? captureCanvasShot(captureCanvas) : '');
+    openModal('pill');
   });
 
   devBtn.addEventListener('click', (e) => {
