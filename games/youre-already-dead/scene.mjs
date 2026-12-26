@@ -29,7 +29,7 @@ function addAmbient(scene) {
 }
 
 export function createStage(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
 
   const scene = new THREE.Scene();

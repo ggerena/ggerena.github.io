@@ -333,7 +333,7 @@ $('langSel').addEventListener('change', e => { lang = STR[e.target.value] ? e.ta
 const canvas = $('view');
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false, preserveDrawingBuffer: true });
 } catch (e) {
   applyLang();
   $('loading').hidden = true;
