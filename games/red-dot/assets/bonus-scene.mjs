@@ -1,8 +1,9 @@
 import {W} from './world.mjs';
 import {BONUS,BONUS_PLATS} from './bonus.mjs';
-import {C,SKIN,box,label,rect} from './pixel.mjs';
+import {C,SKIN,box,label,rect,oval} from './pixel.mjs';
 import {drawCat,drawDot} from './scene.mjs';
 import {clamp} from './util.mjs';
+import {t} from './i18n.mjs';
 
 export function drawSecretHint(ctx,p,now,onBox,calm){
   if(!p.secret||p.secretUsed||p.state==='gone')return;
@@ -10,33 +11,33 @@ export function drawSecretHint(ctx,p,now,onBox,calm){
   const peek=(now%2.5)<.75;
   if(peek){
     const wig=calm?0:Math.round(Math.sin(now*16));
-    rect(ctx,cx+5,y-3+wig,2,3,'#ff8fb1');
-    rect(ctx,cx+7,y-4+wig,2,2,'#ffb5cb');
+    rect(ctx,cx+5,y-6+wig,2,3,'#ffffff');
+    rect(ctx,cx+7,y-5+wig,2,2,'#ffffff');
+    rect(ctx,cx+6,y-4+wig,1,1,'#22bfc7');
   }
   if(!onBox)return;
-  rect(ctx,cx-5,y-3,3,3,'#c9ccd8');
-  rect(ctx,cx-4,y-2,1,2,'#ff8fb1');
-  rect(ctx,cx+2,y-3,3,3,'#c9ccd8');
-  rect(ctx,cx+3,y-2,1,2,'#ff8fb1');
   const pulse=calm?.7:.45+.45*Math.sin(now*8);
   ctx.save();
   ctx.globalAlpha=pulse;
-  ctx.strokeStyle='#fff09a';
-  ctx.lineWidth=1.2;
+  ctx.strokeStyle='#7ff2ef';
+  ctx.lineWidth=1.5;
   ctx.beginPath();
-  ctx.arc(cx,y-6,5+(calm?0:Math.sin(now*6)*1.5),0,Math.PI*2);
+  ctx.arc(cx,y+5,8+(calm?0:Math.sin(now*6)*1.5),0,Math.PI*2);
   ctx.stroke();
   ctx.restore();
 }
 
 export function drawSinkMask(ctx,p,progress){
-  const x=Math.round(p.x),y=Math.round(p.y),w=Math.round(p.w);
-  rect(ctx,x,y,w,12,'#c99352');
-  rect(ctx,x+1,y+1,w-2,2,'#e3b574');
-  rect(ctx,x+1,y+10,w-2,2,'#8f5e2c');
+  const x=Math.round(p.x),y=Math.round(p.y),w=Math.round(p.w),teal=!!p.secret;
+  rect(ctx,x,y,w,12,teal?'#22bfc7':'#c99352');
+  rect(ctx,x+1,y+1,w-2,2,teal?'#7ff2ef':'#e3b574');
+  rect(ctx,x+1,y+10,w-2,2,teal?'#0e8f9c':'#8f5e2c');
   if(progress>.55){
     const tx=Math.round(p.x+p.w/2+4);
-    rect(ctx,tx,y-4,2,4,'#f2a057');
+    if(teal){
+      oval(ctx,tx-3,y-3,1.8,1.6,'#ffffff');oval(ctx,tx+1,y-3,1.8,1.6,'#ffffff');
+      oval(ctx,tx-1,y,2.6,2.2,'#ffffff');rect(ctx,tx,y-1,1,1,'#0e8f9c');
+    }else rect(ctx,tx,y-4,2,4,'#f2a057');
   }
 }
 
@@ -88,11 +89,14 @@ export function drawBonusRoom(ctx,bonus,view,now,calm){
 }
 
 function drawBonusHud(ctx,bonus,uw,uh){
-  const y=12;
+  const y=12,left=Math.max(0,BONUS.mice-bonus.caught),pulse=bonus.pulse??0;
   box(ctx,12,y,68,20,SKIN.cream,{r:3,line:1,drop:2,lip:2});
+  ctx.save();
+  ctx.translate(46,y+10);ctx.scale(1+pulse*.18,1+pulse*.18);ctx.translate(-46,-(y+10));
   rect(ctx,18,y+8,6,4,'#c9ccd8');
   rect(ctx,22,y+7,2,2,'#ff8fb1');
-  label(ctx,`${bonus.caught}/${BONUS.mice}`,52,y+14,12,C.ink);
+  label(ctx,t('miceLeft',{n:left}),52,y+14,12,C.ink,{max:50});
+  ctx.restore();
   const secs=Math.ceil(bonus.timeLeft),warn=secs<=3;
   box(ctx,uw-66,y,54,20,warn?SKIN.sun:SKIN.cream,{r:3,line:1,drop:2,lip:2});
   label(ctx,`${secs}s`,uw-39,y+14,12,C.ink);
@@ -100,7 +104,7 @@ function drawBonusHud(ctx,bonus,uw,uh){
     const bw=136,bh=50,bx=(uw-bw)/2,by=uh*.32;
     box(ctx,bx,by,bw,bh,SKIN.cream,{r:4,line:1,drop:3,lip:3});
     label(ctx,`+${bonus.score}`,uw/2,by+22,18,C.sun,{edge:C.ink,line:4});
-    label(ctx,`${bonus.caught}/${BONUS.mice}`,uw/2,by+40,12,C.ink);
+    label(ctx,t('miceLeft',{n:left}),uw/2,by+40,12,C.ink,{max:bw-12});
   }
 }
 

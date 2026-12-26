@@ -77,7 +77,7 @@ function dogEyes(g,x,y,state){
 
 function dogMouth(g,x,y,state){
   const {o,tongue,shine}=DOGC;
-  if(state==='bark'){oval(g,x+4,y+3,3,2.5,o);oval(g,x+4,y+4,1.8,1,tongue);}
+  if(state==='bark'||state==='demo'){oval(g,x+4,y+3,3,2.5,o);oval(g,x+4,y+4,1.8,1,tongue);}
   else if(state==='stun'){oval(g,x+3,y+3,2.5,1.5,o);oval(g,x+4,y+4.5,1.5,2,tongue);}
   else if(state==='warn'){rect(g,x+2,y+3,4,1,o);rect(g,x+4,y+4,1,1,shine);}
   else{rect(g,x+2,y+2,1,1,o);rect(g,x+3,y+3,2,1,o);}
@@ -104,7 +104,7 @@ function dogPaint(g,parts){
 function dogPose(state,step){
   if(state==='stun')return {by:-6,hx:5,hy:-14};
   if(state==='warn')return {by:-7,hx:9,hy:-10};
-  return {by:-8,hx:8,hy:state==='bark'?-16:-14+Math.round(Math.abs(step))};
+  return {by:-8,hx:8,hy:state==='bark'||state==='demo'?-16:-14+Math.round(Math.abs(step))};
 }
 
 function dogBody(g,state,t,calm){
@@ -148,7 +148,7 @@ export function drawDog(g,D,t,calm,now){
   const jit=D.state==='warn'&&!calm?Math.round(Math.sin(age*40)*.6):0;
   g.translate(jit,0);
   dogBody(g,D.state,t,calm);
-  if(D.state==='bark')drawBarkWaves(g,calm,age);
+  if(D.state==='bark'||D.state==='demo')drawBarkWaves(g,calm,age);
   g.restore();
   if(D.state==='warn')drawDogWarn(g,x,calm,age);
   else if(D.state==='stun')drawDogStun(g,x,dir,t,calm);
@@ -262,3 +262,4 @@ export function drawBox(g,x,y,w){
   for(const fx of [x-3,x+w])tri(g,fx+(fx<x?3:0),y,fx+(fx<x?3:0),y+3,fx+(fx<x?0:3),y-2,'#3a2418');
   rect(g,x+3,y+7,3,1,CARD.dark);rect(g,x+3,y+8,1,1,CARD.dark);
 }
+

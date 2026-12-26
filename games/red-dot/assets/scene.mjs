@@ -7,6 +7,7 @@ import {THEMES,backdrop,wallStrip,floorStrip} from './backdrop.mjs';
 import {itemBob,itemArt,drawItem} from './items.mjs';
 import {goalCueArt,goalCueInfo} from './goal-cue.mjs';
 import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCushion,drawBox} from './props.mjs';
+import {drawSecretBox} from './secret-art.mjs';
 import {NIGHT_KINDS,drawNightPlat,drawNightFront} from './night-art.mjs';
 import {drawMirrorBack,drawMirrorFront} from './mirror-art.mjs';
 import {drawFish,drawHeart,PINK_BANG} from './fish-art.mjs';
@@ -19,7 +20,7 @@ import {drawDark} from './dark-art.mjs';
 import {drawRoofSky,drawPawStars} from './roof-art.mjs';
 import {endTime,staying} from './celebrate.mjs';
 
-export {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,drawTray,drawCushion,drawBox,itemBob,drawItem,wallStrip,floorStrip};
+export {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,drawTray,drawCushion,drawBox,drawSecretBox,itemBob,drawItem,wallStrip,floorStrip};
 
 const TAU=Math.PI*2,PI=Math.PI,G_FALL=720,R=2,SW=60,SH=50,OX=30,OY=38,TRAIL=.18,SHAKE=.24;
 const PAW_MARK=pawArt('#fffbd0');
@@ -478,12 +479,14 @@ export class Scene{
     ctx.fillStyle='#6f5a6c';ctx.fillRect(Math.round(cx-3),top,7,3);
     ctx.drawImage(art,lx-art.width/2,p.y-2);
   }
-  box(ctx,p,now,calm,t=0,onBox=false){
-    const age=now-p.changed,art=p.kind==='box'?drawBox:p.kind==='slip'?(g,x,y,w)=>drawSlip(g,x,y,w,p.dir??1,t):drawShelf;
+  box(ctx,p,now,calm,t=0,onBox=false,demo=false){
+    const age=now-p.changed,art=p.kind==='box'?(p.secret?(g,x,y,w)=>drawSecretBox(g,x,y,w,t):drawBox):p.kind==='slip'?(g,x,y,w)=>drawSlip(g,x,y,w,p.dir??1,t):drawShelf;
     if(p.state==='rest'){
       const pop=calm||age>.3?1:clamp(age/.3,0,1);
       if(pop<1)this.stamp(ctx,g=>art(g,-p.w/2,-11,p.w),p.x+p.w/2,p.y+11,{w:p.w+12,h:20,ox:p.w/2+6,oy:16,scale:.4+.6*pop+Math.sin(pop*PI)*.15});
-      else art(ctx,p.x,p.y,p.w);
+      else if(demo&&!calm){
+        ctx.save();ctx.translate(Math.sin(now*45)*1.4,0);art(ctx,p.x,p.y,p.w);ctx.restore();
+      }else art(ctx,p.x,p.y,p.w);
     }else if(p.state==='shake'){
       const k=clamp(age/p.shakeFor,0,1),j=calm?0:Math.round(Math.sin(age*(30+40*k))*(.6+1.4*k));
       this.stamp(ctx,g=>art(g,-p.w/2,-11,p.w),p.x+p.w/2+j,p.y+11,{w:p.w+12,h:20,ox:p.w/2+6,oy:16,rot:calm?0:Math.sin(age*25)*.05*k});
@@ -540,7 +543,7 @@ export class Scene{
       else if(p.kind==='lamp')this.lamp(ctx,p,top);
       else if(p.kind==='slide')drawTray(ctx,p.x,p.y,p.w);
       else if(p.kind==='cushion')drawCushion(ctx,p.x,p.y,p.w,ft,calm?9:world.time-p.hitT);
-      else if(p.kind==='box'||p.kind==='slip'||quakes(world.level,p))this.box(ctx,p,world.time,calm,ft,!world.cat.air&&world.cat.plat===p);
+      else if(p.kind==='box'||p.kind==='slip'||quakes(world.level,p))this.box(ctx,p,world.time,calm,ft,!world.cat.air&&world.cat.plat===p,!!world.dog&&world.dog.state==='demo'&&quakes(world.level,p));
     }
   }
   drawTarget(ctx,world){

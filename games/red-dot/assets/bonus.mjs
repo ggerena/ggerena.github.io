@@ -49,7 +49,7 @@ const overShelf=x=>(x>=14&&x<=82)||(x>=118&&x<=186);
 export class BonusRun{
   constructor(box){
     this.box=box;this.phase='sink';this.phaseT=0;this.timeLeft=BONUS.time;
-    this.score=0;this.caught=0;this.spawned=3;
+    this.score=0;this.caught=0;this.spawned=3;this.pulse=0;
     this.cat={x:100,y:0,vx:0,vy:0,face:1,air:false,run:false};
     this.laser={on:false,x:100,y:-12};
     this.mice=[makeMouse(0,100),makeMouse(1,100),makeMouse(2,100)];
@@ -58,6 +58,7 @@ export class BonusRun{
   step(dt,input){
     const events=[];
     this.phaseT+=dt;
+    this.pulse=Math.max(0,this.pulse-dt*4);
     if(this.phase==='play'){this.stepPlay(dt,input,events);return events;}
     const tr=TRANS[this.phase];
     if(tr&&this.phaseT>=tr.at){
@@ -121,7 +122,7 @@ export class BonusRun{
     m.t+=dt;m.x+=m.dir*m.speed*dt;
     if(m.x<m.min||m.x>m.max){m.x=clamp(m.x,m.min,m.max);m.dir=-m.dir;}
     if(Math.hypot(m.x-c.x,m.y-c.y)>12)return;
-    m.alive=false;this.caught++;this.score+=BONUS.pts;
+    m.alive=false;this.caught++;this.pulse=1;this.score+=BONUS.pts;
     events.push({type:'mouse_catch',x:m.x,y:m.y-6,n:this.caught,pts:BONUS.pts});
     if(this.spawned<BONUS.mice){this.mice.push(makeMouse(this.spawned,c.x));this.spawned++;}
   }

@@ -34,17 +34,18 @@ export const feet={
     const cat=this.cat,J=cat.jump;
     if(p.state==='gone'||J.slip&&p===J.from)return false;
     if(!(p.y>=y0-.01&&p.y<=cat.y&&cat.x>=p.x-2&&cat.x<=p.x+p.w+2))return false;
-    return J.drop||J.to.state==='gone'||p===J.to||p.kind==='floor'||y0>J.to.y+2;
+    return J.drop||J.to.state==='gone'||p===J.to||p.kind==='floor'||p.kind==='roomba'||y0>J.to.y+2;
   },
 
   landingPlat(y0){
-    const hits=this.plats.filter(p=>this.catches(p,y0)).sort((a,b)=>a.y-b.y);
-    return hits[0]??(this.cat.y>0?this.floor:null);
+    const R=this.roomba?.plat,hits=this.plats.filter(p=>this.catches(p,y0));
+    if(R&&this.catches(R,y0))hits.push(R);
+    return hits.sort((a,b)=>a.y-b.y)[0]??(this.cat.y>0?this.floor:null);
   },
 
   noteMiss(p,events){
     const cat=this.cat,J=cat.jump;
-    if(!this.level.risky||p===J.to||J.drop||J.pounce||J.missed||cat.y<=J.to.y+2)return;
+    if(!this.level.risky||p===J.to||p?.kind==='roomba'||J.drop||J.pounce||J.missed||cat.y<=J.to.y+2)return;
     J.missed=true;events.push({type:'drop',x:cat.x,y:cat.y,miss:true,short:J.short});
   },
 

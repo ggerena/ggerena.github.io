@@ -1,6 +1,6 @@
 // © Gery Gerena — https://ggerena.cl
 import {LEVELS,CHAPTERS,W} from './levels.mjs';
-import {JUMP_H,JUMP_H_BOOST,JUMP_X,BAND,UNDER,REACH_X,START_HP,MAX_HP,BOX,RULES,POINTS,HEAL,ORNAMENTS,reachLimit} from './rules.mjs';
+import {JUMP_H,JUMP_H_BOOST,JUMP_X,BAND,UNDER,REACH_X,START_HP,MAX_HP,BOX,ROOMBA,RULES,POINTS,HEAL,ORNAMENTS,reachLimit} from './rules.mjs';
 import {clamp} from './util.mjs';
 import {hazards} from './hazards.mjs';
 import {brain} from './brain.mjs';
@@ -18,8 +18,8 @@ const makeItem=(it,plats)=>{
   return {...it,plat,x0:it.x,x:plat.x+it.x,y:plat.y,state:'rest',vx:0,vy:0,spin:0,angle:0,bounces:0};
 };
 const makeCat=(x,plat)=>({ambushT:0,dash:0,zoomT:0,kneadT:0,kneading:false,distract:0,x,y:0,vx:0,vy:0,face:-1,plat,air:false,jump:null,plan:null,goal:null,crouch:0,swipe:0,happy:0,run:false,land:0,hit:0,slip:0,slipT:0,slid:false});
-const makeRoomba=R=>R?{x:R.x0,min:R.x0,max:R.x1,speed:R.speed,dir:1,hitT:-9}:null;
-const makeDog=D=>D?{x:D.x0,min:D.x0,max:D.x1,speed:D.speed,dir:1,every:D.every,state:'walk',timer:D.every,changed:0}:null;
+const makeRoomba=R=>R?{x:R.x0,min:R.x0,max:R.x1,speed:R.speed,dir:1,hitT:-9,plat:{id:'roomba',kind:'roomba',x:R.x0-ROOMBA.w/2,w:ROOMBA.w,y:-7,visited:true,state:'rest',dx:0,changed:-9}}:null;
+const makeDog=D=>D?{x:D.x0,min:D.x0,max:D.x1,speed:D.speed,dir:1,every:D.every,state:'walk',timer:D.every,changed:0,intro:!!D.intro,introDone:false}:null;
 const sway=p=>Math.abs(p.swing??p.slide??0);
 const BOOSTS={cushion:JUMP_H_BOOST,ambush:AMBUSH.height,bed:BED.height};
 const jumpHeight=from=>BOOSTS[from.kind]??JUMP_H;

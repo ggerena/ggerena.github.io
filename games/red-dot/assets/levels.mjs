@@ -568,7 +568,7 @@ const DAY_LEVELS=[
     ],
   },
   {
-    code:15,theme:'sunroom',top:-614,start:100,fish:{on:'s13',x:6},risky:true,dog:{x0:24,x1:176,speed:24,every:7,reach:-130},
+    code:15,theme:'sunroom',top:-614,start:100,fish:{on:'s13',x:6},risky:true,dog:{x0:24,x1:176,speed:24,every:7,reach:-130,intro:true},
     name:{es:'El Invernadero',en:'The Sunroom',pt:'A Estufa',ja:'サンルーム'},
     goal:{es:'Distrae al perro con ovillos y rebota entre las plantas.',en:'Distract the dog with yarn and bounce through the plants.',pt:'Distraia o cachorro com novelos e quique entre as plantas.',ja:'けいとで イヌの きを ひいて はっぱの あいだを とぼう！'},
     win:birdWin,

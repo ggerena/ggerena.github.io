@@ -30,7 +30,12 @@ export const hazards={
   },
 
   pets(dt,events){
-    if(this.roomba)bounce(this.roomba,dt);
+    const R=this.roomba;
+    if(R){
+      const x0=R.x;
+      bounce(R,dt);
+      if(R.plat){R.plat.x=R.x-ROOMBA.w/2;R.plat.dx=R.x-x0;}
+    }
     if(this.dog)this.dogStep(dt,events);
   },
 
@@ -47,7 +52,14 @@ export const hazards={
   dogWalk(dt,events){
     const D=this.dog;
     bounce(D,dt);
-    if(D.timer<=0){D.state='warn';D.timer=DOG.warn;D.changed=this.time;events.push({type:'dog_warn',x:D.x,y:-18});}
+    if(D.timer<=0){
+      if(D.intro&&!D.introDone){
+        D.introDone=true;D.state='demo';D.timer=DOG.bark;D.changed=this.time;
+        events.push({type:'dog_demo',x:D.x,y:-18});
+      }else{
+        D.state='warn';D.timer=DOG.warn;D.changed=this.time;events.push({type:'dog_warn',x:D.x,y:-18});
+      }
+    }
   },
 
   bark(events){

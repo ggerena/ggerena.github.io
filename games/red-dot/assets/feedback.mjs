@@ -461,7 +461,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
       statusEl.className = 'ok';
       setTimeout(() => {
         if (backdrop.classList.contains('open')) closeModal();
-      }, 1300);
+      }, 2000);
     } catch {
       statusEl.textContent = t.err;
       statusEl.className = 'err';
