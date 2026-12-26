@@ -169,6 +169,7 @@ export const FINALE_LEVELS=[
       {id:'s10',kind:'shelf',x:36,w:50,y:-610},
     ],
     items:[
+      {kind:'treat',on:'s8',x:12,glow:true},
       {kind:'mug',on:'s1',x:34},
       {kind:'books',on:'s3',x:10},
       {kind:'frame',on:'s5',x:36},

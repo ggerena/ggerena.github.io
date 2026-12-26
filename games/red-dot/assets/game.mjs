@@ -22,7 +22,7 @@ import {drawBanner,drawGesture,drawFarewell,drawMirrorDemo,demoLifting,BANNER} f
 import {BonusRun,secretBoxAt,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.4',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.5',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -636,7 +636,7 @@ function demoLaser(world){
   return {on:true,x:a.x+wob,y:a.y};
 }
 
-const POP_COLOR={catch:'#ffffff',shelf:'#fff09a',knock:'#dcc2ff',treat:'#9be084',goal:'#ffc63f',sneeze:'#9be084'};
+const POP_COLOR={catch:'#ffffff',shelf:'#fff09a',knock:'#dcc2ff',treat:'#9be084',goal:'#ffc63f',sneeze:'#9be084',dare:'#ffc63f'};
 const CRASH={clock:()=>sfx.ring(),yarn:()=>sfx.plop(),frame:()=>sfx.shatter(),bottle:()=>sfx.tinkle()};
 const CRASH_COLORS={clock:['#ee3b48','#ffc63f','#fff6e2'],frame:['#ffffff','#fff09a','#bfe6f5','#d9a560'],bottle:['#e8fff6','#7fd4b8','#bfe6f5','#ffffff']};
 const MOOD_SFX={confused:()=>sfx.confused(),far:()=>sfx.angry(),angry:()=>sfx.angry(),bored:()=>sfx.bored()},hurt=(e,key)=>{sfx.scare();scene.jolt(1.6);scene.pop(e.x,e.y,t(key,{dmg:e.dmg}),'#ff6f95');scene.spark(e.x,e.y+10,['#ffffff','#ff6f95','#c9ccd8'],8,.6);};
@@ -663,6 +663,7 @@ const REACTORS={
   roomba_hit:e=>hurt(e,'scare'),fall_hit:e=>hurt(e,'fallHit'),
   gulp:e=>{sfx.gulp(e.load);scene.spark(e.x,e.y-2,['#cdb9a2','#e9dccb','#ffc63f'],e.full?10:5,.45);},
   sneeze:e=>scene.pop(e.x,e.y+10,`+${e.pts}${e.mult>1?' x'+e.mult:''}`,POP_COLOR.sneeze),
+  dare:e=>{reactPoints(e);sfx.fish();scene.pop(e.x,e.y-12,t('dare'),'#ffffff');},
   achoo:e=>{S.hold=.035;sfx.sneeze(e.load);scene.jolt(.7+e.load*.3);scene.pop(e.x,e.y-34,t('sneeze'),'#ffffff');scene.spark(e.x,e.y-2,['#cdb9a2','#e9dccb','#9be084','#ffc63f'],6+e.load*5,.8+e.load*.2);},
   dog_warn:()=>sfx.growl(),
   dog_demo:e=>{sfx.bark();scene.jolt(.9);scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');},

@@ -202,6 +202,7 @@ export const ROOF_LEVELS=[
       {id:'s9',kind:'shelf',x:94,w:52,y:-558},
     ],
     items:[
+      {kind:'treat',on:'s5',x:12},
       {kind:'plant',on:'p2',x:36},
       {kind:'mug',on:'s1',x:10},
       {kind:'yarn',on:'z1',x:50},

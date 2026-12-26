@@ -8,6 +8,7 @@ import {itemBob,itemArt,drawItem} from './items.mjs';
 import {goalCueArt,goalCueInfo} from './goal-cue.mjs';
 import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCushion,drawBox} from './props.mjs';
 import {drawSecretBox} from './secret-art.mjs';
+import {withBox} from './things.mjs';
 import {drawHum} from './vacuum-art.mjs';
 import {NIGHT_KINDS,drawNightPlat,drawNightFront} from './night-art.mjs';
 import {drawMirrorBack,drawMirrorFront} from './mirror-art.mjs';
@@ -650,7 +651,7 @@ export class Scene{
     const endSeq=world.status==='won'&&typeof world.goal?.endT==='number';
     if(world.fish?.state==='rest')drawFish(ctx,world.fish,ft,{calm,owned:this.fishOwned});
     this.drawGoalBox(ctx,world,false);
-    for(const it of world.items)if(it.state!=='gone'&&!(endSeq&&it.kind==='goal')&&it.look!=='bigbox')
+    for(const it of world.items)if(it.state!=='gone'&&!withBox(it)&&!(endSeq&&it.kind==='goal')&&it.look!=='bigbox')
       this.stamp(ctx,g=>itemArt(g,it,ft),it.x,it.y+itemBob(it,ft),{w:32,h:34,ox:16,oy:26,rot:it.state==='fall'||it.state==='roll'?it.angle:0,pivot:-5});
     for(const p of this.puffs){
       const q=p.life/p.max,rad=p.r*(1.8-q*.8);

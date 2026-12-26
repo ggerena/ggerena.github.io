@@ -14,6 +14,7 @@ function lights(g,world){
   if(L.on)light(g,L.x,L.y,DARK.beam);
   light(g,cat.x,cat.y-9,18,.6);
   light(g,goal.x,goal.y-10,15,.6);
+  for(const it of world.items)if(it.glow&&it.state==='rest')light(g,it.x,it.y-5,15,.75);
   g.globalAlpha=.6;
   for(const r of world.level.stripes??[])rect(g,r.x,r.y,r.w,r.h,'#000');
 }

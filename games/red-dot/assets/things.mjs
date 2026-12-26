@@ -4,6 +4,7 @@ import {G,MAX_HP,POINTS,ORNAMENTS} from './rules.mjs';
 import {clamp,lerp} from './util.mjs';
 
 const FLIT=.9;
+export const withBox=it=>it.state==='rest'&&it.plat?.kind==='box'&&it.plat.state==='gone';
 
 export const things={
   overlaps(it){
@@ -14,7 +15,7 @@ export const things={
 
   touch(events){
     for(const it of this.items){
-      if(!this.overlaps(it))continue;
+      if(withBox(it)||!this.overlaps(it))continue;
       if(ORNAMENTS.has(it.kind))this.knock(it,events);
       else if(it.kind==='treat')this.eat(it,events);
       else if(it.kind==='roll')this.unroll(it,events);
@@ -29,6 +30,17 @@ export const things={
     events.push({type:'tip',x:it.x,y:it.y,kind:it.kind});
     this.reward(events,'knock',it.x,it.y-10);
     this.chaos(events,it);
+  },
+
+  dareStep(p,jump,events){
+    const path=this.level.dare;
+    if(!path||this.dare==='done')return;
+    if(p===this.floor)this.dare='run';
+    else if(!path.includes(p.id)||jump?.drop||jump?.missed)this.dare='off';
+    else if(this.dare==='run'&&p.id===path.at(-1)){
+      this.dare='done';
+      this.reward(events,'dare',this.cat.x,p.y-26);
+    }
   },
 
   eat(it,events){

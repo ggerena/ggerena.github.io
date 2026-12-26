@@ -31,6 +31,7 @@ const DAY_LEVELS=[
       {id:'e',kind:'shelf',x:60,w:54,y:-188},
     ],
     items:[
+      {kind:'treat',on:'table',x:16},
       {kind:'mug',on:'a',x:8},
       {kind:'clock',on:'b',x:40},
       {kind:'yarn',on:'c',x:8},
@@ -323,13 +324,13 @@ const DAY_LEVELS=[
       {kind:'clock',on:'s4',x:10},
       {kind:'bottle',on:'s4',x:40},
       {kind:'frame',on:'s5',x:8},
-      {kind:'yarn',on:'t3',x:22},
+      {kind:'yarn',on:'b4',x:23},
       {kind:'treat',on:'side2',x:12},
       {kind:'goal',look:'trophy',on:'s6',x:25},
     ],
   },
   {
-    code:9,theme:'moving',top:-500,start:100,fish:{on:'L7',x:10},risky:true,
+    code:9,theme:'moving',top:-500,start:100,fish:{on:'L7',x:10},risky:true,dare:['c1','b1','c2','b2','t1','b3'],
     name:{es:'La Mudanza',en:'Moving Day',pt:'A Mudança',ja:'おひっこし'},
     goal:{
       es:'Dos rutas: la larga por repisas firmes o el atajo de cajas, cojines y bandejas. Ojo: aquí el gato salta adonde ve la bandeja, no adonde irá.',
@@ -362,6 +363,7 @@ const DAY_LEVELS=[
       {id:'s4',kind:'shelf',x:86,w:44,y:-456},
     ],
     items:[
+      {kind:'treat',on:'b2',x:22},
       {kind:'mug',on:'L2',x:18},
       {kind:'books',on:'L5',x:8},
       {kind:'treat',on:'L6',x:26},
@@ -405,6 +407,7 @@ const DAY_LEVELS=[
       {id:'s9',kind:'shelf',x:60,w:44,y:-500},
     ],
     items:[
+      {kind:'treat',on:'table',x:32},
       {kind:'mug',on:'s2',x:10},
       {kind:'plant',on:'s3',x:30},
       {kind:'treat',on:'side',x:12},

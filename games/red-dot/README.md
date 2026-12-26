@@ -68,7 +68,7 @@ Fiesta por el Día del Gato en Japón: 22 pescaditos, seis adornos para el caos 
 
 | Nivel | Novedad |
 | --- | --- |
-| 9 · La Mudanza | Dos rutas y saltos arriesgados: el gato salta adonde ve la bandeja o lámpara |
+| 9 · La Mudanza | Dos rutas y saltos arriesgados: el gato salta adonde ve la bandeja o lámpara. Subir por la derecha hasta `b3` sin caer da +300 («¡Ruta valiente!») |
 | 10 · El Piso Encerado | Repisas resbalosas y una aspiradora robot que asusta al gato en el piso |
 | 11 · ¡El Perro del Living! | Mini-jefe perro que ladra y sacude las repisas bajas; bota adornos y ovillos cerca para distraerlo |
 | 12 · El Pasillo | Repisas enceradas, bandejas deslizantes y una aspiradora más rápida en el piso |
@@ -152,7 +152,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | `assets/i18n.mjs` | Textos ES / EN / PT / JA |
 | `assets/telemetry.mjs`, `assets/feedback.mjs` | Kit común de los juegos de ggerena.cl |
 | `scripts/verify.mjs` | Sintaxis, caché offline, PNG y simulaciones de balance |
-| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs`, `scripts/verify-vacuum.mjs` | Aspiradora glotona, Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
+| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs`, `scripts/verify-vacuum.mjs`, `scripts/verify-paths.mjs` | Premios de caminos dobles, aspiradora glotona, Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
 | `scripts/build_icons.py` | Genera `icon-192.png` e `icon-512.png` (Pillow) |
 
 ## Verificar

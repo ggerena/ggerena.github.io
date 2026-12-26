@@ -48,6 +48,7 @@ export class World{
     this.nightInit();
     this.fishInit();
     this.vacuumInit();
+    this.dare='run';
     this.swing(0);
   }
 
