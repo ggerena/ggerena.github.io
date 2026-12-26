@@ -916,14 +916,14 @@ const { MICRO_IDS, cancelMicro, createMicro, sendMicro, stepMicro, timeUp } = mo
 const { reasonFor } = modules['copy'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 7;
 const MAX_LEVEL = 3;
 const ACT_MS = [7000, 6000, 5500];
 const SPEED_AFTER = [7, 14];
 
-const PHASE_MS = { intro: 700, result: 950, speed: 750, swap: 150, over: 0 };
+const PHASE_MS = { intro: 1350, result: 950, speed: 750, swap: 150, over: 0 };
 const STEP_MS = 10;
 const EPS = 1e-6;
 
@@ -1579,7 +1579,7 @@ function partsOf(backdrop) {
   };
 }
 
-function mountFeedback({ game, version = '0.1.1', getContext, captureCanvas, onOpen, onClose } = {}) {
+function mountFeedback({ game, version = '0.1.2', getContext, captureCanvas, onOpen, onClose } = {}) {
   const backdrop = buildDom(version);
   const el = partsOf(backdrop);
   const stage = document.getElementById('stage');
