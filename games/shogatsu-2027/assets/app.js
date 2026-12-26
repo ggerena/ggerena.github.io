@@ -659,7 +659,7 @@ const { shuffle } = modules['micro-core'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.7';
+const VERSION = '0.4.8';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -3409,6 +3409,7 @@ function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = tr
   let opener = null;
   let inerted = [];
   let currentShot = '';
+  let closeTimer = 0;
 
   function lockPage() {
     inerted = [...document.body.children].filter((el) => el !== backdrop && !el.inert);
@@ -3434,6 +3435,7 @@ function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = tr
   }
 
   function openModal(via = 'pill', shot = '') {
+    clearTimeout(closeTimer);
     opener = document.activeElement;
     currentShot = canAttachScreenshot() ? (shot || captureCanvasShot(captureCanvas)) : '';
     shotWrap.hidden = !currentShot;
@@ -3451,6 +3453,7 @@ function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = tr
   }
 
   function closeModal() {
+    clearTimeout(closeTimer);
     backdrop.classList.remove('open');
     unlockPage();
     try { onClose?.(); } catch (_) {}
@@ -3520,9 +3523,7 @@ function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = tr
       countEl.textContent = '0/500';
       statusEl.textContent = t.ok;
       statusEl.className = 'ok';
-      setTimeout(() => {
-        if (backdrop.classList.contains('open')) closeModal();
-      }, 1300);
+      closeTimer = setTimeout(closeModal, 2000);
     } catch {
       statusEl.textContent = t.err;
       statusEl.className = 'err';
@@ -3662,12 +3663,12 @@ return { mountLangMenu };
 })();
 modules['install'] = (() => {
 const UPDATE_COPY = {
-  ja: ['✨ しんバージョン', 'こうしん', 'とじる'],
-  es: ['✨ Nueva versión', 'Actualizar', 'Cerrar'],
-  en: ['✨ New version', 'Update', 'Close'],
-  pt: ['✨ Nova versão', 'Atualizar', 'Fechar'],
-  ko: ['✨ 새 버전', '업데이트', '닫기'],
-  zh: ['✨ 新版本', '更新', '关闭'],
+  ja: ['しんバージョン', 'こうしん', 'とじる'],
+  es: ['Nueva versión', 'Actualizar', 'Cerrar'],
+  en: ['New version', 'Update', 'Close'],
+  pt: ['Nova versão', 'Atualizar', 'Fechar'],
+  ko: ['새 버전', '업데이트', '닫기'],
+  zh: ['新版本', '更新', '关闭'],
 };
 
 const hasManifest = () => Boolean(document.querySelector('link[rel="manifest"]'));
@@ -3684,13 +3685,13 @@ function makeBtn(cls, text, onClick, aria) {
 
 function showUpdateBanner(onReload) {
   if (document.getElementById('pwa-update-banner')) return;
-  const code = (document.documentElement.lang || 'ja').slice(0, 2).toLowerCase();
-  const [msg, act, close] = UPDATE_COPY[code] || UPDATE_COPY.ja;
+  const [msg, act, close] = UPDATE_COPY[(document.documentElement.lang || 'ja').slice(0, 2).toLowerCase()] || UPDATE_COPY.ja;
   const bar = document.createElement('div');
   bar.id = 'pwa-update-banner';
   bar.className = 'pwa-update';
-  bar.setAttribute('role', 'status');
   const label = document.createElement('span');
+  label.className = 'pwa-update-label';
+  label.setAttribute('role', 'status');
   label.textContent = msg;
   bar.append(label, makeBtn('pwa-update-btn', act, onReload), makeBtn('pwa-update-close', '✕', () => bar.remove(), close));
   document.body.appendChild(bar);
