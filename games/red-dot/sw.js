@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v30';
+const CACHE='reddot-v31';
 const FILES=[
   './',
   './index.html',
