@@ -5,6 +5,7 @@ import {surface,oval,rect,tri,ICON} from './pixel.mjs';
 import {pawArt} from './medals.mjs';
 import {THEMES,backdrop,wallStrip,floorStrip} from './backdrop.mjs';
 import {itemBob,itemArt,drawItem} from './items.mjs';
+import {goalCueArt,goalCueInfo} from './goal-cue.mjs';
 import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCushion,drawBox} from './props.mjs';
 import {NIGHT_KINDS,drawNightPlat,drawNightFront} from './night-art.mjs';
 import {drawMirrorBack,drawMirrorFront} from './mirror-art.mjs';
@@ -610,6 +611,12 @@ export class Scene{
     if(goal?.look!=='bigbox')return;
     (front?bigBoxFront:bigBoxBack)(ctx,goal.x,goal.y);
   }
+  drawGoalCue(ctx,world,t,calm){
+    const cue=goalCueInfo(world,this.camX,this.camY,this.vw,this.vh);
+    if(!cue)return;
+    const y=cue.y+(calm?0:Math.sin(t*TAU/1.2));
+    this.stamp(ctx,g=>goalCueArt(g,cue.above,cue.dark),cue.x,y,{w:14,h:18,ox:7,oy:9,alpha:cue.dark?.65:1});
+  }
   draw(ctx,world,t,{calm=false,hints=true,mood,touchOrigin=null}={}){
     this.calm=calm;this.mood=mood;this.at=0;
     const {camX,camY}=this,[dx,dy]=this.shakeShift();
@@ -657,6 +664,7 @@ export class Scene{
     for(const b of this.bits){ctx.globalAlpha=Math.min(1,b.life*2);ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,2,2);}
     ctx.globalAlpha=1;
     this.drawLaser(ctx,world,ft,touchOrigin);
+    this.drawGoalCue(ctx,world,ft,calm);
     ctx.globalAlpha=1;
     ctx.setTransform(1,0,0,1,0,0);
   }

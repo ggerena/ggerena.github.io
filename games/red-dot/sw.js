@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v31';
+const CACHE='reddot-v32';
 const FILES=[
   './',
   './index.html',
@@ -24,6 +24,7 @@ const FILES=[
   './assets/fish-art.mjs',
   './assets/fish.mjs',
   './assets/game.mjs',
+  './assets/goal-cue.mjs',
   './assets/hazards.mjs',
   './assets/i18n.mjs',
   './assets/icon-192.png',
