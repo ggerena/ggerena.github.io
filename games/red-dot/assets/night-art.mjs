@@ -1,6 +1,7 @@
 // © Gery Gerena — https://ggerena.cl
 import {oval,rect} from './pixel.mjs';
 import {drawShelf} from './props.mjs';
+import {drawInflated} from './vacuum-art.mjs';
 
 const INK='#2b1d2e';
 const CARD={fill:'#d9a560',lite:'#f1c98a',dark:'#a8743a'};
@@ -29,7 +30,6 @@ function robot(g,p,t,calm){
   rect(g,x+2,y,w-4,2,'#c9ccd8');rect(g,x+1,y+5,w-2,1,'#3f4559');
   const on=calm||Math.sin(t*7)>-.2,cx=x+Math.round(w/2);
   rect(g,cx-7,y+3,3,2,on?'#9be084':'#2c7a50');rect(g,cx+4,y+3,3,2,on?'#9be084':'#2c7a50');
-  rect(g,cx-2,y+5,4,1,'#9be084');
   if(p.dx&&!calm){
     const back=p.dx>0?x-5:x+w+2;
     rect(g,back,y+5,3,1,'#c9ccd8');rect(g,back-(p.dx>0?3:-3),y+7,2,1,'#c9ccd8');
@@ -91,7 +91,7 @@ function paper(g,p){
 
 export function drawNightPlat(g,p,world,t,calm){
   if(p.kind==='ambush')ambushBack(g,p);
-  else if(p.kind==='robot')robot(g,p,t,calm);
+  else if(p.kind==='robot')drawInflated(g,p,{base:p.y+9,lightY:Math.round(p.y)+5,t,now:world.time,calm},()=>robot(g,p,t,calm));
   else if(p.kind==='bed')bed(g,p,world.time,calm);
   else if(p.kind==='blanket')blanket(g,p);
   else if(p.kind==='zoom')zoomRug(g,p,t,calm);

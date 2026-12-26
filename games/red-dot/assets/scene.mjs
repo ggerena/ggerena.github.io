@@ -8,6 +8,7 @@ import {itemBob,itemArt,drawItem} from './items.mjs';
 import {goalCueArt,goalCueInfo} from './goal-cue.mjs';
 import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCushion,drawBox} from './props.mjs';
 import {drawSecretBox} from './secret-art.mjs';
+import {drawHum} from './vacuum-art.mjs';
 import {NIGHT_KINDS,drawNightPlat,drawNightFront} from './night-art.mjs';
 import {drawMirrorBack,drawMirrorFront} from './mirror-art.mjs';
 import {drawFish,drawHeart,PINK_BANG} from './fish-art.mjs';
@@ -639,6 +640,7 @@ export class Scene{
     const cat=world.cat,ft=calm?0:t;
     if(world.level.dream!==undefined)drawSkyFish(ctx,world.level,ft,calm);
     if(world.level.theme==='moonroof')drawRoofSky(ctx,world.level,ft,calm,this);
+    drawHum(ctx,world,ft,calm);
     this.drawWorldPlats(ctx,world,ft,calm,world.level.top-34);
     drawMirrorBack(ctx,world,ft);
     if(world.roomba)drawRoomba(ctx,world.roomba,ft,calm,world.time);

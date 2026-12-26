@@ -122,6 +122,10 @@ Se desbloquea al completar el nivel 32 y cierra la campaña.
 | 39 · El último reflejo | Espejo, franja, persiana y láser apagado; mantita y último robot taxi |
 | 40 · La noche de los gatos | Final en tres actos: el pajarito coronado escapa dos veces y a la tercera se queda |
 
+### Aspiradora glotona
+
+En los niveles con aspiradora o robot taxi (10, 12, 14, 18, 24, 30, 33, 34, 37, 39 y 40), los adornos que caen cerca se aspiran: hasta 3 cargas, visibles en 3 luces y en el tamaño. Si el gato cae encima con cargas, la aspiradora estornuda y lo lanza (52, 80 o 112 px; el láser lo guía en el aire), da 100 puntos por carga y se vacía. Sin cargas solo lo lleva. En el nivel 24, el único con aspiradora y medidor de ruido, su zumbido reduce 60 % el ruido de lo que se rompe a menos de 46 px. Reglas en `assets/vacuum.mjs`.
+
 ## Modo desarrollador
 
 Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquete de portales. `?unlock=1` abre todos los niveles y 7 toques en la versión abren el menú de desarrollador. Usa un guardado aparte (`redDot:dev:v1`) hasta recargar la página, así que no toca el avance normal (`redDot:v1`).
@@ -132,6 +136,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | --- | --- |
 | `assets/levels.mjs`, `assets/world.mjs` | Datos de niveles y reglas del gato, sin DOM (se simulan en Node) |
 | `assets/night-levels.mjs`, `assets/night.mjs`, `assets/night-art.mjs` | Capítulo 3: datos, mecánicas (sin DOM) y dibujo |
+| `assets/vacuum.mjs`, `assets/vacuum-art.mjs` | Aspiradora glotona y zumbido nocturno: reglas (sin DOM) y dibujo |
 | `assets/mirror-levels.mjs`, `assets/finale-levels.mjs`, `assets/mirror.mjs`, `assets/mirror-art.mjs`, `assets/dark-art.mjs` | Capítulo 4: datos de 25–28 y 29–32, mecánicas (sin DOM) y dibujo |
 | `assets/roof-levels.mjs`, `assets/roof-art.mjs`, `assets/celebrate.mjs` | Capítulo 5: datos, fondo procedural con luna y estrellas fugaces, y celebración final |
 | `assets/progress.mjs` | Avance: barra de capítulos, huellitas y totales |
@@ -147,7 +152,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | `assets/i18n.mjs` | Textos ES / EN / PT / JA |
 | `assets/telemetry.mjs`, `assets/feedback.mjs` | Kit común de los juegos de ggerena.cl |
 | `scripts/verify.mjs` | Sintaxis, caché offline, PNG y simulaciones de balance |
-| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs` | Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
+| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs`, `scripts/verify-vacuum.mjs` | Aspiradora glotona, Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
 | `scripts/build_icons.py` | Genera `icon-192.png` e `icon-512.png` (Pillow) |
 
 ## Verificar

@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v36';
+const CACHE='reddot-v37';
 const FILES=[
   './',
   './index.html',
@@ -61,6 +61,8 @@ const FILES=[
   './assets/telemetry.mjs',
   './assets/things.mjs',
   './assets/util.mjs',
+  './assets/vacuum-art.mjs',
+  './assets/vacuum.mjs',
   './assets/world.mjs',
 ];
 

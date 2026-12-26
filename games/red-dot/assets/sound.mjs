@@ -136,6 +136,9 @@ export const sfx={
     [2093,2637,3136].forEach((f,i)=>tone(f,.09,{type:'sine',volume:.05,delay:.2+i*.09}));
   },
   scare(){meow(980,.2,{volume:.1,bend:1.6,end:1.3});noise(.07,{volume:.1,freq:1400});tone(180,.08,{to:110,volume:.06});},
+  gulp(load=1){noise(.14,{volume:.12,freq:900+load*500});tone(170+load*50,.16,{to:420+load*130,type:'triangle',volume:.11});if(load===3)tone(rung(9),.1,{type:'square',volume:.05,delay:.14});},
+  sneeze(load=1){noise(.09,{volume:.07,freq:3600});noise(.26+load*.05,{volume:.2+load*.03,freq:1500,delay:.03});tone(760,.24,{to:170,type:'sawtooth',volume:.07,delay:.03});tone(240,.34,{to:620+load*120,type:'triangle',volume:.13,delay:.08});},
+  hum(){tone(118,.4,{to:104,type:'sawtooth',volume:.05});tone(121,.4,{to:108,type:'triangle',volume:.07});},
   slip(){tone(1500,.16,{to:2300,type:'sine',volume:.045});tone(2300,.12,{to:1300,type:'sine',volume:.035,delay:.12});},
   confused(){meow(560,.32,{volume:.12,bend:1.4,end:1.3});},
   angry(){meow(480,.5,{volume:.16,bend:1.1,end:.6});noise(.3,{volume:.06,freq:3200,delay:.05});},

@@ -2,6 +2,7 @@
 import {W} from './levels.mjs';
 import {G,MAX_HP} from './rules.mjs';
 import {clamp,ease} from './util.mjs';
+import {VAC} from './vacuum.mjs';
 
 export const AMBUSH={wait:.6,height:88};
 export const BED={height:84,hop:170};
@@ -149,8 +150,10 @@ export const night={
 
   racket(it,events){
     if(!this.level.noise||it.kind==='yarn')return;
-    this.louder(NOISE.per);
-    events.push({type:'noise',x:it.x,y:-24,level:this.noise});
+    const p=this.muffler(it);
+    if(p)p.humT=this.time;
+    this.louder(NOISE.per*(p?VAC.muffle:1));
+    events.push({type:'noise',x:it.x,y:-24,level:this.noise,muffled:!!p});
   },
 
   louder(amount){

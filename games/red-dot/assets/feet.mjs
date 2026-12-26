@@ -32,7 +32,7 @@ export const feet={
 
   catches(p,y0){
     const cat=this.cat,J=cat.jump;
-    if(p.state==='gone'||J.slip&&p===J.from)return false;
+    if(p.state==='gone'||J.slip&&p===J.from||J.sneeze&&!this.shutterAllows(p))return false;
     if(!(p.y>=y0-.01&&p.y<=cat.y&&cat.x>=p.x-2&&cat.x<=p.x+p.w+2))return false;
     return J.drop||J.to.state==='gone'||p===J.to||p.kind==='floor'||p.kind==='roomba'||y0>J.to.y+2;
   },
@@ -50,13 +50,14 @@ export const feet={
   },
 
   landOn(p,events){
-    const cat=this.cat;
+    const cat=this.cat,sneezed=cat.jump?.sneeze;
     cat.air=false;cat.plat=p;cat.y=p.y;cat.hit=cat.vy;cat.land=.18;cat.vx=clamp(cat.vx*.25,-25,25);cat.vy=0;cat.jump=null;
     cat.slip=0;cat.slipT=0;cat.slid=false;cat.ambushT=0;
     events.push({type:'land',x:cat.x,y:p.y,vy:cat.hit,kind:p.kind});
     this.press(p,events);
     if(!p.visited){p.visited=true;this.catchCount=0;this.stats.shelves++;this.reward(events,'shelf',cat.x,p.y-12);}
-    this.fallDamage(p,events);
+    if(!sneezed)this.fallDamage(p,events);
+    if(p.load&&this.status==='play')this.sneeze(p,events);
   },
 
   fallDamage(p,events){

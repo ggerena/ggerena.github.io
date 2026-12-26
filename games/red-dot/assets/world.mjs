@@ -9,6 +9,7 @@ import {things} from './things.mjs';
 import {night,AMBUSH,BED,ZOOM} from './night.mjs';
 import {mirror} from './mirror.mjs';
 import {fishing} from './fish.mjs';
+import {vacuum} from './vacuum.mjs';
 export {LEVELS,CHAPTERS,W};
 export {G,RUN,ACCEL,JUMP_H,JUMP_H_BOOST,JUMP_X,BAND,REACH_X,START_HP,MAX_HP,BOX,FALL,SLIP,ROOMBA,DOG,RULES,POINTS,ORNAMENTS,quakes} from './rules.mjs';
 
@@ -46,6 +47,7 @@ export class World{
     this.stats={shelves:0,knocks:0,treats:0,catches:0,maxCombo:0,chaos:false,stealth:false,slips:0,scares:0,stuns:0};
     this.nightInit();
     this.fishInit();
+    this.vacuumInit();
     this.swing(0);
   }
 
@@ -100,6 +102,7 @@ export class World{
     if(this.status!=='play')return events;
     this.bump(events);
     this.fall(dt,events);
+    this.vacuumStep(dt,events);
     this.wakeHuman(events);
     if(this.status!=='play')return events;
     this.humans(dt,events);
@@ -144,11 +147,11 @@ export class World{
     return !c||Math.hypot(L.x-c.x,L.y-c.y)>=RULES.catchMove;
   }
 
-  reward(events,kind,x,y){
+  reward(events,kind,x,y,times=1){
     this.combo=this.time-this.comboT<=RULES.comboWindow?this.combo+1:1;
     this.comboT=this.time;
     this.stats.maxCombo=Math.max(this.stats.maxCombo,this.combo);
-    const mult=Math.min(5,this.combo),pts=POINTS[kind]*mult;
+    const mult=Math.min(5,this.combo),pts=POINTS[kind]*mult*times;
     if(!this.demo){this.score+=pts;this.hp=Math.min(MAX_HP,this.hp+HEAL[kind]);}
     this.cat.happy=.7;
     events.push({type:kind,x,y,pts,mult});
@@ -185,4 +188,4 @@ export class World{
     if(this.hp<=0){this.hp=0;this.status='lost';events.push({type:'lose',reason:this.reason});}
   }
 }
-Object.assign(World.prototype,hazards,brain,feet,things,night,mirror,fishing);
+Object.assign(World.prototype,hazards,brain,feet,things,night,mirror,fishing,vacuum);

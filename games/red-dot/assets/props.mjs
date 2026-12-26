@@ -1,4 +1,5 @@
 import {surface,oval,rect,tri} from './pixel.mjs';
+import {drawInflated} from './vacuum-art.mjs';
 
 const TAU=Math.PI*2;
 export const WOOD={o:'#3a2418',top:'#f2c48a',mid:'#c98b4f',low:'#8f5a32'};
@@ -43,6 +44,11 @@ export function drawRoomba(g,R,t,calm,now){
   const x=Math.round(R.x),d=R.dir;
   if(!calm)for(let i=1;i<=4;i++){g.globalAlpha=.5-i*.1;rect(g,x-d*(9+i*5)+((i*7)%3)-1,-2-(i&1),2,1,'#cdb9a2');rect(g,x-d*(11+i*5),-1,1,1,'#e9dccb');}
   g.globalAlpha=.2;rect(g,x-9,-1,18,1,'#2b1d2e');g.globalAlpha=1;
+  drawInflated(g,R.plat,{base:0,lightY:-4,t,now,calm},()=>roombaBody(g,x,d,t,calm));
+  if(!calm&&now-R.hitT<.5)for(const [dx,dy] of [[-11,-9],[10,-10],[0,-12]])rect(g,x+dx,dy,1,2,'#ff6f95');
+}
+
+function roombaBody(g,x,d,t,calm){
   rect(g,x-8,-7,16,7,'#2b1d2e');rect(g,x-9,-6,18,5,'#2b1d2e');
   rect(g,x-7,-6,14,5,'#5b6378');rect(g,x-8,-5,16,3,'#5b6378');
   rect(g,x-6,-6,12,1,'#8f97ad');rect(g,x-7,-5,4,1,'#8f97ad');
@@ -51,7 +57,6 @@ export function drawRoomba(g,R,t,calm,now){
   const on=calm||Math.sin(t*7)>-.2;
   rect(g,x-1,-7,3,1,on?'#ff1f3a':'#7a2030');
   if(on){g.globalAlpha=.35;rect(g,x-2,-8,5,1,'#ff6b7a');g.globalAlpha=1;}
-  if(!calm&&now-R.hitT<.5)for(const [dx,dy] of [[-11,-9],[10,-10],[0,-12]])rect(g,x+dx,dy,1,2,'#ff6f95');
 }
 
 function dogLegs(add,sit,step){

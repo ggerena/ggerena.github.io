@@ -114,7 +114,7 @@ const ITEM_DRAW={
 };
 
 export function itemArt(g,it,t){
-  if(it.state==='broken'){
+  if(it.state==='broken'||it.state==='suck'){
     if(it.kind==='yarn')drawBrokenYarn(g,it);
     else drawBrokenShards(g,it.kind);
     return;

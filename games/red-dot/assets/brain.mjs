@@ -159,6 +159,7 @@ export const brain={
   soar(dt,events){
     const cat=this.cat,L=this.laser;
     const y0=cat.y;
+    this.steer(dt);
     cat.vy+=G*dt;cat.x+=cat.vx*dt;cat.y+=cat.vy*dt;
     if(cat.x<4||cat.x>W-4){cat.x=clamp(cat.x,4,W-4);cat.vx=0;}
     if(L.on&&Math.hypot(cat.x+cat.face*6-L.x,cat.y-12-L.y)<10)this.tryCatch(events);
