@@ -53,11 +53,18 @@ export function demoPath(world){
 export const demoLearned=(world,path)=>path.lift?!!world.laser.memory:!!world.laser.raw;
 
 export const mirror={
-  mirrorStep(){
+  mirrorStep(events){
     const id=this.level.shutter;
     if(id&&!this.shutterDone&&!this.cat.air&&this.cat.plat?.id===id)this.shutterDone=true;
     if(this.level.mirror)this.reflect(this.level.mirror);
     if(this.level.stripes)this.remember(this.level.stripes);
+    if(id)this.watchShutter(id,events);
+  },
+
+  watchShutter(id,events){
+    const open=shutterOpen(this),p=this.plats.find(q=>q.id===id);
+    if(open&&!this.shutterWas)events.push({type:'shutter_open',x:p.x+p.w/2,y:p.y-14});
+    this.shutterWas=open;
   },
 
   reflect(m){

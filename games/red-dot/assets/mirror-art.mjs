@@ -38,11 +38,12 @@ function stripe(g,r,t){
   g.globalAlpha=1;
 }
 
-function shutter(g,world,shelf){
+function shutter(g,world,shelf,t,calm){
   const L=world.laser,x=shelf.x,w=shelf.w,top=shelf.y-28,h=26,open=shutterOpen(world);
   const lit=L.on&&!L.memory&&!L.blocked&&Math.abs(L.x-(x+w/2))<=w/2+6&&L.y>=top-4&&L.y<=shelf.y+8;
-  rect(g,x-2,top-2,w+4,h+4,INK);
-  rect(g,x-1,top-1,w+2,h+2,'#f2c48a');
+  const armed=!open&&!!world.mark,beat=armed&&(calm||t%.4<.2),grow=beat&&!calm?1:0;
+  rect(g,x-2-grow,top-2-grow,w+4+2*grow,h+4+2*grow,INK);
+  rect(g,x-1-grow,top-1-grow,w+2+2*grow,h+2+2*grow,beat?'#b6ff9e':'#f2c48a');
   if(open){
     g.globalAlpha=.55;rect(g,x,top,w,h,'#bdeaf7');g.globalAlpha=1;
     rect(g,x,top,w,7,'#c98b4f');rect(g,x,top+1,w,1,'#f2c48a');
@@ -50,7 +51,7 @@ function shutter(g,world,shelf){
     rect(g,x,top+7,w,1,INK);
   }else{
     rect(g,x,top,w,h,'#4a3a48');
-    for(let i=top+1;i<top+h-1;i+=4){rect(g,x+1,i,w-2,2,'#2b2330');rect(g,x+1,i,w-2,1,'#6b5a68');}
+    for(let i=top+1;i<top+h-1;i+=4){rect(g,x+1,i,w-2,2,'#2b2330');rect(g,x+1,i,w-2,1,beat?'#5fd38a':'#6b5a68');}
   }
   const ex=x+w/2,ey=top+(open?14:12);
   oval(g,ex,ey,8,5,INK);oval(g,ex,ey,7,4,'#fff6e2');
@@ -58,12 +59,12 @@ function shutter(g,world,shelf){
   else{rect(g,ex-5,ey,10,1,INK);rect(g,ex-3,ey+1,6,1,INK);}
 }
 
-export function drawMirrorBack(g,world,t){
+export function drawMirrorBack(g,world,t,calm){
   const m=world.level.mirror;
   if(m){looking(g,m);reflection(g,m,world.plats.find(p=>p.id===m.to));}
   for(const r of world.level.stripes??[])stripe(g,r,t);
   const sh=world.level.shutter&&world.plats.find(p=>p.id===world.level.shutter);
-  if(sh)shutter(g,world,sh);
+  if(sh)shutter(g,world,sh,t,calm);
 }
 
 function pane(g,r){

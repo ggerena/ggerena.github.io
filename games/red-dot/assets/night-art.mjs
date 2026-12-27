@@ -2,23 +2,26 @@
 import {oval,rect} from './pixel.mjs';
 import {drawShelf} from './props.mjs';
 import {drawInflated} from './vacuum-art.mjs';
+import {boxReady,rugCharge} from './night.mjs';
 import {lootBump,drawLoot} from './loot-art.mjs';
 
 const INK='#2b1d2e';
 const CARD={fill:'#d9a560',lite:'#f1c98a',dark:'#a8743a'};
 export const NIGHT_KINDS=new Set(['ambush','robot','bed','blanket','zoom','paper']);
 
-function ambushBack(g,p){
+function ambushBack(g,p,ready){
   const {x,y,w}=p;
   rect(g,x-1,y-9,w+2,11,INK);rect(g,x,y-8,w,10,CARD.dark);
-  rect(g,x-6,y-11,8,4,INK);rect(g,x-5,y-10,6,2,CARD.lite);
-  rect(g,x+w-2,y-11,8,4,INK);rect(g,x+w-1,y-10,6,2,CARD.lite);
+  for(const fx of ready?[x-3,x+w-1]:[x-6,x+w-2]){
+    if(ready){rect(g,fx,y-19,4,12,INK);rect(g,fx+1,y-18,2,10,CARD.lite);}
+    else{rect(g,fx,y-11,8,4,INK);rect(g,fx+1,y-10,6,2,CARD.lite);}
+  }
   rect(g,x+1,y-7,w-2,8,'#3a2418');
 }
 
-export function ambushFront(g,p){
-  const {x,y,w}=p;
-  rect(g,x-1,y-5,w+2,18,INK);rect(g,x,y-4,w,16,CARD.fill);rect(g,x,y-4,w,2,CARD.lite);rect(g,x,y+10,w,2,CARD.dark);
+export function ambushFront(g,p,ready=false){
+  const sink=ready?4:0,bulge=ready?2:0,x=p.x-bulge,y=p.y+sink,w=p.w+2*bulge,h=18-sink;
+  rect(g,x-1,y-5,w+2,h,INK);rect(g,x,y-4,w,h-2,CARD.fill);rect(g,x,y-4,w,2,CARD.lite);rect(g,x,y+h-8,w,2,CARD.dark);
   const cx=Math.round(x+w/2);
   rect(g,cx-5,y,10,7,INK);rect(g,cx-4,y+1,8,5,'#fff6e2');
   rect(g,cx-1,y+1,2,3,'#ee3b48');rect(g,cx-1,y+5,2,1,'#ee3b48');
@@ -61,8 +64,8 @@ function blanket(g,p){
   for(let i=0;i<left;i++){const hx=x+w-6-i*6;rect(g,hx,y+9,1,2,'#ff6f95');rect(g,hx+2,y+9,1,2,'#ff6f95');rect(g,hx+1,y+10,1,2,'#ff6f95');}
 }
 
-function zoomRug(g,p,t,calm){
-  const {x,y,w}=p;
+function zoomRug(g,p,t,calm,charge){
+  const {x,y,w}=p,edge=x+w*charge;
   drawShelf(g,x,y+2,w);
   for(let i=x+5;i<x+w;i+=16){
     rect(g,i,y+3,1,3,'#a8743a');
@@ -72,7 +75,8 @@ function zoomRug(g,p,t,calm){
   rect(g,x,y+13,w,2,INK);
   rect(g,x-1,y-1,w+2,4,INK);rect(g,x,y,w,2,'#ee3b48');rect(g,x,y,w,1,'#ff8f8a');
   const shift=calm?0:Math.floor(t*14)%12;
-  for(let i=x+4+shift;i<x+w-4;i+=12){rect(g,i,y,2,1,'#ffc63f');rect(g,i+1,y+1,2,1,'#ffc63f');}
+  for(let i=x+4+shift;i<x+w-4;i+=12){const color=i<edge?'#ffe94a':'#a8322f';rect(g,i,y,2,1,color);rect(g,i+1,y+1,2,1,color);}
+  if(charge>0){rect(g,x,y-1,Math.round(w*charge),1,'#ffc63f');rect(g,x,y+2,Math.round(w*charge),1,'#ffc63f');}
   for(let i=1;i<5;i+=2){rect(g,x-2-i,y,1,2,'#fff09a');rect(g,x+w+1+i,y,1,2,'#fff09a');}
 }
 
@@ -91,11 +95,11 @@ function paper(g,p){
 }
 
 export function drawNightPlat(g,p,world,t,calm){
-  if(p.kind==='ambush')ambushBack(g,p);
+  if(p.kind==='ambush')ambushBack(g,p,boxReady(world.cat,p));
   else if(p.kind==='robot')drawInflated(g,p,{base:p.y+9,lightY:Math.round(p.y)+5,t,now:world.time,calm},()=>robot(g,p,t,calm));
   else if(p.kind==='bed')bed(g,p,world.time,calm);
   else if(p.kind==='blanket'){blanket(g,p);lootBump(g,p,world,t,calm);}
-  else if(p.kind==='zoom')zoomRug(g,p,t,calm);
+  else if(p.kind==='zoom')zoomRug(g,p,t,calm,rugCharge(world.cat,p));
   else paper(g,p);
 }
 
@@ -104,6 +108,23 @@ function zoomFx(g,cat,t){
     const len=5+((t*30+i*4)%7),back=cat.x-cat.face*(12+i*2);
     rect(g,cat.face>0?back-len:back,cat.y-5-i*5,len,1,i%2?'#ffc63f':'#fff09a');
   }
+}
+
+const WAVE={time:.8,gap:.18};
+export const makeWave=(x,y,amount)=>({x,y,reach:8+amount,t:0});
+export const stepWaves=(waves,dt)=>waves.filter(w=>(w.t+=dt)<WAVE.time+WAVE.gap);
+export function drawWaves(g,waves,calm){
+  for(const w of waves)for(let n=0;n<2;n++){
+    const k=(w.t-n*WAVE.gap)/WAVE.time;
+    if(k<=0||k>=1)continue;
+    const r=calm?w.reach*(1-n*.4):w.reach*(1-(1-k)**2),dots=Math.max(12,Math.round(r*2.4));
+    g.globalAlpha=1-k;
+    for(let i=0;i<dots;i++){
+      const a=i/dots*Math.PI*2,x=w.x+Math.cos(a)*r,y=w.y+Math.sin(a)*r;
+      rect(g,x-1,y-1,3,3,INK);rect(g,x,y,2,2,'#ff6f95');
+    }
+  }
+  g.globalAlpha=1;
 }
 
 export function drawFly(g,f,t,calm){
@@ -119,7 +140,7 @@ export function drawFly(g,f,t,calm){
 
 export function drawNightFront(g,world,t,calm){
   const cat=world.cat;
-  if(!cat.air&&cat.plat?.kind==='ambush')ambushFront(g,cat.plat);
+  if(!cat.air&&cat.plat?.kind==='ambush')ambushFront(g,cat.plat,boxReady(cat,cat.plat));
   for(const p of world.plats)if(p.kind==='ambush'&&p!==cat.plat)ambushFront(g,p);
   if(cat.zoomT>0&&!calm)zoomFx(g,cat,t);
   if(cat.distract>0){rect(g,cat.x-1,cat.y-34,2,5,'#fff09a');rect(g,cat.x-1,cat.y-27,2,2,'#fff09a');}

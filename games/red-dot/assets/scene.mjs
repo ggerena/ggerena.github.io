@@ -11,7 +11,7 @@ import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCush
 import {drawSecretBox} from './secret-art.mjs';
 import {withBox} from './things.mjs';
 import {drawHum} from './vacuum-art.mjs';
-import {NIGHT_KINDS,drawNightPlat,drawNightFront} from './night-art.mjs';
+import {NIGHT_KINDS,drawNightPlat,drawNightFront,makeWave,stepWaves,drawWaves} from './night-art.mjs';
 import {drawMirrorBack,drawMirrorFront} from './mirror-art.mjs';
 import {drawFish,drawHeart,PINK_BANG} from './fish-art.mjs';
 import {magicDot,drawMarks,LASER_STYLE} from './laser-art.mjs';
@@ -202,13 +202,15 @@ export class Scene{
     this.calm=false;this.mood='';this.rig=null;this.pool=[];this.at=0;this.air=new AirFX();
     this.catBuf=surface(SW*R,SH*R);
     this.shakeT=0;this.shakeF=0;
-    this.look={cat:'',laser:''};this.hearts=[];this.fishOwned=false;this.shooting=false;
+    this.look={cat:'',laser:''};this.hearts=[];this.waves=[];this.fishOwned=false;this.shooting=false;
   }
   cheer(x,y){
     if(this.calm)return;
     for(let i=0;i<3;i++)this.hearts.push({x:x+(i-1)*7,y:y-i*2,vx:(i-1)*6,life:1.1+i*.15});
     if(this.rig)this.rig.vsy+=3;
   }
+  heal(x,y){this.hearts.push({x,y,vx:0,life:1.2});}
+  wave(x,y,amount){this.waves.push(makeWave(x,y,amount));}
   jolt(force){
     if(this.calm)return;
     this.shakeT=SHAKE;this.shakeF=force;
@@ -286,6 +288,7 @@ export class Scene{
     this.stepTrail(dt,world.laser);
     this.stepFrameSparks(dt,world.items);
     this.stepHearts(dt);
+    this.waves=stepWaves(this.waves,dt);
     this.stepBird(dt,world);
     this.animate(dt,world);
     this.air.update(dt,world,this.calm);
@@ -620,7 +623,7 @@ export class Scene{
     if(world.level.theme==='moonroof')drawRoofSky(ctx,world.level,ft,calm,this);
     drawHum(ctx,world,ft,calm);
     this.drawWorldPlats(ctx,world,ft,calm,world.level.top-34);
-    drawMirrorBack(ctx,world,ft);
+    drawMirrorBack(ctx,world,ft,calm);
     if(world.roomba)drawRoomba(ctx,world.roomba,ft,calm,world.time);
     if(world.dog)drawDog(ctx,world.dog,ft,calm,world.time);
     this.air.drawMotes(ctx,ft);
@@ -642,6 +645,7 @@ export class Scene{
       this.stamp(ctx,g=>itemArt(g,world.goal,ft,itemScale(world.goal)),world.goal.x,world.goal.y+itemBob(world.goal,ft),{w:36,h:36,ox:18,oy:28,k:itemScale(world.goal),pivot:-5});
     drawDark(ctx,world,this);
     drawPawStars(ctx,world,calm);
+    drawWaves(ctx,this.waves,calm);
     this.drawEmote(ctx,cat,t,calm);
     for(const h of this.hearts){ctx.globalAlpha=Math.min(1,h.life*2);drawHeart(ctx,h.x,h.y);}
     for(const b of this.bits){ctx.globalAlpha=Math.min(1,b.life*2);ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,2,2);}

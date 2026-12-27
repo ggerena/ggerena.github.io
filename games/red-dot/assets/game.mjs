@@ -22,7 +22,7 @@ import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.10',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.11',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -237,7 +237,7 @@ function show(name){
 }
 
 function resetSceneFX(){
-  scene.bits=[];scene.puffs=[];scene.pops=[];scene.trail=[];S.loudAt=-9;
+  scene.bits=[];scene.puffs=[];scene.pops=[];scene.trail=[];scene.waves=[];scene.hearts=[];S.loudAt=-9;
   scene.follow(S.world,0,true);
 }
 function menuChapter(){
@@ -684,9 +684,14 @@ function reactPoints(e){
   if(e.type!=='catch')scene.spark(e.x,e.y,['#fff09a','#ffffff'],6,.7);
 }
 const LOUD={time:1.2,beat:.4};
-function loud(w){
+function ripple(e,w){
   if(!w.level.noise)return;
   S.loudAt=S.t;
+  scene.wave(e.x,-2,e.amount);
+}
+function loud(e,w){
+  if(!w.level.noise)return;
+  ripple(e,w);
   scene.pop(w.cat.x,w.cat.y-34,t('noisePop'),'#ff6f95');
 }
 const REACTORS={
@@ -707,7 +712,7 @@ const REACTORS={
   achoo:e=>{S.hold=.035;sfx.sneeze(e.load);scene.jolt(.7+e.load*.3);scene.pop(e.x,e.y-34,t('sneeze'),'#ffffff');scene.spark(e.x,e.y-2,['#cdb9a2','#e9dccb','#9be084','#ffc63f'],6+e.load*5,.8+e.load*.2);},
   dog_warn:()=>sfx.growl(),
   dog_demo:e=>{sfx.bark();scene.jolt(.9);scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');},
-  dog_bark:(e,w)=>{sfx.bark();scene.jolt(1.4);scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');loud(w);},
+  dog_bark:(e,w)=>{sfx.bark();scene.jolt(1.4);scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');loud(e,w);},
   dog_stun:e=>{sfx.dogStun();scene.pop(e.x,e.y-6,t('dogStun'),'#9be084');scene.spark(e.x,e.y,['#ffc63f','#fff09a','#ffffff'],10,.7);},
   bounce:e=>{sfx.bounce(e.n);scene.spark(e.x,e.y-2,['#b79cf0','#e4d8ff'],3,.4);},
   crash:e=>{(CRASH[e.kind]??sfx.crash)();if(e.kind!=='yarn')scene.spark(e.x,e.y-3,CRASH_COLORS[e.kind]??['#f6f1e7','#ee3b48','#c96a3f','#5b9bd5'],10,.8);},
@@ -715,6 +720,8 @@ const REACTORS={
   ambush:e=>{sfx.boing();scene.pop(e.x,e.y,t('ambush'),'#ffc63f');scene.spark(e.x,e.y+20,['#d9a560','#f1c98a','#ffffff'],12,.9);},
   zoomies:e=>{sfx.pounce();scene.pop(e.x,e.y,t('zoomies'),'#ffc63f');},
   knead:e=>{sfx.confused();scene.pop(e.x,e.y,t('knead'),'#ff6f95');},
+  heal:e=>{if(e.first)sfx.purr();scene.heal(e.x,e.y);},
+  shutter_open:()=>sfx.click(),
   loot_burst:e=>{sfx.plop();sfx.mrrp();scene.spark(e.x,e.y,GOLD,20,1);},
   loot:e=>{reactPoints(e);sfx.treat();scene.spark(e.x,e.y,GOLD,12);},
   unroll:e=>{sfx.plop();scene.pop(e.x,e.y,t('unroll'),'#ffffff');},
@@ -723,7 +730,7 @@ const REACTORS={
   fly_buzz:e=>{sfx.slip();scene.pop(e.x,e.y-6,t('flyBuzz'),'#fff09a');},
   fly_shoo:e=>{sfx.laser();scene.pop(e.x,e.y-6,t('flyShoo'),'#9be084');},
   swat:reactPoints,
-  noise:(e,w)=>{if(e.muffled){S.loudAt=S.t;sfx.hum();scene.pop(e.x,e.y,t('humPop'),'#9be084');}else loud(w);},
+  noise:(e,w)=>{if(e.muffled){ripple(e,w);sfx.hum();scene.pop(e.x,e.y,t('humPop'),'#9be084');}else loud(e,w);},
   stealth:(e,w)=>{if(w.demo)return;scene.pop(W/2,w.cat.y-34,t('stealth'),'#9be084');scene.pop(W/2,w.cat.y-22,`+${e.pts}`,'#ffc63f');},
   catch:reactPoints,
   shelf:reactPoints,

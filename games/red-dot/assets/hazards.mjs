@@ -70,7 +70,7 @@ export const hazards={
       p.state='shake';p.shakeFor=p.timer=DOG.shake-p.y*DOG.wave;p.changed=this.time;n++;
     }
     this.louder(NOISE.bark);
-    events.push({type:'dog_bark',x:D.x,y:-18,n});
+    events.push({type:'dog_bark',x:D.x,y:-18,n,amount:NOISE.bark});
   },
 
   distract(it,events){

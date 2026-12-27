@@ -148,6 +148,8 @@ export const sfx={
     [[0,.14],[2,.14],[4,.14],[7,.22],[4,.14],[7,.5]].reduce((at,[n,long])=>{tone(rung(n),long+.04,{type:'triangle',volume:.14,delay:at});return at+long;},.05);
     meow(650,.30,{volume:.07,delay:.72,bend:1.18,end:.72});
   },
+  purr(){for(let i=0;i<6;i++)tone(92,.06,{to:70,type:'triangle',volume:.13,delay:.25+i*.075});},
+  click(){noise(.03,{volume:.16,freq:3200});tone(1250,.035,{to:620,type:'square',volume:.05,delay:.02});},
   mrrp(){
     if(!live())return;
     const start=audio.currentTime,osc=audio.createOscillator(),wob=audio.createOscillator(),depth=audio.createGain();

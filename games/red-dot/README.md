@@ -83,11 +83,11 @@ Se desbloquea al completar el nivel 16. Guarda avance y récords y envía teleme
 
 | Nivel | Novedad |
 | --- | --- |
-| 17 · La Caja Emboscada | El gato se agazapa en la caja y sale con un supersalto |
+| 17 · La Caja Emboscada | El gato se agazapa en la caja y sale con un supersalto; lista a los 0,6 s, la caja se comprime y levanta las solapas |
 | 18 · Taxi Aspiradora | La aspiradora robot es una plataforma móvil |
 | 19 · Cama Elástica | La cama rebota y lanza alto |
-| 20 · Amasando la Mantita | Amasar recupera Puntos Humanos (36 por mantita); aparece el medidor de ruido, sin castigo (cada ruido muestra «¡Shhh!» sobre el gato y hace parpadear la barra); primer tesoro oculto |
-| 21 · Los Zoomies | Correr por la alfombra da aceleración y saltos largos |
+| 20 · Amasando la Mantita | Amasar recupera Puntos Humanos (36 por mantita); aparece el medidor de ruido, sin castigo (cada ruido muestra «¡Shhh!» sobre el gato y hace parpadear la barra; dos ondas salen del impacto, según el ruido); primer tesoro oculto |
+| 21 · Los Zoomies | Correr por la alfombra enciende sus marcas y da aceleración y saltos largos |
 | 22 · El Papel Infinito | El rollo se desenrolla y forma un camino |
 | 23 · La Mosca | Distrae al gato; se espanta tocándola con el láser |
 | 24 · ¡No Despiertes al Humano! | Combina todo; si el ruido llena el medidor, se pierde |

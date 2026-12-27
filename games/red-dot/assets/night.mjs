@@ -6,10 +6,12 @@ import {VAC} from './vacuum.mjs';
 
 export const AMBUSH={wait:.6,height:88};
 export const BED={height:84,hop:170};
-export const KNEAD={delay:.35,rate:9,reserve:36};
+export const KNEAD={delay:.35,rate:9,reserve:36,beat:12};
 export const LOOT={at:.75,time:.8,rise:44,side:24};
 export const hidesLoot=p=>!!p.treasure&&!p.treasureTaken;
 export const ZOOM={x:92,run:70,time:6,speed:170};
+export const boxReady=(cat,p)=>!cat.air&&cat.plat===p&&cat.ambushT>=AMBUSH.wait;
+export const rugCharge=(cat,p)=>cat.air||cat.plat!==p?0:cat.zoomT>0?1:Math.min(1,cat.dash/ZOOM.run);
 export const FLY={near:30,hold:2.2,rest:4,shoo:10};
 export const DARK={at:1.6,fade:.5,depth:.93,beam:42};
 export const NOISE={per:36,bark:36,decay:11,calm:3,max:100};
@@ -120,11 +122,18 @@ export const night={
     const on=cat.kneadT>KNEAD.delay;
     if(on&&!cat.kneading)events.push({type:'knead',x:cat.x,y:cat.y-20});
     cat.kneading=on;
-    if(!on)return;
+    if(!on){cat.healed=0;return;}
     if(hidesLoot(P)&&cat.kneadT>=LOOT.at)this.burstLoot(P,events);
     const gain=Math.min(P.reserve,KNEAD.rate*dt);
     P.reserve-=gain;this.stillT=0;this.offT=0;
-    if(!this.demo)this.hp=Math.min(MAX_HP,this.hp+gain);
+    if(!this.demo)this.heal(gain,events);
+  },
+
+  heal(gain,events){
+    const cat=this.cat,from=cat.healed,won=Math.min(gain,MAX_HP-this.hp);
+    if(won<=0)return;
+    this.hp+=won;cat.healed+=won;
+    if(from===0||Math.floor(from/KNEAD.beat)<Math.floor(cat.healed/KNEAD.beat))events.push({type:'heal',x:cat.x-cat.face*14,y:cat.y-14,first:from===0});
   },
 
   burstLoot(p,events){
@@ -158,7 +167,7 @@ export const night={
 
   nightAct(dt,events){
     const cat=this.cat;
-    if(cat.air){cat.kneading=false;cat.kneadT=0;return;}
+    if(cat.air){cat.kneading=false;cat.kneadT=0;cat.healed=0;return;}
     this.dashStep(dt,events);
     this.knead(dt,events);
     this.bedHop();
@@ -175,7 +184,7 @@ export const night={
     const p=this.muffler(it);
     if(p)p.humT=this.time;
     this.louder(NOISE.per*(p?VAC.muffle:1));
-    events.push({type:'noise',x:it.x,y:-24,level:this.noise,muffled:!!p});
+    events.push({type:'noise',x:it.x,y:-24,level:this.noise,muffled:!!p,amount:NOISE.per*(p?VAC.muffle:1)});
   },
 
   louder(amount){
