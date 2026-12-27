@@ -2,7 +2,7 @@
 export const TEXT={
   es:{
     title:'Red Dot · La Caza del Punto Rojo',
-    eyebrow:'LA CAZA DEL PUNTO ROJO',
+    eyebrow:'LA CAZA DEL PUNTO ROJO',dedication:'Para Mango y Canela 🐾',
     description:'Mueve el punto láser y guía al gato por las repisas del living. Sé un buen humano.',
     keysHelp:'Mueve el láser con el mouse, arrastrando el dedo o con flechas y WASD. El gato lo sigue. Espacio o clic derecho apagan el láser; P pausa y M silencia.',
     langSet:'Idioma: español',
@@ -44,7 +44,7 @@ export const TEXT={
   },
   en:{
     title:'The Hunt for the Red Dot',
-    eyebrow:'THE HUNT FOR THE',
+    eyebrow:'THE HUNT FOR THE',dedication:'For Mango & Canela 🐾',
     description:'Move the laser dot and guide the cat up the living room shelves. Be a good human.',
     keysHelp:'Move the laser with the mouse, by dragging a finger or with arrows and WASD. The cat follows it. Space or right-click turns the laser off; P pauses and M mutes.',
     langSet:'Language: English',
@@ -86,7 +86,7 @@ export const TEXT={
   },
   pt:{
     title:'Red Dot · A Caçada do Ponto Vermelho',
-    eyebrow:'A CAÇADA DO PONTO VERMELHO',
+    eyebrow:'A CAÇADA DO PONTO VERMELHO',dedication:'Para Mango e Canela 🐾',
     description:'Mova o ponto de laser e guie o gato pelas prateleiras da sala. Seja um bom humano.',
     keysHelp:'Mova o laser com o mouse, arrastando o dedo ou com as setas e WASD. O gato segue. Espaço ou clique direito apagam o laser; P pausa e M silencia.',
     langSet:'Idioma: português',
@@ -128,7 +128,7 @@ export const TEXT={
   },
   ja:{
     title:'あかい てんを おいかけろ！ · Red Dot',
-    eyebrow:'あかい てんを おいかけろ！',
+    eyebrow:'あかい てんを おいかけろ！',dedication:'マンゴーとカネラへ 🐾',
     description:'レーザーの てんを うごかして ねこを リビングの たなの うえへ。ねこを よろこばせよう！',
     keysHelp:'マウス、ゆびの ドラッグ、やじるし または WASD で レーザーを うごかす。ねこが ついていく。スペース か みぎクリックで レーザーを けす。P で ポーズ、M で ミュート。',
     langSet:'げんご: にほんご',

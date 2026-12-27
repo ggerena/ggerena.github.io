@@ -22,7 +22,7 @@ import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.12',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.13',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);

@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.1.1';
 export const PERFECT = 0.055;
 export const GOOD = 0.135;
 export const CHORD = 0.08;

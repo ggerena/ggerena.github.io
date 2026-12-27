@@ -91,6 +91,7 @@ h1, h2, p { margin: 0; }
 }
 .play:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
 .dedic { margin-top: 16px; color: #2F4A44; font-size: 14px; font-weight: 800; }
+.dedic-cats { margin-top: 4px; color: #2A6F62; font-size: 13px; font-weight: 800; }
 .ver {
   min-width: 88px;
   min-height: 60px;

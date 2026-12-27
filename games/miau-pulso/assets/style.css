@@ -35,6 +35,7 @@ p{margin:0}
 .track strong{font-size:18px}
 .row{display:flex;gap:8px;width:100%}
 .row button{flex:1 1 auto;padding:6px 8px;font-size:14px;border-width:1.5px}
+.dedic-cats{font-size:14px;line-height:1.2;color:#b8b8b8}
 #sound-note{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 72px);text-align:center;background:#000}
 #btn-update{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);font-size:14px;z-index:5}
 body[data-mode=play] #btn-update{display:none}

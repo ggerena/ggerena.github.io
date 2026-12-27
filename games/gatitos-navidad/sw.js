@@ -1,4 +1,4 @@
-const CACHE='gatitos-v54';
+const CACHE='gatitos-v55';
 const FILES=[
   './',
   './index.html',
@@ -64,6 +64,8 @@ async function save(url,response){
   if(response.status===200)await (await caches.open(CACHE)).put(key(url),response);
 }
 
+const stored=async request=>(await caches.open(CACHE)).match(key(request.url));
+
 self.addEventListener('install',event=>{
   self.skipWaiting();
   event.waitUntil(Promise.all(FILES.map(async file=>{
@@ -88,15 +90,11 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     try{
       const response=await fetch(request,{cache:'no-cache'});
-      if(!response.ok&&response.status>=500){
-        const cached=await (await caches.open(CACHE)).match(key(request.url));
-        if(cached)return cached;
-        return response;
-      }
+      if(response.status>=500)return (await stored(request))||response;
       event.waitUntil(save(request.url,response.clone()).catch(()=>{}));
       return response;
     }catch(error){
-      const cached=await (await caches.open(CACHE)).match(key(request.url));
+      const cached=await stored(request);
       if(cached)return cached;
       throw error;
     }

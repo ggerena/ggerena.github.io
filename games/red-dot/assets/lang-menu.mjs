@@ -4,7 +4,7 @@ const STOP = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 
 let current = null;
 const MOVE = {
   ArrowDown: (i, n) => (i + 1) % n,
-  ArrowUp: (i, n) => (i < 0 ? n - 1 : (i + n - 1) % n),
+  ArrowUp: (i, n) => (i <= 0 ? n - 1 : i - 1),
   Home: () => 0,
   End: (i, n) => n - 1,
 };

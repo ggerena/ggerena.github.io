@@ -1,7 +1,7 @@
 export const STR={
 es:{
   htmlLang:'es-CL',title:'Gatitos de Navidad',titleA:'Gatitos ',titleB:'de Navidad',
-  tagline:'12 minijuegos · 3 vidas',
+  tagline:'12 minijuegos · 3 vidas',dedication:'Para Mango y Canela 🐾',
   play:'Jugar',loading:'Cargando…',retry:'Reintentar',greet:'¡Feliz Navidad!',langGroup:'Idioma',
   points:'puntos',bestLabel:'Récord: ',newRec:'¡Nuevo récord!',again:'Jugar otra vez',share:'Compartir',opina:'Opina',rateItch:'Calificar en itch.io',
   imageSaved:'Imagen lista',imageSavedCopied:'Imagen lista y enlace copiado',cardInvite:['12 microjuegos','navideños'],imageError:'No se pudo crear la imagen',
@@ -66,7 +66,7 @@ es:{
 },
 en:{
   htmlLang:'en',title:'Christmas Kittens',titleA:'Christmas ',titleB:'Kittens',
-  tagline:'12 minigames · 3 lives',
+  tagline:'12 minigames · 3 lives',dedication:'For Mango & Canela 🐾',
   play:'Play',loading:'Loading…',retry:'Try again',greet:'Merry Christmas!',langGroup:'Language',
   points:'points',bestLabel:'Best: ',newRec:'New record!',again:'Play again',share:'Share',opina:'Feedback',rateItch:'Rate on itch.io',
   imageSaved:'Image ready!',imageSavedCopied:'Image ready and link copied',cardInvite:['12 Christmas','microgames'],imageError:'Couldn’t create the image',
@@ -131,7 +131,7 @@ en:{
 },
 pt:{
   htmlLang:'pt-BR',title:'Gatinhos de Natal',titleA:'Gatinhos ',titleB:'de Natal',
-  tagline:'12 minijogos · 3 vidas',
+  tagline:'12 minijogos · 3 vidas',dedication:'Para Mango e Canela 🐾',
   play:'Jogar',loading:'Carregando…',retry:'Tentar de novo',greet:'Feliz Natal!',langGroup:'Idioma',
   points:'pontos',bestLabel:'Recorde: ',newRec:'Novo recorde!',again:'Jogar de novo',share:'Compartilhar',opina:'Opinião',rateItch:'Avaliar no itch.io',
   imageSaved:'Imagem pronta',imageSavedCopied:'Imagem pronta e link copiado',cardInvite:['12 microjogos','de Natal'],imageError:'Não foi possível criar a imagem',
@@ -196,7 +196,7 @@ pt:{
 },
 ja:{
   htmlLang:'ja',title:'クリスマス ねこ',titleA:'クリスマス ',titleB:'ねこ',
-  tagline:'ミニゲーム 12こ・ライフ 3こ',
+  tagline:'ミニゲーム 12こ・ライフ 3こ',dedication:'マンゴーとカネラへ 🐾',
   play:'あそぶ',loading:'よみこみちゅう…',retry:'もう いちど',greet:'メリークリスマス！',langGroup:'ことば',
   points:'てん',bestLabel:'さいこう：',newRec:'しんきろく！',again:'もう いちど',share:'シェア',opina:'かんそう',rateItch:'itch.ioで ひょうか',
   imageSaved:'がぞうが できたよ！',imageSavedCopied:'がぞうが できて リンクも コピーしたよ！',cardInvite:['12この','ミニゲーム'],imageError:'がぞうを つくれなかったよ',
@@ -261,7 +261,7 @@ ja:{
 },
 zh:{
   htmlLang:'zh-Hans',title:'圣诞小猫',titleA:'圣诞',titleB:'小猫',
-  tagline:'12个小游戏 · 3条命',
+  tagline:'12个小游戏 · 3条命',dedication:'献给 Mango 和 Canela 🐾',
   play:'开始',loading:'加载中…',retry:'重试',greet:'圣诞快乐！',langGroup:'语言',
   points:'分',bestLabel:'最高：',newRec:'新纪录！',again:'再来一局',share:'分享',opina:'反馈',rateItch:'在 itch.io 评分',
   imageSaved:'图片已保存',imageSavedCopied:'图片已保存并复制链接',cardInvite:['12个圣诞','小游戏'],imageError:'无法生成图片',
@@ -326,7 +326,7 @@ zh:{
 },
 ko:{
   htmlLang:'ko',title:'크리스마스 아기 고양이',titleA:'크리스마스 ',titleB:'아기 고양이',
-  tagline:'미니게임 12종 · 목숨 3개',
+  tagline:'미니게임 12종 · 목숨 3개',dedication:'망고와 카넬라에게 🐾',
   play:'플레이',loading:'불러오는 중…',retry:'다시 시도',greet:'메리 크리스마스!',langGroup:'언어',
   points:'점',bestLabel:'최고 기록: ',newRec:'신기록!',again:'다시 플레이',share:'공유',opina:'의견',rateItch:'itch.io에서 평가',
   imageSaved:'이미지 준비 완료!',imageSavedCopied:'이미지 준비 및 링크 복사 완료',cardInvite:['크리스마스','미니게임 12종'],imageError:'이미지를 만들 수 없어요',
@@ -391,7 +391,7 @@ ko:{
 },
 nl:{
   htmlLang:'nl',title:'Kerstkatjes',titleA:'Kerst',titleB:'katjes',
-  tagline:'12 minigames · 3 levens',
+  tagline:'12 minigames · 3 levens',dedication:'Voor Mango en Canela 🐾',
   play:'Spelen',loading:'Laden…',retry:'Opnieuw',greet:'Fijne Kerst!',langGroup:'Taal',
   points:'punten',bestLabel:'Record: ',newRec:'Nieuw record!',again:'Nog een keer',share:'Delen',opina:'Feedback',rateItch:'Beoordeel op itch.io',
   imageSaved:'Afbeelding klaar!',imageSavedCopied:'Afbeelding klaar en link gekopieerd',cardInvite:['12 kerst-','microgames'],imageError:'Kon afbeelding niet maken',
@@ -456,7 +456,7 @@ nl:{
 },
 it:{
   htmlLang:'it',title:'Gattini di Natale',titleA:'Gattini ',titleB:'di Natale',
-  tagline:'12 minigiochi · 3 vite',
+  tagline:'12 minigiochi · 3 vite',dedication:'Per Mango e Canela 🐾',
   play:'Gioca',loading:'Caricamento…',retry:'Riprova',greet:'Buon Natale!',langGroup:'Lingua',
   points:'punti',bestLabel:'Record: ',newRec:'Nuovo record!',again:'Gioca ancora',share:'Condividi',opina:'Opinione',rateItch:'Valuta su itch.io',
   imageSaved:'Immagine pronta',imageSavedCopied:'Immagine pronta e link copiato',cardInvite:['12 microgiochi','di Natale'],imageError:'Impossibile creare l’immagine',
@@ -521,7 +521,7 @@ it:{
 },
 fr:{
   htmlLang:'fr',title:'Chatons de Noël',titleA:'Chatons ',titleB:'de Noël',
-  tagline:'12 mini-jeux · 3 vies',
+  tagline:'12 mini-jeux · 3 vies',dedication:'Pour Mango et Canela 🐾',
   play:'Jouer',loading:'Chargement…',retry:'Réessayer',greet:'Joyeux Noël !',langGroup:'Langue',
   points:'points',bestLabel:'Record : ',newRec:'Nouveau record !',again:'Rejouer',share:'Partager',opina:'Avis',rateItch:'Noter sur itch.io',
   imageSaved:'Image prête',imageSavedCopied:'Image prête et lien copié',cardInvite:['12 micro-jeux','de Noël'],imageError:'Impossible de créer l’image',
@@ -586,7 +586,7 @@ fr:{
 },
 de:{
   htmlLang:'de',title:'Weihnachtskätzchen',titleA:'Weihnachts',titleB:'kätzchen',
-  tagline:'12 Minispiele · 3 Leben',
+  tagline:'12 Minispiele · 3 Leben',dedication:'Für Mango und Canela 🐾',
   play:'Spielen',loading:'Lädt…',retry:'Nochmal',greet:'Frohe Weihnachten!',langGroup:'Sprache',
   points:'Punkte',bestLabel:'Rekord: ',newRec:'Neuer Rekord!',again:'Noch einmal',share:'Teilen',opina:'Feedback',rateItch:'Auf itch.io bewerten',
   imageSaved:'Bild ist fertig',imageSavedCopied:'Bild fertig und Link kopiert',cardInvite:['12 Weihnachts-','Minispiele'],imageError:'Bild konnte nicht erstellt werden',

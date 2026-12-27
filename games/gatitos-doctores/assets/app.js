@@ -44,6 +44,7 @@ const UI = {
   title: 'Gatitos Doctores',
   play: 'Jugar',
   dedication: 'Para Pepi y Rodrigo, con cariño 🐾',
+  dedicationCats: 'Para Mango y Canela 🐾',
   credits: 'Para Pepi y Rodrigo, que saben que una pastilla puede volver.',
   speed: '¡Más rápido!',
   go: '¡Ya!',
@@ -923,7 +924,7 @@ const { MICRO_IDS, cancelMicro, createMicro, gestureOf, sendMicro, stepMicro, st
 const { reasonFor } = modules['copy'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.1.5';
+const VERSION = '0.1.6';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 7;
 const MAX_LEVEL = 3;

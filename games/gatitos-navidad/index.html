@@ -270,6 +270,8 @@ html:lang(ja) #games button{font-size:.85rem}
 html:lang(ja) #start h1{font-size:1.6rem}
 html:lang(ja) #start .inner p{font-size:.9rem}
 }
+#start .inner .dedic-cats{margin:8px 0 -6px;font-size:1.15rem;line-height:1.1;color:#8a4a22}
+html:lang(ja) #start .inner .dedic-cats,html:lang(zh-Hans) #start .inner .dedic-cats,html:lang(ko) #start .inner .dedic-cats{font-size:.9rem}
 html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
 @media(min-aspect-ratio:16/10) and (min-width:960px) and (min-height:541px){
 #start .panel{width:min(44vw,480px);zoom:1.1}
@@ -300,6 +302,7 @@ html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
 <p id="tagline">12 minijuegos · 3 vidas</p>
 <div class="btns"><button id="play" type="button" disabled>Cargando…</button></div>
 <button id="surpriseOpen" type="button" data-i18n="dayLink" disabled>🎁 Niveles del día</button>
+<p class="dedic-cats" data-i18n="dedication">Para Mango y Canela 🐾</p>
 </div></div>
 <div class="corner">
 <button id="install" type="button" hidden><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v4h2v1H7v1H6v1H4V6H3V5H2V4h2zM0 6h1v3h8V6h1v4H0z"/></svg><span class="sr" data-i18n="install">Instalar</span></button>
@@ -386,7 +389,7 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=8';
-import {STR} from './assets/i18n.mjs?v=33';
+import {STR} from './assets/i18n.mjs?v=34';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=12';
 import {createSensors} from './assets/sensors.mjs?v=5';
 import {storyFile} from './assets/story.mjs?v=13';
@@ -397,7 +400,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.34';
+const APP_VERSION='0.5.35';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
