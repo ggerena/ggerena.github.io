@@ -6,7 +6,7 @@ export function hash(a, b = 0) {
   return n - Math.floor(n);
 }
 
-const cell = (u, v, across, along) => hash(Math.floor(u * across), Math.floor(v * along));
+export const cell = (u, v, across, along) => hash(Math.floor(u * across), Math.floor(v * along));
 
 const GLYPHS = {
   A: '0111010001111111000110001', B: '1111010001111101000111110', C: '0111110000100001000001111',
@@ -14,9 +14,9 @@ const GLYPHS = {
   H: '1000110001111111000110001', I: '0111000100001000010001110', K: '1000110010111001001010001',
   L: '1000010000100001000011111', N: '1000111001101011001110001', O: '0111010001100011000101110',
   P: '1111010001111101000010000', R: '1111010001111101001010001', S: '0111110000011100000111110',
-  T: '1111100100001000010000100', U: '1000110001100011000101110', X: '1000101010001000101010001',
+  T: '1111100100001000010000100', U: '1000110001100011000101110', V: '1000110001010100101000100', X: '1000101010001000101010001',
   2: '1111000001011101000011111', 3: '1111000001011100000111110', 5: '1111110000111100000111110',
-  7: '1111100010001000100001000', 8: '0111010001011101000101110', 9: '0111010001011110000101110',
+  4: '1001010010111110001000010', 7: '1111100010001000100001000', 8: '0111010001011101000101110', 9: '0111010001011110000101110',
 };
 
 // Text painter on a grid of 6 x 5 cells per letter; returns true on ink.
@@ -32,9 +32,9 @@ export function lettering(text) {
 }
 
 const LANE_EDGES = [-0.5, 0, 0.5];
-const near = (x, marks, width) => marks.some((mark) => Math.abs(x - mark) < width);
+export const near = (x, marks, width) => marks.some((mark) => Math.abs(x - mark) < width);
 
-function tarmac(x, v, u) {
+export function tarmac(x, v, u) {
   const worn = near(Math.abs(x), [0.17, 0.33, 0.67, 0.83], 0.05) ? 0.3 : 0;
   const grain = cell(u, v, 128, 24) * 0.62 + cell(u + 0.37, v, 32, 8) * 0.38;
   if (grain + worn > 0.98) return 3;
@@ -57,30 +57,35 @@ function road(u, v) {
 const ROAD_INKS = ['#5a6478', '#687288', '#4b5468', '#3a4254', '#f4f4ec', '#e02c28', '#f4f4ec', '#8c919c', '#7c818e'];
 
 // Sharp copy for the first metres and a smaller, calmer one far away.
-export const ROAD_NEAR = material(ROAD_INKS, texture(256, 128, road));
-export const ROAD_FAR = material(ROAD_INKS, texture(64, 32, (u, v) => {
-  const ink = road(u, v);
-  return ink === 3 ? 2 : ink;
-}));
+export const roadSkin = (inks, paint, moods) => ({
+  near: material(inks, texture(256, 128, paint), moods),
+  far: material(inks, texture(64, 32, (u, v) => {
+    const ink = paint(u, v);
+    return ink === 3 ? 2 : ink;
+  }), moods),
+});
+export const RIDGE_ROAD = roadSkin(ROAD_INKS, road);
 
-const SPONSORS = [
-  ['CLASSIC', 0, 1], ['APEX', 3, 4], ['RACING 93', 1, 0], ['TURBO', 4, 2],
-].map(([text, ground, ink]) => ({ ink, ground, reads: lettering(text) }));
-
-function sponsorWall(u, v) {
-  if (v < 0.1) return 0;
-  if (v > 0.93) return 5;
-  const at = u * SPONSORS.length;
-  const { ink, ground, reads } = SPONSORS[Math.floor(at)];
-  const x = at % 1;
-  if (x < 0.07 || x > 0.93) return 3;
-  return reads((x - 0.16) / 0.68, (v - 0.24) / 0.54) ? ink : ground;
+// Row of adverts: [text, ground, ink] as positions of the material colours.
+export function sponsorWall(adverts) {
+  const signs = adverts.map(([text, ground, ink]) => ({ ink, ground, reads: lettering(text) }));
+  return (u, v) => {
+    if (v < 0.1) return 0;
+    if (v > 0.93) return 5;
+    const at = u * signs.length;
+    const { ink, ground, reads } = signs[Math.floor(at)];
+    const x = at % 1;
+    if (x < 0.07 || x > 0.93) return 3;
+    return reads((x - 0.16) / 0.68, (v - 0.24) / 0.54) ? ink : ground;
+  };
 }
+const SPONSORS = [['CLASSIC', 0, 1], ['APEX', 3, 4], ['RACING 93', 1, 0], ['TURBO', 4, 2]];
 
 const CROWD = ['#d8a888', '#f0f0f0', '#c83030', '#3858b0', '#e8c840', '#584038', '#282830', '#58a868'];
+export const CROWD_INKS = CROWD;
 const crowd = (u, v) => (v * 16 % 1 > 0.82 ? 6 : Math.floor(cell(u, v, 128, 32) * 8));
 
-const windows = (columns, floors, gapX, gapY) => (u, v) => {
+export const windows = (columns, floors, gapX, gapY) => (u, v) => {
   const x = u * columns % 1;
   const y = v * floors % 1;
   if (x < gapX || y < gapY) return x < 0.08 ? 1 : 0;
@@ -135,7 +140,7 @@ function palm(u, v) {
   return v < 0.24 ? 4 - (leaf > 0.14) : 2 + (leaf < 0.08);
 }
 
-function board(text) {
+export function board(text) {
   const reads = lettering(text);
   return texture(128, 32, (u, v) => {
     if (near(u, [0, 1], 0.015) || near(v, [0, 1], 0.07)) return 2;
@@ -146,7 +151,7 @@ function board(text) {
 const checks = (u, v) => ((Math.floor(u * 16) + Math.floor(v * 2)) % 2);
 
 export const MAT = {
-  sponsors: material(['#f4f4f4', '#d81820', '#f4f4f4', '#f8d000', '#1030c8', '#30343c'], texture(256, 32, sponsorWall)),
+  sponsors: material(['#f4f4f4', '#d81820', '#f4f4f4', '#f8d000', '#1030c8', '#30343c'], texture(256, 32, sponsorWall(SPONSORS))),
   crowd: material(CROWD, texture(128, 32, crowd)),
   tower: material(['#d8c4a8', '#b8a288', '#5888a0', '#a8d0dc'], texture(64, 128, windows(8, 20, 0.45, 0.4))),
   glassTower: material(['#c0ccd8', '#8c9cb0', '#2c5c94', '#7cb8e0'], texture(64, 128, windows(10, 24, 0.16, 0.3))),

@@ -21,7 +21,7 @@ function dropOil(road, passed, rng) {
 
 function announceBridge(road, passed, rng) {
   road.closed = rng() < 0.5 ? -1 : 1;
-  road.bridgeIn = BRIDGE.WARN_S;
+  road.bridgeIn = road.cfg.HAZARD_WARN_S || BRIDGE.WARN_S;
 }
 
 const HAZARDS = { oil: dropOil, bridge: announceBridge };
@@ -29,7 +29,7 @@ const HAZARDS = { oil: dropOil, bridge: announceBridge };
 function buildBridge(road, h) {
   if (road.bridgeIn > 0) {
     road.bridgeIn = Math.max(0, road.bridgeIn - h);
-    if (road.bridgeIn === 0) road.objects.push(fixed('bridge', road.cfg.SPAWN_Z, { side: road.closed, length: BRIDGE.LENGTH }));
+    if (road.bridgeIn === 0) road.objects.push(fixed('bridge', road.cfg.HAZARD_Z || road.cfg.SPAWN_Z, { side: road.closed, length: BRIDGE.LENGTH }));
   } else if (!road.objects.some((item) => item.kind === 'bridge')) {
     road.closed = 0;
   }

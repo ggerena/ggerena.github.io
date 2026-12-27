@@ -4,13 +4,13 @@ import { HORIZON } from './apex-view.mjs';
 import { hash } from './apex-textures.mjs';
 import { pack, rgb } from './raster.mjs';
 
-const WIDTH = 1024;
+export const WIDTH = 1024;
 const ROWS = HORIZON + 8;
 const SKY = ['#06247c', '#0c3c9c', '#2468c0', '#6ca8e0', '#b8d8f0'].map(rgb);
 const CLOUD = ['#7890b8', '#a4b8d4', '#d4e0ee', '#ffffff', '#ffffff'].map(rgb);
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+export const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
-function along(stops, t) {
+export function along(stops, t) {
   const at = Math.max(0, Math.min(0.999, t)) * (stops.length - 1);
   return mix(stops[Math.floor(at)], stops[Math.floor(at) + 1], at % 1);
 }
@@ -18,7 +18,7 @@ function along(stops, t) {
 const smooth = (t) => t * t * (3 - 2 * t);
 
 // Value noise that wraps horizontally every WIDTH pixels.
-function noise(x, y, size) {
+export function noise(x, y, size) {
   const columns = WIDTH / size;
   const [cx, cy] = [Math.floor(x / size), Math.floor(y / size)];
   const [fx, fy] = [smooth(x / size - cx), smooth(y / size - cy)];
@@ -36,28 +36,28 @@ const TOWERS = [
   [640, 120, 120, 172], [740, 90, 74, 168], [900, 130, 142, 172], [1010, 80, 66, 170],
 ];
 
-function density(x, y) {
+function density(towers, x, y) {
   let most = -1;
-  for (const [cx, half, height, base] of TOWERS) {
+  for (const [cx, half, height, base] of towers) {
     const off = Math.abs(((x - cx + WIDTH * 1.5) % WIDTH) - WIDTH / 2) / half;
     if (off < 1.2) most = Math.max(most, 1 - off * off - (base - y) / height);
   }
   return most;
 }
 
-function cloudAt(x, y) {
-  const mass = density(x, y);
+export function cumulus(towers, inks, x, y) {
+  const mass = density(towers, x, y);
   if (mass < -0.45) return null;
   const body = mass * 1.5 + (billow(x, y) - 0.5) * 1.9;
   if (body < 0) return null;
   const relief = billow(x, y) - billow(x + 7, y + 9);
-  return { color: along(CLOUD, 0.5 + relief * 2.6 + (112 - y) * 0.0034), cover: Math.min(1, body * 7) };
+  return { color: along(inks, 0.5 + relief * 2.6 + (112 - y) * 0.0034), cover: Math.min(1, body * 7) };
 }
 
 function skyColor(x, y) {
   const wisp = Math.max(0, noise(x, y * 5, 64) * 0.6 + noise(x, y * 5, 16) * 0.4 - 0.62) * 0.9;
   const base = mix(along(SKY, (y / HORIZON) ** 1.25), [255, 255, 255], wisp);
-  const cloud = cloudAt(x, y);
+  const cloud = cumulus(TOWERS, CLOUD, x, y);
   return cloud ? mix(base, cloud.color, cloud.cover) : base;
 }
 
@@ -73,7 +73,7 @@ function skyline(canvas) {
   }
 }
 
-function headland(canvas, from, to, peak, tones) {
+export function headland(canvas, from, to, peak, tones) {
   for (let x = from; x < to; x++) {
     const t = (x - from) / (to - from);
     const height = Math.round(Math.sin(t * Math.PI) ** 0.7 * peak * (0.75 + noise(x, 40, 16) * 0.5));
@@ -108,40 +108,50 @@ function lighthouse(canvas, x, ground) {
   canvas(x, ground - 38, 9, 3, '#3868b8');
 }
 
-const image = new Uint32Array(WIDTH * ROWS);
-let painted = 0;
+const panoramas = [];
 
-function paintRow(y) {
-  for (let x = 0; x < WIDTH; x++) image[y * WIDTH + x] = pack(skyColor(x, y).map(Math.round));
-}
-
-function paintLand() {
-  const canvas = (x, y, w, h, color) => {
-    const ink = pack(rgb(color));
+// A sky that wraps every WIDTH pixels: `color` gives each point as [r, g, b] and `land` draws blocks over it.
+export function createPanorama(color, land) {
+  const image = new Uint32Array(WIDTH * ROWS);
+  let painted = 0;
+  const canvas = (x, y, w, h, ink) => {
+    const value = pack(rgb(ink));
     for (let row = Math.max(0, y); row < Math.min(ROWS, y + h); row++) {
-      for (let column = x; column < x + w; column++) image[row * WIDTH + ((column + WIDTH) % WIDTH)] = ink;
+      for (let column = x; column < x + w; column++) image[row * WIDTH + ((column + WIDTH) % WIDTH)] = value;
     }
   };
+  const ready = () => painted === ROWS;
+  const paintRow = () => {
+    for (let x = 0; x < WIDTH; x++) image[painted * WIDTH + x] = pack(color(x, painted).map(Math.round));
+    if (++painted === ROWS) land(canvas);
+  };
+  const panorama = { image, ready, paintRow };
+  panoramas.push(panorama);
+  return panorama;
+}
+
+const CITY_BAY = createPanorama(skyColor, (canvas) => {
   skyline(canvas);
   bridge(canvas);
   headland(canvas, 880, 1010, 22, ['#4c7c70', '#6ca080']);
   headland(canvas, 60, 200, 14, ['#5c88a0', '#78a4b4']);
   lighthouse(canvas, 940, HORIZON - 20);
-}
+});
 
 // Called once per frame in the earlier eras so the sky is ready long before the last gate.
-export function prepareSky(rows = ROWS) {
-  for (let left = rows; left > 0 && painted < ROWS; left--) {
-    paintRow(painted++);
-    if (painted === ROWS) paintLand();
+export function prepareSky(rows = Infinity, wanted = panoramas) {
+  for (let left = rows; left > 0; left--) {
+    const next = wanted.find((panorama) => !panorama.ready());
+    if (!next) return true;
+    next.paintRow();
   }
-  return painted === ROWS;
+  return wanted.every((panorama) => panorama.ready());
 }
 
 const SEA = ['#5c9cc8', '#2c70b0', '#1c5498', '#143c80'].map(rgb);
 const FOAM = pack(rgb('#a8d4ec'));
 
-function drawSea(raster, clock) {
+export function drawSea(raster, clock) {
   const { width, height, pixels } = raster;
   for (let y = HORIZON; y < height; y++) {
     const near = (y - HORIZON) / (height - HORIZON);
@@ -155,11 +165,14 @@ function drawSea(raster, clock) {
   }
 }
 
-export function drawBackdrop(raster, view) {
-  prepareSky();
+export const BAY = { panorama: CITY_BAY, floor: drawSea };
+
+export function drawBackdrop(raster, view, { panorama, floor } = BAY) {
+  prepareSky(Infinity, [panorama]);
+  const { image } = panorama;
   const from = ((Math.round(view.shift) % WIDTH) + WIDTH) % WIDTH;
   const first = Math.min(W, WIDTH - from);
-  drawSea(raster, view.clock);
+  floor(raster, view.clock);
   for (let y = 0; y < HORIZON + 3; y++) {
     raster.pixels.set(image.subarray(y * WIDTH + from, y * WIDTH + from + first), y * W);
     if (first < W) raster.pixels.set(image.subarray(y * WIDTH, y * WIDTH + W - first), y * W + first);

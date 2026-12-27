@@ -3,7 +3,7 @@ import { material, texture } from './raster.mjs';
 import { projectFrom } from './apex-view.mjs';
 import { lettering } from './apex-textures.mjs';
 
-const solid = (color) => material([color]);
+const solid = (color, moods) => material([color], undefined, moods);
 
 function roundel(body, number) {
   const reads = lettering(number);
@@ -37,6 +37,11 @@ const WEDGE = {
   body: [[0, 0.95, 0.22, 0.8], [0.5, 1.02, 0.16, 0.84], [1.2, 1, 0.14, 0.82], [2, 0.96, 0.14, 0.76], [3, 0.97, 0.14, 0.64], [3.7, 0.93, 0.15, 0.52], [4.3, 0.8, 0.2, 0.36]],
   roof: { rear: 0.7, back: 1.5, front: 2.05, nose: 3.1, height: 1.12, base: 0.74, top: 0.52 },
   wing: 0,
+};
+const STOCK = {
+  body: [[0, 0.98, 0.2, 0.86], [0.5, 1.04, 0.13, 0.9], [1.1, 1.03, 0.12, 0.9], [2.1, 1, 0.12, 0.86], [3.1, 1.02, 0.12, 0.78], [3.9, 1, 0.13, 0.7], [4.6, 0.92, 0.16, 0.54]],
+  roof: { rear: 0.35, back: 1.35, front: 2.2, nose: 3, height: 1.28, base: 0.8, top: 0.62 },
+  wing: 1.04,
 };
 const HATCH = {
   body: [[0, 0.9, 0.22, 0.86], [0.4, 0.95, 0.17, 0.9], [1.1, 0.94, 0.15, 0.9], [1.9, 0.92, 0.15, 0.88], [2.8, 0.94, 0.15, 0.82], [3.4, 0.9, 0.16, 0.74], [3.8, 0.78, 0.2, 0.56]],
@@ -224,6 +229,12 @@ function buildCar(shape, colors, braking = false) {
 const SHAPES = [WEDGE, COUPE, HATCH];
 export const HERO = [false, true].map((braking) => buildCar(COUPE, HERO_PAINT, braking));
 export const RIVALS = RIVAL_PAINTS.map((colors, i) => buildCar(SHAPES[i % SHAPES.length], colors));
+
+export const STOCK_HERO = [false, true].map((braking) => buildCar(STOCK, paint('7', '#e4141c', '#ffffff', '#f8d020'), braking));
+export const STOCK_RIVALS = [
+  paint('2', '#1c50e0', '#ffd018', '#ffd018'), paint('8', '#ffc800', '#1c1c24'), paint('5', '#18a048', '#ffffff', '#ffffff'),
+  paint('3', '#f4f4fa', '#e02020', '#1c50e0'), paint('9', '#ff6c10', '#1c48e0', '#1c48e0'), paint('2', '#24242c', '#30e0e0', '#30e0e0'),
+].map((colors) => buildCar(STOCK, colors));
 
 const LIGHT = normalise([-0.45, 0.8, -0.55]);
 const PIVOT = 1.6;

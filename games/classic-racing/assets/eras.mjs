@@ -15,15 +15,18 @@ const CHAIN = [
   { id: 'eight-bit', badge: 'era8', year: 1985, label: '8 BIT', goal: 16, speed: 190, hasCoins: true },
   { id: 'sixteen-bit', badge: 'era16', year: 1991, label: '16 BIT', goal: 24, speed: 240, hasCoins: true },
   { id: 'thirty-two-bit', badge: 'era32', year: 1993, label: '32 BIT', goal: 32, speed: 300, hasCoins: true },
+  { id: 'oval', badge: 'eraOval', year: 1994, label: 'OVAL', goal: 20, speed: 320, hasCoins: true, bonusLives: 1 },
+  { id: 'antigrav', badge: 'eraAntigrav', year: 1995, label: 'ANTIGRAV', goal: 20, speed: 360, hasCoins: true },
   { id: 'sixty-four-bit', badge: 'era64', year: 1997, label: '64 BIT', goal: 24, speed: 310, hasCoins: true, bonusLives: 1 },
   { id: 'one-twenty-eight-bit', badge: 'era128', year: 2001, label: '128 BIT', goal: 24, speed: 320, hasCoins: true },
+  { id: 'street', badge: 'eraStreet', year: 2003, label: 'STREET', goal: 20, speed: 325, hasCoins: true, bonusLives: 1 },
   { id: 'modern-hd', badge: 'eraHd', year: 2025, label: 'HD', goal: 24, speed: 330, hasCoins: true },
 ];
 
 export const ERA_ORDER = CHAIN.map((info) => info.id);
 export const START_ERA = ERA_ORDER[0];
 export const FINAL_ERA = ERA_ORDER.at(-1);
-export const COCKPIT_ERAS = new Set(['thirty-two-bit', 'sixty-four-bit', 'one-twenty-eight-bit', 'modern-hd']);
+export const COCKPIT_ERAS = new Set(['thirty-two-bit', 'oval', 'antigrav', 'sixty-four-bit', 'one-twenty-eight-bit', 'street', 'modern-hd']);
 
 const totalUpTo = (i) => CHAIN.slice(0, i).reduce((sum, { goal }) => sum + goal, 0);
 

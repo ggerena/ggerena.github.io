@@ -6,14 +6,16 @@ import { drawCockpit } from './cockpit.mjs';
 import { bake, blit, fade } from './bakery.mjs';
 import { drawCar } from './glide-cars.mjs';
 import { MEADOW_THEME, NEON_THEME, GOLDEN_THEME } from './glide-themes.mjs';
+import { STREET_THEME } from './glide-street.mjs';
 import { drawLine, drawPad, drawRoad, fogAt, inkAt, quad, sceneAt, slabsOf, sliceAt, wall, EDGE } from './glide-road.mjs';
 import {
-  blast, bloom, boostFlames, drawRain, drawSky, glitter, headLights, lensFlare, mirrorSky, speedLines, streak, tailLights, tyreSmoke,
+  blast, bloom, boostFlames, drawRain, drawSky, flare, glitter, headLights, lensFlare, mirrorSky, speedLines, streak, tailLights, tyreSmoke, underglow,
 } from './glide-fx.mjs';
-import { drawAnalogHud, drawArcHud, drawFloatingHud, readout } from './glide-hud.mjs';
+import { drawAnalogHud, drawArcHud, drawFloatingHud, drawStreetHud, readout } from './glide-hud.mjs';
 
 const SPOT = 12;
 const CAM_BACK = 7;
+const FLASH_M = 34;
 
 const COIN = bake(64, 64, (g, w) => {
   for (const [radius, color] of [[0.48, '#b86a08'], [0.44, '#ffd23f'], [0.3, '#f0a818'], [0.26, '#ffe88a']]) {
@@ -49,6 +51,7 @@ function drawProp(ctx, view, theme, { z, prop }, mirrored) {
   if (prop.block && !mirrored) drawFlank(ctx, view, theme, prop, z);
   drawArt(ctx, prop, spot, mirrored);
   ctx.globalAlpha = 1;
+  if (prop.flash && !mirrored && z > 0 && z < FLASH_M) flare(ctx, { x: spot.x, y: spot.y - prop.h * spot.m * 0.88 }, prop.h * spot.m, 0.32 * (1 - z / FLASH_M));
   if (mirrored && prop.light) streak(ctx, { x: spot.x - prop.flip * spot.m * 1.1, y: spot.y }, prop.h * spot.m * seen);
 }
 
@@ -98,6 +101,7 @@ const DRAW = {
     const alpha = Math.min(1, (FAR - item.z) / 60);
     if (theme.mirror) drawCar(ctx, car, { ...spot, y: spot.y + 0.5 * spot.m }, yaw, { alpha: 0.3, flip: -0.8 });
     drawShadow(ctx, spot);
+    if (theme.halo) underglow(ctx, spot, theme.halo.rivals[(item.color || 0) % theme.halo.rivals.length]);
     drawCar(ctx, car, spot, yaw, { alpha });
     if (theme.night) tailLights(ctx, spot, { trail: spot.m * 1.5 });
   },
@@ -128,9 +132,10 @@ function drawPlayer(ctx, { view, theme }, state) {
   const yaw = facing(view, 0, x) + sim.steer * 0.13 + sim.slide * 0.46 + spin;
   drawShadow(ctx, spot);
   if (theme.night) headLights(ctx, spot);
+  if (theme.halo) underglow(ctx, spot, theme.halo.hero);
   drawCar(ctx, theme.cars.hero, spot, yaw);
   if (theme.night || isBraking(sim)) tailLights(ctx, spot, { alpha: isBraking(sim) ? 0.9 : 0.5, trail: theme.night && !state.reducedMotion ? 46 : 0, lean: -sim.steer * 26 });
-  if (sim.boost > 0) boostFlames(ctx, spot, view.clock);
+  if (sim.boost > 0) boostFlames(ctx, spot, view.clock, theme.flame);
   if (sim.skid && !down) tyreSmoke(ctx, spot, state);
   if (down) blast(ctx, spot, state);
 }
@@ -154,7 +159,7 @@ function drawWorld(ctx, theme, state, { hidePlayer, goldBand }) {
   for (const item of state.sim.objects) if (item.kind === 'pad' && item.z > -4) drawPad(ctx, view, lateralOf(state.sim, item.x), item);
   drawObjects(ctx, scene, props, state.sim);
   if (!hidePlayer && !view.cockpit) drawPlayer(ctx, scene, state);
-  if (theme.wet) drawRain(ctx, state);
+  if (theme.wet && !theme.dry) drawRain(ctx, state);
   if (state.sim.boost > 0 && !state.reducedMotion) speedLines(ctx, state.clock);
   bloom(ctx, theme.bloom);
   lensFlare(ctx, view, theme);
@@ -197,4 +202,5 @@ function createEra(theme, drawHud) {
 
 export const SIXTY_FOUR = createEra(MEADOW_THEME, drawAnalogHud);
 export const ONE_TWENTY_EIGHT = createEra(NEON_THEME, drawArcHud);
+export const STREET_RACE = createEra(STREET_THEME, drawStreetHud);
 export const MODERN_HD = createEra(GOLDEN_THEME, drawFloatingHud);

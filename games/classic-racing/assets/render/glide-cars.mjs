@@ -70,6 +70,20 @@ function modernCar(color) {
   ];
 }
 
+// Tuned coupe: big wing on two struts and side skirts.
+const tunerCar = (color, trim) => {
+  const [accent, deck] = [solid(trim), BODY[0][3]];
+  return [
+    ...modernCar(color),
+    ...box(accent, [-0.96, 0.96], [deck + 0.3, deck + 0.36], [-0.12, 0.28]),
+    ...[-1, 1].flatMap((side) => [
+      ...box(INK.black, [side * 0.6 - 0.04, side * 0.6 + 0.04], [deck, deck + 0.3], [0, 0.16]),
+      ...box(accent, [side * 0.98 - 0.03, side * 0.98 + 0.03], [0.14, 0.22], [1.2, 2.9]),
+    ]),
+    slab(accent, -0.16, 0.16, deck - 0.12, deck, -0.03),
+  ];
+};
+
 const over = (...layers) => (g, w, h) => layers.forEach((stops) => {
   g.fillStyle = fade(g, [0, 0, w * 0.25, h], stops);
   g.fillRect(0, 0, w, h);
@@ -86,6 +100,11 @@ const STREET = ['#e8ecf2', '#1c64d8', '#f0a818', '#30343c'].map(modernCar);
 
 export const MEADOW_CARS = garage(HERO[0], RIVALS.slice(0, 4), SOFT);
 export const NEON_CARS = garage(modernCar('#d01828'), STREET, NIGHT);
+export const TUNER_CARS = garage(
+  tunerCar('#e01028', '#f4f4fa'),
+  [['#18a8d8', '#10141c'], ['#7c3cd8', '#f0f0f8'], ['#f0a010', '#10141c'], ['#48c848', '#10141c']].map((colors) => tunerCar(...colors)),
+  NIGHT,
+);
 export const GOLDEN_CARS = garage(modernCar('#d81420'), STREET, SUNSET);
 
 export function drawCar(ctx, car, spot, yaw, { alpha = 1, flip = 1 } = {}) {

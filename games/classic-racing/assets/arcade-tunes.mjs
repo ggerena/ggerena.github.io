@@ -1,0 +1,102 @@
+// Original tunes of 1994 (funky speedway rock), 1995 (hypnotic trance) and 2003 (night breaks). Same format as club-tunes.
+const HOOK = [[0, 81, 2], [2, 83, 2], [4, 86, 3], [8, 85, 2], [10, 83, 2], [12, 81, 4]];
+const SHOUT = [[0, 78, 3], [4, 81, 3], [8, 83, 2], [10, 81, 2], [12, 78, 3]];
+const CLIMB = [[0, 79, 2], [2, 81, 2], [4, 83, 2], [6, 86, 4], [12, 88, 4]];
+const CHEQUER = [[0, 90, 3], [4, 88, 3], [8, 86, 7]];
+
+export const OVAL_TUNE = {
+  step: 60 / 148 / 4,
+  level: 0.44,
+  chords: [
+    [38, 57, 62, 66, 69], [38, 57, 62, 66, 69], [43, 59, 62, 67, 71], [45, 57, 61, 64, 69],
+    [47, 59, 62, 66, 71], [43, 59, 62, 67, 71], [40, 59, 64, 67, 71], [45, 57, 61, 64, 69],
+  ],
+  lead: [HOOK, SHOUT, CLIMB, SHOUT, HOOK, CLIMB, SHOUT, CHEQUER],
+  bass: [[0, 0, 2, 'slap'], [2, 0, 1, 'slap'], [3, 12, 1, 'pop'], [6, 0, 2, 'slap'], [8, 0, 2, 'slap'], [10, 10, 1, 'pop'], [11, 12, 1, 'pop'], [14, 7, 2, 'slap'], [0, 0, 3, 'sub'], [8, 0, 3, 'sub']],
+  comp: ['x..x..x.x..x..x.', 'x..x..x...x.x...'],
+  arp: [],
+  pads: false,
+  duck: [0.8, 0.1],
+  drums: {
+    kick: 'x..x..x.x..x....',
+    snare: '....x..o....x..o',
+    hat: 'x.xox.xox.xox.xo',
+    open: '......x.......x.',
+    fill: '........x.x.xxxx',
+  },
+  voices: {
+    slap: { type: 'sawtooth', spread: 0, from: 2800, to: 300, q: 6, vol: 0.28 },
+    pop: { type: 'square', spread: 0, from: 4200, to: 800, q: 5, vol: 0.15 },
+    sub: { type: 'sine', spread: 0, from: 300, to: 170, q: 0.5, vol: 0.32 },
+    comp: { type: 'sawtooth', spread: 8, from: 3200, to: 900, q: 2, vol: 0.1, length: 0.17 },
+    lead: { type: 'square', spread: 8, from: 6000, to: 3000, q: 1, vol: 0.13 },
+  },
+};
+
+const SIGNAL = [[0, 76, 2], [3, 79, 2], [6, 83, 4], [12, 81, 2], [14, 79, 2]];
+const ORBIT = [[0, 78, 6], [8, 76, 3], [12, 74, 4]];
+const VECTOR = [[2, 83, 2], [5, 86, 2], [8, 88, 5], [14, 86, 2]];
+
+export const ANTIGRAV_TUNE = {
+  step: 60 / 140 / 4,
+  level: 0.44,
+  chords: [
+    [40, 59, 64, 67, 71], [40, 59, 64, 67, 71], [36, 60, 64, 67, 71], [38, 57, 62, 66, 69],
+    [40, 59, 64, 67, 71], [43, 59, 62, 67, 71], [36, 60, 64, 67, 71], [47, 57, 63, 66, 69],
+  ],
+  lead: [[], SIGNAL, [], ORBIT, SIGNAL, VECTOR, ORBIT, VECTOR],
+  bass: [[2, 0, 1, 'slap'], [3, 0, 1, 'slap'], [6, 12, 1, 'slap'], [7, 0, 1, 'slap'], [10, 0, 1, 'slap'], [11, 0, 1, 'slap'], [14, 12, 1, 'slap'], [15, 3, 1, 'slap'], [0, 0, 2, 'sub'], [8, 0, 2, 'sub']],
+  comp: ['x.....x.........', '..x.....x.......'],
+  arp: [0, 2, 3, 1, 2, 3, 0, 3],
+  pads: true,
+  duck: [0.35, 0.16],
+  drums: {
+    kick: 'x...x...x...x...',
+    clap: '....x.......x...',
+    open: '..x...x...x...x.',
+    hat: 'oxo.oxo.oxo.oxoo',
+    fill: '........x.x.xxxx',
+  },
+  voices: {
+    slap: { type: 'sawtooth', spread: 0, from: 2200, to: 240, q: 13, vol: 0.2 },
+    sub: { type: 'sine', spread: 0, from: 280, to: 160, q: 0.5, vol: 0.28 },
+    comp: { type: 'sawtooth', spread: 12, from: 4600, to: 1000, q: 2, vol: 0.09, length: 0.3 },
+    pad: { type: 'sawtooth', spread: 14, from: 600, to: 1700, q: 0.8, vol: 0.05, attack: 0.25 },
+    arp: { type: 'square', spread: 0, from: 3800, to: 900, q: 7, vol: 0.05 },
+    lead: { type: 'sawtooth', spread: 13, from: 6200, to: 2800, q: 2, vol: 0.13 },
+  },
+};
+
+const CREEP = [[0, 72, 3], [3, 75, 1], [4, 72, 2], [10, 70, 2], [12, 67, 4]];
+const FLASH = [[2, 79, 2], [4, 78, 2], [6, 75, 3], [10, 72, 2], [12, 75, 4]];
+const SIREN = [[0, 84, 2], [4, 82, 2], [8, 79, 6]];
+
+export const STREET_TUNE = {
+  step: 60 / 116 / 4,
+  level: 0.46,
+  chords: [
+    [36, 55, 60, 63, 67], [36, 55, 60, 63, 67], [32, 56, 60, 63, 67], [34, 53, 58, 62, 65],
+    [36, 55, 60, 63, 67], [41, 56, 60, 63, 68], [32, 56, 60, 63, 67], [31, 55, 59, 62, 65],
+  ],
+  lead: [[], CREEP, [], FLASH, CREEP, SIREN, FLASH, SIREN],
+  bass: [[0, 0, 3, 'sub'], [0, 0, 2, 'slap'], [3, 0, 1, 'slap'], [6, 3, 1, 'slap'], [7, 0, 2, 'sub'], [10, 0, 2, 'slap'], [10, 0, 3, 'sub'], [13, 10, 1, 'slap'], [14, 12, 2, 'slap']],
+  comp: ['....x.......x...', '..x.....x..x....'],
+  arp: [],
+  pads: true,
+  duck: [0.6, 0.18],
+  drums: {
+    kick: 'x..x..x...x..x..',
+    snare: '....x..o.o..x...',
+    clap: '............x...',
+    hat: 'x.xxxoxxx.xxxoxo',
+    open: '..........x.....',
+    fill: '........x..xx.xx',
+  },
+  voices: {
+    slap: { type: 'sawtooth', spread: 9, from: 1500, to: 200, q: 8, vol: 0.24 },
+    sub: { type: 'sine', spread: 0, from: 240, to: 140, q: 0.5, vol: 0.44 },
+    comp: { type: 'square', spread: 10, from: 2600, to: 500, q: 4, vol: 0.07, length: 0.2 },
+    pad: { type: 'sawtooth', spread: 16, from: 500, to: 1100, q: 1, vol: 0.045, attack: 0.4 },
+    lead: { type: 'sawtooth', spread: 14, from: 3000, to: 1200, q: 5, vol: 0.13 },
+  },
+};

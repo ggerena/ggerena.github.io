@@ -9,10 +9,10 @@ import { drawEightBit, drawEightBitPlayer } from './eight-bit.mjs';
 import { createView } from './road-projection.mjs';
 import { drawSixteenBit, drawSixteenBitPlayer } from './sixteen-bit.mjs';
 import { createCoastView, project } from './coast-view.mjs';
-import { drawThirtyTwoBit, drawThirtyTwoBitPlayer } from './thirty-two-bit.mjs';
+import { ANTIGRAVITY, SPEED_OVAL, drawThirtyTwoBit, drawThirtyTwoBitPlayer } from './thirty-two-bit.mjs';
 import { createApexView } from './apex-view.mjs';
 import { sliceAt } from './glide-road.mjs';
-import { SIXTY_FOUR, ONE_TWENTY_EIGHT, MODERN_HD } from './glide.mjs';
+import { SIXTY_FOUR, ONE_TWENTY_EIGHT, STREET_RACE, MODERN_HD } from './glide.mjs';
 import { GATE_SKINS, gateRect, drawGate } from './evolution-gate.mjs';
 
 const CX = W / 2;
@@ -53,11 +53,13 @@ const GATES = {
   },
   'thirty-two-bit': {
     drawOld: drawThirtyTwoBit,
-    drawNew: SIXTY_FOUR.draw,
+    drawNew: SPEED_OVAL.draw,
     drawCar: drawThirtyTwoBitPlayer,
     gate: groundGate(),
-    skin: GATE_SKINS.meadow,
+    skin: GATE_SKINS.oval,
   },
+  oval: { drawOld: SPEED_OVAL.draw, drawNew: ANTIGRAVITY.draw, drawCar: SPEED_OVAL.drawPlayer, gate: groundGate(SPEED_OVAL.cfg), skin: GATE_SKINS.antigrav },
+  antigrav: { drawOld: ANTIGRAVITY.draw, drawNew: SIXTY_FOUR.draw, drawCar: ANTIGRAVITY.drawPlayer, gate: groundGate(ANTIGRAVITY.cfg), skin: GATE_SKINS.meadow },
   'sixty-four-bit': {
     drawOld: SIXTY_FOUR.draw,
     drawNew: ONE_TWENTY_EIGHT.draw,
@@ -67,11 +69,12 @@ const GATES = {
   },
   'one-twenty-eight-bit': {
     drawOld: ONE_TWENTY_EIGHT.draw,
-    drawNew: MODERN_HD.draw,
+    drawNew: STREET_RACE.draw,
     drawCar: ONE_TWENTY_EIGHT.drawPlayer,
     gate: groundGate(ONE_TWENTY_EIGHT.theme.cfg),
-    skin: GATE_SKINS.golden,
+    skin: GATE_SKINS.street,
   },
+  street: { drawOld: STREET_RACE.draw, drawNew: MODERN_HD.draw, drawCar: STREET_RACE.drawPlayer, gate: groundGate(STREET_RACE.theme.cfg), skin: GATE_SKINS.golden },
 };
 
 function drawSweepBand(g, wy, progress, minY) {

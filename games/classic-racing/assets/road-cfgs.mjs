@@ -1,5 +1,6 @@
 import {
-  CIRCUIT, COAST_ROAD, APEX_ROAD, MEADOW_ROAD, NEON_ROAD, GOLDEN_ROAD, STRAIGHT_ROAD, NIGHT_ROAD, TURBO_ROAD,
+  CIRCUIT, COAST_ROAD, APEX_ROAD, OVAL_ROAD, ANTIGRAV_ROAD, MEADOW_ROAD, NEON_ROAD, STREET_ROAD, GOLDEN_ROAD,
+  STRAIGHT_ROAD, NIGHT_ROAD, TURBO_ROAD,
 } from './track.mjs';
 
 const LEFT = -2 / 3;
@@ -177,6 +178,48 @@ export const APEX_CFG = {
   DRIFT: { curve: 0.5, hold: 0.12, keep: 0.28, ease: 0.22, kmh: 12, lateral: 0.9, push: 0.2, tick: 0.4, max: 6, show: 0.9 },
 };
 
+// DRAFT: sitting behind a rival for `hold` seconds, between `near` and `far` metres, pays with a burst of speed.
+export const OVAL_CFG = {
+  ...APEX_CFG,
+  START_KMH: 270,
+  CRUISE_KMH: 320,
+  CRUISE_S: 8,
+  ROW_S: 1.65,
+  FIRST_ROW_S: 2,
+  SPAWN_Z: 76,
+  CLOSING: { base: 73, extra: 7, span: 20 },
+  PAD_S: 0,
+  LATERAL: 1.65,
+  BOOST_KMH: 32,
+  track: OVAL_ROAD,
+  twoCarChance: () => 0.4,
+  opening: () => [],
+  DRAFT: { near: 14, far: 30, width: 0.17, hold: 0.24, boost: 0.8 },
+};
+
+export const ANTIGRAV_CFG = {
+  ...APEX_CFG,
+  START_KMH: 300,
+  CRUISE_KMH: 360,
+  CRUISE_S: 6,
+  ROW_S: 1.65,
+  FIRST_ROW_S: 2,
+  SPAWN_Z: 78,
+  COLORS: 4,
+  CLOSING: { base: 73, extra: 8, span: 20 },
+  PAD_S: 3,
+  LATERAL: 1.65,
+  BOOST_KMH: 45,
+  BOOST_S: 1.2,
+  HAZARD: 'bridge',
+  HAZARD_FIRST: 4,
+  HAZARD_S: 4.5,
+  HAZARD_Z: 170,
+  HAZARD_WARN_S: 2.9,
+  track: ANTIGRAV_ROAD,
+  twoCarChance: () => 0.4,
+};
+
 export const MEADOW_CFG = {
   ...APEX_CFG,
   START_KMH: 260,
@@ -201,6 +244,21 @@ export const NEON_CFG = {
   twoCarChance: () => 0.55,
 };
 
+// NITRO: passing a rival closer than `near` fills one of `full` cells; the last one fires the nitro.
+export const STREET_CFG = {
+  ...NEON_CFG,
+  START_KMH: 285,
+  CRUISE_KMH: 325,
+  ROW_S: 1.5,
+  SPAWN_Z: 88,
+  CLOSING: { base: 85, extra: 8, span: 20 },
+  PAD_S: 0,
+  track: STREET_ROAD,
+  twoCarChance: () => 0.58,
+  opening: () => [],
+  NITRO: { near: 0.42, full: 3, boost: 1.6, show: 0.8 },
+};
+
 export const GOLDEN_CFG = {
   ...NEON_CFG,
   START_KMH: 290,
@@ -221,7 +279,10 @@ export const ROAD_CFGS = {
   'eight-bit': ROAD,
   'sixteen-bit': COAST_CFG,
   'thirty-two-bit': APEX_CFG,
+  oval: OVAL_CFG,
+  antigrav: ANTIGRAV_CFG,
   'sixty-four-bit': MEADOW_CFG,
   'one-twenty-eight-bit': NEON_CFG,
+  street: STREET_CFG,
   'modern-hd': GOLDEN_CFG,
 };

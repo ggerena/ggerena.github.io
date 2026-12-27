@@ -2,6 +2,7 @@
 // square-wave 8-bit music, FM 16-bit music and 32-bit techno, all with engine hum. No audio files.
 import { BIT_TUNE, COAST_TUNE, RALLY_TUNE, RAVE_TUNE, TURBO_TUNE } from './music.mjs';
 import { BREAK_TUNE, HOUSE_TUNE, SUNRISE_TUNE } from './club-tunes.mjs';
+import { ANTIGRAV_TUNE, OVAL_TUNE, STREET_TUNE } from './arcade-tunes.mjs';
 import { createClubBand, clubSteps } from './club-band.mjs';
 import { createFmBand, COAST_STEPS } from './fm-band.mjs';
 import { createRaveBand, RAVE_STEPS } from './rave-band.mjs';
@@ -15,8 +16,11 @@ function enginePace(speedKmh = 100, [lo, hi] = [60, 204]) {
 const BANDS = {
   'sixteen-bit': createFmBand,
   'thirty-two-bit': createRaveBand,
+  oval: (AC) => createClubBand(AC, OVAL_TUNE),
+  antigrav: (AC) => createClubBand(AC, ANTIGRAV_TUNE),
   'sixty-four-bit': (AC) => createClubBand(AC, BREAK_TUNE),
   'one-twenty-eight-bit': (AC) => createClubBand(AC, HOUSE_TUNE),
+  street: (AC) => createClubBand(AC, STREET_TUNE),
   'modern-hd': (AC) => createClubBand(AC, SUNRISE_TUNE),
 };
 
@@ -30,8 +34,11 @@ const ENGINES = {
   'eight-bit': { types: ['sawtooth', 'square'], base: 46, range: 56, cutoff: 360, bright: 240, level: 0.024, speed: [60, 204] },
   'sixteen-bit': { types: ['triangle', 'sawtooth'], base: 52, range: 62, cutoff: 420, bright: 260, level: 0.016, lift: 1.12, speed: [90, 295], skid: [1400, 0.02] },
   'thirty-two-bit': { types: ['sawtooth', 'sawtooth'], base: 58, range: 76, cutoff: 480, bright: 420, level: 0.013, lift: 1.15, speed: [120, 355], skid: [2100, 0.04] },
+  oval: { types: ['sawtooth', 'square'], base: 44, range: 62, cutoff: 420, bright: 520, level: 0.014, lift: 1.14, speed: [120, 375], skid: [1500, 0.035] },
+  antigrav: { types: ['triangle', 'sawtooth'], base: 96, range: 130, cutoff: 700, bright: 900, level: 0.011, lift: 1.25, speed: [120, 430], skid: [3200, 0.02] },
   'sixty-four-bit': { types: ['sawtooth', 'triangle'], base: 60, range: 80, cutoff: 520, bright: 480, level: 0.012, lift: 1.15, speed: [120, 365], skid: [1900, 0.035] },
   'one-twenty-eight-bit': { types: ['sawtooth', 'sawtooth'], base: 54, range: 92, cutoff: 560, bright: 640, level: 0.011, lift: 1.18, speed: [120, 375], skid: [2300, 0.03] },
+  street: { types: ['sawtooth', 'square'], base: 48, range: 96, cutoff: 460, bright: 760, level: 0.012, lift: 1.22, speed: [120, 380], skid: [2000, 0.035] },
   'modern-hd': { types: ['sawtooth', 'triangle'], base: 50, range: 104, cutoff: 620, bright: 900, level: 0.01, lift: 1.2, speed: [120, 385], skid: [1700, 0.03] },
 };
 
@@ -357,8 +364,11 @@ export function createAudio() {
     ...Object.fromEntries(Object.entries(CHIP_TUNES).map(([era, { step, melody }]) => [era, { step, play: chipStep, length: melody.length }])),
     'sixteen-bit': { step: COAST_TUNE.step, play: bandStep, length: COAST_STEPS },
     'thirty-two-bit': { step: RAVE_TUNE.step, play: bandStep, length: RAVE_STEPS },
+    oval: { step: OVAL_TUNE.step, play: bandStep, length: clubSteps(OVAL_TUNE) },
+    antigrav: { step: ANTIGRAV_TUNE.step, play: bandStep, length: clubSteps(ANTIGRAV_TUNE) },
     'sixty-four-bit': { step: BREAK_TUNE.step, play: bandStep, length: clubSteps(BREAK_TUNE) },
     'one-twenty-eight-bit': { step: HOUSE_TUNE.step, play: bandStep, length: clubSteps(HOUSE_TUNE) },
+    street: { step: STREET_TUNE.step, play: bandStep, length: clubSteps(STREET_TUNE) },
     'modern-hd': { step: SUNRISE_TUNE.step, play: bandStep, length: clubSteps(SUNRISE_TUNE), rest: 0.3 },
   };
 

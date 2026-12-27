@@ -5,8 +5,8 @@ export const CLEAR = 255;
 const LEVELS = 16;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / LEVELS);
 const FOG_PER_M = 1 / 16;
-const DAY = { tint: [1, 1, 1], fog: [142, 184, 226], reach: 0.9 };
-const TUNNEL = { tint: [1.16, 0.84, 0.36], fog: [70, 42, 8], reach: 0.85 };
+export const DAY = { tint: [1, 1, 1], fog: [142, 184, 226], reach: 0.9 };
+export const TUNNEL = { tint: [1.16, 0.84, 0.36], fog: [70, 42, 8], reach: 0.85 };
 
 export function rgb(hex) {
   return [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
@@ -38,9 +38,9 @@ function buildRamp(colors, { tint, fog, reach }) {
 
 const SOLID = { width: 1, height: 1, texels: new Uint8Array(1) };
 
-export function material(colors, texture = SOLID) {
+export function material(colors, texture = SOLID, moods = [DAY, TUNNEL]) {
   const list = colors.map((color) => ({ ink: rgb(color), glow: color.endsWith('!') }));
-  return { texture, ramps: [DAY, TUNNEL].map((mood) => buildRamp(list, mood)) };
+  return { texture, ramps: moods.map((mood) => buildRamp(list, mood)) };
 }
 
 // Texture sides must be powers of two; paint(u, v) returns a colour index for u and v in 0..1.

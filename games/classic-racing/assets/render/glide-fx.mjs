@@ -90,10 +90,22 @@ export function headLights(ctx, spot) {
   additive(ctx, 0.3, () => light(ctx, WHITE, spot.x, spot.y - spot.m * 1.7, spot.m * 6, spot.m * 2.2));
 }
 
-export function boostFlames(ctx, spot, clock) {
+// Neon tubes under the floor: the light on the road is as wide as a near miss.
+export function underglow(ctx, spot, sprite) {
+  additive(ctx, 0.95, () => {
+    light(ctx, sprite, spot.x, spot.y + spot.m * 0.12, spot.m * 5, spot.m * 1.9);
+    light(ctx, sprite, spot.x, spot.y + spot.m * 0.05, spot.m * 3, spot.m * 0.9);
+  });
+}
+
+export function flare(ctx, { x, y }, size, alpha) {
+  additive(ctx, alpha, () => light(ctx, WHITE, x, y, size * 2.2, size));
+}
+
+export function boostFlames(ctx, spot, clock, sprite = FIRE) {
   const size = spot.m * (0.7 + (Math.floor(clock * 30) % 2) * 0.25);
   additive(ctx, 0.95, () => {
-    for (const side of [-0.5, 0.5]) light(ctx, FIRE, spot.x + side * spot.m, spot.y - 0.24 * spot.m, size, size * 0.8);
+    for (const side of [-0.5, 0.5]) light(ctx, sprite, spot.x + side * spot.m, spot.y - 0.24 * spot.m, size, size * 0.8);
   });
 }
 

@@ -1,33 +1,51 @@
-// 32-bit era: polygon circuit, chase camera, drifting car and metal scoreboard.
+// Polygon levels (1993-1995): circuit, chase camera, sliding car and scoreboard.
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
+import { APEX_CFG, OVAL_CFG, ANTIGRAV_CFG, createRoad, curveNow } from '../road-sim.mjs';
 import { blinksOut, shake } from './eight-bit.mjs';
 import { isBraking } from './sixteen-bit.mjs';
 import { createRaster } from './raster.mjs';
 import { FAR, anchorAt, createApexView, isCockpitView, lateralOf } from './apex-view.mjs';
 import { cockpitMotion, drawCockpit } from './cockpit.mjs';
-import { drawBackdrop } from './apex-sky.mjs';
-import { drawWorld, isWarm } from './apex-world.mjs';
-import { HERO, RIVALS, drawMesh, drawShadow } from './poly-car.mjs';
+import { BAY, drawBackdrop } from './apex-sky.mjs';
+import { RIDGE, drawWorld, isWarm } from './apex-world.mjs';
+import { HERO, RIVALS, STOCK_HERO, STOCK_RIVALS, drawMesh, drawShadow } from './poly-car.mjs';
 import { drawBlast, drawCoin, drawPad, drawSparks, drawTyreSmoke, drawArrivalLine } from './apex-fx.mjs';
-import { drawApexHud } from './apex-hud.mjs';
+import { OVAL_BOARD, RIDGE_BOARD, drawApexHud } from './apex-hud.mjs';
+import { LAGOON, SPEEDWAY, drawSlipstream } from './apex-oval.mjs';
+import { DUSK_CITY, SHIPS, SKYTRACK, VECTOR_SMOKE, drawBarrier, drawLaneAlarm, drawThrust, drawVectorHud, hoverOf } from './apex-antigrav.mjs';
 
 const raster = createRaster(W, H);
 let surface = null;
 let overlay = null;
 
+// bank: how much the camera leans into a curve; hover: height of the car over the road; under/behind: extra layers of the level.
+const RIDGE_LEVEL = { era: 'thirty-two-bit', cfg: APEX_CFG, backdrop: BAY, scenery: RIDGE, hero: HERO, rivals: RIVALS, bank: 0, hud: (ctx, state, T) => drawApexHud(ctx, state, T, RIDGE_BOARD) };
+const OVAL_LEVEL = {
+  era: 'oval', cfg: OVAL_CFG, backdrop: LAGOON, scenery: SPEEDWAY, hero: STOCK_HERO, rivals: STOCK_RIVALS, bank: 0.06,
+  under: drawSlipstream, hud: (ctx, state, T) => drawApexHud(ctx, state, T, OVAL_BOARD),
+};
+const ANTIGRAV_LEVEL = {
+  era: 'antigrav', cfg: ANTIGRAV_CFG, backdrop: DUSK_CITY, scenery: SKYTRACK, hero: [SHIPS[0], SHIPS[0]], rivals: SHIPS.slice(1), bank: 0.09,
+  hover: hoverOf, behind: drawThrust, under: drawLaneAlarm, smoke: VECTOR_SMOKE, hud: drawVectorHud,
+};
+
 const DRAW = {
-  car(view, item, x) {
+  car(view, item, x, { rivals, hover, behind }, state) {
     const anchor = anchorAt(view, item.z);
+    const lift = hover ? hover(state, item.color) : 0;
     drawShadow(raster, anchor, x);
-    drawMesh(raster, RIVALS[(item.color || 0) % RIVALS.length], anchor, x, { warm: isWarm(view, item.z) });
+    drawMesh(raster, rivals[(item.color || 0) % rivals.length], anchor, x, { warm: isWarm(view, item.z), lift });
+    behind?.(raster, anchor, x, lift, state);
   },
   coin: (view, item, x) => drawCoin(raster, view, item, x, isWarm(view, item.z)),
   pad: (view, item, x) => drawPad(raster, view, item, x),
+  bridge: (view, item, x, level, state) => drawBarrier(raster, view, item, state),
 };
 
-function drawTraffic(view, sim) {
-  const seen = sim.objects.filter((item) => item.z > -4.5 && item.z < FAR - 10);
-  for (const item of seen.sort((a, b) => b.z - a.z)) DRAW[item.kind](view, item, lateralOf(sim, item.x));
+function drawTraffic(view, state, level) {
+  const { sim } = state;
+  const seen = sim.objects.filter((item) => DRAW[item.kind] && item.z > -4.5 && item.z < FAR - 10);
+  for (const item of seen.sort((a, b) => b.z - a.z)) DRAW[item.kind](view, item, lateralOf(sim, item.x || 0), level, state);
 }
 
 const SPIN = 5;
@@ -38,14 +56,16 @@ function headingOf(state) {
   return sim.steer * 0.13 + sim.slide * 0.52;
 }
 
-function drawHero(view, state, down = false, yaw = headingOf(state)) {
+function drawHero(view, state, { hero, hover, behind }, down = false, yaw = headingOf(state)) {
   const { sim } = state;
-  drawMesh(raster, HERO[+(down || isBraking(sim))], anchorAt(view, 0), lateralOf(sim), {
-    yaw, roll: -sim.steer * 0.025 - sim.slide * 0.05, pitch: sim.boost > 0 ? 0.03 : 0, lift: shake(state) * 0.02, warm: isWarm(view, 0),
-  });
+  const anchor = anchorAt(view, 0);
+  const lift = shake(state) * 0.02 + (hover ? hover(state) : 0);
+  const roll = hover ? -sim.steer * 0.2 - sim.slide * 0.16 : -sim.steer * 0.025 - sim.slide * 0.05;
+  drawMesh(raster, hero[+(down || isBraking(sim))], anchor, lateralOf(sim), { yaw, roll, pitch: sim.boost > 0 ? 0.03 : 0, lift, warm: isWarm(view, 0) });
+  if (!down) behind?.(raster, anchor, lateralOf(sim), lift, state, sim.boost > 0);
 }
 
-function drawPlayer(view, state) {
+function drawPlayer(view, state, level) {
   const { sim } = state;
   const down = state.phase === 'crash' || (state.phase === 'over' && !state.won);
   if (!down && blinksOut(state)) return;
@@ -53,21 +73,21 @@ function drawPlayer(view, state) {
   const x = lateralOf(sim);
   const yaw = headingOf(state);
   drawShadow(raster, anchor, x, yaw);
-  drawHero(view, state, down, yaw);
+  drawHero(view, state, level, down, yaw);
   if (down) drawBlast(raster, anchor, x, state);
-  else if (sim.skid) drawTyreSmoke(raster, anchor, x, state);
+  else if (sim.skid) drawTyreSmoke(raster, anchor, x, state, level.smoke);
   if (sim.drift) drawSparks(raster, anchor, x, state);
 }
 
-// Paints the whole scene and returns the raster, so it can be checked without a browser.
-export function renderCircuit(state, { hidePlayer = false, goldBand = false } = {}) {
-  const view = createApexView(state);
+function renderLevel(level, state, { hidePlayer = false, goldBand = false } = {}) {
+  const view = createApexView(state, level.cfg);
   raster.clear();
-  drawBackdrop(raster, view);
-  drawWorld(raster, view, state.sim);
+  drawBackdrop(raster, view, level.backdrop);
+  drawWorld(raster, view, state.sim, level.scenery);
   if (goldBand && !state.reducedMotion) drawArrivalLine(raster, view);
-  drawTraffic(view, state.sim);
-  if (!hidePlayer && !view.cockpit) drawPlayer(view, state);
+  if (state.sim.cfg === level.cfg) level.under?.(raster, view, state);
+  drawTraffic(view, state, level);
+  if (!hidePlayer && !view.cockpit) drawPlayer(view, state, level);
   return raster;
 }
 
@@ -85,16 +105,22 @@ function toSurface() {
   return paintInto(surface);
 }
 
-export function drawThirtyTwoBitPlayer(ctx, state) {
+function drawPlayerOf(level, ctx, state) {
   if (typeof document === 'undefined') return;
   overlay ||= createSurface();
   raster.clear();
   raster.pixels.fill(0);
-  drawHero(createApexView(state), state);
+  drawHero(createApexView(state, level.cfg), state, level);
   ctx.drawImage(paintInto(overlay), 0, 0);
 }
 
 const LEAN = 0.04;
+
+function leanOf(state, { cfg, bank }, cockpit) {
+  if (state.reducedMotion) return 0;
+  const turn = bank && state.sim.cfg === cfg ? curveNow(state.sim) * bank : 0;
+  return (cockpit ? cockpitMotion(state).leanRad : -state.sim.slide * LEAN) - turn;
+}
 
 function present(ctx, lean) {
   const image = toSurface();
@@ -122,23 +148,22 @@ function drawStreaks(ctx, clock) {
   ctx.stroke();
 }
 
-export function drawThirtyTwoBit(ctx, state, { T = {}, hidePlayer = false, goldBand = false } = {}) {
+function drawLevel(level, ctx, state, { T = {}, hidePlayer = false, goldBand = false } = {}) {
   const cockpit = isCockpitView(state);
-  renderCircuit(state, { hidePlayer: hidePlayer || cockpit, goldBand });
+  renderLevel(level, state, { hidePlayer: hidePlayer || cockpit, goldBand });
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  const lean = state.reducedMotion ? 0 : (cockpit ? cockpitMotion(state).leanRad : -state.sim.slide * LEAN);
-  present(ctx, lean);
+  present(ctx, leanOf(state, level, cockpit));
   if (state.sim.boost > 0 && !state.reducedMotion) drawStreaks(ctx, state.clock);
-  if (cockpit) drawCockpit(ctx, state, 'thirty-two-bit');
-  drawApexHud(ctx, state, T);
+  if (cockpit) drawCockpit(ctx, state, level.era);
+  level.hud(ctx, state, T);
   ctx.restore();
 }
 
-const POSTCARD = { era: 'thirty-two-bit', phase: 'play', clock: 0, crashT: 0, blinkPhase: 0, reducedMotion: true };
+const POSTCARD = { phase: 'play', clock: 0, crashT: 0, blinkPhase: 0, reducedMotion: true };
 
-export function drawThirtyTwoBitIcon(ctx, x, y, size, sim) {
-  renderCircuit({ ...POSTCARD, sim });
+function drawIconOf(level, ctx, x, y, size) {
+  renderLevel(level, { ...POSTCARD, era: level.era, sim: createRoad(level.cfg) });
   const image = toSurface();
   ctx.save();
   if (image) ctx.drawImage(image, 146, 172, 148, 148, x, y, size, size);
@@ -147,3 +172,17 @@ export function drawThirtyTwoBitIcon(ctx, x, y, size, sim) {
   ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
   ctx.restore();
 }
+
+// render paints the whole scene and returns the raster, so it can be checked without a browser.
+const createLevel = (level) => ({
+  cfg: level.cfg,
+  render: (state, opts) => renderLevel(level, state, opts),
+  draw: (ctx, state, opts) => drawLevel(level, ctx, state, opts),
+  drawPlayer: (ctx, state) => drawPlayerOf(level, ctx, state),
+  drawIcon: (ctx, x, y, size) => drawIconOf(level, ctx, x, y, size),
+});
+
+const RIDGE_ERA = createLevel(RIDGE_LEVEL);
+export const { render: renderCircuit, draw: drawThirtyTwoBit, drawPlayer: drawThirtyTwoBitPlayer, drawIcon: drawThirtyTwoBitIcon } = RIDGE_ERA;
+export const SPEED_OVAL = createLevel(OVAL_LEVEL);
+export const ANTIGRAVITY = createLevel(ANTIGRAV_LEVEL);

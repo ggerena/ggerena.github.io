@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v0.8.4';
+const CACHE = 'classic-racing-v0.8.5';
 const FILES = [
   './',
   './index.html',
@@ -20,10 +20,12 @@ const FILES = [
   './assets/rave-band.mjs',
   './assets/band-kit.mjs',
   './assets/club-tunes.mjs',
+  './assets/arcade-tunes.mjs',
   './assets/club-band.mjs',
   './assets/era-ui.mjs',
   './assets/share.mjs',
   './assets/objective.mjs',
+  './assets/tricks.mjs',
   './assets/records.mjs',
   './assets/main.mjs',
   './assets/telemetry.mjs',
@@ -53,6 +55,8 @@ const FILES = [
   './assets/render/apex-textures.mjs',
   './assets/render/apex-sky.mjs',
   './assets/render/apex-world.mjs',
+  './assets/render/apex-oval.mjs',
+  './assets/render/apex-antigrav.mjs',
   './assets/render/apex-fx.mjs',
   './assets/render/apex-hud.mjs',
   './assets/render/cockpit.mjs',
@@ -63,6 +67,7 @@ const FILES = [
   './assets/render/glide-cars.mjs',
   './assets/render/glide-art.mjs',
   './assets/render/glide-themes.mjs',
+  './assets/render/glide-street.mjs',
   './assets/render/glide-fx.mjs',
   './assets/render/glide-hud.mjs',
   './assets/render/evolution-gate.mjs',

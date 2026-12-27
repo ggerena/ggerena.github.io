@@ -8,17 +8,17 @@ const SMOKE = pack(rgb('#e8ecf4'));
 const FIRE = ['#ffffff', '#ffe060', '#ff9020', '#e03818'].map((color) => pack(rgb(color)));
 const PUFFS = 6;
 
-function cloud(raster, anchor, [x, y, z], size, color, solid) {
+export function cloud(raster, anchor, [x, y, z], size, color, solid) {
   const at = projectFrom(anchor, x, y, z);
   raster.puff(at.x, at.y, at.w, size * FOCAL * at.w, color, solid);
 }
 
-export function drawTyreSmoke(raster, anchor, x, state) {
+export function drawTyreSmoke(raster, anchor, x, state, color = SMOKE) {
   const { slide } = state.sim;
   for (const wheel of [-0.9, 0.9]) {
     for (let k = 0; k < PUFFS; k++) {
       const age = state.reducedMotion ? 0.3 : (state.clock * 2.2 + k / PUFFS) % 1;
-      cloud(raster, anchor, [x + wheel - slide * (0.9 + age * 1.7), 0.12 + age * 0.45, -1.3 - age * 1.2], 0.1 + age * 0.3, SMOKE);
+      cloud(raster, anchor, [x + wheel - slide * (0.9 + age * 1.7), 0.12 + age * 0.45, -1.3 - age * 1.2], 0.1 + age * 0.3, color);
     }
   }
 }
@@ -60,10 +60,10 @@ const PAD_M = 14;
 const PAD_PARTS = 4;
 
 // Flat strip painted on the road, following its bend.
-function carpet(raster, view, { x, half, z, light, mat }) {
+export function carpet(raster, view, { x, half, z, light, mat, length = PAD_M }) {
   const { width, height } = mat.texture;
   const corner = (part, side) => {
-    const at = projectFrom(anchorAt(view, z - PAD_M / 2 + (PAD_M * part) / PAD_PARTS), x + side * half, 0.04, 0);
+    const at = projectFrom(anchorAt(view, z - length / 2 + (length * part) / PAD_PARTS), x + side * half, 0.04, 0);
     return Object.assign(at, { u: (side + 1) / 2 * width * 0.999 * at.w, v: (1 - part / PAD_PARTS) * height * 0.999 * at.w, l: light });
   };
   for (let part = 0; part < PAD_PARTS; part++) {

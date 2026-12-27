@@ -52,6 +52,7 @@ export function createApexView(state, cfg = APEX_CFG, { camera } = {}) {
   const cockpit = isCockpitView(state, camera);
   return {
     ...buildTables(road, cfg),
+    track: cfg.track,
     cockpit,
     camBack: cockpit ? COCKPIT_BACK : CAM_BACK,
     camH: cockpit ? COCKPIT_H : CAM_H,

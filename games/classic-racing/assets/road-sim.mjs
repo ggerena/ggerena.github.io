@@ -7,6 +7,9 @@ export * from './road-cfgs.mjs';
 // drift: side being held (-1, 0, 1); slide: eased angle for the renderer; driftPaid: points of this drift; driftShow: seconds left on screen.
 const NO_DRIFT = { drift: 0, slide: 0, driftHold: 0, driftTime: 0, driftPaid: 0, driftShow: 0 };
 
+// draftHold: seconds behind the same rival; nitro: cells filled; nearShow: seconds left on screen.
+const NO_TRICK = { draftHold: 0, nitro: 0, nearShow: 0 };
+
 export function createRoad(cfg = ROAD) {
   return {
     cfg,
@@ -29,6 +32,8 @@ export function createRoad(cfg = ROAD) {
     offroad: false,
     skid: false,
     ...NO_DRIFT,
+    ...NO_TRICK,
+    tricks: 0,
     ...NO_HAZARD,
     hazardIn: cfg.HAZARD_FIRST,
     rows: 0,
@@ -203,7 +208,7 @@ function spawnPad(road, passed, rng) {
   const { cfg } = road;
   const eta = cfg.PAD_Z / (road.speed / 3.6);
   const travel = (closingSpeed(passed, cfg.CLOSING) / 3.6) * eta;
-  const clear = cfg.LANE_X.filter((x) => !road.objects.some((item) => item.kind === 'car' && item.x === x
+  const clear = cfg.LANE_X.filter((x, lane) => lane !== closedLane(road) && !road.objects.some((item) => item.kind === 'car' && item.x === x
     && item.z - travel > -4 && item.z - travel < 26));
   if (clear.length) road.objects.push(pad(clear[Math.floor(rng() * clear.length)], cfg.PAD_Z));
 }
@@ -232,13 +237,45 @@ function resolvePad(road, item, facts) {
   facts.push({ type: 'boost' });
 }
 
+function payTrick(road, seconds, facts) {
+  road.boost = seconds;
+  road.tricks++;
+  facts.push({ type: 'boost' });
+}
+
+function updateDraft(road, h, facts) {
+  const { DRAFT } = road.cfg;
+  if (!DRAFT) return;
+  const lead = !road.calming && !road.offroad && road.objects.find((item) => item.kind === 'car' && !item.drafted
+    && item.z > DRAFT.near && item.z < DRAFT.far && Math.abs(item.x - road.playerX) < DRAFT.width);
+  road.draftHold = lead ? road.draftHold + h : 0;
+  if (road.draftHold < DRAFT.hold) return;
+  road.draftHold = 0;
+  lead.drafted = true;
+  payTrick(road, DRAFT.boost, facts);
+}
+
+function rewardNearMiss(road, item, facts) {
+  const { NITRO } = road.cfg;
+  if (!NITRO || road.invulnerable > 0 || !(item.gap < NITRO.near)) return;
+  road.nitro++;
+  road.nearShow = NITRO.show;
+  facts.push({ type: 'near', chain: road.nitro });
+  if (road.nitro < NITRO.full) return;
+  road.nitro = 0;
+  payTrick(road, NITRO.boost, facts);
+}
+
 function resolveCar(road, item, facts) {
   if (item.done || road.calming) return;
+  if (item.z < reachOf(item)) item.gap = Math.min(item.gap ?? 9, Math.abs(item.x - road.playerX));
   if (road.invulnerable <= 0 && touches(road, item, road.cfg.CAR_HIT)) {
     facts.push({ type: 'hit', cause: 'car' });
   } else if (item.z <= -reachOf(item)) {
     item.done = true;
-    if (!road.offroad) facts.push({ type: 'passed', count: 1 });
+    if (road.offroad) return;
+    facts.push({ type: 'passed', count: 1 });
+    rewardNearMiss(road, item, facts);
   }
 }
 
@@ -289,6 +326,7 @@ function stepOnce(road, h, input, passed, rng, facts) {
   road.invulnerable = Math.max(0, road.invulnerable - h);
   road.prize = Math.max(0, road.prize - h);
   road.slip = Math.max(0, road.slip - h);
+  road.nearShow = Math.max(0, road.nearShow - h);
   updateSteer(road, h, input);
   updateSpeed(road, h, passed);
   road.distance += (road.speed / 3.6) * h;
@@ -303,6 +341,7 @@ function stepOnce(road, h, input, passed, rng, facts) {
     spawnTraffic(road, h, passed, rng);
   }
   moveTraffic(road, h, passed, facts);
+  updateDraft(road, h, facts);
 }
 
 export function stepRoad(road, dt, input, passed, rng) {
@@ -322,7 +361,7 @@ export function stepRoad(road, dt, input, passed, rng) {
 export function brakeRoad(road, dt) {
   road.speed = Math.max(0, road.speed - road.cfg.CRASH_BRAKE * dt);
   road.distance += (road.speed / 3.6) * dt;
-  Object.assign(road, NO_DRIFT, { skid: false });
+  Object.assign(road, NO_DRIFT, NO_TRICK, { skid: false });
 }
 
 export function respawnRoad(road) {
@@ -338,6 +377,7 @@ export function respawnRoad(road) {
     offroad: false,
     skid: false,
     ...NO_DRIFT,
+    ...NO_TRICK,
     ...NO_HAZARD,
     slips: road.slips,
     hazardIn: ROAD.QUIET_S,

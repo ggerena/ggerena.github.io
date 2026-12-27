@@ -1,6 +1,7 @@
 // Brushed metal scoreboard: gold progress, silver position, rev counter with red zone and speed in km/h.
 import { levelProgress } from '../eras.mjs';
-import { APEX_CFG, curveNow } from '../road-sim.mjs';
+import { trickCue } from '../tricks.mjs';
+import { APEX_CFG, OVAL_CFG, curveNow } from '../road-sim.mjs';
 import { formatStr } from '../i18n.mjs';
 import { drawHeart } from './eight-bit.mjs';
 import { drawDigit, rpmOf } from './coast-hud.mjs';
@@ -29,10 +30,10 @@ function text(ctx, value, x, y, { font = LABEL, fill, align = 'left', max = 130,
   ctx.fillText(value, x, y, max);
 }
 
-function plate(ctx, label, value, x, width, colors) {
+function plate(ctx, label, value, [x, width], colors, ink) {
   ctx.fillStyle = metal(ctx, ['#f8f8fc', '#a0a4ac', '#686c74', '#d8dce4'], 5, 13);
   ctx.fillRect(x, 5, width, 13);
-  text(ctx, label, x + width / 2, 12, { fill: '#f01820', align: 'center', max: width - 6, edge: 2 });
+  text(ctx, label, x + width / 2, 12, { fill: ink, align: 'center', max: width - 6, edge: 2 });
   text(ctx, value, x + width / 2, 34, { font: BIG, fill: metal(ctx, colors, 23, 22), align: 'center', max: width + 14, edge: 4 });
 }
 
@@ -79,10 +80,11 @@ function drawSpeed(ctx, speed, hot) {
 }
 
 const MAP = [[8, 40], [8, 22], [20, 14], [17, 4], [26, 0], [52, 10], [54, 16], [40, 20], [36, 28], [58, 27], [62, 34], [50, 42], [8, 40]];
-const legs = MAP.slice(1).map(([x, y], i) => Math.hypot(x - MAP[i][0], y - MAP[i][1]));
-const loop = legs.reduce((sum, leg) => sum + leg, 0);
+const OVAL_MAP = [[30, 42], [54, 42], [66, 34], [67, 20], [58, 10], [40, 12], [24, 6], [10, 12], [4, 26], [12, 38], [30, 42]];
 
-function mapPoint(share) {
+function mapPoint(MAP, share) {
+  const legs = MAP.slice(1).map(([x, y], i) => Math.hypot(x - MAP[i][0], y - MAP[i][1]));
+  const loop = legs.reduce((sum, leg) => sum + leg, 0);
   let left = share * loop;
   const i = legs.findIndex((leg) => (left -= leg) <= 0);
   const [from, to] = [MAP[Math.max(0, i)], MAP[Math.max(0, i) + 1]];
@@ -90,26 +92,35 @@ function mapPoint(share) {
   return from.map((v, k) => v + (to[k] - v) * t);
 }
 
-function drawMap(ctx, sim) {
+export const RIDGE_BOARD = { cfg: APEX_CFG, map: MAP, badge: 'era32', plates: '#f01820' };
+export const OVAL_BOARD = { cfg: OVAL_CFG, map: OVAL_MAP, badge: 'eraOval', plates: '#ffe060' };
+
+function drawMap(ctx, sim, { cfg, map }) {
   const [left, top] = [8, 50];
   for (const [width, color] of [[4, INK], [2, '#d0dcf0']]) {
     ctx.lineWidth = width;
     ctx.strokeStyle = color;
     ctx.beginPath();
-    MAP.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](left + x, top + y));
+    map.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](left + x, top + y));
     ctx.stroke();
   }
-  const share = sim.cfg === APEX_CFG ? (sim.distance % APEX_CFG.track.lap) / APEX_CFG.track.lap : 0;
-  const [x, y] = mapPoint(share);
+  const share = sim.cfg === cfg ? (sim.distance % cfg.track.lap) / cfg.track.lap : 0;
+  const [x, y] = mapPoint(map, share);
   ctx.fillStyle = '#ff3010';
   ctx.fillRect(left + x - 3, top + y - 3, 6, 6);
 }
 
 const CUE_S = 16;
 
-function drawDrift(ctx, { sim, drifts, blinkPhase, phase }, T) {
+function drawDrift(ctx, state, T, { cfg }) {
+  const { sim, drifts, blinkPhase, phase } = state;
   if (sim.driftShow > 0) {
     text(ctx, `DRIFT +${sim.driftPaid}`, 220, 74, { font: BIG, fill: metal(ctx, FIRE, 63, 22), align: 'center', max: 200, edge: 5 });
+    return;
+  }
+  const trick = trickCue(state, T);
+  if (trick) {
+    text(ctx, trick.text, 220, 74, { font: trick.done ? BIG : LABEL.replace('13px', '17px'), fill: trick.done ? '#30f0ff' : '#ffe040', align: 'center', max: 300, edge: 5 });
     return;
   }
   if (phase !== 'play' || drifts) return;
@@ -118,12 +129,12 @@ function drawDrift(ctx, { sim, drifts, blinkPhase, phase }, T) {
     text(ctx, formatStr(T.driftRelease || '{arrow}', { arrow }), 220, 74, { font: LABEL.replace('13px', '17px'), fill: '#ffe040', align: 'center', max: 300, edge: 4 });
     return;
   }
-  const ahead = sim.cfg === APEX_CFG ? curveNow(sim, sim.distance + 30) : 0;
+  const ahead = sim.cfg === cfg ? curveNow(sim, sim.distance + 30) : 0;
   if (sim.time > CUE_S || Math.abs(ahead) < 0.4 || blinkPhase) return;
   text(ctx, formatStr(T.driftCue || '{arrow}', { arrow: ahead < 0 ? '◄' : '►' }), 220, 74, { font: LABEL.replace('13px', '17px'), fill: '#ffe040', align: 'center', max: 300, edge: 4 });
 }
 
-export function drawApexHud(ctx, state, T) {
+export function drawApexHud(ctx, state, T, look = RIDGE_BOARD) {
   const { sim, score, lives, pickups } = state;
   const level = levelProgress(state);
   const speed = Math.round(sim.speed);
@@ -131,12 +142,12 @@ export function drawApexHud(ctx, state, T) {
   text(ctx, T.score || 'SCORE', 8, 12, { fill: '#f01820', max: 44, edge: 2 });
   text(ctx, String(Math.min(9999, score)), 56, 12, { fill: '#ffffff', max: 50 });
   for (let i = 0; i < 3; i++) drawHeart(ctx, 8 + i * 17, 26, i < lives ? '#f01830' : '#283858');
-  plate(ctx, T.progress || 'PROGRESS', level.text, 122, 94, GOLD);
-  plate(ctx, T.position || 'POSITION', String(level.total - level.done + 1), 232, 94, SILVER);
+  plate(ctx, T.progress || 'PROGRESS', level.text, [122, 94], GOLD, look.plates);
+  plate(ctx, T.position || 'POSITION', String(level.total - level.done + 1), [232, 94], SILVER, look.plates);
   text(ctx, `●${pickups}`, 432, 12, { fill: '#ffd23f', align: 'right', max: 60 });
-  text(ctx, T.era32 || '32 BIT', 432, 30, { fill: '#c8e0ff', align: 'right', max: 92 });
-  drawMap(ctx, sim);
+  text(ctx, T[look.badge] || '32 BIT', 432, 30, { fill: '#c8e0ff', align: 'right', max: 92 });
+  drawMap(ctx, sim, look);
   drawDial(ctx, speed);
   drawSpeed(ctx, speed, sim.boost > 0);
-  drawDrift(ctx, state, T);
+  drawDrift(ctx, state, T, look);
 }

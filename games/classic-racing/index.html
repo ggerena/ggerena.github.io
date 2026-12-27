@@ -112,6 +112,48 @@ body.era-one-twenty-eight-bit{
   --btn-ink:#ffffff;
   --btn-shadow:#6c2c08;
 }
+body.era-oval{
+  --body:#0a2c6c;
+  --shell:#2468d8;
+  --shell-hi:#78a8ff;
+  --shell-lo:#123c8c;
+  --plate:#f8f8fc;
+  --plate-lo:#cfd8ea;
+  --red:#e01820;
+  --red-lo:#900c14;
+  --bezel:#0c1c48;
+  --ink:#0c1c48;
+  --btn-ink:#ffffff;
+  --btn-shadow:#4c0408;
+}
+body.era-antigrav{
+  --body:#180c38;
+  --shell:#33206a;
+  --shell-hi:#7450c0;
+  --shell-lo:#180c38;
+  --plate:#f4ecff;
+  --plate-lo:#cdbcec;
+  --red:#e8308c;
+  --red-lo:#941858;
+  --bezel:#0e0726;
+  --ink:#180c38;
+  --btn-ink:#ffffff;
+  --btn-shadow:#480828;
+}
+body.era-street{
+  --body:#060c12;
+  --shell:#1a252e;
+  --shell-hi:#48606c;
+  --shell-lo:#0a1016;
+  --plate:#eef6f0;
+  --plate-lo:#c4d4ca;
+  --red:#7c3cd8;
+  --red-lo:#4a1c90;
+  --bezel:#05090d;
+  --ink:#0a1418;
+  --btn-ink:#ffffff;
+  --btn-shadow:#220c48;
+}
 body.era-modern-hd{
   --body:#0e0e10;
   --shell:#1b1c20;
@@ -362,6 +404,24 @@ body.era-one-twenty-eight-bit .brand h1,body.era-one-twenty-eight-bit .brand spa
 body.era-one-twenty-eight-bit .era-badge{color:#7dedff}
 body.era-one-twenty-eight-bit .bezel{background:var(--bezel);border-color:var(--shell-lo)}
 body.era-one-twenty-eight-bit .foot-note{color:#141a38}
+body.era-oval{background:radial-gradient(circle at 50% 18%,#5cb4f8 0%,#0a2c6c 80%)}
+body.era-oval .shell{border-color:#ffd018}
+body.era-oval .brand h1,body.era-oval .brand span,body.era-oval .ver,body.era-oval .era-progress{color:var(--ink)}
+body.era-oval .era-badge{color:#ffd018}
+body.era-oval .bezel{background:var(--bezel);border-color:var(--shell-lo)}
+body.era-oval .foot-note{color:#ffffff}
+body.era-antigrav{background:radial-gradient(circle at 50% 18%,#e4506c 0%,#180c38 80%)}
+body.era-antigrav .shell{border-color:#40f0ff}
+body.era-antigrav .brand h1,body.era-antigrav .brand span,body.era-antigrav .ver,body.era-antigrav .era-progress{color:var(--ink)}
+body.era-antigrav .era-badge{color:#40f0ff}
+body.era-antigrav .bezel{background:var(--bezel);border-color:var(--shell-lo)}
+body.era-antigrav .foot-note{color:#ffffff}
+body.era-street{background:radial-gradient(circle at 50% 18%,#2c7c58 0%,#060c12 80%)}
+body.era-street .shell{border-color:#5cff8c}
+body.era-street .brand h1,body.era-street .brand span,body.era-street .ver,body.era-street .era-progress{color:var(--ink)}
+body.era-street .era-badge{color:#7cff9c}
+body.era-street .bezel{background:var(--bezel);border-color:var(--shell-lo)}
+body.era-street .foot-note{color:#ffffff}
 body.era-modern-hd{background:radial-gradient(circle at 50% 18%,#e0a868 0%,#17181b 85%)}
 body.era-modern-hd .shell{border-color:#4a4c52}
 body.era-modern-hd .brand h1,body.era-modern-hd .brand span,body.era-modern-hd .ver,body.era-modern-hd .era-progress{color:var(--ink)}
@@ -435,7 +495,7 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
         <span id="subtitle">HISTORY OF RACING</span>
-        <button class="ver" id="appVersion" type="button" style="cursor:pointer;background:transparent">v0.8.4</button>
+        <button class="ver" id="appVersion" type="button" style="cursor:pointer;background:transparent">v0.8.5</button>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>

@@ -1,17 +1,17 @@
 // Circuit scenery. Almost everything is a profile pulled along the road, one slab at a time.
-import { APEX_CFG, curveNow } from '../road-sim.mjs';
+import { curveNow } from '../road-sim.mjs';
 import { FAR, HALF_M, anchorAt, projectFrom } from './apex-view.mjs';
-import { MAT, ROAD_NEAR, ROAD_FAR, ROAD_EDGE, hash } from './apex-textures.mjs';
+import { MAT, RIDGE_ROAD, ROAD_EDGE, hash } from './apex-textures.mjs';
 import { box, drawMesh } from './poly-car.mjs';
 
 const STEP = 4;
-const EDGE = ROAD_EDGE * HALF_M;
+export const EDGE = ROAD_EDGE * HALF_M;
 const NEAR_Z = -4;
 const FINE_Z = 56;
 const ROAD_REPEAT = 16;
 
 // Pulls the profile edge (x0, y0)-(x1, y1) from z0 to z1. Texture u runs along the road and v across the profile.
-function pull({ raster, near, far, warm, from, to }, [x0, y0, x1, y1, mat, repeat = 16, light = 8, light2 = light]) {
+export function pull({ raster, near, far, warm, from, to }, [x0, y0, x1, y1, mat, repeat = 16, light = 8, light2 = light]) {
   const { width, height } = mat.texture;
   // Signs on the right-hand wall read from far to near.
   const [u0, u1] = [from / repeat, to / repeat].map((t) => (t - Math.floor(from / repeat)) * (x0 > 0 ? -width : width));
@@ -33,8 +33,8 @@ export function panel(raster, anchor, [x0, x1], [y0, y1], mat, { warm = 0, light
   raster.quad(point(x0, y0, a, 1), point(x1, y0, b, 1), point(x1, y1, b, 0), point(x0, y1, a, 0), mat, warm);
 }
 
-function drawRoad(slab, z) {
-  const mat = z > 36 ? ROAD_FAR : ROAD_NEAR;
+function drawRoad(slab, z, { near: sharp, far: calm }) {
+  const mat = z > 36 ? calm : sharp;
   const { raster, near, far, warm, from, to } = slab;
   const { width, height } = mat.texture;
   const lap = Math.floor(from / ROAD_REPEAT);
@@ -45,7 +45,7 @@ function drawRoad(slab, z) {
   raster.quad(point(near, -EDGE, 0, from), point(near, EDGE, 1, from), point(far, EDGE, 1, to), point(far, -EDGE, 0, to), mat, warm);
 }
 
-const mirror = (rows) => [...rows, ...rows.map(([x0, y0, x1, y1, ...rest]) => [-x0, y0, -x1, y1, ...rest])];
+export const mirror = (rows) => [...rows, ...rows.map(([x0, y0, x1, y1, ...rest]) => [-x0, y0, -x1, y1, ...rest])];
 const LOW_GUARD = [[EDGE, 0, EDGE, 0.85, MAT.guard, 16, 7.5], [EDGE, 0.85, EDGE + 0.4, 0.85, MAT.white, 16, 10]];
 
 const PROFILES = {
@@ -68,15 +68,15 @@ const PROFILES = {
 };
 
 const CRAG = 8;
-const SIDES = [-1, 1];
+export const SIDES = [-1, 1];
 const SPOT = 24;
 const TOWERS = [MAT.tower, MAT.glassTower, MAT.greyTower];
 
-function tower(slab, side, k) {
+export function tower(slab, side, k, mats = TOWERS) {
   const inner = side * (EDGE + 9 + hash(k, side) * 12);
   const outer = inner + side * (10 + hash(k, side + 5) * 12);
   const height = (16 + hash(k, side + 9) ** 1.6 * 62) * Math.min(1, (FAR - slab.z) / 60);
-  const mat = TOWERS[Math.floor(hash(k, side + 3) * TOWERS.length)];
+  const mat = mats[Math.floor(hash(k, side + 3) * mats.length)];
   pull({ ...slab, far: anchorAt(slab.view, slab.z + 16), to: slab.from + 16 }, [inner, 0, inner, height, mat, 16, side < 0 ? 10 : 5.5]);
   panel(slab.raster, slab.near, [inner, outer].sort((a, b) => a - b), [0, height], mat, { light: 7.6 });
 }
@@ -97,15 +97,15 @@ function crag(slab, k) {
   raster.quad(corner(near, x0, y0, 0, 0.3, 10), corner(next, x1, y1, 1, 0.3, 10), corner(next, x1 + 14, y1 + 6, 1, 0, 8), corner(near, x0 + 14, y0 + 6, 0, 0, 8), MAT.rock);
 }
 
-function palmTree(slab, x) {
+export function palmTree(slab, x) {
   const height = 7.5;
   panel(slab.raster, slab.near, [x - height / 2, x + height / 2], [0, height], MAT.palm);
 }
 
-function curveSign(slab, bend) {
+function curveSign(slab, bend, mat = MAT.chevron) {
   const side = -Math.sign(bend);
   const x = side * (EDGE + 1.6);
-  panel(slab.raster, slab.near, [x - 1.5, x + 1.5], [1, 2.6], MAT.chevron, { flip: bend > 0, warm: slab.warm, light: 10 });
+  panel(slab.raster, slab.near, [x - 1.5, x + 1.5], [1, 2.6], mat, { flip: bend > 0, warm: slab.warm, light: 10 });
 }
 
 function lampPost(slab, side) {
@@ -131,7 +131,7 @@ const PROPS = {
 
 const frame = (view, z) => ({ anchor: anchorAt(view, z), z });
 
-function gantry(raster, view, z, sign, height = 5.2) {
+export function gantry(raster, view, z, sign, height = 5.2) {
   const { anchor } = frame(view, z);
   for (const side of SIDES) panel(raster, anchor, [side * (EDGE + 0.5) - 0.5, side * (EDGE + 0.5) + 0.5], [0, height + 1.6], MAT.blue, { light: side < 0 ? 9 : 6 });
   for (const y of [height + 0.1, height + 1.2]) panel(raster, anchor, [-EDGE, EDGE], [y, y + 0.16], MAT.steel, { light: 9 });
@@ -139,7 +139,7 @@ function gantry(raster, view, z, sign, height = 5.2) {
   for (const side of SIDES) panel(raster, anchorAt(view, z - 0.1), [side * 5 - 1, side * 5 + 1], [height, height + 1.4], MAT.checks, { light: 9 });
 }
 
-function overpass(raster, view, z) {
+export function overpass(raster, view, z) {
   const near = anchorAt(view, z);
   const far = anchorAt(view, z + 9);
   const slab = { raster, near, far, warm: 0, from: 0, to: 9 };
@@ -149,10 +149,10 @@ function overpass(raster, view, z) {
   for (const side of SIDES) panel(raster, near, [side * 11 - 1, side * 11 + 1], [0, 7.4], MAT.concrete, { light: 6 });
 }
 
-function portal(raster, view, z) {
+export function portal(raster, view, z, mat = MAT.concrete) {
   const near = anchorAt(view, z);
-  for (const side of SIDES) panel(raster, near, [side * EDGE, side * 60].sort((a, b) => a - b), [0, 7.5], MAT.concrete, { light: side < 0 ? 9 : 7 });
-  panel(raster, near, [-60, 60], [4.4, 7.5], MAT.concrete, { light: 8.5 });
+  for (const side of SIDES) panel(raster, near, [side * EDGE, side * 60].sort((a, b) => a - b), [0, 7.5], mat, { light: side < 0 ? 9 : 7 });
+  panel(raster, near, [-60, 60], [4.4, 7.5], mat, { light: 8.5 });
   panel(raster, anchorAt(view, z - 0.1), [-EDGE, EDGE], [4.4, 4.8], MAT.checks, { light: 9 });
 }
 
@@ -183,44 +183,54 @@ function drawHelicopter(raster, view) {
   drawMesh(raster, ROTOR, anchor, 14 + sway * 8, { ...pose, yaw: view.clock * 23 });
 }
 
-const cyc = (at, period) => ((at % period) + period) % period;
-const sceneOf = (view, z) => (view.distance ? APEX_CFG.track.sceneAt(view.distance + z) : 'city');
+export const cyc = (at, period) => ((at % period) + period) % period;
+const sceneOf = (view, z) => (view.distance && view.track.sceneAt(view.distance + z)) || view.track.sceneAt(0);
 
 export const isWarm = (view, z) => (sceneOf(view, z) === 'tunnel' ? 1 : 0);
 
-function drawSlab(raster, view, road, index, size) {
+// The first level of this family: what stands beside each scene, fixed places of the lap and what flies above.
+export const RIDGE = {
+  road: RIDGE_ROAD,
+  profiles: PROFILES,
+  props: PROPS,
+  fine: { cliff: crag },
+  landmarks: LANDMARKS,
+  air: drawHelicopter,
+};
+
+function drawSlab(raster, view, road, scenery, index, size) {
   const from = index * STEP;
   const z = from - view.scroll;
-  const scene = sceneOf(view, z + 0.01) || 'city';
+  const scene = sceneOf(view, z + 0.01);
   const slab = {
     raster, view, z, from, to: from + size,
     near: anchorAt(view, z), far: anchorAt(view, z + size), warm: scene === 'tunnel' ? 1 : 0,
   };
   // Neighbouring slabs only see the bend for z > 0, so the first ones extend straight behind the camera.
-  drawRoad(slab, z);
-  for (const row of PROFILES[scene]) pull(slab, row);
-  if (scene === 'cliff' && cyc(from, CRAG) === 0) crag(slab, from / CRAG);
+  drawRoad(slab, z, scenery.road);
+  for (const row of scenery.profiles[scene]) pull(slab, row);
+  if (cyc(from, CRAG) === 0) scenery.fine[scene]?.(slab, from / CRAG);
   if (cyc(from, SPOT)) return;
-  PROPS[scene](slab, from / SPOT);
+  scenery.props[scene]?.(slab, from / SPOT);
   const bend = view.distance ? curveNow(road, road.distance + z + 20) : 0;
-  if (Math.abs(bend) > 0.35) curveSign(slab, bend);
+  if (Math.abs(bend) > 0.35) curveSign(slab, bend, scenery.chevron);
 }
 
-function drawSlabs(raster, view, road) {
+function drawSlabs(raster, view, road, scenery) {
   const first = Math.ceil((view.scroll + NEAR_Z) / STEP);
   for (let index = first - 1; index * STEP - view.scroll < FAR;) {
     const wide = index * STEP - view.scroll > FINE_Z && index % 2 === 0;
-    drawSlab(raster, view, road, index, wide ? STEP * 2 : STEP);
+    drawSlab(raster, view, road, scenery, index, wide ? STEP * 2 : STEP);
     index += wide ? 2 : 1;
   }
 }
 
-export function drawWorld(raster, view, road) {
-  drawSlabs(raster, view, road);
-  const { lap } = APEX_CFG.track;
-  for (const [at, draw] of view.distance ? LANDMARKS : []) {
+export function drawWorld(raster, view, road, scenery = RIDGE) {
+  drawSlabs(raster, view, road, scenery);
+  const { lap } = view.track;
+  for (const [at, draw] of view.distance ? scenery.landmarks : []) {
     const z = cyc(at - view.distance, lap);
     if (z < FAR) draw(raster, view, z);
   }
-  if (!isWarm(view, 0)) drawHelicopter(raster, view);
+  if (!isWarm(view, 0)) scenery.air(raster, view);
 }

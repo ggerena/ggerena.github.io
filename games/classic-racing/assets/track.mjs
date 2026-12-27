@@ -30,6 +30,22 @@ export const APEX = [
   [150, 0, 0, 'city'], [150, -0.75, -2, 'city'], [120, 0, 0, 'city'],
 ];
 
+// Superspeedway: long banked left-handers, a seaside stretch and a tunnel.
+export const OVAL = [
+  [240, 0, 0, 'stands'], [260, -0.85, 0, 'bank'], [110, 0, 0, 'shore'], [190, 0.7, 2, 'shore'], [100, 0, 0, 'shore'],
+  [210, -0.9, -2, 'tunnel'], [110, 0, 0, 'stands'], [280, -0.8, 0, 'bank'], [130, 0, 0, 'stands'],
+];
+
+export const ANTIGRAV = [
+  [240, 0, 0, 'launch'], [170, 0.95, 5, 'skyway'], [90, 0, -4, 'skyway'], [180, -1, 4, 'skyway'], [100, 0, -5, 'towers'], [170, 0.85, 0, 'towers'],
+  [200, -0.9, -3, 'tunnel'], [90, 0, 4, 'skyway'], [190, 1, -5, 'skyway'], [160, -0.8, 4, 'towers'], [120, 0, 0, 'launch'],
+];
+
+export const STREET = [
+  [240, 0, 0, 'strip'], [170, -0.9, 0, 'strip'], [120, 0, 1.5, 'strip'], [190, 0.95, 0, 'harbor'], [130, 0, -1.5, 'harbor'],
+  [180, -0.8, 0, 'harbor'], [150, 0, 2, 'flyover'], [170, 0.85, 0, 'flyover'], [140, 0, -2, 'flyover'], [180, -0.95, 0, 'strip'],
+];
+
 export const MEADOW = [
   [240, 0, 0, 'field'], [180, -0.8, 1.5, 'field'], [120, 0, 0, 'lake'], [200, 0.9, 1.5, 'lake'], [140, 0, -2, 'lake'],
   [180, 0.75, 0, 'forest'], [160, -0.95, 1, 'forest'], [130, 0, -2, 'forest'], [170, 0.8, 0, 'field'], [150, -0.7, 0, 'field'],
@@ -88,6 +104,9 @@ export const TURBO_ROAD = createTrack(TURBO);
 export const CIRCUIT = createTrack(SEGMENTS);
 export const COAST_ROAD = createTrack(COAST);
 export const APEX_ROAD = createTrack(APEX);
+export const OVAL_ROAD = createTrack(OVAL);
+export const ANTIGRAV_ROAD = createTrack(ANTIGRAV);
+export const STREET_ROAD = createTrack(STREET);
 export const MEADOW_ROAD = createTrack(MEADOW);
 export const NEON_ROAD = createTrack(NEON);
 export const GOLDEN_ROAD = createTrack(GOLDEN);

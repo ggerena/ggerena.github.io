@@ -12,6 +12,7 @@ export const ROWS = 5; // 0 (horizon) .. 4 (player row)
 export const COIN_BONUS = 2;
 export const BOOST_BONUS = 3;
 export const DRIFT_BONUS = 1;
+export const NEAR_BONUS = 1;
 export const LANE_SPEED = 9; // lanes per second for lanePosition animation
 export const MODES = ['classic', 'era-run'];
 export const ERA_RUN_LAPS = ERA_ORDER.length;
@@ -266,6 +267,11 @@ export function createGame(rng = Math.random) {
     return { type: 'drift', chain, bonus: DRIFT_BONUS };
   }
 
+  function rewardNear({ chain }) {
+    addScore(NEAR_BONUS);
+    return { type: 'near', chain, bonus: NEAR_BONUS };
+  }
+
   function evolveIfReady() {
     return isEvolveReady(state) ? startTransition() : [];
   }
@@ -415,6 +421,7 @@ export function createGame(rng = Math.random) {
     coin: (events) => events.push(collectCoin()),
     boost: (events) => events.push(collectBoost()),
     slip: (events) => events.push({ type: 'slip' }),
+    near: (events, fact) => events.push(rewardNear(fact)),
     drift: (events, fact) => events.push(rewardDrift(fact)),
     hit: (events) => events.push(...triggerCrash()),
   };

@@ -1,4 +1,5 @@
 import { levelProgress } from '../eras.mjs';
+import { trickCue } from '../tricks.mjs';
 import { rpmOf } from './coast-hud.mjs';
 
 const ROUND = '"Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif';
@@ -15,6 +16,8 @@ export function readout(state, T) {
     lives: state.lives,
     coins: `●${state.pickups}`,
     boost: state.sim.boost > 0,
+    nitro: state.sim.nitro,
+    cue: trickCue(state, T),
     drift: state.sim.driftShow > 0 ? `DRIFT +${state.sim.driftPaid}` : '',
   };
 }
@@ -98,6 +101,45 @@ export function drawArcHud(ctx, info) {
   dots(ctx, info.lives, { x: 394, y: 17, gap: 15, radius: 4.5, on: '#ff5a7a', off: 'rgba(160, 200, 255, 0.25)' });
   write(ctx, info.coins, 430, 37, { size: 13, weight: 600, color: '#ffcf7a', align: 'right' });
   write(ctx, info.drift, 220, 66, { size: 23, weight: 300, color: '#ffcf7a', align: 'center', max: 220 });
+}
+
+const LIME = '#7cff9c';
+
+function nitroCells(ctx, { nitro, boost }) {
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = boost || i < nitro ? '#5cc8ff' : 'rgba(120, 200, 255, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(300 + i * 13, 306);
+    ctx.lineTo(306 + i * 13, 280);
+    ctx.lineTo(315 + i * 13, 280);
+    ctx.lineTo(309 + i * 13, 306);
+    ctx.closePath();
+    ctx.fill();
+  }
+  write(ctx, 'N₂O', 320, 268, { size: 12, weight: 800, color: '#5cc8ff', edge: '#04101c', align: 'center' });
+}
+
+export function drawStreetHud(ctx, info) {
+  const edge = '#04101c';
+  const dial = [392, 268, 40];
+  arc(ctx, [392, 268, 22], 0, 6.3, 44, 'rgba(4, 14, 22, 0.66)');
+  arc(ctx, dial, FROM, FROM + SWEEP, 4, 'rgba(124, 255, 156, 0.28)');
+  arc(ctx, dial, FROM, FROM + SWEEP * rpmOf(info.speed), 5, info.boost ? '#5cc8ff' : LIME);
+  arc(ctx, [392, 268, 46], FROM + SWEEP * 0.82, FROM + SWEEP, 2.5, '#ff4a6a');
+  write(ctx, String(info.speed), 392, 266, { size: 27, weight: 800, align: 'center', edge });
+  write(ctx, 'km/h', 392, 286, { size: 12, weight: 700, color: LIME, align: 'center', edge });
+  nitroCells(ctx, info);
+  write(ctx, info.label, 12, 16, { size: 13, weight: 800, color: LIME, edge, max: 60 });
+  write(ctx, info.score, 12, 37, { size: 24, weight: 800, edge });
+  write(ctx, info.goal, 220, 19, { size: 22, weight: 800, align: 'center', edge });
+  ctx.fillStyle = 'rgba(4, 14, 22, 0.7)';
+  ctx.fillRect(160, 34, 120, 5);
+  ctx.fillStyle = LIME;
+  ctx.fillRect(160, 34, 120 * info.share, 5);
+  dots(ctx, info.lives, { x: 388, y: 17, gap: 19, radius: 6.5, on: '#ff4a6a', off: 'rgba(4, 14, 22, 0.6)' });
+  write(ctx, info.coins, 432, 38, { size: 14, weight: 800, color: '#ffcf4a', align: 'right', edge });
+  if (info.cue) write(ctx, info.cue.text, 220, 72, { size: info.cue.done ? 27 : 20, weight: 900, color: info.cue.done ? '#7cdcff' : '#ffe14d', align: 'center', max: 300, edge });
+  else write(ctx, info.drift, 220, 72, { size: 24, weight: 900, color: '#ffcf4a', align: 'center', max: 220, edge });
 }
 
 export function drawFloatingHud(ctx, info) {
