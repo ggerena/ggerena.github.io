@@ -684,7 +684,7 @@ const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.10';
+const VERSION = '0.4.11';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -2239,6 +2239,7 @@ const MORE_COPY = {
     pause: 'Pausar',
     install: 'Instalar',
     share: 'Compartilhar',
+    shareX: 'Postar no X',
     copied: 'Copiado!',
     shareText: '{title}: {rank}, {n} pontos!',
     order_kite: 'Fique no dourado!',
@@ -2314,6 +2315,7 @@ const MORE_COPY = {
     pause: '일시정지',
     install: '설치',
     share: '공유하기',
+    shareX: 'X에 공유',
     copied: '복사했어요!',
     shareText: '{title}: {rank}, {n}점!',
     order_kite: '금색을 지켜라!',
@@ -2389,6 +2391,7 @@ const MORE_COPY = {
     pause: '暂停',
     install: '安装',
     share: '分享',
+    shareX: '分享到 X',
     copied: '已复制！',
     shareText: '{title}：{rank}，{n}分！',
     order_kite: '留在金色区！',
@@ -2471,6 +2474,7 @@ const COPY = {
     pause: 'ひとやすみ',
     install: 'アプリを いれる',
     share: 'シェアする',
+    shareX: 'Xで シェア',
     copied: 'コピーしたよ！',
     shareText: '{title} {rank} {n}てん！',
     order_kite: 'きんを キープ！',
@@ -2546,6 +2550,7 @@ const COPY = {
     pause: 'Pausar',
     install: 'Instalar',
     share: 'Compartir',
+    shareX: 'Compartir en X',
     copied: '¡Copiado!',
     shareText: '{title}: {rank}, ¡{n} puntos!',
     order_kite: '¡Mantén en oro!',
@@ -2621,6 +2626,7 @@ const COPY = {
     pause: 'Pause',
     install: 'Install',
     share: 'Share',
+    shareX: 'Post on X',
     copied: 'Copied!',
     shareText: '{title}: {rank}, {n} points!',
     order_kite: 'Stay in gold!',
@@ -3935,12 +3941,17 @@ modules['share'] = (() => {
 const { RANK_KANJI, t } = modules['i18n'];
 
 const SHARE_URL = 'https://ggerena.cl/games/shogatsu-2027/?r=share';
+const X_URL = 'https://ggerena.cl/games/shogatsu-2027/?r=x&c=share';
 const COPIED_MS = 2200;
 
 function shareText(lang, { rank, score }) {
   const kanji = RANK_KANJI[rank];
   const name = t(lang, rank);
   return t(lang, 'shareText', { title: t(lang, 'title'), rank: kanji === name ? kanji : `${kanji} (${name})`, n: score });
+}
+
+function xShareUrl(lang, result) {
+  return `https://x.com/intent/tweet?${new URLSearchParams({ text: shareText(lang, result), url: X_URL })}`;
 }
 
 async function tryNativeShare(nav, payload) {
@@ -3998,9 +4009,14 @@ function mountShare(getResult, onShare) {
       AFTER[outcome]?.(lang, result);
     }
   });
+  document.getElementById('btn-share-x').addEventListener('click', (event) => {
+    const { lang, ...result } = getResult();
+    event.currentTarget.href = xShareUrl(lang, result);
+    if (typeof onShare === 'function') onShare('x', result);
+  });
   return { reset };
 }
-return { SHARE_URL, shareText, shareResult, mountShare };
+return { SHARE_URL, X_URL, shareText, xShareUrl, shareResult, mountShare };
 })();
 modules['unlock'] = (() => {
 const { MICRO_IDS } = modules['microgames'];

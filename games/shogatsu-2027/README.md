@@ -1,4 +1,4 @@
-# ひつじの おしょうがつ！ (`v0.4.10`)
+# ひつじの おしょうがつ！ (`v0.4.11`)
 
 *El Año Nuevo de la Oveja* / *Sheep's New Year*. Microjuegos rápidos de Año Nuevo (Año de la Oveja 未) con 3 mandarinas como vidas, en japonés, español, inglés, portugués, coreano y chino.
 

@@ -1,12 +1,17 @@
 import { RANK_KANJI, t } from './i18n.mjs';
 
 export const SHARE_URL = 'https://ggerena.cl/games/shogatsu-2027/?r=share';
+export const X_URL = 'https://ggerena.cl/games/shogatsu-2027/?r=x&c=share';
 const COPIED_MS = 2200;
 
 export function shareText(lang, { rank, score }) {
   const kanji = RANK_KANJI[rank];
   const name = t(lang, rank);
   return t(lang, 'shareText', { title: t(lang, 'title'), rank: kanji === name ? kanji : `${kanji} (${name})`, n: score });
+}
+
+export function xShareUrl(lang, result) {
+  return `https://x.com/intent/tweet?${new URLSearchParams({ text: shareText(lang, result), url: X_URL })}`;
 }
 
 async function tryNativeShare(nav, payload) {
@@ -63,6 +68,11 @@ export function mountShare(getResult, onShare) {
       if (typeof onShare === 'function') onShare(outcome, result);
       AFTER[outcome]?.(lang, result);
     }
+  });
+  document.getElementById('btn-share-x').addEventListener('click', (event) => {
+    const { lang, ...result } = getResult();
+    event.currentTarget.href = xShareUrl(lang, result);
+    if (typeof onShare === 'function') onShare('x', result);
   });
   return { reset };
 }

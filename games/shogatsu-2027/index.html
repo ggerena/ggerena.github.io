@@ -56,7 +56,10 @@
         <p id="result-best" class="best"></p>
         <p id="result-stats" class="stats"></p>
         <button id="btn-retry" class="primary" type="button" data-i18n="retry"></button>
-        <button id="btn-share" class="secondary" type="button" aria-live="polite"></button>
+        <div class="share-row">
+          <button id="btn-share" class="secondary" type="button" aria-live="polite"></button>
+          <a id="btn-share-x" class="secondary" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer" data-i18n="shareX"></a>
+        </div>
         <textarea id="share-text" class="share-text" rows="4" readonly hidden data-i18n-label="share"></textarea>
         <button id="btn-result-fb" class="secondary" type="button"><span aria-hidden="true">💬</span> <span data-i18n="feedback"></span></button>
         <button id="btn-menu" class="secondary" type="button" data-i18n="menu"></button>
