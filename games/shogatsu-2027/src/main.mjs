@@ -15,6 +15,7 @@ import * as ui from './ui.mjs';
 
 const CARD_DELAY_MS = 1300;
 const MAX_FRAME_MS = 100;
+const ROUND_MIN_PX = 48;
 const BEST_KEY = 'best-micro';
 const DEV = isDev(location.search);
 
@@ -58,6 +59,7 @@ function resize() {
   stage.style.width = `${w}px`;
   stage.style.height = `${h}px`;
   stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  stage.style.setProperty('--round-size', `${ROUND_MIN_PX / scale}px`);
   document.body.dataset.layout = w > h ? 'wide' : 'tall';
 }
 
@@ -80,7 +82,7 @@ function showMenu() {
   setMode('menu');
 }
 
-function finish(now) {
+function finish(endedAt) {
   const { score, won, level, elapsed } = app.game;
   const rank = rankFor(won);
   const isRecord = !DEV && score > app.best;
@@ -89,7 +91,7 @@ function finish(now) {
     ui.save(BEST_KEY, score);
   }
   app.result = { game: app.game, rank, best: app.best, isRecord };
-  app.closedAt = now;
+  app.closedAt = endedAt;
   app.fx = createFx();
   audio.stopMusic();
   audio.play('bell');
@@ -151,9 +153,9 @@ function resume() {
   setMode('play');
 }
 
-function sprinkle(now) {
-  if (app.still || now < app.confettiAt) return;
-  app.confettiAt = now + 70;
+function sprinkle(stamp) {
+  if (app.still || stamp < app.confettiAt) return;
+  app.confettiAt = stamp + 70;
   drizzle(app.fx);
 }
 
@@ -174,10 +176,11 @@ const UPDATES = {
 
 function frame() {
   const now = performance.now();
-  const dt = Math.min(MAX_FRAME_MS, now - app.lastFrame);
+  const stepMs = Math.min(MAX_FRAME_MS, now - app.lastFrame);
   app.lastFrame = now;
-  UPDATES[app.mode]?.(now, dt);
-  if (app.mode !== 'paused') stepFx(app.fx, dt, now);
+  UPDATES[app.mode]?.(now, stepMs);
+  if (app.mode !== 'paused') stepFx(app.fx, stepMs, now);
+  if (app.still) app.fx.particles.length = 0;
   const age = app.game.phase === 'result' ? app.game.t : 0;
   render(context, { ...app, now, age });
   requestAnimationFrame(frame);

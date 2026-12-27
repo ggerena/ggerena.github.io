@@ -40,16 +40,16 @@ h1, h2, p { margin: 0; }
   top: 12px;
   right: 12px;
   z-index: 2;
-  width: 48px;
-  height: 48px;
+  width: var(--round-size, 48px);
+  height: var(--round-size, 48px);
   padding: 0;
   border: 3px solid var(--ink);
   border-radius: 50%;
   background: var(--washi);
-  font-size: 22px;
+  font-size: calc(var(--round-size, 48px) * 0.46);
 }
 
-#btn-pause { right: 68px; display: none; }
+#btn-pause { right: calc(20px + var(--round-size, 48px)); display: none; }
 [data-mode="play"] #btn-pause { display: block; }
 
 .lang { position: absolute; left: 12px; top: 12px; z-index: 3; }

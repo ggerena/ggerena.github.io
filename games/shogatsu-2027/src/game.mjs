@@ -3,7 +3,7 @@ import { hasLearned } from './learned.mjs';
 import { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } from './microgames.mjs';
 
 export const GAME_ID = 'shogatsu-2027';
-export const VERSION = '0.4.11';
+export const VERSION = '0.4.12';
 export const LIVES = 3;
 export const ROUNDS_PER_LEVEL = 5;
 export const MAX_LEVEL = 3;
@@ -62,13 +62,13 @@ function pickRound(g) {
 const nextRound = (g) => startRound(g, pickRound(g));
 
 export function createGame(rng = Math.random, { pool = MICRO_IDS, only = '' } = {}) {
-  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, learned: false, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
+  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, acc: 0, axis: 0, learned: false, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
   nextRound(g);
   return g;
 }
 
 export function restartRound(g) {
-  g.axis = 0;
+  g.axis = g.acc = 0;
   if (g.phase !== 'intro' && g.phase !== 'act') return;
   const { id, hits, slips, combo } = g.micro;
   startRound(g, id);
@@ -129,25 +129,25 @@ function react(g, action) {
   return micro.slips > slips ? [{ type: 'slip' }] : [];
 }
 
-function advance(g, dt) {
-  g.t += dt;
-  g.elapsed += dt;
+function advance(g, ms) {
+  g.t += ms;
+  g.elapsed += ms;
   if (g.phase === 'act') {
-    const events = react(g, () => stepMicro(g.micro, dt));
+    const events = react(g, () => stepMicro(g.micro, ms));
     if (events.length) return events;
   }
   return g.t >= phaseMs(g) - EPSILON ? PHASE_END[g.phase](g) : [];
 }
 
 export function tick(g, dt) {
-  const events = [];
-  let left = dt;
-  while (left > 0 && g.phase !== 'over') {
-    const step = Math.min(left, STEP_MS, phaseMs(g) - g.t);
-    left -= step;
-    events.push(...advance(g, step));
+  const out = [];
+  let step;
+  g.acc += dt;
+  while (g.phase !== 'over' && g.acc >= (step = Math.min(STEP_MS, phaseMs(g) - g.t)) - EPSILON) {
+    g.acc -= step;
+    out.push(...advance(g, step));
   }
-  return events;
+  return out;
 }
 
 function openEarly(g, type, point) {

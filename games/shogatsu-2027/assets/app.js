@@ -314,7 +314,7 @@ const kite = {
   create: (level, rng) => ({ holding: false, height: 0, speed: 0, good: 0, center: between(rng, 0.5, 0.75) }),
   step(s, dt) {
     const target = s.holding ? KITE_RISE : KITE_FALL;
-    s.speed += (target - s.speed) * Math.min(1, dt / KITE_LAG_MS);
+    s.speed += (target - s.speed) * (1 - Math.exp(-dt / KITE_LAG_MS));
     s.height = clamp(s.height + (s.speed * dt) / 1000, 0, 1);
     if (!kiteInside(s)) return;
     s.good += dt;
@@ -684,7 +684,7 @@ const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.11';
+const VERSION = '0.4.12';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -743,13 +743,13 @@ function pickRound(g) {
 const nextRound = (g) => startRound(g, pickRound(g));
 
 function createGame(rng = Math.random, { pool = MICRO_IDS, only = '' } = {}) {
-  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, axis: 0, learned: false, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
+  const g = { rng, pool, only, deck: [], lastCard: '', micro: null, phase: '', t: 0, acc: 0, axis: 0, learned: false, elapsed: 0, level: 1, lives: LIVES, played: 0, won: 0, score: 0 };
   nextRound(g);
   return g;
 }
 
 function restartRound(g) {
-  g.axis = 0;
+  g.axis = g.acc = 0;
   if (g.phase !== 'intro' && g.phase !== 'act') return;
   const { id, hits, slips, combo } = g.micro;
   startRound(g, id);
@@ -810,25 +810,25 @@ function react(g, action) {
   return micro.slips > slips ? [{ type: 'slip' }] : [];
 }
 
-function advance(g, dt) {
-  g.t += dt;
-  g.elapsed += dt;
+function advance(g, ms) {
+  g.t += ms;
+  g.elapsed += ms;
   if (g.phase === 'act') {
-    const events = react(g, () => stepMicro(g.micro, dt));
+    const events = react(g, () => stepMicro(g.micro, ms));
     if (events.length) return events;
   }
   return g.t >= phaseMs(g) - EPSILON ? PHASE_END[g.phase](g) : [];
 }
 
 function tick(g, dt) {
-  const events = [];
-  let left = dt;
-  while (left > 0 && g.phase !== 'over') {
-    const step = Math.min(left, STEP_MS, phaseMs(g) - g.t);
-    left -= step;
-    events.push(...advance(g, step));
+  const out = [];
+  let step;
+  g.acc += dt;
+  while (g.phase !== 'over' && g.acc >= (step = Math.min(STEP_MS, phaseMs(g) - g.t)) - EPSILON) {
+    g.acc -= step;
+    out.push(...advance(g, step));
   }
-  return events;
+  return out;
 }
 
 function openEarly(g, type, point) {
@@ -4219,6 +4219,7 @@ const ui = modules['ui'];
 
 const CARD_DELAY_MS = 1300;
 const MAX_FRAME_MS = 100;
+const ROUND_MIN_PX = 48;
 const BEST_KEY = 'best-micro';
 const DEV = isDev(location.search);
 
@@ -4262,6 +4263,7 @@ function resize() {
   stage.style.width = `${w}px`;
   stage.style.height = `${h}px`;
   stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  stage.style.setProperty('--round-size', `${ROUND_MIN_PX / scale}px`);
   document.body.dataset.layout = w > h ? 'wide' : 'tall';
 }
 
@@ -4284,7 +4286,7 @@ function showMenu() {
   setMode('menu');
 }
 
-function finish(now) {
+function finish(endedAt) {
   const { score, won, level, elapsed } = app.game;
   const rank = rankFor(won);
   const isRecord = !DEV && score > app.best;
@@ -4293,7 +4295,7 @@ function finish(now) {
     ui.save(BEST_KEY, score);
   }
   app.result = { game: app.game, rank, best: app.best, isRecord };
-  app.closedAt = now;
+  app.closedAt = endedAt;
   app.fx = createFx();
   audio.stopMusic();
   audio.play('bell');
@@ -4355,9 +4357,9 @@ function resume() {
   setMode('play');
 }
 
-function sprinkle(now) {
-  if (app.still || now < app.confettiAt) return;
-  app.confettiAt = now + 70;
+function sprinkle(stamp) {
+  if (app.still || stamp < app.confettiAt) return;
+  app.confettiAt = stamp + 70;
   drizzle(app.fx);
 }
 
@@ -4378,10 +4380,11 @@ const UPDATES = {
 
 function frame() {
   const now = performance.now();
-  const dt = Math.min(MAX_FRAME_MS, now - app.lastFrame);
+  const stepMs = Math.min(MAX_FRAME_MS, now - app.lastFrame);
   app.lastFrame = now;
-  UPDATES[app.mode]?.(now, dt);
-  if (app.mode !== 'paused') stepFx(app.fx, dt, now);
+  UPDATES[app.mode]?.(now, stepMs);
+  if (app.mode !== 'paused') stepFx(app.fx, stepMs, now);
+  if (app.still) app.fx.particles.length = 0;
   const age = app.game.phase === 'result' ? app.game.t : 0;
   render(context, { ...app, now, age });
   requestAnimationFrame(frame);

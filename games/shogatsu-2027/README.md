@@ -1,4 +1,4 @@
-# ひつじの おしょうがつ！ (`v0.4.11`)
+# ひつじの おしょうがつ！ (`v0.4.12`)
 
 *El Año Nuevo de la Oveja* / *Sheep's New Year*. Microjuegos rápidos de Año Nuevo (Año de la Oveja 未) con 3 mandarinas como vidas, en japonés, español, inglés, portugués, coreano y chino.
 
@@ -36,6 +36,7 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app-<
 - El omikuji usa las rondas ganadas: 小吉 0–4, 中吉 5–9, 大吉 10–14, 超大吉 15 o más.
 - Tras una pausa, la ronda en curso vuelve a su orden, porque retomar una acción de 3 s a medias sería injusto. El jefe conserva aciertos y fallos: pausar no borra errores ni quita golpes ya dados.
 - El récord usa la clave `best-micro`: los puntajes de `v0.1` no son comparables.
+- El juego avanza en pasos fijos de 16 ms con acumulador: el resto de cada frame queda para el siguiente y nunca se descarta. `kite` suaviza su velocidad con una exponencial de 90 ms independiente de los Hz, así que el resultado es el mismo a 30, 60 y 144 Hz.
 
 ## Microjuegos
 
@@ -82,6 +83,8 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app-<
 - «Instalar» aparece solo cuando el navegador dispara `beforeinstallprompt`.
 - El aviso de nueva versión es una tarjeta washi con sello rojo, botones de 44 px y textos en los 6 idiomas; se muestra solo en menú y resultado (nunca en partida, pausa ni cierre) y, mientras está visible, oculta la píldora de feedback para no taparla.
 - El modal de feedback se cierra solo 2 s después de un envío exitoso; el temporizador se cancela al abrir o cerrar el modal.
+- El botón de pausa y el de sonido mantienen al menos 44 px reales tras el escalado: en pantallas bajas crecen dentro del escenario con `--round-size` en vez de encogerse con el resto del lienzo.
+- Con `prefers-reduced-motion: reduce` no se generan partículas ni sacudidas, y las animaciones CSS quedan desactivadas.
 
 ## Estructura
 

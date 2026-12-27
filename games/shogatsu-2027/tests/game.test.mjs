@@ -131,7 +131,7 @@ function forceResult(g, win) {
   if (g.phase === 'intro') tick(g, phaseMs(g));
   g.micro.outcome = win ? 'win' : 'lose';
   g.micro.why = 'late';
-  return tick(g, 1);
+  return tick(g, 16);
 }
 
 function playRound(g, win) {
@@ -231,7 +231,7 @@ test('pausa ante el jefe: conserva aciertos y fallos, y el siguiente fallo pierd
   restartRound(g);
   restartRound(g);
   assert.deepEqual([g.phase, g.micro.t, g.micro.hits, g.micro.slips, g.lives], ['intro', 0, 1, 1, 3]);
-  const [lost] = tick(g, 1450 + 1600 + 280);
+  const [lost] = tick(g, 1450 + 1600 + 288);
   assert.deepEqual([lost.type, lost.win, g.lives], ['result', false, 2]);
 });
 
@@ -346,6 +346,17 @@ test('kite: mantener sube, soltar baja y acumula 0,7 / 0,9 / 1,0 s en franjas de
   assert.equal(runMicro('kite', 1, 12, (s) => { if (!s.holding) sendMicro(s, 'press'); }).why, 'late');
 });
 
+test('kite: mismo resultado a 30, 60 y 144 Hz', () => {
+  const results = [30, 60, 144].map((hz) => {
+    const g = createGame(rngFrom(0.47), { only: 'kite' });
+    tick(g, 1450);
+    while (g.phase === 'act' && !g.micro.outcome) { BOTS.kite(g.micro); tick(g, 1000 / hz); }
+    assert.deepEqual([g.micro.outcome, g.micro.why], ['win', 'kite']);
+    return g.micro.good;
+  });
+  assert.deepEqual(results, [704, 704, 704]);
+});
+
 test('otoshidama: 2 / 3 / 4 rojos entre 0 / 1 / 2 Onis; tocar un Oni pierde y el vacío no cuenta', () => {
   assert.ok(ENVELOPE_HALF.x * 2 >= 68 && ENVELOPE_HALF.y * 2 >= 68);
   LEVELS.forEach((level) => {
@@ -458,7 +469,7 @@ test('boss: ganar da 300 puntos y 1 mandarina con tope de 3; al 2.º fallo cuest
   const g = createGame(rngFrom(17));
   playTo(g, 10);
   tick(g, 1450);
-  assert.deepEqual(tick(g, 1600 + 326).map((event) => event.type), ['slip']);
+  assert.deepEqual(tick(g, 1600 + 336).map((event) => event.type), ['slip']);
   assert.deepEqual([g.micro.outcome, g.lives], [null, 3]);
   const [lost] = tick(g, 1810);
   assert.deepEqual([lost.type, lost.id, lost.win, lost.why, g.lives], ['result', BOSS_ID, false, 'smash', 2]);

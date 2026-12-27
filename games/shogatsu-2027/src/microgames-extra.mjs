@@ -29,7 +29,7 @@ const kite = {
   create: (level, rng) => ({ holding: false, height: 0, speed: 0, good: 0, center: between(rng, 0.5, 0.75) }),
   step(s, dt) {
     const target = s.holding ? KITE_RISE : KITE_FALL;
-    s.speed += (target - s.speed) * Math.min(1, dt / KITE_LAG_MS);
+    s.speed += (target - s.speed) * (1 - Math.exp(-dt / KITE_LAG_MS));
     s.height = clamp(s.height + (s.speed * dt) / 1000, 0, 1);
     if (!kiteInside(s)) return;
     s.good += dt;
