@@ -1,5 +1,5 @@
 const PREFIX = 'gatitos-doctores-';
-const CACHE = `${PREFIX}v0.1.6`;
+const CACHE = `${PREFIX}v0.1.7`;
 const FILES = [
   './',
   './index.html',
@@ -50,7 +50,6 @@ async function networkFirst(event) {
 async function install() {
   const cache = await caches.open(CACHE);
   await Promise.all(FILES.map((file) => precache(file).catch(() => cache.add(file).catch(() => {}))));
-  await cleanOld();
   await self.skipWaiting();
 }
 

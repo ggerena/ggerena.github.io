@@ -924,7 +924,7 @@ const { MICRO_IDS, cancelMicro, createMicro, gestureOf, sendMicro, stepMicro, st
 const { reasonFor } = modules['copy'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.1.6';
+const VERSION = '0.1.7';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 7;
 const MAX_LEVEL = 3;
