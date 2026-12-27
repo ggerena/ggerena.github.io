@@ -1,12 +1,14 @@
 import {oval,rect,blit} from './pixel.mjs';
 import {fishShape} from './fish-art.mjs';
+import {birdArt} from './animals.mjs';
+import {FINE} from './shapes.mjs';
 
 const INK='#2b1d2e';
 const BROKEN_COLOR={mug:'#f6f1e7',plant:'#c96a3f',books:'#4f7fd0',vase:'#5b9bd5',clock:'#ee3b48',frame:'#d9a560',bottle:'#7fd4b8'};
 
 export function itemBob(it,t){
   if(it.state!=='rest')return 0;
-  return it.kind==='treat'?Math.sin(t*4):it.kind==='goal'&&it.look!=='trophy'?Math.sin(t*3)*1.5:0;
+  return it.kind==='treat'?Math.sin(t*4):it.kind==='goal'&&it.look!=='trophy'?-Math.abs(Math.sin(t*3))*1.5:0;
 }
 
 function drawBrokenYarn(g,it){
@@ -82,44 +84,18 @@ const ITEM_DRAW={
     blit(g,'cookie',-4,-9);
     if(Math.sin(t*5)>.6)rect(g,4,-11,1,1,'#ffffff');
   },
-  goal(g,it,t){
-    const flying=it.state==='fly'||it.state==='flit';
-    g.save();
-    if(it.flyDir<0)g.scale(-1,1);
-    g.globalAlpha=.35+.12*Math.sin(t*4);
-    oval(g,0,-9,13,12,'#bdeaf7');
-    g.globalAlpha=1;
-    if(!flying){
-      rect(g,-2,-2,2,2,'#d85c6a');rect(g,2,-2,2,2,'#d85c6a');
-    }
-    rect(g,-13,-9,7,5,INK);rect(g,-12,-8,6,3,'#2d5f9e');rect(g,-12,-8,2,3,'#1e3f6e');rect(g,-10,-8,4,1,'#6fb0f2');
-    oval(g,-1,-7,8,5,INK);rect(g,1,-12,6,5,INK);oval(g,4,-13,5,5,INK);
-    oval(g,-1,-7,7,4,'#4a8bd6');oval(g,2,-6,4,3,'#d9eefc');
-    rect(g,2,-12,4,5,'#4a8bd6');oval(g,4,-13,4,4,'#6fb0f2');
-    rect(g,2,-10,5,1,'#5ad2c4');rect(g,3,-9,4,1,'#8ec5fa');
-    rect(g,8,-14,5,3,INK);rect(g,8,-14,1,1,'#e6f4ff');rect(g,8,-13,1,1,'#d97b29');rect(g,9,-13,3,1,'#f2a649');
-    rect(g,5,-15,2,2,INK);rect(g,5,-15,1,1,'#fff');
-    const lift=flying&&t?Math.round(5*Math.sin(it.flyT*46)):0;
-    oval(g,-3,-7-lift,6,3.5,INK);oval(g,-3,-7-lift,5,2.5,'#2d5f9e');
-    rect(g,-6,-8-lift,6,1,'#8ec5fa');rect(g,-6,-6-lift,5,1,'#1e3f6e');
-    if(it.look==='trophy'){
-      rect(g,0,-21,8,4,INK);rect(g,1,-20,6,2,'#ffc63f');
-      for(const x of [0,3,6]){
-        rect(g,x,-23,2,3,INK);rect(g,x,-22,1,2,'#fff09a');
-      }
-      rect(g,3,-19,2,1,'#ed3854');
-    }
-    g.restore();
-  },
+  goal:birdArt,
 };
 
-export function itemArt(g,it,t){
+export const itemScale=it=>it.kind==='goal'?FINE:1;
+
+export function itemArt(g,it,t,k=1){
   if(it.state==='broken'||it.state==='suck'){
     if(it.kind==='yarn')drawBrokenYarn(g,it);
     else drawBrokenShards(g,it.kind);
     return;
   }
-  ITEM_DRAW[it.kind]?.(g,it,t);
+  ITEM_DRAW[it.kind]?.(g,it,t,k);
 }
 
 export function drawItem(g,it,t){

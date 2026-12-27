@@ -1,11 +1,12 @@
 import {surface,oval,rect,tri} from './pixel.mjs';
+import {sprite} from './shapes.mjs';
+import {dogArt} from './animals.mjs';
 import {drawInflated} from './vacuum-art.mjs';
 
 const TAU=Math.PI*2;
 export const WOOD={o:'#3a2418',top:'#f2c48a',mid:'#c98b4f',low:'#8f5a32'};
 export const LIVE=new Set(['floor','lamp','slide','cushion','box','slip']);
 const WAX={top:'#ffffff',mid:'#9fd8ec',low:'#4f9fc0',mark:'#2f86a8'};
-const DOGC={o:'#302039',fur:'#e69a56',lite:'#ffc785',dark:'#ac573d',cream:'#fff0d3',nose:'#302039',tongue:'#ff8298',collar:'#ed394b',tag:'#ffd052',shine:'#ffffff',blush:'#f47e70',shade:'#c67543'};
 const PILLOW={fill:'#f58fae',lite:'#ffc4d6',dark:'#c95f86',button:'#fff2c8'};
 const CARD={fill:'#d9a560',lite:'#f1c98a',dark:'#a8743a',tape:'#f3e3b8'};
 
@@ -59,67 +60,6 @@ function roombaBody(g,x,d,t,calm){
   if(on){g.globalAlpha=.35;rect(g,x-2,-8,5,1,'#ff6b7a');g.globalAlpha=1;}
 }
 
-function dogLegs(add,sit,step){
-  if(sit){add(-5,-4,5,3,'fur');add(-3,-2.5,3,1.5,'cream');add(4,-5,2,4,'fur');add(5,-2.5,2.5,1.5,'cream');return;}
-  for(const [x,d,c] of [[-5,-1,'shade'],[5,1,'shade'],[-6,1,'fur'],[4,-1,'fur']]){
-    const dx=Math.round(step*d*2),up=Math.max(0,Math.round(step*d));
-    add(x+dx*.5,-5-up,1.8,3.5,c);add(x+dx+.5,-2.5-up,2.2,1.5,'cream');
-  }
-}
-
-function dogTail(add,by,wag,sit){
-  const rise=sit?3:6;
-  for(let i=0;i<=7;i++){const u=i/7;add(-6-6*u+2*u*u+wag*u*u,by+1-rise*u*u,1.6,1.6,i>=6?'cream':'fur');}
-}
-
-function dogEyes(g,x,y,state){
-  const {o,shine,blush}=DOGC;
-  if(state==='stun'){rect(g,x-1,y,1,1,o);rect(g,x,y-1,2,1,o);rect(g,x+2,y,1,1,o);}
-  else if(state==='warn'){rect(g,x-1,y-2,2,1,o);rect(g,x+1,y-1,2,1,o);rect(g,x+1,y,1,1,o);}
-  else{oval(g,x+1,y,1.7,2,o);rect(g,x,y-1,1,1,shine);}
-  rect(g,x-2,y+2,2,1,blush);
-}
-
-function dogMouth(g,x,y,state){
-  const {o,tongue,shine}=DOGC;
-  if(state==='bark'||state==='demo'){oval(g,x+4,y+3,3,2.5,o);oval(g,x+4,y+4,1.8,1,tongue);}
-  else if(state==='stun'){oval(g,x+3,y+3,2.5,1.5,o);oval(g,x+4,y+4.5,1.5,2,tongue);}
-  else if(state==='warn'){rect(g,x+2,y+3,4,1,o);rect(g,x+4,y+4,1,1,shine);}
-  else{rect(g,x+2,y+2,1,1,o);rect(g,x+3,y+3,2,1,o);}
-}
-
-function dogHead(add,x,y,state,flop){
-  const back=state==='warn'?-1:0;
-  add(x,y,6,5.5,'fur');add(x-1,y-3,3.5,1.5,'lite');add(x+3,y+1.5,4.5,3,'cream');
-  add(x-4+back,y-1,2.8,3.5,'dark');add(x-4+back-flop,y+1.5,2.6,3.5,'dark');
-}
-
-function dogFace(g,x,y,state){
-  const {nose,shine,collar,tag}=DOGC;
-  oval(g,x-1,y+5,4,1.3,collar);oval(g,x+1,y+6,1.4,1.4,tag);rect(g,x,y+5,1,1,shine);
-  dogEyes(g,x,y-1,state);dogMouth(g,x,y,state);
-  oval(g,x+6,y+.5,1.8,1.4,nose);rect(g,x+5,y,1,1,shine);
-}
-
-function dogPaint(g,parts){
-  for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])for(const [x,y,rx,ry] of parts)oval(g,x+dx,y+dy,rx,ry,DOGC.o);
-  for(const [x,y,rx,ry,c] of parts)oval(g,x,y,rx,ry,DOGC[c]);
-}
-
-function dogPose(state,step){
-  if(state==='stun')return {by:-6,hx:5,hy:-14};
-  if(state==='warn')return {by:-7,hx:9,hy:-10};
-  return {by:-8,hx:8,hy:state==='bark'||state==='demo'?-16:-14+Math.round(Math.abs(step))};
-}
-
-function dogBody(g,state,t,calm){
-  const sit=state==='stun',step=state==='walk'&&!calm?Math.sin(t*12):0,wag=calm?0:Math.round(Math.sin(t*(sit?5:13))*1.5);
-  const {by,hx,hy}=dogPose(state,step),parts=[],add=(...part)=>parts.push(part);
-  dogTail(add,by,wag,sit);dogLegs(add,sit,step);
-  add(-1,by,sit?7:8,sit?5:4.5,'fur');add(-1,by+2,5.5,2,'cream');add(-4,by-1,3,2.5,'dark');add(-2,by-3,2,1,'lite');add(4,by-1,3.5,4,'fur');
-  dogHead(add,hx,hy,state,Math.round(step));dogPaint(g,parts);dogFace(g,hx,hy,state);
-}
-
 function drawBarkWaves(g,calm,age){
   g.strokeStyle='#ff6f95';g.lineWidth=1;
   for(let i=0;i<3;i++){
@@ -149,12 +89,12 @@ function drawDogStun(g,x,dir,t,calm){
 export function drawDog(g,D,t,calm,now){
   const x=Math.round(D.x),age=now-D.changed,dir=D.dir;
   g.globalAlpha=.2;oval(g,x,0,12,1,'#2b1d2e');g.globalAlpha=1;
-  g.save();g.translate(x,0);if(dir<0)g.scale(-1,1);
-  const jit=D.state==='warn'&&!calm?Math.round(Math.sin(age*40)*.6):0;
-  g.translate(jit,0);
-  dogBody(g,D.state,t,calm);
-  if(D.state==='bark'||D.state==='demo')drawBarkWaves(g,calm,age);
-  g.restore();
+  const jit=D.state==='warn'&&!calm?Math.sin(age*40)*.6:0,bump=now-(D.hitT??-9),hop=!calm&&bump<.3?Math.sin(bump/.3*Math.PI)*4:0;
+  sprite(g,x+jit*dir,-hop,dir,(b,k)=>dogArt(b,k,D.state,t,calm));
+  if(D.state==='bark'||D.state==='demo'){
+    g.save();g.translate(x,0);if(dir<0)g.scale(-1,1);
+    drawBarkWaves(g,calm,age);g.restore();
+  }
   if(D.state==='warn')drawDogWarn(g,x,calm,age);
   else if(D.state==='stun')drawDogStun(g,x,dir,t,calm);
 }

@@ -1,10 +1,11 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v39';
+const CACHE='reddot-v40';
 const FILES=[
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/air-fx.mjs',
+  './assets/animals.mjs',
   './assets/backdrop.mjs',
   './assets/bonus-scene.mjs',
   './assets/bonus.mjs',
@@ -55,6 +56,7 @@ const FILES=[
   './assets/save.mjs',
   './assets/scene.mjs',
   './assets/secret-art.mjs',
+  './assets/shapes.mjs',
   './assets/share-card.mjs',
   './assets/share-cat.jpg',
   './assets/sound.mjs',

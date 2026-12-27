@@ -1,10 +1,11 @@
 // © Gery Gerena — https://ggerena.cl
 import {W} from './levels.mjs';
 import {quakes} from './world.mjs';
-import {surface,oval,rect,tri,ICON} from './pixel.mjs';
+import {surface,oval,rect,ICON} from './pixel.mjs';
+import {FUR,FINE,paintShapes,eyeShapes} from './shapes.mjs';
 import {pawArt} from './medals.mjs';
 import {THEMES,backdrop,wallStrip,floorStrip} from './backdrop.mjs';
-import {itemBob,itemArt,drawItem} from './items.mjs';
+import {itemBob,itemArt,itemScale,drawItem} from './items.mjs';
 import {goalCueArt,goalCueInfo} from './goal-cue.mjs';
 import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCushion,drawBox} from './props.mjs';
 import {drawSecretBox} from './secret-art.mjs';
@@ -24,13 +25,12 @@ import {endTime,staying} from './celebrate.mjs';
 
 export {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,drawTray,drawCushion,drawBox,drawSecretBox,itemBob,drawItem,wallStrip,floorStrip};
 
-const TAU=Math.PI*2,PI=Math.PI,G_FALL=720,R=2,SW=60,SH=50,OX=30,OY=38,TRAIL=.18,SHAKE=.24;
+const TAU=Math.PI*2,PI=Math.PI,G_FALL=720,R=FINE,SW=60,SH=50,OX=30,OY=38,TRAIL=.18,SHAKE=.24;
 const PAW_MARK=pawArt('#fffbd0');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,k)=>a+(b-a)*k;
 const ease=(k,dt)=>1-Math.exp(-k*dt);
-export const CAT={o:'#20172b',fur:'#646c90',dark:'#4a5072',lite:'#8b94bb',white:'#f8f1e6',creamD:'#d9cab8',eye:'#c8ef5a',pupil:'#1b142c',shine:'#ffffff',
-  nose:'#ff8fa3',ear:'#f6abbd',blush:'#ff9db4',collar:'#e8384a',collarD:'#a3203a',bell:'#ffc63f',bellD:'#d2801f',...WEAR_COLORS};
+export const CAT={...FUR,fur:'#646c90',dark:'#4a5072',lite:'#8b94bb',...WEAR_COLORS};
 
 const LEGS=list=>Object.fromEntries(list.flatMap(([hx,hy,fx,fy],i)=>[['l'+i+'x',hx],['l'+i+'y',hy],['f'+i+'x',fx],['f'+i+'y',fy]]));
 const BASE={hux:-4,huy:-3,hurx:0,hury:0,cx:4,cy:-6,crx:0,cry:0,fluff:0,ear:0,hump:0,spike:0,tamp:.1,tf:2,tc:0};
@@ -100,16 +100,6 @@ function catEars(add,hx,hy,ear){
   }
 }
 
-function catEye(det,ex,ey,s,eyes,lx,ly){
-  if(eyes==='open'||eyes==='wide'){
-    const z=eyes==='wide'?1.18:1;
-    det.push(['o',ex,ey,1.75*z*s,2.1*z,'o'],['o',ex,ey,1.3*z*s,1.65*z,'eye'],
-      ['o',ex+lx*.45*s,ey+ly*.5+.15,.95*z*s,1.3*z,'pupil'],['r',ex-.9*z,ey-1.3*z,1,1,'shine'],['r',ex+.4,ey+.7,.5,.5,'shine']);
-  }else if(eyes==='happy')det.push(['r',ex-1.5,ey,1,.8,'o'],['r',ex-.5,ey-.8,1,.8,'o'],['r',ex+.5,ey,1,.8,'o']);
-  else if(eyes==='mad')det.push(['o',ex,ey+.5,1.7,1.4,'o'],['o',ex,ey+.6,1.25,.95,'eye'],['r',ex-.4+lx*.3,ey+.1,.9,1.1,'pupil'],['r',ex-1.8,ey-1.4,3.6,.9,'o']);
-  else det.push(['r',ex-1.5,ey,.8,.7,'o'],['r',ex-.7,ey+.6,1.4,.7,'o'],['r',ex+.7,ey,.8,.7,'o']);
-}
-
 function head(add,det,hx,hy,{eyes='open',lx=0,ly=0,ear=0}={}){
   catEars(add,hx,hy,ear);
   add(['o',hx,hy,7,5.9,'dark']);
@@ -119,7 +109,7 @@ function head(add,det,hx,hy,{eyes='open',lx=0,ly=0,ear=0}={}){
   add(['o',hx+.7,hy-2.4,4.6,2.7,'lite'],false);
   add(['o',hx+.9,hy+3.1,3.8,2.3,'white'],false);
   det.push(['r',hx-1.2,hy-5.6,.9,1.8,'dark'],['r',hx+.6,hy-5.8,.9,2,'dark'],['r',hx+2.4,hy-5.6,.9,1.8,'dark']);
-  for(const [ex,s] of [[hx-2,.9],[hx+3.6,1]])catEye(det,ex,hy+.4,s,eyes,lx,ly);
+  for(const [ex,s] of [[hx-2,.9],[hx+3.6,1]])eyeShapes(det,ex,hy+.4,s,eyes,lx,ly);
   det.push(['o',hx-4.3,hy+3,1.3,.75,'blush'],['o',hx+5.8,hy+3,1.3,.75,'blush'],['r',hx+.4,hy+1.7,1.4,.8,'nose']);
   if(eyes==='mad')det.push(['o',hx+1,hy+3.4,1.1,.9,'o'],['r',hx+.4,hy+3,.5,.6,'shine']);
   else det.push(['r',hx-.5,hy+2.8,.6,.5,'o'],['r',hx+.1,hy+3.2,.6,.5,'o'],['r',hx+.7,hy+2.7,.6,.5,'o'],['r',hx+1.3,hy+3.2,.6,.5,'o'],['r',hx+1.9,hy+2.8,.6,.5,'o']);
@@ -177,30 +167,15 @@ function catShapes(P,{eyes,lx=0,ly=0,blink=false,angles,claw=false,wear=null}){
   return {edge,fill,det};
 }
 
-function shape(g,s,dx,dy,k){
-  const color=CAT[s[s.length-1]];
-  if(s[0]==='o')oval(g,s[1]*k+dx,s[2]*k+dy,s[3]*k,s[4]*k,color);
-  else if(s[0]==='r')rect(g,s[1]*k+dx,s[2]*k+dy,s[3]*k,s[4]*k,color);
-  else if(s[0]==='t')tri(g,s[1]*k+dx,s[2]*k+dy,s[3]*k+dx,s[4]*k+dy,s[5]*k+dx,s[6]*k+dy,color);
-  else{
-    const [,x0,y0,x1,y1,w]=s,n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)*2));
-    for(let i=0;i<=n;i++)oval(g,(x0+(x1-x0)*i/n)*k+dx,(y0+(y1-y0)*i/n)*k+dy,w/2*k,w/2*k,color);
-  }
-}
+export const paint=(g,shapes,k)=>paintShapes(g,shapes,k,CAT);
 
-export function paint(g,{edge,fill,det},k){
-  for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])for(const s of edge)shape(g,[...s.slice(0,-1),'o'],dx*k,dy*k,k);
-  for(const s of fill)shape(g,s,0,0,k);
-  for(const s of det)shape(g,s,0,0,k);
-}
-
-export function drawCat(g,x,y,face,name,t){
+export function drawCat(g,x,y,face,name,t,k=1){
   const pose=ALIAS[name]??name,w=Object.fromEntries(POSES.map(p=>[p,p===pose?1:0]));
   const P=blend(w,{t,br:0,hop:Math.abs(Math.sin(t*8)),gait:1,ph:t*34,rise:name==='fall'?-1:1,wig:Math.sin(t*36),vib:Math.sin(t*40)*.6});
   g.save();
   g.translate(Math.round(x),Math.round(y));
   if(face<0)g.scale(-1,1);
-  paint(g,catShapes(P,{eyes:EYES[pose],lx:1,ly:name==='look'?-1:0,angles:tailAim(P,t*P.tf),claw:pose==='swipe'}),1);
+  paint(g,catShapes(P,{eyes:EYES[pose],lx:1,ly:name==='look'?-1:0,angles:tailAim(P,t*P.tf),claw:pose==='swipe'}),k);
   g.restore();
 }
 
@@ -654,7 +629,7 @@ export class Scene{
     if(world.fish?.state==='rest')drawFish(ctx,world.fish,ft,{calm,owned:this.fishOwned});
     this.drawGoalBox(ctx,world,false);
     for(const it of world.items)if(it.state!=='gone'&&!withBox(it)&&!(endSeq&&it.kind==='goal')&&it.look!=='bigbox')
-      this.stamp(ctx,g=>itemArt(g,it,ft),it.x,it.y+itemBob(it,ft),{w:32,h:34,ox:16,oy:26,rot:it.state==='fall'||it.state==='roll'?it.angle:0,pivot:-5});
+      this.stamp(ctx,g=>itemArt(g,it,ft,itemScale(it)),it.x,it.y+itemBob(it,ft),{w:36,h:36,ox:18,oy:28,k:itemScale(it),rot:it.state==='fall'||it.state==='roll'?it.angle:0,pivot:-5});
     for(const p of this.puffs){
       const q=p.life/p.max,rad=p.r*(1.8-q*.8);
       this.stamp(ctx,g=>oval(g,0,0,rad*R,rad*R*.75,'#fff4e2'),p.x,p.y,{w:12,h:10,ox:6,oy:5,k:R,alpha:Math.min(1,q*1.6)*.7});
@@ -664,7 +639,7 @@ export class Scene{
     drawMirrorFront(ctx,world);
     this.drawGoalBox(ctx,world,true);
     if(endSeq&&world.goal.state!=='gone'&&world.goal.look!=='bigbox')
-      this.stamp(ctx,g=>itemArt(g,world.goal,ft),world.goal.x,world.goal.y+itemBob(world.goal,ft),{w:32,h:34,ox:16,oy:26,pivot:-5});
+      this.stamp(ctx,g=>itemArt(g,world.goal,ft,itemScale(world.goal)),world.goal.x,world.goal.y+itemBob(world.goal,ft),{w:36,h:36,ox:18,oy:28,k:itemScale(world.goal),pivot:-5});
     drawDark(ctx,world,this);
     drawPawStars(ctx,world,calm);
     this.drawEmote(ctx,cat,t,calm);

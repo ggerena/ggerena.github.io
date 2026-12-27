@@ -70,7 +70,7 @@ Fiesta por el Día del Gato en Japón: 22 pescaditos, seis adornos para el caos 
 | --- | --- |
 | 9 · La Mudanza | Dos rutas y saltos arriesgados: el gato salta adonde ve la bandeja o lámpara. Subir por la derecha hasta `b3` sin caer da +300 («¡Ruta valiente!») |
 | 10 · El Piso Encerado | Repisas resbalosas y una aspiradora robot que asusta al gato en el piso |
-| 11 · ¡El Perro del Living! | Mini-jefe perro que ladra y sacude las repisas bajas; bota adornos y ovillos cerca para distraerlo |
+| 11 · ¡El Perro del Living! | Mini-jefe perro que ladra y sacude las repisas bajas; bota adornos y ovillos cerca para distraerlo. Si choca con el gato en el piso, le quita 13 PH (distraído no) |
 | 12 · El Pasillo | Repisas enceradas, bandejas deslizantes y una aspiradora más rápida en el piso |
 | 13 · La Despensa | Torre alta combinando cojines saltarines, cajas frágiles, bandejas y repisas enceradas |
 | 14 · El Ático | Vigas con lámparas que se mecen, cajas, cojines y aspiradora abajo |
@@ -140,6 +140,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | --- | --- |
 | `assets/levels.mjs`, `assets/world.mjs` | Datos de niveles y reglas del gato, sin DOM (se simulan en Node) |
 | `assets/night-levels.mjs`, `assets/night.mjs`, `assets/night-art.mjs` | Capítulo 3: datos, mecánicas (sin DOM) y dibujo |
+| `assets/shapes.mjs`, `assets/animals.mjs` | Motor de formas y paleta compartidos con el gato; pájaro, perro y ratones |
 | `assets/vacuum.mjs`, `assets/vacuum-art.mjs` | Aspiradora glotona y zumbido nocturno: reglas (sin DOM) y dibujo |
 | `assets/mirror-levels.mjs`, `assets/finale-levels.mjs`, `assets/mirror.mjs`, `assets/mirror-art.mjs`, `assets/dark-art.mjs` | Capítulo 4: datos de 25–28 y 29–32, mecánicas (sin DOM) y dibujo |
 | `assets/roof-levels.mjs`, `assets/roof-art.mjs`, `assets/celebrate.mjs` | Capítulo 5: datos, fondo procedural con luna y estrellas fugaces, y celebración final |

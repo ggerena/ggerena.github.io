@@ -22,7 +22,7 @@ import {drawBanner,drawGesture,drawFarewell,drawMirrorDemo,demoLifting,BANNER} f
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.6',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.7',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -664,7 +664,7 @@ const REACTORS={
   fish:(e,w)=>{if(w.demo)return;sfx.fish();scene.cheer(e.x,e.y-14);scene.pop(e.x,e.y-6,t('fishPop'),'#ffc63f');},
   tempt:(_e,w)=>{if(!w.demo)sfx.tempt();},
   slip:()=>sfx.slip(),
-  roomba_hit:e=>hurt(e,'scare'),fall_hit:e=>hurt(e,'fallHit'),
+  roomba_hit:e=>hurt(e,'scare'),dog_hit:e=>{sfx.bark();hurt(e,'scare');},fall_hit:e=>hurt(e,'fallHit'),
   gulp:e=>{sfx.gulp(e.load);scene.spark(e.x,e.y-2,['#cdb9a2','#e9dccb','#ffc63f'],e.full?10:5,.45);},
   sneeze:e=>scene.pop(e.x,e.y+10,`+${e.pts}${e.mult>1?' x'+e.mult:''}`,POP_COLOR.sneeze),
   dare:e=>{reactPoints(e);sfx.fish();scene.pop(e.x,e.y-12,t('dare'),'#ffffff');},

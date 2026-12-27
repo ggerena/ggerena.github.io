@@ -87,16 +87,23 @@ export const hazards={
     return !(!R||cat.air||cat.plat!==this.floor||this.time<this.safeUntil||Math.abs(cat.x-R.x)>ROOMBA.w/2+3);
   },
 
+  touchesDog(){
+    const D=this.dog,cat=this.cat;
+    return !!D&&D.state!=='stun'&&D.state!=='demo'&&!cat.air&&cat.plat===this.floor&&this.time>=this.safeUntil&&Math.abs(cat.x-D.x)<=DOG.w/2+3;
+  },
+
   bump(events){
-    if(!this.touchesRoomba())return;
-    const R=this.roomba,cat=this.cat;
-    this.safeUntil=this.time+ROOMBA.safe;R.hitT=this.time;
-    if(!this.demo)this.hp=Math.max(1,this.hp-ROOMBA.hit);
-    const away=cat.x<R.x?-1:1;
-    R.dir=-away;
-    cat.air=true;cat.plat=null;cat.vy=-ROOMBA.hop;cat.vx=away*50;cat.face=away;cat.crouch=0;cat.plan=null;cat.goal=null;
+    if(this.touchesRoomba())this.startle(this.roomba,ROOMBA,'roomba_hit',events);
+    else if(this.touchesDog())this.startle(this.dog,DOG,'dog_hit',events);
+  },
+
+  startle(body,rule,type,events){
+    const cat=this.cat,away=cat.x<body.x?-1:1;
+    this.safeUntil=this.time+rule.safe;body.hitT=this.time;body.dir=-away;
+    if(!this.demo)this.hp=Math.max(1,this.hp-rule.hit);
+    cat.air=true;cat.plat=null;cat.vy=-rule.hop;cat.vx=away*50;cat.face=away;cat.crouch=0;cat.plan=null;cat.goal=null;
     cat.jump={to:this.floor,from:this.floor,drop:true,scare:true};
     this.stats.scares++;
-    events.push({type:'roomba_hit',x:cat.x,y:cat.y-16,dmg:ROOMBA.hit});
+    events.push({type,x:cat.x,y:cat.y-16,dmg:rule.hit});
   },
 };

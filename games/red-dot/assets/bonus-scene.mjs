@@ -2,6 +2,8 @@ import {W} from './world.mjs';
 import {BONUS,BONUS_PLATS} from './bonus.mjs';
 import {C,SKIN,box,label,rect,oval} from './pixel.mjs';
 import {drawCat,drawDot} from './scene.mjs';
+import {sprite} from './shapes.mjs';
+import {mouseArt} from './animals.mjs';
 import {clamp} from './util.mjs';
 import {t} from './i18n.mjs';
 
@@ -56,13 +58,12 @@ export function drawFlaps(ctx,uw,uh,t){
 }
 
 function drawMouse(ctx,m,calm){
-  const x=Math.round(m.x),y=Math.round(m.y),d=m.dir;
-  const wig=calm?0:Math.round(Math.sin(m.t*14));
-  rect(ctx,x-d*5,y-2+wig,4,1,'#ff8fb1');
-  rect(ctx,x-3,y-4,6,4,'#c9ccd8');
-  rect(ctx,x+d*2,y-3,2,2,'#e6e8f0');
-  rect(ctx,x+d*1,y-5,2,2,'#ff8fb1');
-  rect(ctx,x+d*3,y-3,1,1,'#1e1a26');
+  sprite(ctx,m.x,m.y,m.dir,(g,k)=>mouseArt(g,k,m.t,calm));
+}
+
+function bonusPose(c){
+  if(c.air)return c.vy<0?'jump':'fall';
+  return c.run?'run':'sit';
 }
 
 export function drawBonusRoom(ctx,bonus,view,now,calm){
@@ -84,7 +85,7 @@ export function drawBonusRoom(ctx,bonus,view,now,calm){
     rect(ctx,p.x+1,p.y,p.w-2,3,'#c99352');
   }
   for(const m of bonus.mice)if(m.alive)drawMouse(ctx,m,calm);
-  drawCat(ctx,bonus.cat.x,bonus.cat.y,{face:bonus.cat.face,run:bonus.cat.run,air:bonus.cat.air,t:now});
+  sprite(ctx,bonus.cat.x,bonus.cat.y,bonus.cat.face,(g,k)=>drawCat(g,0,0,1,bonusPose(bonus.cat),calm?0:now,k));
   if(bonus.laser.on)drawDot(ctx,bonus.laser.x,bonus.laser.y,now,calm);
   ctx.restore();
   drawBonusHud(ctx,bonus,uw,uh);
@@ -97,8 +98,7 @@ function drawBonusHud(ctx,bonus,uw,uh){
   box(ctx,12,y,68,20,SKIN.cream,{r:3,line:1,drop:2,lip:2});
   ctx.save();
   ctx.translate(46,y+10);ctx.scale(1+pulse*.18,1+pulse*.18);ctx.translate(-46,-(y+10));
-  rect(ctx,18,y+8,6,4,'#c9ccd8');
-  rect(ctx,22,y+7,2,2,'#ff8fb1');
+  sprite(ctx,27,y+15,1,(g,k)=>mouseArt(g,k));
   label(ctx,t('miceLeft',{n:left}),52,y+14,12,C.ink,{max:50});
   ctx.restore();
   const secs=Math.ceil(bonus.timeLeft),warn=secs<=3;
