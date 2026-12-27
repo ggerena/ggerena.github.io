@@ -57,8 +57,8 @@ function updateCats(env,cats,bell,state,dt){
 }
 
 function shutterFx(env,state){
-  const {tone,meowSound}=env;
-  state.flash=1;
+  const {tone,meowSound,reduced}=env;
+  state.flash=reduced()?0:1;
   tone(1600,0.045,{type:'square',vol:0.18});
   tone(900,0.06,{delay:0.04,type:'triangle',vol:0.16});
   meowSound(560,0.26,0.12);
@@ -120,7 +120,7 @@ export function makeBossPhoto(env){
   };
 
   api.resultOverlay=()=>{
-    if(state.flash<=0)return;
+    if(state.flash<=0||reduced())return;
     ctx.save();
     ctx.fillStyle='rgba(255,252,238,'+(state.flash*0.85).toFixed(3)+')';
     ctx.fillRect(0,0,view.page.w,view.page.h);
