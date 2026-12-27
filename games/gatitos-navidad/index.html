@@ -397,7 +397,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.33';
+const APP_VERSION='0.5.34';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -1038,7 +1038,7 @@ function finish(r,late){
   const m=S.mg;m.result=r;m.end(r);
   sense.stopBlow();
   if(S.practice?.tour){if(r==='win')S.score++;else S.lives--;}
-  S.lastMicro=m.order||'';
+  S.lastMicro=m._idx!=null?SLUGS[m._idx]:'boss';
   S.phase='result';S.res=r==='win'?0.9:1.1;
   if(r==='win'){if(!S.practice){S.score++;S.seen.add(m.order);if(m._idx!=null){S.won.add(m._idx);S.wins.push(m._idx);}}sfx.win();sense.buzz([14,40,22]);showFb(T.nice,true,m.yay);}
   else if(r==='boss_chaos'){S.photobomb=true;sfx.meow();sense.buzz([16,30]);showFb(T.nice,true,m.why||'');}
