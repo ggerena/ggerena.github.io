@@ -54,7 +54,10 @@ function roombaBody(g,x,d,t,calm){
   rect(g,x-7,-6,14,5,'#5b6378');rect(g,x-8,-5,16,3,'#5b6378');
   rect(g,x-6,-6,12,1,'#8f97ad');rect(g,x-7,-5,4,1,'#8f97ad');
   rect(g,x-8,-3,16,1,'#3f4559');
-  rect(g,x+(d>0?6:-8),-5,2,3,'#c9ccd8');
+  rect(g,x-8,-7,16,1,'#e9ecf4');
+  const bx=x+(d>0?6:-9);
+  rect(g,bx,-6,3,6,'#2b1d2e');
+  for(const dy of [-5,-3,-1])rect(g,bx,dy,3,1,'#ffc63f');
   const on=calm||Math.sin(t*7)>-.2;
   rect(g,x-1,-7,3,1,on?'#ff1f3a':'#7a2030');
   if(on){g.globalAlpha=.35;rect(g,x-2,-8,5,1,'#ff6b7a');g.globalAlpha=1;}

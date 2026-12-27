@@ -35,10 +35,10 @@ export const NIGHT_LEVELS=[
     code:18,top:-338,start:150,fish:{on:'s5',x:28},
     name:{es:'Taxi Aspiradora',en:'Vacuum Taxi',pt:'Táxi Aspirador',ja:'そうじき タクシー'},
     goal:{
-      es:'Esta vez la aspiradora robot es tu amiga: súbete y deja que te lleve hasta la siguiente repisa.',
-      en:'This time the robot vacuum is your friend: hop on and ride it to the next shelf.',
-      pt:'Desta vez o robô aspirador é seu amigo: suba nele e deixe que ele te leve até a próxima prateleira.',
-      ja:'きょうの ロボそうじきは みかた。のって つぎの たなまで はこんでもらおう。',
+      es:'¡Un paseo gratis! Súbete a la aspiradora y deja que te acerque a la siguiente repisa.',
+      en:'A free ride! Hop on the vacuum and let it carry you closer to the next shelf.',
+      pt:'Um passeio grátis! Suba no aspirador e deixe que ele te leve até perto da próxima prateleira.',
+      ja:'むりょうの おさんぽ！ そうじきに のって つぎの たなに ちかづこう。',
     },
     plats:[
       floor,
@@ -164,10 +164,10 @@ export const NIGHT_LEVELS=[
     code:22,top:-542,start:100,fish:{on:'s2',x:6},noise:'show',
     name:{es:'El Papel Infinito',en:'The Endless Roll',pt:'O Papel Infinito',ja:'ころころ ペーパー'},
     goal:{
-      es:'Toca el rollo de papel higiénico: se desenrolla y arma un camino hacia arriba.',
-      en:'Touch the toilet paper roll: it unrolls and makes a path upward.',
-      pt:'Toque no rolo de papel higiênico: ele se desenrola e forma um caminho para cima.',
-      ja:'トイレットペーパーに さわると ころころ のびて うえへの みちに なる。',
+      es:'Lleva al gato hasta el rollo de papel para desplegar un camino.',
+      en:'Lead the cat to the paper roll to unroll a path.',
+      pt:'Leve o gato até o rolo de papel para desenrolar um caminho.',
+      ja:'ねこを ペーパーの ロールまで つれていくと みちが のびるよ。',
     },
     plats:[
       floor,

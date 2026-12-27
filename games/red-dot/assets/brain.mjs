@@ -1,9 +1,12 @@
 // © Gery Gerena — https://ggerena.cl
 import {W} from './levels.mjs';
-import {G,BAND,UNDER,REACH_X,JUMP_X,MAX_HP} from './rules.mjs';
+import {G,BAND,UNDER,REACH_X,JUMP_X,MAX_HP,ROOMBA} from './rules.mjs';
 import {clamp} from './util.mjs';
 import {AMBUSH} from './night.mjs';
 import {shutterOpen} from './mirror.mjs';
+import {roombaAt} from './hazards.mjs';
+
+const HOP={range:40,crouch:.1};
 
 export const brain={
   lookAtLaser(){
@@ -93,7 +96,14 @@ export const brain={
     return {land,launch};
   },
 
+  hopOn(){
+    const cat=this.cat,T=this.target,R=this.roomba,d=cat.x-R.x;
+    if(Math.abs(d)>HOP.range)cat.goal=R.x+Math.sign(d)*(HOP.range-2);
+    else{cat.plan={to:T,x:clamp(this.laser.x-T.x,6,T.w-6)};cat.crouch=HOP.crouch;}
+  },
+
   lineUp(){
+    if(this.target.kind==='roomba'&&this.cat.plat===this.floor)return this.hopOn();
     const cat=this.cat,P=cat.plat,T=this.target,{land,launch}=this.takeoff();
     if(Math.abs(launch-cat.x)>2)cat.goal=launch;
     else{cat.plan=this.short?{to:T,short:true,x:(T.x>P.x?1:-1)*JUMP_X*.7}:{to:T,x:land-T.x};cat.crouch=.16;}
@@ -120,6 +130,7 @@ export const brain={
   landingX(plan,flight){
     if(plan.short)return this.cat.x+plan.x;
     const T=plan.to;
+    if(T.kind==='roomba')return roombaAt(this.roomba,flight)-ROOMBA.w/2+plan.x;
     return (this.level.risky&&(T.swing||T.slide)?T.x:this.xAt(T,this.time+flight))+plan.x;
   },
 

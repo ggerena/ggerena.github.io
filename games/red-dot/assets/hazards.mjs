@@ -8,6 +8,11 @@ function bounce(body,dt){
   if(body.x<body.min||body.x>body.max){body.x=clamp(body.x,body.min,body.max);body.dir=-body.dir;}
 }
 
+export function roombaAt({x,min,max,speed,dir},t){
+  const span=max-min,u=((dir>0?x-min:2*span-x+min)+speed*t)%(2*span);
+  return min+Math.min(u,2*span-u);
+}
+
 export const hazards={
   boxes(dt,events){
     for(const p of this.plats){
@@ -84,7 +89,7 @@ export const hazards={
 
   touchesRoomba(){
     const R=this.roomba,cat=this.cat;
-    return !(!R||cat.air||cat.plat!==this.floor||this.time<this.safeUntil||Math.abs(cat.x-R.x)>ROOMBA.w/2+3);
+    return !(!R||cat.air||cat.plat!==this.floor||cat.plan?.to===R.plat||this.time<this.safeUntil||Math.abs(cat.x-R.x)>ROOMBA.w/2+3);
   },
 
   touchesDog(){

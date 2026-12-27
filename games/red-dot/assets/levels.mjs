@@ -379,10 +379,10 @@ const DAY_LEVELS=[
     code:10,theme:'wax',top:-530,start:40,fish:{on:'side2',x:6},risky:true,roomba:{x0:60,x1:150,speed:24},
     name:{es:'El Piso Encerado',en:'The Waxed Floor',pt:'O Piso Encerado',ja:'ピカピカの ゆか'},
     goal:{
-      es:'Repisas enceradas: el gato resbala hacia la flecha, así que no lo dejes quieto. ¡Y cuidado con la aspiradora robot del piso!',
-      en:'Waxed shelves: the cat slides toward the arrow, so don’t leave it standing. And watch out for the robot vacuum on the floor!',
-      pt:'Prateleiras enceradas: o gato escorrega na direção da seta, então não o deixe parado. E cuidado com o robô aspirador no chão!',
-      ja:'ワックスの たなは すべる。ねこを とめないで！ ゆかの ロボそうじきにも ちゅうい！',
+      es:'¡Cuidado con las repisas enceradas! Apunta encima de la aspiradora para subirte. De frente te asusta.',
+      en:'Watch the waxed shelves! Point on top of the vacuum to hop on. Head-on, it scares you.',
+      pt:'Cuidado com as prateleiras enceradas! Aponte em cima do aspirador para subir. De frente ele assusta.',
+      ja:'ワックスの たなに ちゅうい！ そうじきの うえを さすと のれるよ。まえから ぶつかると びっくりするよ。',
     },
     win:birdWin,
     plats:[

@@ -73,7 +73,8 @@ export class World{
 
   surfaceUnder(x,y){
     let best=null,gap=Infinity;
-    for(const p of this.plats){
+    const R=this.roomba?.plat;
+    for(const p of R&&y<=R.y+1&&y>=R.y-UNDER?[...this.plats,R]:this.plats){
       if(p.state==='gone'||x<p.x-REACH_X||x>p.x+p.w+REACH_X)continue;
       const d=p.y-y,far=Math.abs(d);
       if(d>=-UNDER&&d<=BAND&&far<gap){gap=far;best=p;}
