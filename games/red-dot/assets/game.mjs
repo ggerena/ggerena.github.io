@@ -22,7 +22,7 @@ import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.9',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.10',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -35,7 +35,7 @@ const TOUCH_LIFT=92;
 
 const playContext=()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null});
 const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
-const S={screen:'menu',press:null,tapped:-1,hold:0,jumped:false,level:0,dream:null,bonus:null,perks:[],paws:0,chapter:0,world:null,t:0,since:0,via:'play',mode:(coarse.matches||'ontouchstart' in window||navigator.maxTouchPoints>0)?'touch':'mouse',
+const S={screen:'menu',press:null,tapped:-1,hold:0,jumped:false,level:0,dream:null,bonus:null,perks:[],paws:0,chapter:0,world:null,t:0,since:0,loudAt:-9,via:'play',mode:(coarse.matches||'ontouchstart' in window||navigator.maxTouchPoints>0)?'touch':'mouse',
   fails:{},demoLeft:0,demoPath:null,
   pointer:{on:false,id:null,x:0,y:0,fingerX:0,fingerY:0,cut:false},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{actions.pause();tel.track('feedback_open',{meta:{via}});},
@@ -237,7 +237,7 @@ function show(name){
 }
 
 function resetSceneFX(){
-  scene.bits=[];scene.puffs=[];scene.pops=[];scene.trail=[];
+  scene.bits=[];scene.puffs=[];scene.pops=[];scene.trail=[];S.loudAt=-9;
   scene.follow(S.world,0,true);
 }
 function menuChapter(){
@@ -683,6 +683,12 @@ function reactPoints(e){
   if(e.mult>1)sfx.combo(e.mult);
   if(e.type!=='catch')scene.spark(e.x,e.y,['#fff09a','#ffffff'],6,.7);
 }
+const LOUD={time:1.2,beat:.4};
+function loud(w){
+  if(!w.level.noise)return;
+  S.loudAt=S.t;
+  scene.pop(w.cat.x,w.cat.y-34,t('noisePop'),'#ff6f95');
+}
 const REACTORS={
   jump:e=>{if(!e.pounce)S.jumped=true;(e.pounce?sfx.pounce:e.boing?sfx.boing:sfx.jump)();},
   land:()=>sfx.land(),
@@ -701,7 +707,7 @@ const REACTORS={
   achoo:e=>{S.hold=.035;sfx.sneeze(e.load);scene.jolt(.7+e.load*.3);scene.pop(e.x,e.y-34,t('sneeze'),'#ffffff');scene.spark(e.x,e.y-2,['#cdb9a2','#e9dccb','#9be084','#ffc63f'],6+e.load*5,.8+e.load*.2);},
   dog_warn:()=>sfx.growl(),
   dog_demo:e=>{sfx.bark();scene.jolt(.9);scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');},
-  dog_bark:e=>{sfx.bark();scene.jolt(1.4);scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');},
+  dog_bark:(e,w)=>{sfx.bark();scene.jolt(1.4);scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');loud(w);},
   dog_stun:e=>{sfx.dogStun();scene.pop(e.x,e.y-6,t('dogStun'),'#9be084');scene.spark(e.x,e.y,['#ffc63f','#fff09a','#ffffff'],10,.7);},
   bounce:e=>{sfx.bounce(e.n);scene.spark(e.x,e.y-2,['#b79cf0','#e4d8ff'],3,.4);},
   crash:e=>{(CRASH[e.kind]??sfx.crash)();if(e.kind!=='yarn')scene.spark(e.x,e.y-3,CRASH_COLORS[e.kind]??['#f6f1e7','#ee3b48','#c96a3f','#5b9bd5'],10,.8);},
@@ -717,7 +723,7 @@ const REACTORS={
   fly_buzz:e=>{sfx.slip();scene.pop(e.x,e.y-6,t('flyBuzz'),'#fff09a');},
   fly_shoo:e=>{sfx.laser();scene.pop(e.x,e.y-6,t('flyShoo'),'#9be084');},
   swat:reactPoints,
-  noise:(e,w)=>{if(e.muffled){sfx.hum();scene.pop(e.x,e.y,t('humPop'),'#9be084');}else if(w.level.noise==='lose')scene.pop(W/2,e.y,t('noisePop'),'#ff6f95');},
+  noise:(e,w)=>{if(e.muffled){S.loudAt=S.t;sfx.hum();scene.pop(e.x,e.y,t('humPop'),'#9be084');}else loud(w);},
   stealth:(e,w)=>{if(w.demo)return;scene.pop(W/2,w.cat.y-34,t('stealth'),'#9be084');scene.pop(W/2,w.cat.y-22,`+${e.pts}`,'#ffc63f');},
   catch:reactPoints,
   shelf:reactPoints,
@@ -809,9 +815,9 @@ function drawHud(){
   if(S.screen==='play'&&staying(world))drawFarewell(ctx,world.level,view);
 }
 function drawNoise(world,x,y,w){
-  const level=world.noise/100;
-  box(ctx,x,y,w,14,SKIN.cream,{r:2,line:1,lip:2});
-  label(ctx,t('noise'),x+5,y+9.5,7,C.inkL,{align:'left',max:44});
+  const level=world.noise/100,age=S.t-S.loudAt,lit=age<LOUD.time&&(still.matches||age%LOUD.beat<LOUD.beat/2),grow=lit&&!still.matches?1:0;
+  box(ctx,x-grow,y-grow,w+2*grow,14+2*grow,lit?SKIN.red:SKIN.cream,{r:2,line:1,lip:2});
+  label(ctx,t('noise'),x+5,y+9.5,7,lit?C.white:C.inkL,{align:'left',max:44});
   const bx=x+52,bw=w-57;
   rect(ctx,bx,y+3,bw,7,C.ink);
   rect(ctx,bx+1,y+4,(bw-2)*level,5,level>.65?C.red:level>.3?C.sun:C.sky);
