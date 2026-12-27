@@ -126,6 +126,16 @@ Se desbloquea al completar el nivel 32 y cierra la campaña.
 
 En los niveles 6, 13, 16 y 30 hay una caja turquesa. Si el gato se queda 0,4 s encima sin irse a otra repisa, se hunde en ella y empieza el minijuego; tocar la caja o Enter la abre al instante. Se usa una vez por partida.
 
+### Detalles vivos
+
+Son decorativos: no dan puntos ni cambian colisiones, dificultad o ruido. Con movimiento reducido suenan, pero casi no se animan.
+
+- **Living (1):** al rozar el cuadro, suena «toc» y queda torcido.
+- **Cocina (4):** al pasar el láser por los utensilios colgados, oscilan y cada color da una nota (do, mi, sol).
+- **Cortinas (7):** al saltar junto al borde, los pliegues se abren y vuelven.
+- **Invernadero (15 y 31):** al rozar las plantas, se sacuden en cadena y cae un pétalo.
+- **Papel (22 y 23):** al completarse el camino, el tubo vacío salta, gira y desaparece.
+
 ### Aspiradora glotona
 
 En los niveles con aspiradora o robot taxi (10, 12, 14, 18, 24, 30, 33, 34, 37, 39 y 40), los adornos que caen cerca se aspiran: hasta 3 cargas, visibles en 3 luces y en el tamaño. Si el gato cae encima con cargas, la aspiradora estornuda y lo lanza (52, 80 o 112 px; el láser lo guía en el aire), da 100 puntos por carga y se vacía. Sin cargas solo lo lleva. En el nivel 24, el único con aspiradora y medidor de ruido, su zumbido reduce 60 % el ruido de lo que se rompe a menos de 46 px. Reglas en `assets/vacuum.mjs`.
@@ -148,6 +158,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | `assets/progress.mjs` | Avance: barra de capítulos, huellitas y totales |
 | `assets/fish.mjs`, `assets/rewards.mjs`, `assets/dream-levels.mjs` | Pescaditos, premios por capítulo y niveles secretos (sin DOM) |
 | `assets/fish-art.mjs`, `assets/laser-art.mjs`, `assets/outfit.mjs`, `assets/dream-art.mjs`, `assets/extras.mjs` | Dibujo del pescadito, láser mágico, trajes, sueños, y fila de premios y armario del menú |
+| `assets/living-world.mjs` | Detalles vivos del decorado (cuadro, utensilios, cortinas, plantas y tubo de papel): solo dibujo y sonido, sin tocar reglas ni medidor de ruido |
 | `assets/scene.mjs`, `assets/pixel.mjs` | Dibujo pixel-art del living, gato, láser e interfaz |
 | `assets/share-card.mjs` | Logo e imagen para compartir |
 | `assets/intro.mjs` | Historieta 4-koma sin texto |

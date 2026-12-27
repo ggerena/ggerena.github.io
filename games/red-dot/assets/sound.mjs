@@ -62,7 +62,7 @@ function meow(pitch,length,{volume=.14,delay=0,bend=1.25,end=.8}={}){
   }
   osc.start(start);osc.stop(start+length+.05);
 }
-function noise(length,{volume=.2,delay=0,freq=1800}={}){
+function noise(length,{volume=.2,delay=0,freq=1800,attack=.004}={}){
   if(!live())return;
   if(!noiseBuf){
     noiseBuf=audio.createBuffer(1,audio.sampleRate*.5,audio.sampleRate);
@@ -71,7 +71,7 @@ function noise(length,{volume=.2,delay=0,freq=1800}={}){
   }
   const start=audio.currentTime+delay,src=audio.createBufferSource(),filter=audio.createBiquadFilter();
   src.buffer=noiseBuf;filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=.9;
-  src.connect(filter);filter.connect(envelope(start,length,volume,.004));
+  src.connect(filter);filter.connect(envelope(start,length,volume,attack));
   src.start(start);src.stop(start+length+.05);
 }
 
@@ -161,6 +161,11 @@ export const sfx={
     osc.start(start);wob.start(start);osc.stop(start+.36);wob.stop(start+.36);
   },
   fish(){this.mrrp();tone(rung(4),.12,{type:'triangle',volume:.12,delay:.32});tone(rung(7),.18,{type:'triangle',volume:.12,delay:.44});},
+  frameTap(){tone(230,.09,{to:150,type:'triangle',volume:.13});noise(.04,{volume:.06,freq:900});},
+  clink(n=0){const f=[1046.5,1318.51,1567.98][n];tone(f,.5,{volume:.07});tone(f*2.76,.16,{volume:.018});},
+  cloth(){noise(.3,{volume:.07,freq:1100,attack:.1});noise(.38,{volume:.05,freq:700,delay:.26,attack:.12});},
+  leaves(){[0,.08,.16].forEach((delay,i)=>noise(.1,{volume:.05-i*.012,freq:3000+i*500,delay,attack:.02}));},
+  tube(){tone(420,.14,{to:760,type:'triangle',volume:.08});tone(rung(9),.09,{volume:.04,delay:.6});},
   tempt(){tone(rung(9),.06,{type:'sine',volume:.05});},
   snore(){[0,1.1].forEach(at=>{noise(.6,{volume:.05,freq:320,delay:at});tone(118,.5,{to:92,volume:.04,delay:at});});},
   lose(){[4,2,1,0].forEach((n,i)=>tone(rung(n)/2,i===3?.45:.16,{type:'triangle',volume:.14,delay:i*.16}));meow(420,.6,{volume:.1,delay:.4,bend:1,end:.6});},

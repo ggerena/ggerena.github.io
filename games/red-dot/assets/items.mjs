@@ -22,6 +22,11 @@ function drawBrokenShards(g,kind){
   for(const [dx,dy] of [[-6,-1],[-3,-2],[1,-1],[4,-2],[7,-1]]){rect(g,dx-1,dy-1,3,3,'#3a2418');rect(g,dx,dy,1+(dx&1),1,c);}
 }
 
+export function tubeArt(g){
+  rect(g,-6,-9,12,8,INK);rect(g,-5,-8,10,6,'#c98b4f');rect(g,-5,-8,10,1,'#f1c98a');rect(g,-5,-3,10,1,'#a8743a');
+  rect(g,-1,-8,1,6,'#a8743a');rect(g,3,-7,2,4,'#5a3a24');
+}
+
 const ITEM_DRAW={
   mug(g){
     rect(g,3,-6,4,5,INK);rect(g,4,-5,2,3,'#f6f1e7');rect(g,5,-4,1,1,INK);

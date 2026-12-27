@@ -5,7 +5,7 @@ import {surface,oval,rect,ICON} from './pixel.mjs';
 import {FUR,FINE,paintShapes,eyeShapes} from './shapes.mjs';
 import {pawArt} from './medals.mjs';
 import {THEMES,backdrop,wallStrip,floorStrip} from './backdrop.mjs';
-import {itemBob,itemArt,itemScale,drawItem} from './items.mjs';
+import {itemBob,itemArt,itemScale,drawItem,tubeArt} from './items.mjs';
 import {goalCueArt,goalCueInfo} from './goal-cue.mjs';
 import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCushion,drawBox} from './props.mjs';
 import {drawSecretBox} from './secret-art.mjs';
@@ -19,6 +19,7 @@ import {wearBack,wearNeck,wearTop,WEAR_COLORS} from './outfit.mjs';
 import {drawPillow,drawSkyFish,bigBoxBack,bigBoxFront} from './dream-art.mjs';
 import {drawSecretHint} from './bonus-scene.mjs';
 import {AirFX} from './air-fx.mjs';
+import {LivingWorld,tubePose} from './living-world.mjs';
 import {drawDark} from './dark-art.mjs';
 import {drawRoofSky,drawPawStars} from './roof-art.mjs';
 import {endTime,staying} from './celebrate.mjs';
@@ -199,7 +200,7 @@ export class Scene{
     this.buf=surface(8,8);this.g=this.buf.getContext('2d');
     this.s=1;this.vw=W;this.vh=200;this.camX=0;this.camY=-200;
     this.bg=null;this.bgKey='';this.trail=[];this.bits=[];this.pops=[];this.puffs=[];
-    this.calm=false;this.mood='';this.rig=null;this.pool=[];this.at=0;this.air=new AirFX();
+    this.calm=false;this.mood='';this.rig=null;this.pool=[];this.at=0;this.air=new AirFX();this.living=new LivingWorld();
     this.catBuf=surface(SW*R,SH*R);
     this.shakeT=0;this.shakeF=0;
     this.look={cat:'',laser:''};this.hearts=[];this.waves=[];this.fishOwned=false;this.shooting=false;
@@ -292,6 +293,7 @@ export class Scene{
     this.stepBird(dt,world);
     this.animate(dt,world);
     this.air.update(dt,world,this.calm);
+    this.living.step(dt,world);
   }
   stepBird(dt,world){
     const bird=world.goal;
@@ -596,6 +598,12 @@ export class Scene{
     if(goal?.look!=='bigbox')return;
     (front?bigBoxFront:bigBoxBack)(ctx,goal.x,goal.y);
   }
+  drawTubes(ctx,world,calm){
+    for(const it of world.items){
+      const pose=it.state==='used'&&tubePose(it,calm);
+      if(pose)this.stamp(ctx,tubeArt,it.x+pose.dx,it.y+pose.dy,{w:18,h:18,ox:9,oy:14,pivot:-5,...pose});
+    }
+  }
   drawGoalCue(ctx,world,t,calm){
     const cue=goalCueInfo(world,this.camX,this.camY,this.vw,this.vh);
     if(!cue)return;
@@ -615,6 +623,8 @@ export class Scene{
     const bg=this.background(world);
     g.fillStyle=THEMES[world.level.theme].ceil;g.fillRect(0,0,this.buf.width,this.buf.height);
     g.drawImage(bg,this.bgAt[0]-ox,this.bgAt[1]-oy);
+    g.translate(-ox,-oy);
+    this.living.draw(g,world,calm);
     ctx.imageSmoothingEnabled=false;
     ctx.drawImage(this.buf,-(this.camX-ox)*s,-(this.camY-oy)*s,this.buf.width*s,this.buf.height*s);
     ctx.setTransform(s,0,0,s,-this.camX*s,-this.camY*s);
@@ -631,13 +641,14 @@ export class Scene{
     const endSeq=world.status==='won'&&typeof world.goal?.endT==='number';
     if(world.fish?.state==='rest')drawFish(ctx,world.fish,ft,{calm,owned:this.fishOwned});
     this.drawGoalBox(ctx,world,false);
-    for(const it of world.items)if(it.state!=='gone'&&!withBox(it)&&!(endSeq&&it.kind==='goal')&&it.look!=='bigbox')
+    for(const it of world.items)if(it.state!=='gone'&&!withBox(it)&&!(endSeq&&it.kind==='goal')&&it.look!=='bigbox'&&it.tubeT===undefined)
       this.stamp(ctx,g=>itemArt(g,it,ft,itemScale(it)),it.x,it.y+itemBob(it,ft),{w:36,h:36,ox:18,oy:28,k:itemScale(it),rot:it.state==='fall'||it.state==='roll'?it.angle:0,pivot:-5});
     for(const p of this.puffs){
       const q=p.life/p.max,rad=p.r*(1.8-q*.8);
       this.stamp(ctx,g=>oval(g,0,0,rad*R,rad*R*.75,'#fff4e2'),p.x,p.y,{w:12,h:10,ox:6,oy:5,k:R,alpha:Math.min(1,q*1.6)*.7});
     }
     this.drawCatRig(ctx,world);
+    this.drawTubes(ctx,world,calm);
     drawNightFront(ctx,world,ft,calm);
     drawMirrorFront(ctx,world);
     this.drawGoalBox(ctx,world,true);

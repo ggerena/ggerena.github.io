@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v44';
+const CACHE='reddot-v45';
 const FILES=[
   './',
   './index.html',
@@ -38,6 +38,7 @@ const FILES=[
   './assets/lang-menu.mjs',
   './assets/laser-art.mjs',
   './assets/levels.mjs',
+  './assets/living-world.mjs',
   './assets/loot-art.mjs',
   './assets/medals.mjs',
   './assets/mirror-art.mjs',

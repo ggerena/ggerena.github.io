@@ -22,7 +22,7 @@ import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.11',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.12',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -784,6 +784,7 @@ function update(dt){
     if(S.ended&&(world.status==='won'?(world.goal?.endT??0)>=endTime(world.level):S.since>LOSE_WAIT))showResult();
   }
   if(screen!=='pause'){scene.update(dt,world);scene.follow(world,dt);}
+  if(screen==='play')for(const [name,n] of scene.living.cues)sfx[name](n);
   if(screen==='intro'&&intro)stepIntro();
   music(screen==='play'&&!S.ended,!!world.level.night||world.level.dream!==undefined);
 }

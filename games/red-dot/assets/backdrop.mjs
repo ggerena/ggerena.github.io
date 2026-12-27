@@ -108,15 +108,7 @@ const THEME_ART={
       rect(g,99,y-33,2,34,T.low);rect(g,83,y-17,34,2,T.low);
     }
   },
-  sunroom({g,T,level}){
-    for(const x of [16,180]){
-      rect(g,x,level.top,2,-level.top,T.panel);
-      for(let y=-36;y>level.top;y-=28){
-        oval(g,x-5,y,6,3,'#bcdfbd');oval(g,x+6,y-9,6,4,'#c8e4b8');
-        oval(g,x+1,y-16,3,3,'#f8cfbd');
-      }
-    }
-  },
+  sunroom(){},
   rooftop({g,T,level}){
     oval(g,48,level.top+54,25,25,'#fff1d8');
     for(let y=-90;y>level.top;y-=124){
@@ -132,7 +124,6 @@ const THEME_ART={
   living({g,frame}){
     frame(14,-112,44,40,'#d4e8ee');rect(g,35,-110,2,36,'#f9f1e2');rect(g,16,-93,40,2,'#f9f1e2');
     oval(g,24,-102,4,2,'#f4f8f8');oval(g,46,-84,5,2,'#f4f8f8');
-    frame(140,-150,26,20,'#e7d3c7');oval(g,153,-140,6,4,'#d9b9a7');
   },
   books({g,frame}){
     frame(170,-150,22,22,'#f3ecd8');oval(g,181,-139,7,7,'#e8dcc4');rect(g,180,-144,1,5,'#b7a888');rect(g,181,-139,4,1,'#b7a888');
@@ -141,7 +132,6 @@ const THEME_ART={
   kitchen({g,T,ext,frame}){
     for(let y=-74;y<-34;y+=8)for(let x=Math.floor(-ext/8)*8+((y/8)&1)*4;x<W+ext;x+=8)rect(g,x,y,7,7,'#fff8ef'),rect(g,x,y+7,8,1,T.stripe);
     frame(14,-150,30,30,'#d4ecf2');rect(g,28,-148,2,26,'#f9f1e2');
-    for(const [hx,c] of [[120,'#ee3b48'],[136,'#f0c050'],[152,'#5cc4e6']]){rect(g,hx+3,-190,1,6,T.panel);oval(g,hx+3,-180,5,4,c);rect(g,hx-2,-178,11,1,'#3a2418');}
   },
   window({g,T,level}){
     const wx=24,wy=level.top+60,ww=152,wh=-wy-70;
@@ -160,14 +150,6 @@ const THEME_ART={
     frame(80,-110,40,26,'#f3e3f7');oval(g,100,-97,6,5,'#c9b6da');
   },
   curtain({g,level,ext,w,frame}){
-    for(const side of [-1,1]){
-      const cx=side<0?4:W-4;
-      for(let i=0;i<5;i++){
-        const fx=cx+side*(-i*7);
-        rect(g,fx-4,level.top-6,7,-level.top+4,i%2?'#e45b78':'#f0738e');
-        rect(g,fx-4,level.top-6,1,-level.top+4,'#c23f5e');
-      }
-    }
     rect(g,-ext,level.top-10,w,4,'#8f5a32');
     frame(70,-150,60,34,'#e6dcf2');oval(g,100,-133,10,6,'#d5c6ea');
   },
@@ -218,7 +200,7 @@ function drawFloorAccents(g,T,theme,ext){
   }
 }
 
-function drawStaticPlats(g,level){
+export function drawStaticPlats(g,level){
   for(const p of level.plats){
     if(!LIVE.has(p.kind)&&!NIGHT_KINDS.has(p.kind)&&!quakes(level,p))drawPlat(g,p,0);
     if(p.slide&&p.y<-16&&(p.kind==='slide'||p.kind==='robot'))rail(g,p);
