@@ -68,7 +68,8 @@ h2{font-size:clamp(2.5rem,12vw,3.4rem)}
 button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 12px 10px;border:0;border-radius:0;background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -6px 0 var(--pineD);cursor:pointer;touch-action:manipulation}
 #over .btns{flex-wrap:wrap;gap:14px 12px}
 #again{flex:1 0 100%}
-#share{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
+#share,#shareX{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px}
+#shareX{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:1.35rem;line-height:1;text-decoration:none;background:var(--pine);color:var(--cream);box-shadow:var(--frame),inset 0 4px 0 var(--pineL),inset 0 -6px 0 var(--pineD)}
 #opinaOver,#opinaPause,#rateItch{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 #practiceLast{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;font-size:1.35rem}
 #over #wins{font-size:.95rem;line-height:1.15;color:var(--pine);margin:4px 0 0;overflow-wrap:anywhere}
@@ -317,7 +318,7 @@ html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
 <p id="bestLine"><span data-i18n="bestLabel">Récord: </span><span id="best">0</span></p>
 <p id="newRec" data-i18n="newRec" hidden>¡Nuevo récord!</p>
 <p id="wins" hidden></p>
-<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button" data-i18n="pickTitle">Práctica</button><button id="share" type="button" data-i18n="share">Compartir</button><button id="opinaOver" type="button" data-i18n="opina">Opina</button><button id="rateItch" type="button" data-i18n="rateItch" hidden>Calificar en itch.io</button></div>
+<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button" data-i18n="pickTitle">Práctica</button><button id="share" type="button" data-i18n="share">Compartir</button><a id="shareX" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer" data-i18n="shareX">Compartir en X</a><button id="opinaOver" type="button" data-i18n="opina">Opina</button><button id="rateItch" type="button" data-i18n="rateItch" hidden>Calificar en itch.io</button></div>
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 </div></div>
 </section>
@@ -389,7 +390,7 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=8';
-import {STR} from './assets/i18n.mjs?v=34';
+import {STR} from './assets/i18n.mjs?v=35';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=12';
 import {createSensors} from './assets/sensors.mjs?v=5';
 import {storyFile} from './assets/story.mjs?v=13';
@@ -400,7 +401,7 @@ import {makeBossPhoto} from './assets/boss-photo.mjs?v=2';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.35';
+const APP_VERSION='0.5.36';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -1399,6 +1400,10 @@ el.again.addEventListener('click',startGame);
 el.practiceLast.addEventListener('click',()=>{audioInit();openPicker(false);});
 el.share.addEventListener('click',()=>shareCard(false));
 el.invite.addEventListener('click',()=>shareCard(true));
+$('shareX').addEventListener('click',e=>{
+  tel.track('share_click',{score:S.score,meta:{via:'x'}});
+  e.currentTarget.href='https://x.com/intent/tweet?'+new URLSearchParams({text:T.shareText(S.score,nick(S.score)),url:'https://ggerena.cl/games/gatitos-navidad/?r=x&c=share'});
+});
 el.install.addEventListener('click',installGame);
 $('opinaOver').addEventListener('click',e=>{e.stopPropagation();openFeedback('over');});
 $('opinaPause').addEventListener('click',e=>{e.stopPropagation();paused.close();openFeedback('pause');});
