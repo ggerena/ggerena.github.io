@@ -4,14 +4,14 @@ export const CARS = {
   terraz: {
     id: 'terraz', name: 'TERRAZ-7', handling: 'drift', shape: 'terraz',
     top: 73, accel: 13.5, aGrip: 17.5, aDrift: 27, followGrip: 13, followDrift: 2.6,
-    yaw: 2.0, driftYaw: 1.6, driftLoss: 0.05, scrub: 0.9, liftDrift: true,
+    yaw: 2.0, driftYaw: 1.6, driftLoss: 0.05, scrub: 0.9, driftKick: 1.4, liftDrift: true,
     color: [1.0, 0.8, 0.2], trim: [0.94, 0.93, 0.88],
     stats: { speed: 4, accel: 5, grip: 3, drift: 5 },
   },
   akasaka: {
     id: 'akasaka', name: 'AKASAKA GT', handling: 'grip', shape: 'akasaka',
     top: 75.5, accel: 12.6, aGrip: 21, aDrift: 24, followGrip: 13, followDrift: 3.4,
-    yaw: 1.65, driftYaw: 1.35, driftLoss: 0.1, scrub: 0.8, liftDrift: false,
+    yaw: 1.65, driftYaw: 1.35, driftLoss: 0.1, scrub: 0.8, driftKick: 1.3, liftDrift: false,
     color: [0.8, 0.07, 0.09], trim: [0.72, 0.74, 0.78],
     stats: { speed: 5, accel: 4, grip: 5, drift: 3 },
   },
@@ -26,6 +26,7 @@ export const RIVALS = [
 export const LAPS = 3;
 const H = 1 / 120;
 const DRIFT_BUF = 0.14;
+const DRIFT_ENTRY = 0.1;
 const WALL_GRACE = 0.2;
 const WALL_RAMP = 0.4;
 const WALL_DRAG = 4;
@@ -35,6 +36,14 @@ const MIN_INPUT = 3;
 const MAX_WALL = 8;
 const GEAR_TOP = [0.2, 0.34, 0.47, 0.6, 0.73, 1.02];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+const ease = u => u * u * (3 - 2 * u);
+
+function driftEntry(c, st, dt) {
+  if (c.driftT >= DRIFT_ENTRY) return 0;
+  const part = ease(Math.min(1, (c.driftT + dt) / DRIFT_ENTRY)) - ease(c.driftT / DRIFT_ENTRY);
+  return c.driftDir * c.spec.driftKick * (0.5 + 0.5 * Math.max(0, st * c.driftDir)) * part;
+}
 
 function makeCar(tr, spec, opts) {
   const s0 = opts.s0;
@@ -136,11 +145,11 @@ export function createRace({ track, playerCar = 'terraz', laps = LAPS, rivals = 
         if (sp.liftDrift && thr >= 0.2 && c.prevThr < 0.2 && c.liftT > 0 && c.liftT < 0.45) trig = true;
         if (trig) {
           c.drift = true; c.driftDir = Math.sign(st); c.driftT = 0;
-          c.omega += -c.driftDir * 1.3;
           c.liftT = 0; c.brkBuf = 0;
         }
       }
     } else {
+      c.omega -= driftEntry(c, st, dt);
       c.driftT += dt;
       const sa = Math.abs(c.slip);
       const counter = st * c.driftDir < -0.2;

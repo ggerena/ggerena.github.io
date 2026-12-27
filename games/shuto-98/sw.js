@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE = 'shuto98-v11';
+const CACHE = 'shuto98-v12';
 const FILES = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const FILES = [
   './assets/ps1.mjs',
   './assets/world.mjs',
   './assets/cars.mjs',
+  './assets/input.mjs',
   './assets/audio.mjs',
   './assets/i18n.mjs',
   './assets/telemetry.mjs',

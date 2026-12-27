@@ -51,6 +51,14 @@ function boxSmooth(src, radius, passes) {
   return a;
 }
 
+export function curveAhead(tr, si, reach, minK = 1 / 75) {
+  for (let k = 0; k * tr.ds < reach; k++) {
+    const c = tr.ks[(si + k) % tr.N];
+    if (Math.abs(c) > minK) return { dist: k * tr.ds, dir: c < 0 ? 1 : -1 };
+  }
+  return null;
+}
+
 export function speedProfile(tr, aLat, brake, cap) {
   const N = tr.N;
   const v = new Float64Array(N);
