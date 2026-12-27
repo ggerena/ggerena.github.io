@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Un gatito de una sola línea arma su banda al ritmo: salta, aplástate y gira.">
+  <title>MiauPulso</title>
+  <link rel="canonical" href="https://ggerena.cl/games/miau-pulso/">
+  <meta property="og:url" content="https://ggerena.cl/games/miau-pulso/">
+  <meta property="og:title" content="MiauPulso">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="title">
+  <div id="app">
+    <header id="hud">
+      <span id="hud-lives" aria-hidden="true">●●●●</span>
+      <span id="hud-acc">100%</span>
+      <span id="hud-streak">×0</span>
+      <button id="btn-pause" type="button">Ⅱ</button>
+    </header>
+    <canvas id="stage" aria-label="MiauPulso"></canvas>
+    <div id="controls">
+      <button id="pad-l" class="pad" type="button" tabindex="-1"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 48 30 12 52 48Z"/></svg><kbd>F</kbd></button>
+      <button id="pad-c" class="pad" type="button" tabindex="-1"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6 52 30 30 54 8 30Z"/></svg><kbd>F+J</kbd></button>
+      <button id="pad-r" class="pad" type="button" tabindex="-1"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 50V28C10 4 50 4 50 28V50"/></svg><kbd>J</kbd></button>
+    </div>
+    <section id="screen-title" class="screen">
+      <h1>MiauPulso</h1>
+      <p data-t="tag"></p>
+      <div id="tracks"></div>
+      <div class="row">
+        <button id="btn-lang" type="button">ES</button>
+        <button id="btn-mute" type="button"></button>
+        <button id="btn-swap" type="button"></button>
+      </div>
+    </section>
+    <section id="screen-pause" class="screen" hidden>
+      <h2 data-t="pause"></h2>
+      <p id="pause-reason"></p>
+      <button id="btn-resume" type="button" data-t="resume"></button>
+      <button id="btn-pause-retry" type="button" data-t="retry"></button>
+      <button id="btn-pause-menu" type="button" data-t="menu"></button>
+    </section>
+    <section id="screen-result" class="screen" hidden>
+      <h2 id="result-title"></h2>
+      <div id="result-lines"></div>
+      <button id="btn-next" type="button" data-t="next" hidden></button>
+      <button id="btn-retry" type="button" data-t="retry"></button>
+      <button id="btn-menu" type="button" data-t="menu"></button>
+    </section>
+    <p id="sound-note" role="status" data-t="sound" hidden></p>
+    <button id="btn-update" type="button" data-t="update" hidden></button>
+  </div>
+  <script type="module" src="./assets/game.mjs"></script>
+</body>
+</html>
