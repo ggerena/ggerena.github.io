@@ -49,394 +49,6 @@ function settle(s, stars, why) {
 const cue = (s, name) => s.cues.push(name);
 return { clamp, lerp, hashSeed, createRng, between, sideOf, shuffle, starsUnder, starsOver, settle, cue };
 })();
-modules['micro-emboque'] = (() => {
-const { cue, settle, sideOf, starsUnder } = modules['core'];
-
-const EMBOQUE_LIMITS = [25, 15, 7];
-const FLIGHT_MS = 450;
-
-const AMPLITUDE = [45, 60, 60];
-const SPEED = [1.9, 2.2, 2.2];
-const PACES = [1, 1.45, 0.8, 1.3];
-const MIN_TRAVEL = 0.12;
-const MIN_MS = 80;
-const MAX_MS = 400;
-
-const create = (level, rng) => ({ side: sideOf(rng), swing: 0, drag: null, launch: null });
-
-const segment = (s) => Math.floor(s.swing / Math.PI);
-const paceAt = (s, index) => (s.level < 3 ? 1 : PACES[index % PACES.length]);
-
-const cupAngle = (s) => s.side * AMPLITUDE[s.level - 1] * Math.cos(s.swing);
-
-function nextPace(s) {
-  const late = s.swing / Math.PI - segment(s) > 0.45;
-  return late ? paceAt(s, segment(s) + 1) : 1;
-}
-
-function launch(s) {
-  if (s.launch) return;
-  const angle = cupAngle(s);
-  s.launch = { at: s.t, angle, stars: starsUnder(Math.abs(angle), EMBOQUE_LIMITS) };
-  s.drag = null;
-  s.busy = true;
-  cue(s, 'whoosh');
-}
-
-function tryFlick(s, point) {
-  if (!s.drag || !point) return;
-  const held = s.t - s.drag.at;
-  if (s.drag.y - point.y >= MIN_TRAVEL && held >= MIN_MS && held <= MAX_MS) launch(s);
-}
-
-function step(s, dt) {
-  if (!s.launch) {
-    s.swing += (SPEED[s.level - 1] * paceAt(s, segment(s)) * dt) / 1000;
-    return;
-  }
-  if (s.t - s.launch.at < FLIGHT_MS) return;
-  const { stars } = s.launch;
-  cue(s, stars ? 'wood' : 'thud');
-  settle(s, stars, stars ? 'emboque_ok' : 'emboque_lado');
-}
-
-const emboque = {
-  id: 'emboque',
-  limit: 7000,
-  create,
-  step,
-  press(s, point) {
-    if (point) s.drag = { y: point.y, at: s.t };
-  },
-  move: tryFlick,
-  release(s, point) {
-    tryFlick(s, point);
-    s.drag = null;
-  },
-  cancel(s) {
-    s.drag = null;
-  },
-  up: launch,
-};
-return { EMBOQUE_LIMITS, FLIGHT_MS, cupAngle, nextPace, emboque };
-})();
-modules['micro-sacos'] = (() => {
-const { clamp, cue, settle, starsOver } = modules['core'];
-
-const JUMPS = 3;
-const JUMP_MS = 420;
-const SWEET = [600, 850];
-const CHARGE_MAX = 1200;
-
-const VALID_MS = 250;
-const HOP = 0.15;
-const PUDDLE_LOSS = 0.15;
-const GOALS = [0.75, 0.87, 0.97];
-const PUDDLES = [[], [[0.7, 0.93]], [[0.7, 0.93], [1.62, 1.9]]];
-
-const create = (level) => ({ puddles: PUDDLES[level - 1], distance: 0, jumps: 0, held: false, charge: 0, jump: null, splashAt: -9999 });
-
-function jumpPower(ms) {
-  if (ms < VALID_MS) return HOP;
-  if (ms < SWEET[0]) return 0.4 + (0.6 * (ms - VALID_MS)) / (SWEET[0] - VALID_MS);
-  if (ms <= SWEET[1]) return 1;
-  return clamp(1 - (ms - SWEET[1]) / 500, 0.3, 1);
-}
-
-const chargeMs = (s) => (s.held && !s.jump ? s.charge : 0);
-
-function grade(s) {
-  const stars = starsOver(s.distance / JUMPS + 1e-9, GOALS);
-  settle(s, stars, stars ? 'sacos_ok' : 'sacos_corto');
-}
-
-function land(s) {
-  s.distance = s.jump.to;
-  s.jump = null;
-  s.busy = false;
-  s.jumps += 1;
-  if (s.puddles.some(([from, to]) => s.distance > from && s.distance < to)) {
-    s.distance -= PUDDLE_LOSS;
-    s.splashAt = s.t;
-    cue(s, 'splash');
-  } else cue(s, 'thud');
-  if (s.jumps === JUMPS) grade(s);
-}
-
-function step(s, dt) {
-  if (s.jump) {
-    if (s.t - s.jump.at >= JUMP_MS) land(s);
-  } else if (s.held) s.charge += dt;
-}
-
-function release(s) {
-  if (s.held && !s.jump) {
-    s.jump = { at: s.t, from: s.distance, to: s.distance + jumpPower(s.charge) };
-    s.busy = true;
-    cue(s, 'whoosh');
-  }
-  s.held = false;
-}
-
-const sacos = {
-  id: 'sacos',
-  limit: 7000,
-  create,
-  step,
-  press(s) {
-    s.held = true;
-    s.charge = 0;
-  },
-  release,
-  cancel(s) {
-    s.held = false;
-  },
-  end: grade,
-};
-return { JUMPS, JUMP_MS, SWEET, CHARGE_MAX, jumpPower, chargeMs, sacos };
-})();
-modules['micro-rayuela'] = (() => {
-const { clamp, cue, settle, sideOf, starsUnder } = modules['core'];
-
-const THROW_MS = 600;
-const BOX = { side: 0.3, depth: 0.17 };
-
-const LINE_LIMITS = [BOX.depth, 0.09, 0.035];
-const PULL_FULL = 0.3;
-const SIDE_FULL = 0.25;
-const MIN_POWER = 0.1 / PULL_FULL;
-const MAX_POWER = 1.1;
-const MIN_AIM_MS = 250;
-const RUSHED = 0.35;
-const KEY_CHARGE_MS = 1500;
-const KEY_SIDE = 0.8;
-const SWAY = [0.045, 0.06, 0.08];
-const TARGETS = [
-  { side: 0, depth: 0.62, slope: 0 },
-  { side: 0.35, depth: 0.62, slope: 0 },
-  { side: 0.42, depth: 0.78, slope: 0.25 },
-];
-
-function create(level, rng) {
-  const base = TARGETS[level - 1];
-  const sign = sideOf(rng);
-  return {
-    target: { side: base.side * sign, depth: base.depth, slope: base.slope * sign },
-    phase: rng() * Math.PI * 2,
-    drag: null,
-    charging: false,
-    aimAt: 0,
-    side: 0,
-    power: 0,
-    toss: null,
-  };
-}
-
-const isAiming = (s) => Boolean(s.drag || s.charging) && s.power >= MIN_POWER;
-
-function landing(s) {
-  const sway = SWAY[s.level - 1] * Math.sin(s.t / 420 + s.phase);
-  const rushed = s.t - s.aimAt < MIN_AIM_MS;
-  return { side: s.side + sway * 0.8, depth: rushed ? s.power * RUSHED : s.power + sway };
-}
-
-const depthError = (target, spot) => spot.depth - target.depth - target.slope * (spot.side - target.side);
-
-function judge(target, spot) {
-  if (Math.abs(spot.side - target.side) > BOX.side) return { stars: 0, why: 'rayuela_lado' };
-  const error = depthError(target, spot);
-  const stars = starsUnder(Math.abs(error), LINE_LIMITS);
-  if (stars) return { stars, why: stars === 3 ? 'rayuela_quemada' : 'rayuela_ok' };
-  return { stars, why: error > 0 ? 'rayuela_largo' : 'rayuela_corto' };
-}
-
-function throwDisc(s) {
-  if (s.toss || s.power < MIN_POWER) return;
-  const spot = landing(s);
-  s.toss = { at: s.t, spot };
-  s.busy = true;
-  cue(s, 'whoosh');
-}
-
-function stopAim(s) {
-  s.drag = null;
-  s.charging = false;
-  s.power = 0;
-}
-
-function move(s, point) {
-  if (!s.drag || !point || s.toss) return;
-  s.power = clamp((point.y - s.drag.y) / PULL_FULL, 0, MAX_POWER);
-  s.side = clamp((s.drag.x - point.x) / SIDE_FULL, -1, 1);
-}
-
-function chargeByKey(s) {
-  const k = ((s.t - s.aimAt) / KEY_CHARGE_MS) % 2;
-  s.power = MAX_POWER * (k < 1 ? k : 2 - k);
-}
-
-function step(s, dt) {
-  if (s.toss) {
-    if (s.t - s.toss.at < THROW_MS) return;
-    const { stars, why } = judge(s.target, s.toss.spot);
-    cue(s, stars ? 'clay' : 'thud');
-    settle(s, stars, why);
-    return;
-  }
-  s.side = clamp(s.side + (s.axis * KEY_SIDE * dt) / 1000, -1, 1);
-  if (s.charging) chargeByKey(s);
-}
-
-const rayuela = {
-  id: 'rayuela',
-  limit: 8000,
-  create,
-  step,
-  press(s, point) {
-    s.aimAt = s.t;
-    if (point) s.drag = { x: point.x, y: point.y };
-    else s.charging = true;
-  },
-  move,
-  release(s, point) {
-    move(s, point);
-    throwDisc(s);
-    stopAim(s);
-  },
-  cancel: stopAim,
-};
-return { THROW_MS, BOX, isAiming, landing, judge, rayuela };
-})();
-modules['micro-palo'] = (() => {
-const { cue, settle, starsOver } = modules['core'];
-
-const PULSE_TOLERANCE = 150;
-
-const FIRST_MS = 1300;
-const GAPS = [
-  [850, 850, 850, 850],
-  [750, 750, 1350, 750],
-  [520, 1000, 520, 1000],
-];
-const GOALS = [3, 4, 5];
-const SLIP_TOUCHES = 3;
-const SLIP_MS = 300;
-
-function create(level) {
-  const pulses = [{ at: FIRST_MS, state: '' }];
-  for (const gap of GAPS[level - 1]) pulses.push({ at: pulses.at(-1).at + gap, state: '' });
-  return { pulses, score: 0, touches: [], missAt: -9999 };
-}
-
-function slipped(s) {
-  s.touches = [...s.touches, s.t].slice(-SLIP_TOUCHES);
-  return s.touches.length === SLIP_TOUCHES && s.t - s.touches[0] <= SLIP_MS;
-}
-
-function press(s) {
-  if (slipped(s)) {
-    settle(s, 0, 'palo_mal');
-    return;
-  }
-  const pulse = s.pulses.find((one) => !one.state && Math.abs(one.at - s.t) <= PULSE_TOLERANCE);
-  if (pulse) pulse.state = 'hit';
-  else s.missAt = s.t;
-  s.score += pulse ? 1 : -1;
-  cue(s, pulse ? 'wood' : 'slip');
-}
-
-function step(s) {
-  const late = s.pulses.find((one) => !one.state && s.t > one.at + PULSE_TOLERANCE);
-  if (late) late.state = 'late';
-  if (s.t < s.pulses.at(-1).at + PULSE_TOLERANCE + 60) return;
-  const stars = starsOver(s.score, GOALS);
-  settle(s, stars, stars ? 'palo_ok' : 'palo_mal');
-}
-
-const palo = { id: 'palo', limit: 6500, create, step, press };
-return { PULSE_TOLERANCE, palo };
-})();
-modules['micro-volantin'] = (() => {
-const { between, clamp, cue, lerp, settle, sideOf, starsOver } = modules['core'];
-
-const GATE_TIMES = [1700, 3050, 4400, 5750];
-const GATE_HALF = [0.15, 0.135, 0.12];
-const GOALS = [2, 3, 4];
-const RISE = -0.62;
-const FALL = 0.52;
-const REACT = 7;
-const CONTROL_MS = 250;
-const WARN_MS = 600;
-const GUSTS = [
-  [],
-  [{ from: 3300, to: 3900, push: -0.24 }],
-  [{ from: 1900, to: 2500, push: -0.24 }, { from: 3250, to: 3850, push: 0.24 }, { from: 4600, to: 5200, push: -0.24 }],
-];
-
-function create(level, rng) {
-  const start = sideOf(rng);
-  const gates = GATE_TIMES.map((at, i) => {
-    const high = start * (i % 2 ? -1 : 1) > 0;
-    return { at, y: (high ? 0.27 : 0.73) + between(rng, -0.04, 0.04), half: GATE_HALF[level - 1], state: '' };
-  });
-  return { gates, gusts: GUSTS[level - 1], y: 0.5, speed: 0, held: false, since: 0, climbed: false, dived: false };
-}
-
-const gustNow = (s) => s.gusts.find((gust) => s.t >= gust.from && s.t < gust.to);
-
-const gustSoon = (s) => s.gusts.find((gust) => s.t >= gust.from - WARN_MS && s.t < gust.from);
-
-const isControlled = (s) => s.climbed && s.dived;
-
-function trackControl(s) {
-  if (s.t - s.since < CONTROL_MS) return;
-  if (s.held) s.climbed = true;
-  else if (s.climbed) s.dived = true;
-}
-
-function fly(s, dt) {
-  const seconds = dt / 1000;
-  const push = gustNow(s)?.push || 0;
-  s.speed = lerp(s.speed, (s.held ? RISE : FALL) + push, Math.min(1, REACT * seconds));
-  s.y = clamp(s.y + s.speed * seconds, 0.03, 0.97);
-}
-
-function crossGates(s) {
-  const gate = s.gates.find((one) => !one.state && s.t >= one.at);
-  if (!gate) return;
-  gate.state = Math.abs(s.y - gate.y) <= gate.half ? 'hit' : 'late';
-  cue(s, gate.state === 'hit' ? 'chime' : 'slip');
-}
-
-function step(s, dt) {
-  trackControl(s);
-  fly(s, dt);
-  crossGates(s);
-  if (!s.gates.at(-1).state) return;
-  const crossed = s.gates.filter((gate) => gate.state === 'hit').length;
-  const stars = isControlled(s) ? starsOver(crossed, GOALS) : 0;
-  settle(s, stars, stars ? 'volantin_ok' : 'volantin_mal');
-}
-
-function hold(s, held) {
-  if (s.held === held) return;
-  s.held = held;
-  s.since = s.t;
-  if (held) cue(s, 'wind');
-}
-
-const volantin = {
-  id: 'volantin',
-  limit: 6500,
-  freeTaps: true,
-  create,
-  step,
-  press: (s) => hold(s, true),
-  release: (s) => hold(s, false),
-  cancel: (s) => hold(s, false),
-};
-return { gustNow, gustSoon, isControlled, volantin };
-})();
 modules['micro-cuerda'] = (() => {
 const { between, cue, settle, starsUnder } = modules['core'];
 
@@ -449,6 +61,10 @@ const EARLY_TRAVEL = 0.05;
 const START_TRAVEL = 0.03;
 const FULL_TRAVEL = 0.15;
 const PULL_MS = 400;
+
+const PULL_AT = 180;
+const PULL_FOR = 200;
+const PULL_TRAVEL = 0.19;
 
 function create(level, rng) {
   const [min, max] = WAIT[level - 1];
@@ -520,7 +136,514 @@ const cuerda = {
   cancel: drop,
   down: (s) => grade(s, s.t),
 };
-return { isFeint, isSignal, cuerda };
+return { PULL_AT, PULL_FOR, PULL_TRAVEL, isFeint, isSignal, cuerda };
+})();
+modules['micro-emboque'] = (() => {
+const { cue, settle, sideOf, starsUnder } = modules['core'];
+
+const EMBOQUE_LIMITS = [25, 15, 7];
+const FLIGHT_MS = 450;
+
+const AMPLITUDE = [45, 60, 60];
+const SPEED = [1.9, 2.2, 2.2];
+const PACES = [1, 1.45, 0.8, 1.3];
+const MIN_TRAVEL = 0.12;
+const MIN_MS = 80;
+const MAX_MS = 400;
+
+const create = (level, rng) => ({ side: sideOf(rng), swing: 0, drag: null, launch: null });
+
+const segment = (s) => Math.floor(s.swing / Math.PI);
+const paceAt = (s, index) => (s.level < 3 ? 1 : PACES[index % PACES.length]);
+
+const cupAngle = (s) => s.side * AMPLITUDE[s.level - 1] * Math.cos(s.swing);
+
+function nextPace(s) {
+  const late = s.swing / Math.PI - segment(s) > 0.45;
+  return late ? paceAt(s, segment(s) + 1) : 1;
+}
+
+const msToCenter = (s) => (((segment(s) + 0.5) * Math.PI - s.swing) * 1000) / (SPEED[s.level - 1] * paceAt(s, segment(s)));
+
+function launch(s) {
+  if (s.launch) return;
+  const angle = cupAngle(s);
+  s.launch = { at: s.t, angle, stars: starsUnder(Math.abs(angle), EMBOQUE_LIMITS) };
+  s.drag = null;
+  s.busy = true;
+  cue(s, 'whoosh');
+}
+
+function tryFlick(s, point) {
+  if (!s.drag || !point) return;
+  const held = s.t - s.drag.at;
+  if (s.drag.y - point.y >= MIN_TRAVEL && held >= MIN_MS && held <= MAX_MS) launch(s);
+}
+
+function step(s, dt) {
+  if (!s.launch) {
+    s.swing += (SPEED[s.level - 1] * paceAt(s, segment(s)) * dt) / 1000;
+    return;
+  }
+  if (s.t - s.launch.at < FLIGHT_MS) return;
+  const { stars } = s.launch;
+  cue(s, stars ? 'wood' : 'thud');
+  settle(s, stars, stars ? 'emboque_ok' : 'emboque_lado');
+}
+
+const emboque = {
+  id: 'emboque',
+  limit: 7000,
+  create,
+  step,
+  press(s, point) {
+    if (point) s.drag = { y: point.y, at: s.t };
+  },
+  move: tryFlick,
+  release(s, point) {
+    tryFlick(s, point);
+    s.drag = null;
+  },
+  cancel(s) {
+    s.drag = null;
+  },
+  up: launch,
+};
+return { EMBOQUE_LIMITS, FLIGHT_MS, cupAngle, nextPace, msToCenter, emboque };
+})();
+modules['micro-palo'] = (() => {
+const { cue, settle, starsOver } = modules['core'];
+
+const PULSE_TOLERANCE = 150;
+
+const FIRST_MS = 1300;
+const LEAD_MS = 700;
+const TAP_MS = 110;
+
+const BEATS = [425, 375, 500];
+const GAPS = [
+  [2, 2, 2, 2],
+  [2, 2, 4, 2],
+  [1, 2, 1, 2],
+];
+const GOALS = [3, 4, 5];
+const SLIP_TOUCHES = 3;
+const SLIP_MS = 300;
+
+const beatOf = (level) => BEATS[level - 1];
+
+function create(level) {
+  const pulses = [{ at: FIRST_MS, state: '' }];
+  for (const gap of GAPS[level - 1]) pulses.push({ at: pulses.at(-1).at + gap * beatOf(level), state: '' });
+  return { pulses, score: 0, touches: [], missAt: -9999 };
+}
+
+function slipped(s) {
+  s.touches = [...s.touches, s.t].slice(-SLIP_TOUCHES);
+  return s.touches.length === SLIP_TOUCHES && s.t - s.touches[0] <= SLIP_MS;
+}
+
+function press(s) {
+  if (slipped(s)) {
+    settle(s, 0, 'palo_mal');
+    return;
+  }
+  const pulse = s.pulses.find((one) => !one.state && Math.abs(one.at - s.t) <= PULSE_TOLERANCE);
+  if (pulse) pulse.state = 'hit';
+  else s.missAt = s.t;
+  s.score += pulse ? 1 : -1;
+  cue(s, pulse ? 'wood' : 'slip');
+}
+
+function step(s) {
+  const late = s.pulses.find((one) => !one.state && s.t > one.at + PULSE_TOLERANCE);
+  if (late) late.state = 'late';
+  if (s.t < s.pulses.at(-1).at + PULSE_TOLERANCE + 60) return;
+  const stars = starsOver(s.score, GOALS);
+  settle(s, stars, stars ? 'palo_ok' : 'palo_mal');
+}
+
+const palo = { id: 'palo', limit: 6500, create, step, press };
+return { PULSE_TOLERANCE, FIRST_MS, LEAD_MS, TAP_MS, beatOf, palo };
+})();
+modules['micro-rayuela'] = (() => {
+const { clamp, cue, settle, sideOf, starsUnder } = modules['core'];
+
+const THROW_MS = 600;
+const BOX = { side: 0.3, depth: 0.17 };
+
+const LINE_LIMITS = [BOX.depth, 0.09, 0.035];
+const PULL_FULL = 0.3;
+const SIDE_FULL = 0.25;
+const SWAY_MS = 420;
+const MIN_POWER = 0.1 / PULL_FULL;
+const MAX_POWER = 1.1;
+const MIN_AIM_MS = 250;
+const RUSHED = 0.35;
+const KEY_CHARGE_MS = 1500;
+const KEY_SIDE = 0.8;
+const SWAY = [0.045, 0.06, 0.08];
+const TARGETS = [
+  { side: 0, depth: 0.62, slope: 0 },
+  { side: 0.35, depth: 0.62, slope: 0 },
+  { side: 0.42, depth: 0.78, slope: 0.25 },
+];
+
+function create(level, rng) {
+  const base = TARGETS[level - 1];
+  const sign = sideOf(rng);
+  return {
+    target: { side: base.side * sign, depth: base.depth, slope: base.slope * sign },
+    phase: rng() * Math.PI * 2,
+    drag: null,
+    charging: false,
+    aimAt: 0,
+    side: 0,
+    power: 0,
+    toss: null,
+  };
+}
+
+const isAiming = (s) => Boolean(s.drag || s.charging) && s.power >= MIN_POWER;
+
+function landing(s) {
+  const sway = SWAY[s.level - 1] * Math.sin(s.t / SWAY_MS + s.phase);
+  const rushed = s.t - s.aimAt < MIN_AIM_MS;
+  return { side: s.side + sway * 0.8, depth: rushed ? s.power * RUSHED : s.power + sway };
+}
+
+function msToSteady(s) {
+  const period = Math.PI * SWAY_MS;
+  const spent = (s.t + s.phase * SWAY_MS) % period;
+  return spent > 0 ? period - spent : -spent;
+}
+
+const depthError = (target, spot) => spot.depth - target.depth - target.slope * (spot.side - target.side);
+
+function judge(target, spot) {
+  if (Math.abs(spot.side - target.side) > BOX.side) return { stars: 0, why: 'rayuela_lado' };
+  const error = depthError(target, spot);
+  const stars = starsUnder(Math.abs(error), LINE_LIMITS);
+  if (stars) return { stars, why: stars === 3 ? 'rayuela_quemada' : 'rayuela_ok' };
+  return { stars, why: error > 0 ? 'rayuela_largo' : 'rayuela_corto' };
+}
+
+function throwDisc(s) {
+  if (s.toss || s.power < MIN_POWER) return;
+  const spot = landing(s);
+  s.toss = { at: s.t, spot };
+  s.busy = true;
+  cue(s, 'whoosh');
+}
+
+function stopAim(s) {
+  s.drag = null;
+  s.charging = false;
+  s.power = 0;
+}
+
+function move(s, point) {
+  if (!s.drag || !point || s.toss) return;
+  s.power = clamp((point.y - s.drag.y) / PULL_FULL, 0, MAX_POWER);
+  s.side = clamp((s.drag.x - point.x) / SIDE_FULL, -1, 1);
+}
+
+function chargeByKey(s) {
+  const k = ((s.t - s.aimAt) / KEY_CHARGE_MS) % 2;
+  s.power = MAX_POWER * (k < 1 ? k : 2 - k);
+}
+
+function step(s, dt) {
+  if (s.toss) {
+    if (s.t - s.toss.at < THROW_MS) return;
+    const { stars, why } = judge(s.target, s.toss.spot);
+    cue(s, stars ? 'clay' : 'thud');
+    settle(s, stars, why);
+    return;
+  }
+  s.side = clamp(s.side + (s.axis * KEY_SIDE * dt) / 1000, -1, 1);
+  if (s.charging) chargeByKey(s);
+}
+
+const rayuela = {
+  id: 'rayuela',
+  limit: 8000,
+  create,
+  step,
+  press(s, point) {
+    s.aimAt = s.t;
+    if (point) s.drag = { x: point.x, y: point.y };
+    else s.charging = true;
+  },
+  move,
+  release(s, point) {
+    move(s, point);
+    throwDisc(s);
+    stopAim(s);
+  },
+  cancel: stopAim,
+};
+return { THROW_MS, BOX, PULL_FULL, SIDE_FULL, SWAY_MS, isAiming, landing, msToSteady, judge, rayuela };
+})();
+modules['micro-sacos'] = (() => {
+const { clamp, cue, settle, starsOver } = modules['core'];
+
+const JUMPS = 3;
+const JUMP_MS = 420;
+const SWEET = [600, 850];
+const CHARGE_MAX = 1200;
+const GOAL = 3.4;
+
+const VALID_MS = 250;
+const HOP = 0.15;
+const MUD_LOSS = 0.3;
+const BOUNCE = 0.92;
+const GOALS = [2.25, 2.7, GOAL];
+const MUDS = [
+  [{ from: 0.5, to: 0.86, patch: [0.58, 0.8] }],
+  [{ from: 1.42, to: 1.72, patch: [1.5, 1.64] }],
+  [{ from: 0.54, to: 0.86, patch: [0.64, 0.76] }, { from: 2.6, to: 2.8, patch: null }],
+];
+
+const create = (level) => ({ muds: MUDS[level - 1], distance: 0, jumps: 0, held: false, charge: 0, jump: null, splashAt: -9999, bounceAt: -9999 });
+
+function jumpPower(ms) {
+  if (ms < VALID_MS) return HOP;
+  if (ms < SWEET[0]) return 0.4 + (0.6 * (ms - VALID_MS)) / (SWEET[0] - VALID_MS);
+  if (ms <= SWEET[1]) return 1;
+  return clamp(1 - (ms - SWEET[1]) / 500, 0.3, 1);
+}
+
+const chargeMs = (s) => (s.held && !s.jump ? s.charge : 0);
+
+const nextPatch = (s) => s.muds.find(({ patch }) => patch && patch[0] > s.distance && patch[1] < s.distance + 1)?.patch;
+
+function groundAt(s, distance) {
+  const mud = s.muds.find(({ from, to }) => distance > from && distance < to);
+  if (!mud) return 'dry';
+  return mud.patch && distance >= mud.patch[0] && distance <= mud.patch[1] ? 'bounce' : 'mud';
+}
+
+function grade(s) {
+  const stars = starsOver(s.distance + 1e-9, GOALS);
+  settle(s, stars, ['sacos_corto', 'sacos_ok', 'sacos_ok', 'sacos_meta'][stars]);
+}
+
+function leap(s, length, bounced) {
+  s.jump = { at: s.t, from: s.distance, to: s.distance + length, bounced };
+  s.busy = true;
+}
+
+function touchDown(s, bounced) {
+  const ground = groundAt(s, s.distance);
+  if (ground === 'dry') {
+    cue(s, 'thud');
+    return;
+  }
+  if (ground === 'bounce' && !bounced) {
+    s.bounceAt = s.t;
+    leap(s, BOUNCE, true);
+    cue(s, 'boing');
+    return;
+  }
+  s.distance -= MUD_LOSS;
+  s.splashAt = s.t;
+  cue(s, 'splash');
+}
+
+function land(s) {
+  const { to, bounced } = s.jump;
+  s.distance = to;
+  s.jump = null;
+  s.busy = false;
+  if (!bounced) s.jumps += 1;
+  touchDown(s, bounced);
+  if (s.jumps === JUMPS && !s.jump) grade(s);
+}
+
+function step(s, dt) {
+  if (s.jump) {
+    if (s.t - s.jump.at >= JUMP_MS) land(s);
+  } else if (s.held) s.charge += dt;
+}
+
+function release(s) {
+  if (s.held && !s.jump) {
+    leap(s, jumpPower(s.charge), false);
+    cue(s, 'whoosh');
+  }
+  s.held = false;
+}
+
+const sacos = {
+  id: 'sacos',
+  limit: 7000,
+  create,
+  step,
+  press(s) {
+    s.held = true;
+    s.charge = 0;
+  },
+  release,
+  cancel(s) {
+    s.held = false;
+  },
+  end: grade,
+};
+return { JUMPS, JUMP_MS, SWEET, CHARGE_MAX, GOAL, jumpPower, chargeMs, nextPatch, groundAt, sacos };
+})();
+modules['guide'] = (() => {
+const { clamp } = modules['core'];
+const { PULL_AT, PULL_FOR, PULL_TRAVEL } = modules['micro-cuerda'];
+const { msToCenter } = modules['micro-emboque'];
+const { TAP_MS } = modules['micro-palo'];
+const { PULL_FULL, SIDE_FULL, msToSteady } = modules['micro-rayuela'];
+const { jumpPower, nextPatch } = modules['micro-sacos'];
+
+const REST = { x: 0, y: 0, down: false };
+const FLICK = { press: 200, start: 180, length: 225, travel: 0.15 };
+const AIM = { press: 650, start: 600, length: 350 };
+const EDGE = 0.03;
+
+const GUIDES = {
+  emboque(s) {
+    const wait = msToCenter(s);
+    const end = FLICK.start - FLICK.length;
+    if (s.launch || wait > FLICK.press || wait < end) return REST;
+    return { x: 0, y: -FLICK.travel * clamp((FLICK.start - wait) / FLICK.length, 0, 1), down: true };
+  },
+  rayuela(s) {
+    const wait = msToSteady(s);
+    if (s.toss || wait > AIM.press || s.t + wait < AIM.press) return REST;
+    const k = clamp((AIM.start - wait) / AIM.length, 0, 1);
+    return { x: -s.target.side * SIDE_FULL * k, y: s.target.depth * PULL_FULL * k, down: true };
+  },
+  cuerda(s) {
+    const k = clamp((s.t - s.signalAt - PULL_AT) / PULL_FOR, 0, 1);
+    return { x: 0, y: PULL_TRAVEL * k, down: k < 1 };
+  },
+  palo: (s) => ({ ...REST, down: s.pulses.some(({ at }) => s.t >= at && s.t < at + TAP_MS) }),
+  sacos(s) {
+    const [from, to] = nextPatch(s) || [];
+    return { ...REST, down: Boolean(from) && !s.jump && s.distance + jumpPower(s.charge) < (from + to) / 2 };
+  },
+  volantin(s) {
+    const gate = s.gates.find((one) => !one.state);
+    return { ...REST, down: Boolean(gate) && s.y > gate.y + (s.held ? -EDGE : EDGE) };
+  },
+};
+
+const handAt = (s) => GUIDES[s.id](s);
+
+const ENDS = {
+  emboque: () => ({ x: 0, y: -FLICK.travel }),
+  rayuela: (s) => ({ x: -s.target.side * SIDE_FULL, y: s.target.depth * PULL_FULL }),
+  cuerda: () => ({ x: 0, y: PULL_TRAVEL }),
+};
+
+const handEnd = (s) => ENDS[s.id]?.(s);
+
+function createCopycat() {
+  let last = REST;
+  return (s, emit) => {
+    const hand = handAt(s);
+    if (hand.down) emit(last.down ? 'move' : 'press', hand);
+    else if (last.down) emit('release', last);
+    last = hand;
+  };
+}
+return { handAt, handEnd, createCopycat };
+})();
+modules['micro-volantin'] = (() => {
+const { between, clamp, cue, lerp, settle, sideOf, starsOver } = modules['core'];
+
+const GATE_TIMES = [1700, 3050, 4400, 5750];
+const GATE_HALF = [0.15, 0.135, 0.12];
+const GOALS = [2, 3, 4];
+const RISE = -0.62;
+const FALL = 0.52;
+const REACT = 7;
+const CONTROL_MS = 250;
+const WARN_MS = 600;
+const GUSTS = [
+  [],
+  [{ from: 3300, to: 3900, push: -0.24 }],
+  [{ from: 1900, to: 2500, push: -0.24 }, { from: 3250, to: 3850, push: 0.24 }, { from: 4600, to: 5200, push: -0.24 }],
+];
+
+function create(level, rng) {
+  const start = sideOf(rng);
+  const gates = GATE_TIMES.map((at, i) => {
+    const high = start * (i % 2 ? -1 : 1) > 0;
+    return { at, y: (high ? 0.27 : 0.73) + between(rng, -0.04, 0.04), half: GATE_HALF[level - 1], state: '' };
+  });
+  return { gates, gusts: GUSTS[level - 1], y: 0.5, speed: 0, held: false, since: 0, climbed: false, dived: false };
+}
+
+const gustNow = (s) => s.gusts.find((gust) => s.t >= gust.from && s.t < gust.to);
+
+const gustSoon = (s) => s.gusts.find((gust) => s.t >= gust.from - WARN_MS && s.t < gust.from);
+
+const holding = (s) => Math.min(1, (s.t - s.since) / CONTROL_MS);
+
+const climbDone = (s) => (s.climbed ? 1 : Number(s.held) * holding(s));
+
+const diveDone = (s) => (s.dived ? 1 : Number(s.climbed && !s.held) * holding(s));
+
+function verdict(s, crossed) {
+  if (!s.climbed) return [0, 'volantin_subida'];
+  if (!s.dived) return [0, 'volantin_bajada'];
+  const stars = starsOver(crossed, GOALS);
+  return [stars, stars ? 'volantin_ok' : 'volantin_aros'];
+}
+
+function trackControl(s) {
+  if (s.t - s.since < CONTROL_MS) return;
+  if (s.held) s.climbed = true;
+  else if (s.climbed) s.dived = true;
+}
+
+function fly(s, dt) {
+  const seconds = dt / 1000;
+  const push = gustNow(s)?.push || 0;
+  s.speed = lerp(s.speed, (s.held ? RISE : FALL) + push, Math.min(1, REACT * seconds));
+  s.y = clamp(s.y + s.speed * seconds, 0.03, 0.97);
+}
+
+function crossGates(s) {
+  const gate = s.gates.find((one) => !one.state && s.t >= one.at);
+  if (!gate) return;
+  gate.state = Math.abs(s.y - gate.y) <= gate.half ? 'hit' : 'late';
+  cue(s, gate.state === 'hit' ? 'chime' : 'slip');
+}
+
+function step(s, dt) {
+  trackControl(s);
+  fly(s, dt);
+  crossGates(s);
+  if (!s.gates.at(-1).state) return;
+  const crossed = s.gates.filter((gate) => gate.state === 'hit').length;
+  settle(s, ...verdict(s, crossed));
+}
+
+function hold(s, held) {
+  if (s.held === held) return;
+  s.held = held;
+  s.since = s.t;
+  if (held) cue(s, 'wind');
+}
+
+const volantin = {
+  id: 'volantin',
+  limit: 6500,
+  freeTaps: true,
+  create,
+  step,
+  press: (s) => hold(s, true),
+  release: (s) => hold(s, false),
+  cancel: (s) => hold(s, false),
+};
+return { gustNow, gustSoon, climbDone, diveDone, volantin };
 })();
 modules['micros'] = (() => {
 const { settle } = modules['core'];
@@ -558,12 +681,58 @@ function endMicro(s) {
 }
 return { MICRO_IDS, limitOf, allowsTaps, createMicro, stepMicro, sendMicro, endMicro };
 })();
+modules['demo'] = (() => {
+const { createCopycat } = modules['guide'];
+const { FIRST_MS, beatOf } = modules['micro-palo'];
+const { SWAY_MS } = modules['micro-rayuela'];
+const { sendMicro, stepMicro } = modules['micros'];
+
+const FAR_MS = 9999;
+const THROW_AT = 700;
+const SIGNAL_AT = 400;
+const PALO_BEATS = [[4], [6, 4], [4, 3]];
+
+const SETUPS = {
+  emboque: () => ({}),
+  sacos: ({ level }) => (level === 2 ? { distance: 1, jumps: 1 } : {}),
+  rayuela: () => ({ phase: -THROW_AT / SWAY_MS }),
+  palo({ level }, length) {
+    const times = PALO_BEATS[level - 1].map((beats) => length + FIRST_MS - beats * beatOf(level));
+    return { pulses: [...times, FAR_MS].map((at) => ({ at, state: '' })) };
+  },
+  volantin({ gates }) {
+    const [{ y, half }] = gates;
+    const spots = [[750, y > 0.5 ? 0.7 : 0.3], [1350, 0.5], [FAR_MS, 0.5]];
+    return { gusts: [], gates: spots.map(([at, spot]) => ({ at, y: spot, half, state: '' })) };
+  },
+  cuerda: () => ({ signalAt: SIGNAL_AT, feintAt: null }),
+};
+
+function createDemo(micro, length) {
+  const s = structuredClone(micro);
+  return { micro: Object.assign(s, SETUPS[s.id](s, length)), copy: createCopycat(), after: 0 };
+}
+
+function stepDemo(demo, dt) {
+  const { micro, copy } = demo;
+  if (micro.outcome) {
+    demo.after += dt;
+    return;
+  }
+  stepMicro(micro, dt);
+  copy(micro, (type, point) => sendMicro(micro, type, point));
+  micro.cues = [];
+}
+return { createDemo, stepDemo };
+})();
 modules['game'] = (() => {
 const { createRng, settle, shuffle } = modules['core'];
+const { createDemo, stepDemo } = modules['demo'];
+const { FIRST_MS, beatOf } = modules['micro-palo'];
 const { MICRO_IDS, allowsTaps, createMicro, endMicro, limitOf, sendMicro, stepMicro } = modules['micros'];
 
 const GAME_ID = 'fonda-18';
-const VERSION = '0.1.3';
+const VERSION = '0.1.4';
 const MAX_STARS = 18;
 const DEMO_MS = 1400;
 const FREEZE_MS = 950;
@@ -596,9 +765,10 @@ function recordKey({ mode, level, id, date }) {
   return mode === 'libre' ? `libre-${id}-n${level}` : `circuito-n${level}`;
 }
 
-function startRound(g) {
+function startRound(g, salt = '') {
   const { id, level } = g.plan[g.index];
-  g.micro = createMicro(id, level, createRng(`${seedOf(g.spec)}:${g.index}`));
+  g.micro = createMicro(id, level, createRng(`${seedOf(g.spec)}:${g.index}${salt}`));
+  g.demo = createDemo(g.micro, DEMO_MS);
   g.phase = 'demo';
   g.t = 0;
   g.gesture = false;
@@ -608,7 +778,7 @@ function startRound(g) {
 }
 
 function createGame(spec) {
-  const g = { spec, plan: planFor(spec), index: 0, retries: 0, spent: 0, results: [], elapsed: 0 };
+  const g = { spec, plan: planFor(spec), index: 0, spent: 0, results: [], elapsed: 0 };
   startRound(g);
   return g;
 }
@@ -619,8 +789,14 @@ const maxStars = (g) => g.plan.length * 3;
 
 function restartRound(g) {
   if (g.phase !== 'demo' && g.phase !== 'act') return;
-  g.retries += 1;
-  startRound(g);
+  startRound(g, `:${Math.random()}`);
+}
+
+const CLOCKS = { demo: (g) => g.t - DEMO_MS, act: (g) => g.t, freeze: (g) => g.spent + g.t };
+
+function rhythmOf(g) {
+  if (g.micro.id !== 'palo' || !CLOCKS[g.phase]) return null;
+  return { beat: beatOf(g.micro.level), wait: FIRST_MS - CLOCKS[g.phase](g) };
 }
 
 function closeRound(g) {
@@ -648,7 +824,8 @@ function nextRound(g) {
 }
 
 const ADVANCE = {
-  demo(g) {
+  demo(g, dt) {
+    stepDemo(g.demo, dt);
     if (g.t < DEMO_MS) return [];
     g.phase = 'act';
     g.t = 0;
@@ -699,11 +876,12 @@ function steer(g, axis) {
   g.micro.axis = axis;
   if (axis) g.acted = true;
 }
-return { GAME_ID, VERSION, MAX_STARS, DEMO_MS, FREEZE_MS, chileDate, planFor, recordKey, createGame, totalStars, maxStars, restartRound, tick, send, steer };
+return { GAME_ID, VERSION, MAX_STARS, DEMO_MS, FREEZE_MS, chileDate, planFor, recordKey, createGame, totalStars, maxStars, restartRound, rhythmOf, tick, send, steer };
 })();
 modules['audio'] = (() => {
 const midi = (note) => 440 * 2 ** ((note - 69) / 12);
 const STEP_S = 0.155;
+const DRIFT_S = 0.04;
 const LOOKAHEAD_S = 0.3;
 const VOLUME = 0.75;
 const BARS = [
@@ -789,6 +967,7 @@ const SOUNDS = {
     tone(a, { from: 180, to: 60, at, length: 0.18, peak: 0.7 });
     noise(a, { frequency: 500, at, length: 0.16, peak: 0.5 });
   },
+  boing: (a, at) => tone(a, { from: 170, to: 620, at, length: 0.28, peak: 0.5 }),
   splash: (a, at) => noise(a, { type: 'bandpass', frequency: 1800, sweep: 500, at, length: 0.25, peak: 0.45 }),
   whoosh: (a, at) => noise(a, { type: 'bandpass', frequency: 500, sweep: 1900, at, length: 0.22, peak: 0.35, attack: 0.05 }),
   wind: (a, at) => noise(a, { type: 'bandpass', frequency: 350, sweep: 800, at, length: 0.4, peak: 0.18, attack: 0.12 }),
@@ -819,13 +998,29 @@ function playStep(a, step, at) {
   if (note) tone(a, { from: midi(note), at, length: 0.26, peak: 0.09 });
 }
 
+const wrap = (step) => ((step % TUNE.length) + TUNE.length) % TUNE.length;
+
+function skipTo(a, time) {
+  const missed = Math.max(0, Math.ceil((time - a.nextAt) / a.stepS));
+  a.nextAt += missed * a.stepS;
+  a.step = wrap(a.step + missed);
+}
+
+function alignMusic(a, anchor, stepS) {
+  if (a.stepS === stepS && Math.abs(anchor - a.anchor) < DRIFT_S) return;
+  const ahead = Math.ceil((a.nextAt - anchor) / stepS);
+  Object.assign(a, { anchor, stepS, nextAt: anchor + ahead * stepS, step: wrap(ahead) });
+}
+
+const freeMusic = (a) => Object.assign(a, { anchor: Infinity, stepS: STEP_S });
+
 function schedule(a) {
   if (a.ctx.state !== 'running') return;
-  a.nextAt = Math.max(a.nextAt, a.ctx.currentTime);
+  skipTo(a, a.ctx.currentTime);
   while (a.nextAt < a.ctx.currentTime + LOOKAHEAD_S) {
     playStep(a, a.step, a.nextAt);
     a.step += 1;
-    a.nextAt += STEP_S;
+    a.nextAt += a.stepS;
   }
 }
 
@@ -848,7 +1043,7 @@ function resumeContext(ctx) {
 }
 
 function createAudio(muted) {
-  const a = { ctx: null, muted, timer: 0, step: 0, nextAt: 0 };
+  const a = { ctx: null, muted, timer: 0, step: 0, nextAt: 0, anchor: Infinity, stepS: STEP_S };
 
   function stopMusic() {
     clearInterval(a.timer);
@@ -867,16 +1062,23 @@ function createAudio(muted) {
     play(name, value) {
       if (a.ctx?.state === 'running') SOUNDS[name](a, a.ctx.currentTime, value);
     },
+    follow(rhythm) {
+      if (!a.ctx) return;
+      if (rhythm) alignMusic(a, a.ctx.currentTime + rhythm.wait / 1000, rhythm.beat / 3000);
+      else freeMusic(a);
+    },
     startMusic() {
       stopMusic();
       if (!a.ctx) return;
+      freeMusic(a);
       a.step = 0;
+      a.nextAt = a.ctx.currentTime;
       a.timer = setInterval(() => schedule(a), 100);
     },
     stopMusic,
   };
 }
-return { resumeContext, createAudio };
+return { alignMusic, resumeContext, createAudio };
 })();
 modules['art'] = (() => {
 const SKY = '#FFBE91';
@@ -1185,17 +1387,18 @@ return { registerWorker, mountInstall };
 modules['copy'] = (() => {
 const MICRO_COPY = {
   emboque: { name: 'El Emboque', icon: '🪀', order: '¡Dale pa’ arriba!', hint: 'Desliza ↑ cuando quede sobre el palito', pad: 'DESLIZA ↑', alpha: 0.22, key: 'Tecla ↑' },
-  sacos: { name: 'Carrera de Sacos', icon: '🏁', order: '¡Carga y salta!', hint: 'Mantén y suelta en amarillo · 3 saltos', pad: 'MANTÉN Y SUELTA', alpha: 0.55, key: 'Mantén Espacio' },
-  rayuela: { name: 'La Rayuela', icon: '🥏', order: '¡Apunta y suelta!', hint: 'Arrastra ↓ hasta apuntar a la línea y suelta', pad: 'ARRASTRA ↓ Y SUELTA', alpha: 0.22, key: '← → y mantén Espacio' },
+  sacos: { name: 'Carrera de Sacos', icon: '🏁', order: '¡Carga y salta!', hint: 'Suelta en amarillo o arriésgate al rebote', pad: 'MANTÉN Y SUELTA', alpha: 0.55, key: 'Mantén Espacio' },
+  rayuela: { name: 'La Rayuela', icon: '🥏', order: '¡Apunta y suelta!', hint: 'Arrastra ↓ hasta apuntar a la línea y suelta', pad: 'ARRASTRA ↓ Y SUELTA', alpha: 0, key: '← → y mantén Espacio' },
   palo: { name: 'El Palo Ensebado', icon: '🪵', order: '¡Sigue el ritmo!', hint: 'Toca justo cuando los anillos se junten', pad: 'TOCA AL RITMO', alpha: 0.55, key: 'Espacio' },
-  volantin: { name: 'El Volantín', icon: '🪁', order: '¡Cruza los aros!', hint: 'Mantén para subir · suelta para bajar', pad: 'MANTÉN / SUELTA', alpha: 0.55, key: 'Mantén Espacio' },
+  volantin: { name: 'El Volantín', icon: '🪁', order: '¡Cruza los aros!', hint: 'Sube y baja para cruzar 2 aros o más', pad: 'MANTÉN: SUBE · SUELTA: BAJA', alpha: 0.55, key: 'Mantén Espacio' },
   cuerda: { name: 'Tirar la Cuerda', icon: '🪢', order: '¡Tira al YA!', hint: 'Espera el ¡YA! y desliza ↓ rápido', pad: 'ESPERA', padGo: '¡DESLIZA ↓!', alpha: 0.22, key: 'Tecla ↓' },
 };
 
 const WHY = {
   emboque_ok: '¡Entró justo!',
   emboque_lado: 'Se fue al lado',
-  sacos_ok: '¡Llegaste!',
+  sacos_meta: '¡Llegaste a la meta!',
+  sacos_ok: '¡Casi! Usa el rebote',
   sacos_corto: 'Te faltó impulso',
   rayuela_quemada: '¡Quemada!',
   rayuela_ok: '¡Dentro del cajón!',
@@ -1205,7 +1408,9 @@ const WHY = {
   palo_ok: '¡Arriba!',
   palo_mal: 'Te resbalaste',
   volantin_ok: '¡Buen vuelo!',
-  volantin_mal: 'Se te fue',
+  volantin_subida: 'Faltó mantener para subir',
+  volantin_bajada: 'Faltó soltar para bajar',
+  volantin_aros: 'Cruza al menos 2 aros',
   cuerda_ok: '¡Ganamos!',
   cuerda_antes: 'Te adelantaste',
   cuerda_tarde: 'Muy tarde',
@@ -1227,6 +1432,11 @@ return { MICRO_COPY, WHY, praiseFor, starText };
 })();
 modules['gesture'] = (() => {
 const { CREAM, INK, TARGET, at, curve, poly, ring, route, shape } = modules['art'];
+const { handAt, handEnd } = modules['guide'];
+const { LEAD_MS } = modules['micro-palo'];
+
+const UNIT = 640;
+const ANCHORS = { emboque: [195, 296], rayuela: [195, 296], cuerda: [195, 242] };
 
 function hand(c, x, y) {
   at(c, { x, y, s: 0.95 }, () => shape(c, CREAM, () => {
@@ -1242,55 +1452,61 @@ function hand(c, x, y) {
   }));
 }
 
-function arrow(c, from, to) {
-  const tip = to > from ? 1 : -1;
-  const line = [[0, from], [0, to]];
-  curve(c, INK, 17, () => route(c, line));
-  curve(c, TARGET, 9, () => route(c, line));
-  shape(c, TARGET, () => poly(c, [[-18, to], [18, to], [0, to + tip * 20]]));
+function arrow(c, x, y) {
+  const line = [[0, 0], [0, Math.hypot(x, y) - 20]];
+  at(c, { r: Math.atan2(-x, y) }, () => {
+    curve(c, INK, 15, () => route(c, line));
+    curve(c, TARGET, 8, () => route(c, line));
+    shape(c, TARGET, () => poly(c, [[-15, line[1][1]], [15, line[1][1]], [0, line[1][1] + 20]]));
+  });
 }
 
-const cycle = (now, length, active) => Math.min(1, (now % length) / active);
-
-function holdRing(c, now) {
-  const k = cycle(now, 1000, 700);
+function holdRing(c, k, down) {
   ring(c, INK, 15, [0, 0, 30]);
   curve(c, TARGET, 9, () => c.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2));
-  hand(c, 0, k < 1 ? 4 : 20);
+  hand(c, 0, down ? 4 : 20);
 }
 
-const GESTURES = {
-  emboque(c, now) {
-    arrow(c, 48, -34);
-    hand(c, 0, 44 - cycle(now, 800, 450) * 80);
-  },
-  sacos: holdRing,
-  volantin: holdRing,
-  rayuela(c, now) {
-    arrow(c, -44, 28);
-    hand(c, 0, -44 + cycle(now, 1000, 700) * 70);
-  },
-  palo(c, now) {
-    const k = (now % 700) / 700;
-    ring(c, INK, 12, [0, 0, 26]);
-    ring(c, CREAM, 6, [0, 0, 26]);
-    ring(c, TARGET, 7, [0, 0, 26 + (1 - k) * 34]);
-    hand(c, 0, k > 0.85 ? 2 : 18);
-  },
-  cuerda(c, now) {
-    arrow(c, -44, 28);
-    hand(c, 0, -44 + cycle(now, 800, 400) * 70);
-  },
-};
+function loopRing(c, now) {
+  const k = Math.min(1, (now % 1000) / 700);
+  holdRing(c, k, k < 1);
+}
 
-const drawGesture = (c, id, now) => GESTURES[id](c, now);
-return { drawGesture };
+function tapRing(c, s) {
+  const next = s.pulses.find(({ at: time }) => time >= s.t);
+  const wait = next ? (next.at - s.t) / LEAD_MS : 1;
+  const { down } = handAt(s);
+  ring(c, INK, 12, [0, 0, 26]);
+  ring(c, down ? TARGET : CREAM, 6, [0, 0, 26]);
+  if (wait < 1) ring(c, TARGET, 7, [0, 0, 26 + wait * 34]);
+  hand(c, 0, down ? 2 : 18);
+}
+
+function drawPadGesture(c, s, { now, demo }) {
+  if (ANCHORS[s.id]) return;
+  if (s.id === 'palo') tapRing(c, s);
+  else if (demo) holdRing(c, Number(handAt(s).down), handAt(s).down);
+  else loopRing(c, now);
+}
+
+function drawObjectGesture(c, s, { w, sceneS, sceneY }) {
+  const anchor = ANCHORS[s.id];
+  if (!anchor || s.outcome) return;
+  const { x, y, down } = handAt(s);
+  const end = handEnd(s);
+  at(c, { x: w / 2 + (anchor[0] - 195) * sceneS, y: sceneY + anchor[1] * sceneS }, () => {
+    if (s.id !== 'cuerda' || s.signaled) arrow(c, end.x * UNIT, end.y * UNIT);
+    if (down) ring(c, TARGET, 5, [x * UNIT, y * UNIT, 17]);
+    hand(c, x * UNIT, y * UNIT + (down ? 0 : 14));
+  });
+}
+return { drawPadGesture, drawObjectGesture };
 })();
 modules['hud'] = (() => {
 const { CREAM, INK, RED, TARGET, at, label, shape, star } = modules['art'];
 const { MICRO_COPY, WHY } = modules['copy'];
 const { maxStars, totalStars } = modules['game'];
-const { drawGesture } = modules['gesture'];
+const { drawObjectGesture, drawPadGesture } = modules['gesture'];
 const { limitOf } = modules['micros'];
 
 const ORANGE = '#F07A1E';
@@ -1343,7 +1559,7 @@ function drawTime(c, { w, padY, game }) {
 }
 
 function padCue({ phase, micro }, copy) {
-  if (phase === 'demo') return { text: 'MIRA', color: TARGET };
+  if (phase === 'demo') return { text: 'MIRA LA DEMOSTRACIÓN', color: TARGET };
   if (micro.signaled) return { text: copy.padGo, color: TARGET };
   return { text: copy.pad, color: CREAM };
 }
@@ -1356,7 +1572,8 @@ function drawPad(c, view) {
   const cue = padCue(game, copy);
   shape(c, 'rgba(48, 35, 63, 0.32)', () => c.roundRect((w - width) / 2, y, width, h - y - 10, 24), 0);
   c.globalAlpha = game.acted ? copy.alpha : 1;
-  at(c, { x: w / 2, y: (y + h) / 2 - 34, s: 0.78 }, () => drawGesture(c, game.micro.id, view.now));
+  at(c, { x: w / 2, y: (y + h) / 2 - 34, s: 0.78 }, () => drawPadGesture(c, view.micro, view));
+  drawObjectGesture(c, view.micro, view);
   label(c, cue.text, { x: w / 2, y: h - 42, size: 18, width: width - 24, color: cue.color, outline: 5 });
   c.globalAlpha = 1;
   if (view.keys) label(c, copy.key, { x: w / 2, y: h - 20, size: 14, color: CREAM });
@@ -1660,10 +1877,9 @@ return { sceneEmboque };
 modules['scene-palo'] = (() => {
 const { CREAM, RED, TARGET, curve, flag, label, oval, ring, shape } = modules['art'];
 const { clamp } = modules['core'];
-const { PULSE_TOLERANCE } = modules['micro-palo'];
+const { LEAD_MS, PULSE_TOLERANCE } = modules['micro-palo'];
 const { moodOf, quiltro } = modules['quiltro'];
 
-const LEAD_MS = 700;
 const HIT_RADIUS = 52;
 const DOTS = { hit: '#2E9E6B', late: RED, '': CREAM };
 
@@ -1760,13 +1976,17 @@ function sceneRayuela(c, s, { now }) {
 return { sceneRayuela };
 })();
 modules['scene-sacos'] = (() => {
-const { CREAM, INK, RED, TARGET, curve, flag, label, oval, shape } = modules['art'];
+const { CREAM, INK, RED, TARGET, curve, flag, label, oval, poly, shape } = modules['art'];
 const { clamp, lerp } = modules['core'];
-const { CHARGE_MAX, JUMPS, JUMP_MS, SWEET, chargeMs } = modules['micro-sacos'];
+const { CHARGE_MAX, GOAL, JUMPS, JUMP_MS, SWEET, chargeMs, groundAt, jumpPower } = modules['micro-sacos'];
 const { moodOf, quiltro } = modules['quiltro'];
 
 const GROUND = 270;
-const placeX = (distance) => 48 + distance * 92;
+const placeX = (distance) => 48 + distance * 81;
+const MUD = '#6B3F2A';
+const SPRING = '#5FE0C0';
+const GROUNDS = { dry: CREAM, mud: MUD, bounce: SPRING };
+const CELL_MS = 20;
 
 function runner(s) {
   if (!s.jump) return { x: placeX(s.distance), lift: 0 };
@@ -1774,24 +1994,58 @@ function runner(s) {
   return { x: placeX(lerp(s.jump.from, s.jump.to, k)), lift: Math.sin(k * Math.PI) * 62 };
 }
 
+function zoneColor(s, ms) {
+  const ground = groundAt(s, s.distance + jumpPower(ms));
+  return ground === 'dry' && ms >= SWEET[0] && ms < SWEET[1] ? TARGET : GROUNDS[ground];
+}
+
+function meterZones(c, s, { x, y, scale }) {
+  for (let ms = CELL_MS; ms < CHARGE_MAX - CELL_MS; ms += CELL_MS / 2) {
+    c.fillStyle = zoneColor(s, ms);
+    c.fillRect(x + scale(ms), y, scale(CELL_MS / 2) + 0.5, 22);
+  }
+}
+
+function mudPit(c, { from, to, patch }) {
+  shape(c, MUD, () => c.roundRect(placeX(from), GROUND + 3, placeX(to) - placeX(from), 26, 9), 3);
+  if (!patch) return;
+  const [left, right] = patch.map(placeX);
+  shape(c, SPRING, () => c.roundRect(left, GROUND, right - left, 18, 6), 3);
+}
+
+function landingMark(c, s) {
+  const ms = chargeMs(s);
+  if (!ms) return;
+  const spot = s.distance + jumpPower(ms);
+  const x = placeX(spot);
+  const color = { dry: TARGET, mud: RED, bounce: SPRING }[groundAt(s, spot)];
+  shape(c, color, () => poly(c, [[x - 10, GROUND - 22], [x + 10, GROUND - 22], [x, GROUND - 4]]), 3);
+}
+
+const TIPS = { dry: '¡Suelta en amarillo!', mud: '¡Cuidado, barro!', bounce: '¡Suelta y rebota!' };
+
+function meterTip(s, ms) {
+  const ground = ms ? groundAt(s, s.distance + jumpPower(ms)) : 'dry';
+  return ground === 'dry' && ms > SWEET[1] ? '¡Te pasaste, suelta!' : TIPS[ground];
+}
+
 function meter(c, s) {
   const [x, y, w] = [65, 56, 260];
   const scale = (ms) => (Math.min(ms, CHARGE_MAX) / CHARGE_MAX) * w;
   const ms = chargeMs(s);
   shape(c, CREAM, () => c.roundRect(x, y, w, 28, 8), 5);
-  c.fillStyle = TARGET;
-  c.fillRect(x + scale(SWEET[0]), y + 3, scale(SWEET[1] - SWEET[0]), 22);
+  meterZones(c, s, { x, y: y + 3, scale });
   c.fillStyle = ms > SWEET[1] ? RED : '#2E9E6B';
   c.fillRect(x + 3, y + 8, Math.max(0, scale(ms) - 3), 12);
   curve(c, INK, 6, () => {
     c.moveTo(x + scale(ms), y - 6);
     c.lineTo(x + scale(ms), y + 34);
   });
-  label(c, ms > SWEET[1] ? '¡Te pasaste, suelta!' : '¡Suelta en amarillo!', { x: 195, y: 36, size: 17, color: CREAM, outline: 5 });
+  label(c, meterTip(s, ms), { x: 195, y: 36, size: 17, color: CREAM, outline: 5 });
 }
 
 function goal(c) {
-  const x = placeX(JUMPS);
+  const x = placeX(GOAL);
   curve(c, INK, 6, () => {
     c.moveTo(x + 24, GROUND + 8);
     c.lineTo(x + 24, GROUND - 120);
@@ -1805,15 +2059,14 @@ function goal(c) {
 
 function sceneSacos(c, s, { now }) {
   goal(c);
-  s.puddles.forEach(([from, to]) => {
-    const middle = placeX((from + to) / 2);
-    oval(c, '#5FA8D3', [middle, GROUND + 14, ((to - from) * 92) / 2 + 6, 9], 3);
-  });
+  s.muds.forEach((mud) => mudPit(c, mud));
   const { x, lift } = runner(s);
   oval(c, 'rgba(48, 35, 63, 0.3)', [x, GROUND + 14, 28 - lift / 6, 6], 0);
   const squash = Math.min(1, chargeMs(s) / SWEET[0]) * 8;
   quiltro(c, { x, y: GROUND - 20 - lift + squash, s: 0.8, now, sack: true, mood: moodOf(s), look: 1 });
-  if (s.t - s.splashAt < 500) label(c, '¡Charco!', { x, y: GROUND - 118, size: 20, color: '#BDE6FF', outline: 5 });
+  if (s.t - s.splashAt < 500) label(c, '¡Barro!', { x, y: GROUND - 118, size: 20, color: '#FFC9A3', outline: 5 });
+  if (s.t - s.bounceAt < 600) label(c, '¡Rebote!', { x, y: GROUND - 118 - lift, size: 22, color: SPRING, outline: 6 });
+  landingMark(c, s);
   meter(c, s);
   label(c, `Salto ${Math.min(JUMPS, s.jumps + 1)} de ${JUMPS}`, { x: 195, y: 104, size: 17, color: CREAM, outline: 5 });
 }
@@ -1821,7 +2074,7 @@ return { sceneSacos };
 })();
 modules['scene-volantin'] = (() => {
 const { BLUE, CREAM, RED, TARGET, at, curve, label, poly, shape, star } = modules['art'];
-const { gustNow, gustSoon } = modules['micro-volantin'];
+const { climbDone, diveDone, gustNow, gustSoon } = modules['micro-volantin'];
 const { moodOf, quiltro } = modules['quiltro'];
 
 const KITE_X = 130;
@@ -1870,6 +2123,13 @@ function wind(c, s, now) {
   }
 }
 
+function task(c, x, text, done) {
+  shape(c, CREAM, () => c.roundRect(x, 2, 92, 24, 9), 0);
+  if (done > 0) shape(c, done < 1 ? TARGET : '#7ED6A5', () => c.roundRect(x, 2, 92 * done, 24, Math.min(9, 46 * done)), 0);
+  curve(c, '#30233F', 3, () => c.roundRect(x, 2, 92, 24, 9));
+  label(c, done < 1 ? text : `${text} ✓`, { x: x + 46, y: 15, size: 15, width: 84 });
+}
+
 function sceneVolantin(c, s, { now }) {
   const y = skyY(s.y);
   wind(c, s, now);
@@ -1881,6 +2141,8 @@ function sceneVolantin(c, s, { now }) {
   quiltro(c, { x: 38, y: 276, s: 0.6, now, mood: moodOf(s), look: 1 });
   kite(c, y, s.speed * 0.6, now);
   gates(c, s, false);
+  task(c, 186, '↑ Subida', climbDone(s));
+  task(c, 286, '↓ Bajada', diveDone(s));
 }
 return { sceneVolantin };
 })();
@@ -1924,9 +2186,11 @@ function frameFor(width, height) {
 
 function drawScene(c, view) {
   const { game, w, sceneS, sceneY } = view;
-  const freeze = game.phase === 'freeze' ? game.t : 0;
-  at(c, { x: w / 2 - (BASE_W / 2) * sceneS, y: sceneY, s: sceneS }, () => SCENES[game.micro.id](c, game.micro, { now: view.now, freeze }));
-  drawHud(c, view);
+  const demo = game.phase === 'demo';
+  const micro = demo ? game.demo.micro : game.micro;
+  const freeze = { demo: game.demo.after, freeze: game.t }[game.phase] || 0;
+  at(c, { x: w / 2 - (BASE_W / 2) * sceneS, y: sceneY, s: sceneS }, () => SCENES[micro.id](c, micro, { now: view.now, freeze }));
+  drawHud(c, { ...view, demo, micro });
 }
 
 const bounce = (now) => Math.abs(Math.sin(now / 240)) * -10;
@@ -2255,7 +2519,7 @@ function syncResult({ results, total, max, best, isRecord, turns, single }) {
 return { onClick, setMode, focusOn, setText, buildCatalog, syncCatalog, bindLevels, syncLevels, syncSound, turnsText, syncResult };
 })();
 modules['main'] = (() => {
-const { MAX_STARS, GAME_ID, VERSION, chileDate, createGame, maxStars, recordKey, restartRound, send, steer, tick, totalStars } = modules['game'];
+const { MAX_STARS, GAME_ID, VERSION, chileDate, createGame, maxStars, recordKey, restartRound, rhythmOf, send, steer, tick, totalStars } = modules['game'];
 const { createAudio } = modules['audio'];
 const { burst, createFx, rain, stepFx } = modules['fx'];
 const { mountInput } = modules['input'];
@@ -2435,7 +2699,10 @@ function toggleSound(event) {
 }
 
 function update(now, dt) {
-  if (isPlaying()) handle(tick(app.game, dt));
+  if (isPlaying()) {
+    handle(tick(app.game, dt));
+    audio.follow(rhythmOf(app.game));
+  }
   if (app.mode === 'result' && app.summary.happy && !app.still) rain(app.fx, app.frame.w, now);
   if (app.mode !== 'paused') stepFx(app.fx, dt);
 }

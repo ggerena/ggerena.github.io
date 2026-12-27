@@ -172,7 +172,7 @@ function encodeCanvas(src) {
   return '';
 }
 
-export const canAttachScreenshot = () => true;
+const canAttachScreenshot = () => true;
 
 const STOP_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'];
 function stopPointerEvents(...els) {
