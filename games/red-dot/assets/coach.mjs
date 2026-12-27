@@ -2,20 +2,8 @@
 import {t,pick} from './i18n.mjs';
 import {C,SKIN,box,label,wrap,blit,rect} from './pixel.mjs';
 
-export const BANNER=3;
 const HINT={keys:'hintKeys',touch:'hintTouch',mouse:'hintMouse'};
 const ICON_W=44;
-
-export function drawBanner(ctx,level,{uw,y,left,calm}){
-  const w=Math.min(uw-16,210),lines=wrap(ctx,pick(level.goal),8,w-14),h=22+lines.length*10;
-  const x=(uw-w)/2,title=level.dream===undefined?`${level.code} · ${pick(level.name)}`:pick(level.name);
-  ctx.save();
-  ctx.globalAlpha=calm?1:Math.min(1,left/.35);
-  box(ctx,x,y,w,h,SKIN.cream,{r:3,line:1,drop:2,lip:2});
-  label(ctx,title,uw/2,y+12,11,C.redD,{max:w-14});
-  lines.forEach((line,i)=>label(ctx,line,uw/2,y+23+i*10,8,C.ink));
-  ctx.restore();
-}
 
 export function drawFarewell(ctx,level,{uw,uh}){
   const lines=wrap(ctx,pick(level.win),13,Math.min(uw-24,230));

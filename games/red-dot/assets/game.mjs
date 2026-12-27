@@ -18,11 +18,11 @@ import {langMenu,closeLangMenu} from './lang-menu.mjs';
 import {earnPaws,pawBadge,pawRow,pawCount} from './medals.mjs';
 import {finished,chapterFull,chapterLine,totalsLine,pawsIn,progressRow,progressLabel,playLabel} from './progress.mjs';
 import {endTime,staying,skipEnding} from './celebrate.mjs';
-import {drawBanner,drawGesture,drawFarewell,drawMirrorDemo,demoLifting,BANNER} from './coach.mjs';
+import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.7',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.8',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -35,7 +35,7 @@ const TOUCH_LIFT=92;
 
 const playContext=()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null});
 const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
-const S={screen:'menu',banner:0,hold:0,jumped:false,level:0,dream:null,bonus:null,perks:[],paws:0,chapter:0,world:null,t:0,since:0,via:'play',mode:(coarse.matches||'ontouchstart' in window||navigator.maxTouchPoints>0)?'touch':'mouse',
+const S={screen:'menu',press:null,tapped:-1,hold:0,jumped:false,level:0,dream:null,bonus:null,perks:[],paws:0,chapter:0,world:null,t:0,since:0,via:'play',mode:(coarse.matches||'ontouchstart' in window||navigator.maxTouchPoints>0)?'touch':'mouse',
   fails:{},demoLeft:0,demoPath:null,
   pointer:{on:false,id:null,x:0,y:0,fingerX:0,fingerY:0,cut:false},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{actions.pause();tel.track('feedback_open',{meta:{via}});},
@@ -222,7 +222,7 @@ function layout(){
 }
 
 function show(name){
-  S.screen=name;S.since=0;
+  S.screen=name;S.since=0;S.press=null;
   for(const id of ['menu','card','pausePanel','result','dev','closet','intro'])$(id).classList.toggle('on',
     id===name||id==='pausePanel'&&name==='pause');
   app.dataset.screen=name;
@@ -278,13 +278,13 @@ function startDream(n,skipCard=false){
 function enterPlay(){
   sfx.start();
   trackStart();
-  S.pointer.on=false;
+  S.pointer.on=false;S.pointer.id=null;
   show('play');
 }
 function begin(world,skipCard){
   S.world=world;S.bonus=null;S.ended=false;S.kl.on=false;S.pointer.cut=false;
   S.demoPath=null;S.demoLeft=chapterAt(S.level)===3&&S.fails[world.level.code]>=DEMO.fails?DEMO.time:0;
-  S.jumped=false;S.banner=skipCard&&S.via!=='again'?BANNER:0;
+  S.jumped=false;
   scene.fishOwned=!!save.fish[world.level.code];
   resetSceneFX();
   if(skipCard)enterPlay();
@@ -443,7 +443,7 @@ async function doShare(){
 }
 
 const actions={
-  play(){S.via='play';startLevel(nextLevel(),true);},
+  play(){S.via='play';startLevel(nextLevel());},
   level(node){const i=+node.dataset.i;if(unlocked(i)){S.via='level_pick';startLevel(i);}},
   chapter(node){pickChapter(+node.dataset.n);},
   story(){openIntro();},
@@ -461,7 +461,7 @@ const actions={
   },
   next(){
     S.via='next';
-    startLevel(Math.min(LEVELS.length-1,S.level+1),true);
+    startLevel(Math.min(LEVELS.length-1,S.level+1));
   },
   menu(){showMenu();},
   feedback(){openFeedback(S.screen);},
@@ -512,9 +512,35 @@ function startKeyLaser(){
 function turnOff(){
   S.kl.on=false;S.pointer.on=false;S.pointer.cut=true;
 }
+function onCardKey(event){
+  if(event.code!=='Enter'&&event.code!=='Space')return;
+  const own=event.target?.closest?.('button,a,input,select,textarea,dialog,[role="dialog"]');
+  if(own&&own.dataset.act!=='go')return;
+  event.preventDefault();
+  if(event.repeat)return;
+  wake();enterPlay();
+}
+function onCardDown(event){
+  if(S.screen!=='card'||S.press!==null||event.pointerType==='mouse'&&event.button!==0)return;
+  S.press=event.pointerId;
+}
+function onCardUp(event){
+  if(S.press===null||S.press!==event.pointerId)return;
+  S.press=null;
+  if(event.type==='pointercancel')return;
+  S.tapped=event.timeStamp;
+  wake();enterPlay();
+}
+function dropTapClick(event){
+  const since=event.timeStamp-S.tapped;
+  if(S.tapped<0||since>400)return;
+  S.tapped=-1;
+  event.preventDefault();event.stopPropagation();
+}
 function onKeyDown(event){
   if(event.ctrlKey||event.metaKey||event.altKey)return;
   if(event.code==='KeyM'&&!event.repeat){wake();actions.mute();return;}
+  if(S.screen==='card'){onCardKey(event);return;}
   if(S.screen==='intro'&&!event.repeat){
     if(event.code==='Escape'){event.preventDefault();closeIntro(true);}
     return;
@@ -579,7 +605,10 @@ function onPointerLeave(event){
   if(event.pointerType==='mouse'&&ownsPointer(event)){S.pointer.on=false;S.pointer.cut=false;}
 }
 function bindCanvasEvents(){
-  canvas.addEventListener('pointerdown',onPointerDown);
+  canvas.addEventListener('pointerdown',event=>{onCardDown(event);onPointerDown(event);});
+  $('card').addEventListener('pointerdown',onCardDown);
+  for(const type of ['pointerup','pointercancel'])window.addEventListener(type,onCardUp);
+  document.addEventListener('click',dropTapClick,true);
   canvas.addEventListener('pointermove',onPointerMove);
   for(const type of ['pointerup','pointercancel'])canvas.addEventListener(type,onPointerEnd);
   canvas.addEventListener('pointerleave',onPointerLeave);
@@ -731,7 +760,6 @@ function update(dt){
   if(screen==='menu'||screen==='intro')world.step(dt,demoLaser(world));
   else if(screen==='play'){
     if(S.bonus){stepBonus(dt);return;}
-    S.banner=Math.max(0,S.banner-dt);
     if(S.hold>STEP/2)S.hold-=dt;
     else if(!S.ended)react(world.step(dt,laserInput(dt)));
     const opened=S.ended?null:secretDwell(world,dt);
@@ -776,7 +804,6 @@ function drawHud(){
     below+=18;
   }
   if(S.screen==='play'&&staying(world))drawFarewell(ctx,world.level,view);
-  if(S.banner>0&&!S.ended)drawBanner(ctx,world.level,{uw:view.uw,y:y+h+below+2,left:S.banner,calm:still.matches});
 }
 function drawNoise(world,x,y,w){
   const level=world.noise/100;

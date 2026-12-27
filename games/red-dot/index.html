@@ -134,6 +134,8 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 #menuNote{color:#6f5a6c}
 .name{font-size:2rem;color:#a3203a}
 #cardGoal{font-size:1.35rem}
+.key{display:none}
+@media (hover:hover) and (pointer:fine){.key{display:block}}
 .reason{font-size:1.65rem;line-height:1.1}
 .reason.good{color:#2c7a50}
 .reason.bad{color:#a3203a}
@@ -222,7 +224,8 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
       <p class="name" id="cardName"></p>
       <p id="cardGoal"></p>
       <p class="tag" id="cardBest"></p>
-      <button type="button" class="btn sun big" data-act="go" data-t="go"></button>
+      <button type="button" class="btn sun big" data-act="go" data-t="tapStart"></button>
+      <p class="tag key" aria-hidden="true">▶ Enter</p>
     </div>
   </section>
   <section id="pausePanel" class="screen">
