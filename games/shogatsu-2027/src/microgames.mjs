@@ -156,11 +156,13 @@ export function mikanAt(s) {
 const mikan = {
   create: (level, rng) => {
     const side = rng() < 0.5 ? -1 : 1;
-    return { side, home: { x: side * 128, y: 122 }, grab: null };
+    return { side, home: { x: side * 128, y: 122 }, touch: null, grab: null };
   },
   step: none,
   press(s, point) {
-    if (distance(point, s.home) < 68) s.grab = point;
+    if (distance(point, s.home) >= 68) return;
+    s.touch = point;
+    s.grab = point;
   },
   move(s, point) {
     if (s.grab) s.grab = point;

@@ -1,4 +1,4 @@
-# ひつじの おしょうがつ！ (`v0.4.9`)
+# ひつじの おしょうがつ！ (`v0.4.10`)
 
 *El Año Nuevo de la Oveja* / *Sheep's New Year*. Microjuegos rápidos de Año Nuevo (Año de la Oveja 未) con 3 mandarinas como vidas, en japonés, español, inglés, portugués, coreano y chino.
 
@@ -14,7 +14,7 @@
 
 Se publican solo `index.html`, `sw.js`, `manifest.webmanifest` y `assets/`.
 
-El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app.js`, `style.css` y los íconos. Sin manifiesto, el juego no registra el Service Worker.
+El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app-<versión>.js` (nombre por versión, porque PLiCy guarda cada ruta un año en caché), `style.css` y los íconos. Sin manifiesto, el juego no registra el Service Worker.
 
 ## Ronda
 
@@ -24,17 +24,17 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app.j
 | Acción, niveles 1 / 2 / 3 | 4,0 / 3,5 / 3,0 s |
 | Acción del jefe | 8,0 s en cualquier nivel |
 | Resultado | 0,55 s, con 60 ms de *hitstop* |
-| SPEED UP | 1,1 s, cada 5 rondas completadas |
+| SPEED UP | 1,1 s, al subir de nivel (rondas 5 y 10) |
 
 - La baraja reparte los microjuegos desbloqueados sin repetir ni juntar dos iguales al barajar de nuevo. Cada 10.ª ronda sale el jefe, sin gastar carta.
 - Tocar durante la orden adelanta la acción y nunca cuesta una vida.
 - La orden tiene 3 palabras como máximo en los 6 idiomas; la pista va en una píldora oscura.
-- Durante la orden, `demo.mjs` muestra el gesto sobre el objeto real antes de 0,5 s, sin tocar el estado de la ronda.
+- Durante la orden, `demo.mjs` muestra el gesto sobre el objeto real antes de 0,5 s, sin tocar el estado de la ronda. En `bell` y `soba` usa la duración y el recorrido reales del nivel: imitarla gana.
 - Código visual: dorado = zona o momento de acierto, rojo = peligro, línea punteada = recorrido.
 - La guía animada sigue en la acción hasta que `learned.mjs` reconoce el gesto correcto; un toque accidental no la oculta. En `mochi`, `bell` y `sheep` el gesto correcto ya gana la ronda.
-- Cada ronda ganada suma 100 × nivel; el jefe da 300 puntos y 1 mandarina (máximo 3). El nivel máximo es 3; SPEED UP sigue saliendo cada 5 rondas.
+- Cada ronda ganada suma 100 × nivel; el jefe da 300 puntos y 1 mandarina (máximo 3). El nivel máximo es 3; desde ahí SPEED UP no sale más, porque ya nada se acelera.
 - El omikuji usa las rondas ganadas: 小吉 0–4, 中吉 5–9, 大吉 10–14, 超大吉 15 o más.
-- Tras una pausa, la ronda en curso vuelve a su orden, porque retomar una acción de 3 s a medias sería injusto.
+- Tras una pausa, la ronda en curso vuelve a su orden, porque retomar una acción de 3 s a medias sería injusto. El jefe conserva aciertos y fallos: pausar no borra errores ni quita golpes ya dados.
 - El récord usa la clave `best-micro`: los puntajes de `v0.1` no son comparables.
 
 ## Microjuegos

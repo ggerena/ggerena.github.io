@@ -1,4 +1,4 @@
-import { SNOW_TELL, BELL } from './microgames.mjs';
+import { SNOW_TELL, BELL, bellZone } from './microgames.mjs';
 import { KITE, SOBA_GOAL } from './microgames-extra.mjs';
 
 const HIT_AT = 400;
@@ -10,7 +10,17 @@ function volley(s, t) {
   const [hitAt] = s.impacts;
   const now = hitAt - HIT_AT + t;
   if (t < HIT_AT) return { t: now };
-  return { t: now, hits: 1, next: 1, impacts: [hitAt, Infinity], hitAt, swingAt: hitAt, comboAt: hitAt };
+  return { t: now, hits: s.hits + 1, next: 1, impacts: [hitAt, Infinity], hitAt, swingAt: hitAt, comboAt: hitAt };
+}
+
+function bellHold(s) {
+  const { rise } = BELL[s.level - 1];
+  let t = s.center * rise;
+  for (let i = 0; i < 6; i += 1) {
+    const { from, to } = bellZone({ ...s, t });
+    t = ((from + to) / 2) * rise;
+  }
+  return t;
 }
 
 const DEMOS = {
@@ -27,8 +37,9 @@ const DEMOS = {
   },
   snow: (s, t) => ({ balls: [{ oni: 1, from: 0, to: 0, age: Math.min(SNOW_TELL - 1, t), flight: 1 }] }),
   bell(s, t) {
-    const k = ramp(t % 1450, 0, RISE_MS);
-    return { holding: k < 1, held: k * s.center * BELL[s.level - 1].rise };
+    const full = bellHold(s);
+    const held = Math.min(full, Math.max(0, t - SHOW_AT));
+    return { holding: t >= SHOW_AT && held < full, held, t: held };
   },
   kite(s, t) {
     const k = ramp(t, 0, RISE_MS);

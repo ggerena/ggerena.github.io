@@ -2,7 +2,7 @@ import { RED, WASHI, LIGHT, shape, at, bow, mikan, sheep } from './art.mjs';
 import { FULL, arrow, burst, carry, finger, ghost, outlined, route, verdict } from './gesture-kit.mjs';
 import { mix } from './micro-core.mjs';
 import { SNOW_Y, bellPower, bellZone, mikanTop, mochiAt } from './microgames.mjs';
-import { sobaProgress } from './microgames-extra.mjs';
+import { SOBA_GOAL, sobaProgress } from './microgames-extra.mjs';
 import { EYE, SLOTS } from './microgames-final.mjs';
 import { inkStroke } from './microart-final.mjs';
 import { gaugeX } from './microart.mjs';
@@ -41,6 +41,10 @@ function volley(c, s, now, active) {
 
 const RUB = Array.from({ length: 40 }, (_, i) => ({ x: EYE.x + Math.sin(i / 2.6) * 26, y: EYE.y - 26 + i * 1.35 }));
 
+const SOBA_START = { x: 0, y: 88 };
+
+export const sobaPath = (s) => ({ from: SOBA_START, to: { x: 0, y: SOBA_START.y - SOBA_GOAL[s.level - 1] } });
+
 const GUIDES = {
   mochi(c, s, now, active) {
     timedTap(c, { x: 0, y: 92, s: 1.1 }, { now, active, ready: mochiAt(s).kind === 'open', struck: Math.abs(now - 540) < 160 });
@@ -58,8 +62,9 @@ const GUIDES = {
     const { from, to } = bellZone(s);
     const inGold = power >= from && power <= to;
     const place = { x: gaugeX(power), y: 148, s: 0.75 };
-    finger(c, place, !inGold && (s.holding || now % 700 > 200));
-    if (inGold) burst(c, place);
+    const down = active ? !inGold && (s.holding || now > 200) : s.holding;
+    finger(c, place, down);
+    if (inGold && !down) burst(c, place);
   },
   mikan: (c, s, now) => carry(c, { from: s.home, to: mikanTop(s), k: loop(now, 900, 500), paint: mikan }),
   sheep(c, _, now) {
@@ -80,8 +85,7 @@ const GUIDES = {
     example(c, 78, true);
   },
   soba(c, s, now, active) {
-    const from = { x: 0, y: 88 };
-    const to = { x: 0, y: -46 };
+    const { from, to } = sobaPath(s);
     route(c, from, to);
     finger(c, mix(from, to, active ? loop(now, 900, 600) : sobaProgress(s)), true);
   },

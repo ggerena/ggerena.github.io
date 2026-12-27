@@ -184,7 +184,7 @@ test('baraja: salen los 9 disponibles sin repetir, el jefe cada 10 rondas y nunc
   }
 });
 
-test('SPEED UP dura 1,1 s, sale cada 5 rondas completadas y el nivel llega a 3', () => {
+test('SPEED UP dura 1,1 s, sale solo al subir de nivel (rondas 5 y 10) y el nivel llega a 3', () => {
   const g = createGame(rngFrom(3));
   const speeds = [];
   for (let round = 1; round <= 20; round += 1) {
@@ -195,7 +195,7 @@ test('SPEED UP dura 1,1 s, sale cada 5 rondas completadas y el nivel llega a 3',
       tick(g, 1100);
     }
   }
-  assert.deepEqual(speeds, [[5, 2, 1100], [10, 3, 1100], [15, 3, 1100], [20, 3, 1100]]);
+  assert.deepEqual(speeds, [[5, 2, 1100], [10, 3, 1100]]);
   assert.equal(g.score, 4 * 100 + 4 * 200 + 300 + 10 * 300);
 });
 
@@ -220,6 +220,19 @@ test('pausa: la ronda en curso vuelve a su orden sin costar vida', () => {
   tick(g, 1500);
   restartRound(g);
   assert.deepEqual([g.phase, g.t, g.micro.id, g.micro.t, g.lives, g.played], ['intro', 0, id, 0, 3, 0]);
+});
+
+test('pausa ante el jefe: conserva aciertos y fallos, y el siguiente fallo pierde', () => {
+  const g = createGame(rngFrom(5), { only: BOSS_ID });
+  tick(g, 1450 + 1600);
+  send(g, 'press');
+  tick(g, 3400 - 1600 + 280);
+  assert.deepEqual([g.micro.hits, g.micro.slips], [1, 1]);
+  restartRound(g);
+  restartRound(g);
+  assert.deepEqual([g.phase, g.micro.t, g.micro.hits, g.micro.slips, g.lives], ['intro', 0, 1, 1, 3]);
+  const [lost] = tick(g, 1450 + 1600 + 280);
+  assert.deepEqual([lost.type, lost.win, g.lives], ['result', false, 2]);
 });
 
 test('sin intervenir, los 12 microjuegos y el jefe se pierden en los 3 niveles', () => {

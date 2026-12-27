@@ -3,7 +3,7 @@ import { hasLearned } from './learned.mjs';
 import { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } from './microgames.mjs';
 
 export const GAME_ID = 'shogatsu-2027';
-export const VERSION = '0.4.9';
+export const VERSION = '0.4.10';
 export const LIVES = 3;
 export const ROUNDS_PER_LEVEL = 5;
 export const MAX_LEVEL = 3;
@@ -69,7 +69,10 @@ export function createGame(rng = Math.random, { pool = MICRO_IDS, only = '' } = 
 
 export function restartRound(g) {
   g.axis = 0;
-  if (g.phase === 'intro' || g.phase === 'act') startRound(g, g.micro.id);
+  if (g.phase !== 'intro' && g.phase !== 'act') return;
+  const { id, hits, slips, combo } = g.micro;
+  startRound(g, id);
+  if (id === BOSS_ID) Object.assign(g.micro, { hits, slips, combo });
 }
 
 function reward(g, id) {
@@ -97,8 +100,8 @@ function afterResult(g) {
     enter(g, 'over');
     return [{ type: 'over' }];
   }
-  if (g.played % ROUNDS_PER_LEVEL) return nextRound(g);
-  g.level = Math.min(MAX_LEVEL, g.level + 1);
+  if (g.level === MAX_LEVEL || g.played % ROUNDS_PER_LEVEL) return nextRound(g);
+  g.level += 1;
   enter(g, 'speed');
   return [{ type: 'speed', level: g.level }];
 }

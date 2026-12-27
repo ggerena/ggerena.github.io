@@ -205,7 +205,7 @@ const hitOnce = (s) => s.hits > 0;
 
 const LEARNED = {
   snow: (s) => Math.abs(s.x) > 40,
-  mikan: (s) => Boolean(s.grab) && distance(s.grab, s.home) > 30,
+  mikan: (s) => Boolean(s.grab) && distance(s.grab, s.touch) > 30,
   kite: (s) => s.good > 200,
   otoshidama: (s) => s.combo > 0,
   soba: (s) => s.pulled > 30,
@@ -583,11 +583,13 @@ function mikanAt(s) {
 const mikan = {
   create: (level, rng) => {
     const side = rng() < 0.5 ? -1 : 1;
-    return { side, home: { x: side * 128, y: 122 }, grab: null };
+    return { side, home: { x: side * 128, y: 122 }, touch: null, grab: null };
   },
   step: none,
   press(s, point) {
-    if (distance(point, s.home) < 68) s.grab = point;
+    if (distance(point, s.home) >= 68) return;
+    s.touch = point;
+    s.grab = point;
   },
   move(s, point) {
     if (s.grab) s.grab = point;
@@ -682,7 +684,7 @@ const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.9';
+const VERSION = '0.4.10';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -748,7 +750,10 @@ function createGame(rng = Math.random, { pool = MICRO_IDS, only = '' } = {}) {
 
 function restartRound(g) {
   g.axis = 0;
-  if (g.phase === 'intro' || g.phase === 'act') startRound(g, g.micro.id);
+  if (g.phase !== 'intro' && g.phase !== 'act') return;
+  const { id, hits, slips, combo } = g.micro;
+  startRound(g, id);
+  if (id === BOSS_ID) Object.assign(g.micro, { hits, slips, combo });
 }
 
 function reward(g, id) {
@@ -776,8 +781,8 @@ function afterResult(g) {
     enter(g, 'over');
     return [{ type: 'over' }];
   }
-  if (g.played % ROUNDS_PER_LEVEL) return nextRound(g);
-  g.level = Math.min(MAX_LEVEL, g.level + 1);
+  if (g.level === MAX_LEVEL || g.played % ROUNDS_PER_LEVEL) return nextRound(g);
+  g.level += 1;
   enter(g, 'speed');
   return [{ type: 'speed', level: g.level }];
 }
@@ -1818,7 +1823,7 @@ const drawMicro = (c, s, view) => SCENES[s.id](c, s, view);
 return { gaugeX, drawMicro };
 })();
 modules['demo'] = (() => {
-const { SNOW_TELL, BELL } = modules['microgames'];
+const { SNOW_TELL, BELL, bellZone } = modules['microgames'];
 const { KITE, SOBA_GOAL } = modules['microgames-extra'];
 
 const HIT_AT = 400;
@@ -1830,7 +1835,17 @@ function volley(s, t) {
   const [hitAt] = s.impacts;
   const now = hitAt - HIT_AT + t;
   if (t < HIT_AT) return { t: now };
-  return { t: now, hits: 1, next: 1, impacts: [hitAt, Infinity], hitAt, swingAt: hitAt, comboAt: hitAt };
+  return { t: now, hits: s.hits + 1, next: 1, impacts: [hitAt, Infinity], hitAt, swingAt: hitAt, comboAt: hitAt };
+}
+
+function bellHold(s) {
+  const { rise } = BELL[s.level - 1];
+  let t = s.center * rise;
+  for (let i = 0; i < 6; i += 1) {
+    const { from, to } = bellZone({ ...s, t });
+    t = ((from + to) / 2) * rise;
+  }
+  return t;
 }
 
 const DEMOS = {
@@ -1847,8 +1862,9 @@ const DEMOS = {
   },
   snow: (s, t) => ({ balls: [{ oni: 1, from: 0, to: 0, age: Math.min(SNOW_TELL - 1, t), flight: 1 }] }),
   bell(s, t) {
-    const k = ramp(t % 1450, 0, RISE_MS);
-    return { holding: k < 1, held: k * s.center * BELL[s.level - 1].rise };
+    const full = bellHold(s);
+    const held = Math.min(full, Math.max(0, t - SHOW_AT));
+    return { holding: t >= SHOW_AT && held < full, held, t: held };
   },
   kite(s, t) {
     const k = ramp(t, 0, RISE_MS);
@@ -1954,7 +1970,7 @@ const { RED, WASHI, LIGHT, shape, at, bow, mikan, sheep } = modules['art'];
 const { FULL, arrow, burst, carry, finger, ghost, outlined, route, verdict } = modules['gesture-kit'];
 const { mix } = modules['micro-core'];
 const { SNOW_Y, bellPower, bellZone, mikanTop, mochiAt } = modules['microgames'];
-const { sobaProgress } = modules['microgames-extra'];
+const { SOBA_GOAL, sobaProgress } = modules['microgames-extra'];
 const { EYE, SLOTS } = modules['microgames-final'];
 const { inkStroke } = modules['microart-final'];
 const { gaugeX } = modules['microart'];
@@ -1993,6 +2009,10 @@ function volley(c, s, now, active) {
 
 const RUB = Array.from({ length: 40 }, (_, i) => ({ x: EYE.x + Math.sin(i / 2.6) * 26, y: EYE.y - 26 + i * 1.35 }));
 
+const SOBA_START = { x: 0, y: 88 };
+
+const sobaPath = (s) => ({ from: SOBA_START, to: { x: 0, y: SOBA_START.y - SOBA_GOAL[s.level - 1] } });
+
 const GUIDES = {
   mochi(c, s, now, active) {
     timedTap(c, { x: 0, y: 92, s: 1.1 }, { now, active, ready: mochiAt(s).kind === 'open', struck: Math.abs(now - 540) < 160 });
@@ -2010,8 +2030,9 @@ const GUIDES = {
     const { from, to } = bellZone(s);
     const inGold = power >= from && power <= to;
     const place = { x: gaugeX(power), y: 148, s: 0.75 };
-    finger(c, place, !inGold && (s.holding || now % 700 > 200));
-    if (inGold) burst(c, place);
+    const down = active ? !inGold && (s.holding || now > 200) : s.holding;
+    finger(c, place, down);
+    if (inGold && !down) burst(c, place);
   },
   mikan: (c, s, now) => carry(c, { from: s.home, to: mikanTop(s), k: loop(now, 900, 500), paint: mikan }),
   sheep(c, _, now) {
@@ -2032,8 +2053,7 @@ const GUIDES = {
     example(c, 78, true);
   },
   soba(c, s, now, active) {
-    const from = { x: 0, y: 88 };
-    const to = { x: 0, y: -46 };
+    const { from, to } = sobaPath(s);
     route(c, from, to);
     finger(c, mix(from, to, active ? loop(now, 900, 600) : sobaProgress(s)), true);
   },
@@ -2059,7 +2079,7 @@ const GUIDES = {
 };
 
 const drawGesture = (c, s, now, active = false) => GUIDES[s.id](c, s, now, active);
-return { drawGesture };
+return { sobaPath, drawGesture };
 })();
 modules['scenery'] = (() => {
 const { INK, RED, WASHI, GOLD, shape, ball, curve, at } = modules['art'];

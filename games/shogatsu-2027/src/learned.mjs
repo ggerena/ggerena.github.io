@@ -5,7 +5,7 @@ const hitOnce = (s) => s.hits > 0;
 
 const LEARNED = {
   snow: (s) => Math.abs(s.x) > 40,
-  mikan: (s) => Boolean(s.grab) && distance(s.grab, s.home) > 30,
+  mikan: (s) => Boolean(s.grab) && distance(s.grab, s.touch) > 30,
   kite: (s) => s.good > 200,
   otoshidama: (s) => s.combo > 0,
   soba: (s) => s.pulled > 30,
