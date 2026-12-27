@@ -98,7 +98,7 @@ export const NIGHT_LEVELS=[
     plats:[
       floor,
       {id:'s1',kind:'shelf',x:120,w:44,y:-34},
-      {id:'m1',kind:'blanket',x:40,w:56,y:-68},
+      {id:'m1',kind:'blanket',x:40,w:56,y:-68,treasure:true},
       {id:'s2',kind:'shelf',x:120,w:40,y:-102},
       {id:'s3',kind:'shelf',x:60,w:40,y:-136},
       {id:'m2',kind:'blanket',x:120,w:56,y:-170},
@@ -261,7 +261,7 @@ export const NIGHT_LEVELS=[
       {id:'s3',kind:'shelf',x:0,w:32,y:-324},
       {id:'p1',kind:'paper',x:44,w:34,y:-356},
       {id:'p2',kind:'paper',x:92,w:34,y:-388},
-      {id:'m2',kind:'blanket',x:140,w:52,y:-420},
+      {id:'m2',kind:'blanket',x:140,w:52,y:-420,treasure:true},
       {id:'tray2',kind:'slide',x:88,w:34,y:-454,slide:18,period:7},
       {id:'s4',kind:'shelf',x:22,w:44,y:-488},
       {id:'s5',kind:'shelf',x:82,w:48,y:-522},

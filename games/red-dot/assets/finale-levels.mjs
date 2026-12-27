@@ -27,7 +27,7 @@ export const FINALE_LEVELS=[
       {id:'s6',kind:'shelf',x:20,w:44,y:-292},
       {id:'s7',kind:'shelf',x:82,w:48,y:-326},
       {id:'s8',kind:'shelf',x:144,w:44,y:-360},
-      {id:'m3',kind:'blanket',x:82,w:52,y:-394},
+      {id:'m3',kind:'blanket',x:82,w:52,y:-394,treasure:true},
       {id:'s9',kind:'shelf',x:20,w:44,y:-428},
       {id:'s10',kind:'shelf',x:80,w:48,y:-462},
     ],

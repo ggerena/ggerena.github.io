@@ -86,7 +86,7 @@ Se desbloquea al completar el nivel 16. Guarda avance y récords y envía teleme
 | 17 · La Caja Emboscada | El gato se agazapa en la caja y sale con un supersalto |
 | 18 · Taxi Aspiradora | La aspiradora robot es una plataforma móvil |
 | 19 · Cama Elástica | La cama rebota y lanza alto |
-| 20 · Amasando la Mantita | Amasar recupera Puntos Humanos (36 por mantita); aparece el medidor de ruido, sin castigo |
+| 20 · Amasando la Mantita | Amasar recupera Puntos Humanos (36 por mantita); aparece el medidor de ruido, sin castigo; primer tesoro oculto |
 | 21 · Los Zoomies | Correr por la alfombra da aceleración y saltos largos |
 | 22 · El Papel Infinito | El rollo se desenrolla y forma un camino |
 | 23 · La Mosca | Distrae al gato; se espanta tocándola con el láser |
@@ -142,6 +142,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | `assets/night-levels.mjs`, `assets/night.mjs`, `assets/night-art.mjs` | Capítulo 3: datos, mecánicas (sin DOM) y dibujo |
 | `assets/shapes.mjs`, `assets/animals.mjs` | Motor de formas y paleta compartidos con el gato; pájaro, perro y ratones |
 | `assets/vacuum.mjs`, `assets/vacuum-art.mjs` | Aspiradora glotona y zumbido nocturno: reglas (sin DOM) y dibujo |
+| `assets/loot-art.mjs` | Tesoros ocultos en mantas: bulto con hebra dorada y ovillo (las reglas están en `assets/night.mjs`) |
 | `assets/mirror-levels.mjs`, `assets/finale-levels.mjs`, `assets/mirror.mjs`, `assets/mirror-art.mjs`, `assets/dark-art.mjs` | Capítulo 4: datos de 25–28 y 29–32, mecánicas (sin DOM) y dibujo |
 | `assets/roof-levels.mjs`, `assets/roof-art.mjs`, `assets/celebrate.mjs` | Capítulo 5: datos, fondo procedural con luna y estrellas fugaces, y celebración final |
 | `assets/progress.mjs` | Avance: barra de capítulos, huellitas y totales |
@@ -157,7 +158,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | `assets/i18n.mjs` | Textos ES / EN / PT / JA |
 | `assets/telemetry.mjs`, `assets/feedback.mjs` | Kit común de los juegos de ggerena.cl |
 | `scripts/verify.mjs` | Sintaxis, caché offline, PNG y simulaciones de balance |
-| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs`, `scripts/verify-vacuum.mjs`, `scripts/verify-paths.mjs`, `scripts/verify-secret.mjs` | Premios de caminos dobles, aspiradora glotona, Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
+| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs`, `scripts/verify-vacuum.mjs`, `scripts/verify-paths.mjs`, `scripts/verify-secret.mjs`, `scripts/verify-loot.mjs` | Tesoros en mantas, premios de caminos dobles, aspiradora glotona, Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
 | `scripts/build_icons.py` | Genera `icon-192.png` e `icon-512.png` (Pillow) |
 
 ## Verificar

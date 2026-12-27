@@ -2,6 +2,7 @@
 import {oval,rect} from './pixel.mjs';
 import {drawShelf} from './props.mjs';
 import {drawInflated} from './vacuum-art.mjs';
+import {lootBump,drawLoot} from './loot-art.mjs';
 
 const INK='#2b1d2e';
 const CARD={fill:'#d9a560',lite:'#f1c98a',dark:'#a8743a'};
@@ -93,7 +94,7 @@ export function drawNightPlat(g,p,world,t,calm){
   if(p.kind==='ambush')ambushBack(g,p);
   else if(p.kind==='robot')drawInflated(g,p,{base:p.y+9,lightY:Math.round(p.y)+5,t,now:world.time,calm},()=>robot(g,p,t,calm));
   else if(p.kind==='bed')bed(g,p,world.time,calm);
-  else if(p.kind==='blanket')blanket(g,p);
+  else if(p.kind==='blanket'){blanket(g,p);lootBump(g,p,world,t,calm);}
   else if(p.kind==='zoom')zoomRug(g,p,t,calm);
   else paper(g,p);
 }
@@ -122,5 +123,6 @@ export function drawNightFront(g,world,t,calm){
   for(const p of world.plats)if(p.kind==='ambush'&&p!==cat.plat)ambushFront(g,p);
   if(cat.zoomT>0&&!calm)zoomFx(g,cat,t);
   if(cat.distract>0){rect(g,cat.x-1,cat.y-34,2,5,'#fff09a');rect(g,cat.x-1,cat.y-27,2,2,'#fff09a');}
+  if(world.loot)drawLoot(g,world.loot,calm);
   if(world.fly)drawFly(g,world.fly,t,calm);
 }

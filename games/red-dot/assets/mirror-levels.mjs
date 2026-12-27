@@ -76,7 +76,7 @@ export const MIRROR_LEVELS=[
       {id:'s5',kind:'shelf',x:120,w:44,y:-310},
       {id:'s6',kind:'shelf',x:68,w:44,y:-344},
       {id:'s7',kind:'shelf',x:10,w:44,y:-378},
-      {id:'m1',kind:'blanket',x:62,w:54,y:-412},
+      {id:'m1',kind:'blanket',x:62,w:54,y:-412,treasure:true},
       {id:'s8',kind:'shelf',x:134,w:44,y:-446},
       {id:'s9',kind:'shelf',x:76,w:46,y:-480},
     ],

@@ -22,7 +22,7 @@ import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.8',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.19.9',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -669,7 +669,8 @@ function demoLaser(world){
   return {on:true,x:a.x+wob,y:a.y};
 }
 
-const POP_COLOR={catch:'#ffffff',shelf:'#fff09a',knock:'#dcc2ff',treat:'#9be084',goal:'#ffc63f',sneeze:'#9be084',dare:'#ffc63f'};
+const POP_COLOR={catch:'#ffffff',shelf:'#fff09a',knock:'#dcc2ff',treat:'#9be084',goal:'#ffc63f',sneeze:'#9be084',dare:'#ffc63f',loot:'#ffc63f'};
+const GOLD=['#ffc63f','#fff09a','#d2801f','#ffffff'];
 const CRASH={clock:()=>sfx.ring(),yarn:()=>sfx.plop(),frame:()=>sfx.shatter(),bottle:()=>sfx.tinkle()};
 const CRASH_COLORS={clock:['#ee3b48','#ffc63f','#fff6e2'],frame:['#ffffff','#fff09a','#bfe6f5','#d9a560'],bottle:['#e8fff6','#7fd4b8','#bfe6f5','#ffffff']};
 const MOOD_SFX={confused:()=>sfx.confused(),far:()=>sfx.angry(),angry:()=>sfx.angry(),bored:()=>sfx.bored()},hurt=(e,key)=>{sfx.scare();scene.jolt(1.6);scene.pop(e.x,e.y,t(key,{dmg:e.dmg}),'#ff6f95');scene.spark(e.x,e.y+10,['#ffffff','#ff6f95','#c9ccd8'],8,.6);};
@@ -708,6 +709,8 @@ const REACTORS={
   ambush:e=>{sfx.boing();scene.pop(e.x,e.y,t('ambush'),'#ffc63f');scene.spark(e.x,e.y+20,['#d9a560','#f1c98a','#ffffff'],12,.9);},
   zoomies:e=>{sfx.pounce();scene.pop(e.x,e.y,t('zoomies'),'#ffc63f');},
   knead:e=>{sfx.confused();scene.pop(e.x,e.y,t('knead'),'#ff6f95');},
+  loot_burst:e=>{sfx.plop();sfx.mrrp();scene.spark(e.x,e.y,GOLD,20,1);},
+  loot:e=>{reactPoints(e);sfx.treat();scene.spark(e.x,e.y,GOLD,12);},
   unroll:e=>{sfx.plop();scene.pop(e.x,e.y,t('unroll'),'#ffffff');},
   flit:e=>{sfx.respawn();scene.pop(e.x,e.y,t('flit'),'#6fb0f2');scene.spark(e.x,e.y+10,['#6fb0f2','#d9eefc','#ffffff'],8,.6);},
   blackout:(e,world)=>{sfx.collapse();scene.pop(e.x,e.y,t(world.level.theme==='moonroof'?'cloud':'blackout'),'#fff09a');},

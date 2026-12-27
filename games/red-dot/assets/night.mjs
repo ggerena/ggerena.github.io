@@ -1,12 +1,14 @@
 // © Gery Gerena — https://ggerena.cl
 import {W} from './levels.mjs';
 import {G,MAX_HP} from './rules.mjs';
-import {clamp,ease} from './util.mjs';
+import {clamp,ease,lerp} from './util.mjs';
 import {VAC} from './vacuum.mjs';
 
 export const AMBUSH={wait:.6,height:88};
 export const BED={height:84,hop:170};
 export const KNEAD={delay:.35,rate:9,reserve:36};
+export const LOOT={at:.75,time:.8,rise:44,side:24};
+export const hidesLoot=p=>!!p.treasure&&!p.treasureTaken;
 export const ZOOM={x:92,run:70,time:6,speed:170};
 export const FLY={near:30,hold:2.2,rest:4,shoo:10};
 export const DARK={at:1.6,fade:.5,depth:.93,beam:42};
@@ -24,7 +26,7 @@ export const night={
       if(p.kind==='paper'){p.state='gone';p.timer=Infinity;}
       if(p.kind==='blanket')p.reserve=KNEAD.reserve;
     }
-    this.noise=0;this.need='';
+    this.noise=0;this.need='';this.loot=null;
     const F=this.level.fly;
     this.fly=F?{spot:0,x:F.spots[0].x,y:F.spots[0].y,hx:F.spots[0].x,hy:F.spots[0].y,calm:2}:null;
     if(this.level.hp&&!this.demo)this.hp=this.level.hp;
@@ -35,6 +37,7 @@ export const night={
     cat.zoomT=Math.max(0,cat.zoomT-dt);
     this.noise=Math.max(0,this.noise-NOISE.decay*(cat.kneading?NOISE.calm:1)*dt);
     if(this.fly)this.flyStep(dt);
+    if(this.loot)this.lootStep(dt,events);
     if(this.level.dark&&this.time>=DARK.at&&this.time-dt<DARK.at)events.push({type:'blackout',x:W/2,y:cat.y-40});
   },
 
@@ -111,16 +114,35 @@ export const night={
 
   knead(dt,events){
     const cat=this.cat,P=cat.plat;
-    const ready=this.cozy()&&P.reserve>0&&Math.abs(cat.vx)<20;
+    const ready=this.cozy()&&(P.reserve>0||hidesLoot(P))&&Math.abs(cat.vx)<20;
     if(this.cozy()&&P.reserve<=0)this.offT=0;
     cat.kneadT=ready?cat.kneadT+dt:0;
     const on=cat.kneadT>KNEAD.delay;
     if(on&&!cat.kneading)events.push({type:'knead',x:cat.x,y:cat.y-20});
     cat.kneading=on;
     if(!on)return;
+    if(hidesLoot(P)&&cat.kneadT>=LOOT.at)this.burstLoot(P,events);
     const gain=Math.min(P.reserve,KNEAD.rate*dt);
     P.reserve-=gain;this.stillT=0;this.offT=0;
     if(!this.demo)this.hp=Math.min(MAX_HP,this.hp+gain);
+  },
+
+  burstLoot(p,events){
+    p.treasureTaken=true;
+    const x0=p.x+p.w/2,y0=p.y-5;
+    this.loot={x0,y0,x:x0,y:y0,t:0,side:x0<W/2?1:-1};
+    events.push({type:'loot_burst',x:x0,y:y0});
+  },
+
+  lootStep(dt,events){
+    const o=this.loot,cat=this.cat;
+    o.t+=dt;
+    const k=Math.min(1,o.t/LOOT.time),arc=Math.sin(Math.PI*k);
+    o.x=lerp(o.x0,cat.x,k)+o.side*LOOT.side*arc;
+    o.y=lerp(o.y0,cat.y-12,k)-LOOT.rise*arc;
+    if(k<1)return;
+    this.loot=null;
+    this.reward(events,'loot',cat.x,cat.y-22);
   },
 
   bedHop(){
