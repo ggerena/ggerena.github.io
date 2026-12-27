@@ -785,6 +785,7 @@ const { HINTS } = modules['copy'];
 const PULSE = {
   beats: [1000, 2000, 3000, 4000, 5000],
   window: 320,
+  rest: 600,
   r: 52,
   single: { x: 195, y: 408 },
   left: { x: 135, y: 408 },
@@ -812,10 +813,16 @@ function beatAt(t) {
   return PULSE.beats.findIndex((center) => Math.abs(t - center) <= PULSE.window);
 }
 
+const rested = (s) => s.t - s.pressAt >= PULSE.rest;
+
+const beatsHeard = (s) => PULSE.beats.filter((center) => center <= s.t).length;
+
 function press(s, button) {
   if (!button) return;
+  const ready = rested(s);
+  s.pressAt = s.t;
   const beat = beatAt(s.t);
-  if (beat < 0) {
+  if (beat < 0 || !ready) {
     s.nudgeAt = s.t;
     return;
   }
@@ -836,7 +843,7 @@ const frecuencia = {
     return {
       level, fur: furFor(rng), need: PULSE.need[level] || PULSE.need[3],
       marked: PULSE.beats.map(() => false), marks: 0, expect: 0,
-      beatAt: -1, nudgeAt: -1, wrongAt: -1,
+      beatAt: -1, nudgeAt: -1, wrongAt: -1, pressAt: -Infinity,
     };
   },
   step() {},
@@ -854,7 +861,7 @@ const frecuencia = {
     return table[key][device] || table[key].touch;
   },
 };
-return { PULSE, litButton, buttonAt, frecuencia };
+return { PULSE, litButton, buttonAt, rested, beatsHeard, frecuencia };
 })();
 modules['microgames'] = (() => {
 const { purrito } = modules['micro-purrito'];
@@ -912,16 +919,17 @@ return { MICRO_IDS, createMicro, stepMicro, sendMicro, timeUp, cancelMicro, step
 })();
 modules['game'] = (() => {
 const { shuffle } = modules['micro-core'];
-const { MICRO_IDS, cancelMicro, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
+const { MICRO_IDS, cancelMicro, createMicro, gestureOf, sendMicro, stepMicro, stepsOf, timeUp } = modules['microgames'];
 const { reasonFor } = modules['copy'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.1.4';
+const VERSION = '0.1.5';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 7;
 const MAX_LEVEL = 3;
 const ACT_MS = [7000, 6000, 5500];
 const SPEED_AFTER = [7, 14];
+const INTRO_OPEN_MS = 300;
 
 const PHASE_MS = { intro: 1350, result: 950, speed: 750, swap: 150, over: 0 };
 const STEP_MS = 10;
@@ -1032,10 +1040,19 @@ function tick(g, dt) {
   return events;
 }
 
+const introOpen = (g) => g.phase === 'intro' && g.actT === 0 && g.t >= INTRO_OPEN_MS;
+
+const accepts = (g) => !g.paused && (g.phase === 'act' || introOpen(g)) && !g.micro.outcome;
+
 function send(g, action) {
-  if (g.paused || g.phase !== 'act' || g.micro.outcome) return [];
-  sendMicro(g.micro, action);
-  return g.micro.outcome ? settle(g) : [];
+  if (!accepts(g)) return [];
+  const { micro } = g;
+  const steps = stepsOf(micro);
+  sendMicro(micro, action);
+  const started = g.phase === 'intro' && (gestureOf(micro) || stepsOf(micro) !== steps || micro.outcome);
+  const events = started ? PHASE_END.intro(g) : [];
+  if (micro.outcome) events.push(...settle(g));
+  return events;
 }
 
 function pauseGame(g) {
@@ -1059,7 +1076,7 @@ function quitGame(g) {
   enter(g, 'over');
   g.micro = null;
 }
-return { GAME_ID, VERSION, LIVES, ROUNDS_PER_LEVEL, MAX_LEVEL, ACT_MS, SPEED_AFTER, levelFor, phaseMs, createGame, tick, send, pauseGame, resumeGame, quitGame };
+return { GAME_ID, VERSION, LIVES, ROUNDS_PER_LEVEL, MAX_LEVEL, ACT_MS, SPEED_AFTER, INTRO_OPEN_MS, levelFor, phaseMs, createGame, tick, accepts, send, pauseGame, resumeGame, quitGame };
 })();
 modules['input'] = (() => {
 const KEY_NAMES = {
@@ -1268,6 +1285,10 @@ const SOUNDS = {
     tone(a, { from: 880, at, length: 0.14, peak: 0.22 });
     tone(a, { type: 'triangle', from: 1320, at, length: 0.18, peak: 0.1 });
   },
+  pulse(a, at) {
+    tone(a, { type: 'triangle', from: 392, to: 330, at, length: 0.1, peak: 0.3 });
+    tone(a, { type: 'triangle', from: 330, to: 262, at: at + 0.13, length: 0.13, peak: 0.22 });
+  },
   win(a, at) {
     chime(a, [72, 76, 79, 84], at, 0.075, 0.16);
   },
@@ -1324,12 +1345,12 @@ function createAudio(muted) {
       a.muted = value;
       if (a.master) a.master.gain.value = value ? 0 : VOLUME;
     },
-    play(name, arg) {
+    play(name, delay = 0) {
       try {
         if (!a.ctx) return;
         if (a.ctx.state !== 'running') resume(a);
         if (a.ctx.state !== 'running') return;
-        SOUNDS[name](a, a.ctx.currentTime, arg);
+        SOUNDS[name](a, a.ctx.currentTime + delay);
       } catch {
         return;
       }
@@ -2422,7 +2443,7 @@ const { moodOf, mouthOf, doneMark, drawTeam, drawPatient, pulseRing, chip, stepB
 const { clamp } = modules['micro-core'];
 const { EAR, currentStain } = modules['micro-orejitas'];
 const { currentPair } = modules['micro-sutura'];
-const { PULSE, litButton } = modules['micro-frecuencia'];
+const { PULSE, litButton, rested } = modules['micro-frecuencia'];
 const { UI } = modules['copy'];
 
 const TOP = -Math.PI / 2;
@@ -2639,7 +2660,7 @@ function pulseState(s) {
   const idx = targetBeat(s);
   if (idx < 0 || s.outcome) return { idx, k: 0, win: false, beat: 0 };
   const beat = PULSE.beats[idx];
-  const win = Math.abs(s.t - beat) <= PULSE.window;
+  const win = rested(s) && Math.abs(s.t - beat) <= PULSE.window;
   const k = clamp((s.t - (beat - PULSE.window)) / PULSE.window, 0, 1);
   return { idx, k, win, beat };
 }
@@ -2726,7 +2747,7 @@ return { drawSutura, drawOrejas, drawPulse };
 })();
 modules['scenes'] = (() => {
 const { drawPurrito, drawTemp, drawPill, drawAusc } = modules['scenes-a'];
-const { drawSutura, drawOrejitas, drawFrecuencia } = modules['scenes-b'];
+const { drawSutura, drawOrejas, drawPulse } = modules['scenes-b'];
 
 const SCENES = {
   purrito: drawPurrito,
@@ -2734,8 +2755,8 @@ const SCENES = {
   pastilla: drawPill,
   auscultar: drawAusc,
   sutura: drawSutura,
-  orejitas: drawOrejitas,
-  frecuencia: drawFrecuencia,
+  orejitas: drawOrejas,
+  frecuencia: drawPulse,
 };
 
 const drawMicro = (c, v) => SCENES[v.micro.id](c, v);
@@ -2986,8 +3007,9 @@ function registerWorker() {
 return { registerWorker };
 })();
 modules['main'] = (() => {
-const { GAME_ID, VERSION, createGame, pauseGame, quitGame, resumeGame, send, tick } = modules['game'];
+const { GAME_ID, VERSION, accepts, createGame, pauseGame, quitGame, resumeGame, send, tick } = modules['game'];
 const { gestureOf, stepsOf } = modules['microgames'];
+const { beatsHeard } = modules['micro-frecuencia'];
 const { createInput } = modules['input'];
 const { createAudio } = modules['audio'];
 const { createTracker } = modules['telemetry'];
@@ -2999,6 +3021,7 @@ const { UI } = modules['copy'];
 const MUTE_KEY = `${GAME_ID}-mute`;
 const HINT_BACK_MS = 1500;
 const MAX_FRAME_MS = 100;
+const WIN_AFTER_BIP_S = 0.2;
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -3070,7 +3093,9 @@ const ON_EVENT = {
     audio.play('go');
   },
   result(g, event) {
-    audio.play(event.win ? 'win' : 'lose');
+    const measured = event.win && event.id === 'temperatura';
+    if (measured) audio.play('bip');
+    audio.play(event.win ? 'win' : 'lose', measured ? WIN_AFTER_BIP_S : 0);
     tracker.track('round_end', {
       level: String(g.level),
       score: event.win ? 1 : 0,
@@ -3089,6 +3114,27 @@ function handle(events) {
   events.forEach((event) => ON_EVENT[event.type](app.game, event));
 }
 
+const snapshot = (micro) => ({ steps: stepsOf(micro), nudge: micro.nudgeAt, wrong: micro.wrongAt });
+
+function stepFeedback(micro, before) {
+  const after = stepsOf(micro);
+  if (after > before.steps) app.gestureAt = -Infinity;
+  else if (gestureOf(micro)) app.gestureAt = app.clock;
+  if (micro.outcome) return;
+  if (after > before.steps) audio.play(micro.id === 'temperatura' ? 'bip' : 'good');
+  else if (micro.nudgeAt !== before.nudge || micro.wrongAt !== before.wrong) audio.play('nudge');
+}
+
+function runClock(dt) {
+  const { micro } = app.game;
+  const before = snapshot(micro);
+  const beats = micro.id === 'frecuencia' ? beatsHeard(micro) : 0;
+  const events = tick(app.game, dt);
+  if (stepsOf(micro) > before.steps) stepFeedback(micro, before);
+  if (micro.id === 'frecuencia' && !micro.outcome && beatsHeard(micro) > beats) audio.play('pulse');
+  handle(events);
+}
+
 function advance(now) {
   const dt = Math.min(MAX_FRAME_MS, Math.max(0, now - app.last));
   app.last = now;
@@ -3096,14 +3142,7 @@ function advance(now) {
   app.clock += dt;
   if (app.mode !== 'play') return;
   app.playMs += dt;
-  handle(tick(app.game, dt));
-}
-
-function stepSound(micro, before) {
-  if (micro.outcome) return;
-  const after = stepsOf(micro);
-  if (after > before.steps) audio.play(micro.id === 'temperatura' ? 'bip' : 'good');
-  else if (micro.nudgeAt !== before.nudge || micro.wrongAt !== before.wrong) audio.play('nudge');
+  runClock(dt);
 }
 
 function noteDevice(action) {
@@ -3116,12 +3155,11 @@ function noteDevice(action) {
 function onAction(action) {
   advance(performance.now());
   noteDevice(action);
-  const { micro, phase } = app.game;
-  if (app.mode !== 'play' || phase !== 'act') return;
-  const before = { steps: stepsOf(micro), nudge: micro.nudgeAt, wrong: micro.wrongAt };
+  if (app.mode !== 'play' || !accepts(app.game)) return;
+  const { micro } = app.game;
+  const before = snapshot(micro);
   const events = send(app.game, action);
-  if (gestureOf(micro) || stepsOf(micro) !== before.steps) app.gestureAt = app.clock;
-  stepSound(micro, before);
+  stepFeedback(micro, before);
   handle(events);
 }
 
