@@ -1,3 +1,5 @@
+import {WORLD2} from './levels2.mjs?v=1';
+
 const THIN=11.5;
 
 export const LEVELS=[
@@ -54,4 +56,5 @@ export const LEVELS=[
     pads:[[4600,540,.1,500]],gates:[[1360,760],[4110,600]],flags:[[1290,760],[1900,450],[3330,500],[4310,600]],
     hints:[{x:700,to:860,kind:'split',text:{es:'No cabes: ¡divídete!',en:'Too big: split up!',pt:'Não cabe: divida-se!',ja:'せまいよ: わかれよう！'}},{x:1140,to:1360,kind:'join',text:{es:'¡Júntense para abrir!',en:'Merge to open it!',pt:'Juntem-se para abrir!',ja:'あつまって あけよう！'},gate:true},{x:1600,to:1800,kind:'wind',text:{es:'¡El viento te levanta!',en:'The wind lifts you!',pt:'O vento te levanta!',ja:'かぜで うかぶよ！'}},{x:4000,to:4110,kind:'join',text:{es:'¡Júntense para abrir!',en:'Merge to open it!',pt:'Juntem-se para abrir!',ja:'あつまって あけよう！'},gate:true}],
   },
+  ...WORLD2,
 ];

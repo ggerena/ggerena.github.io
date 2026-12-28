@@ -1,6 +1,7 @@
 import {Field,hills,rounded,path} from './field.mjs?v=5';
-import {LEVELS} from './levels.mjs?v=8';
+import {LEVELS} from './levels.mjs?v=9';
 import {makeProps,watchProps} from './props.mjs?v=1';
+import {makeQuirks,padPower,pollinate,tickleVents} from './quirks.mjs?v=1';
 
 export {LEVELS};
 export const GRAVITY=640, LEAN=.42, SOLID=.88, MOST=12, NEED=8, CHORUS=4;
@@ -48,11 +49,13 @@ export class World{
     this.fruits=level.fruits.map((spot,i)=>{const [x,y]=at(spot);return {id:i,x,y,kind:i%2,got:false};});
     this.notes=buildNotes(level,this.field);
     this.pals=level.pals.map(([x,from],i)=>({x,y:this.field.floor(x,from)-12,kind:i+(level.hue??0),got:false}));
-    this.urchins=level.urchins.map(m=>({r:12.5,dir:1,dead:0,phase:m.x*.01,...m,home:m.x,y:m.y??this.field.floor(m.x,m.from)-12.5,high:m.y,far:m.far??70}));
+    this.urchins=level.urchins.map(m=>({r:12.5,dir:1,dead:0,sneeze:0,phase:m.x*.01,...m,home:m.x,y:m.y??this.field.floor(m.x,m.from)-12.5,high:m.y,far:m.far??70}));
     this.pads=level.pads.map(([x,power,angle=0,from])=>({x,y:this.field.floor(x,from),power,angle,hit:0}));
     this.gates=(level.gates??[]).map(([x,from])=>({x,y:this.field.floor(x,from),tall:92,open:0,opening:false,near:false,chorus:0}));
     this.flags=level.flags.map(([x,from])=>({x,y:this.field.floor(x,from),on:false}));
-    this.winds=level.winds??[];
+    const {mushrooms,winds}=makeQuirks(level,this.field);
+    this.pads.push(...mushrooms);
+    this.winds=winds;
     this.goal={x:level.goal[0],y:this.field.floor(...level.goal)};
     Object.assign(this,makeProps(level,this.field));
     const [x,from]=level.start;
@@ -78,7 +81,7 @@ export class World{
   }
   respawn(){
     [this.fruits,this.notes,this.pals].forEach((list,i)=>list.forEach((item,k)=>{item.got=this.saved.got[i][k];}));
-    this.urchins.forEach((m,i)=>{m.dead=this.saved.dead[i];});
+    this.urchins.forEach((m,i)=>{m.dead=this.saved.dead[i];m.sneeze=0;});
     const n=Math.min(MOST,Math.max(this.saved.count,this.index?3:1)),b=this.body(this.home.x,this.home.y-radius(n),n);
     b.safe=1.5;
     this.bodies=[b];this.lead=b;this.gather=null;this.lean=0;this.boost=0;this.stall=0;this.status='play';
@@ -150,7 +153,9 @@ export class World{
     lead.vx+=(other.vx-lead.vx)*mass*.6;lead.vy+=(other.vy-lead.vy)*mass*.6;
     lead.safe=Math.max(lead.safe,other.safe);
     this.bodies.splice(this.bodies.indexOf(other),1);
-    this.say('join',{x:lead.x,y:lead.y,count:lead.n,whole:this.bodies.length===1});
+    const whole=this.bodies.length===1;
+    this.say('join',{x:lead.x,y:lead.y,count:lead.n,whole});
+    if(whole)pollinate(this,lead);
   }
   gathering(dt,held){
     const g=this.gather,{lead}=g;
@@ -243,10 +248,10 @@ export class World{
     if(gap<=0)return;
     const nx=dx/far,ny=dy/far,rise=b.vx*ux+b.vy*uy;
     if(nx*ux+ny*uy>0&&rise<60){
-      const side=(b.vx*-uy+b.vy*ux)*.8,power=pad.power*(this.grip>0?1.08:1);
+      const side=(b.vx*-uy+b.vy*ux)*.8,power=padPower(pad,b.n)*(this.grip>0?1.08:1);
       b.x+=nx*gap;b.y+=ny*gap;
       b.vx=ux*power-uy*side;b.vy=uy*power+ux*side;
-      b.ground=9;pad.hit=.5;
+      b.ground=9;pad.hit=.5;pad.light=b.n===1;
       this.say('boing',{pad,body:b});
     }else this.push(b,nx,ny,gap,0);
   }
@@ -303,7 +308,7 @@ export class World{
   }
   applyWinds(b,dt){
     for(const wind of this.winds){
-      if(b.x<=wind.x||b.x>=wind.x+wind.w||b.y<=wind.y||b.y>=wind.y+wind.h)continue;
+      if(!wind.awake||b.x<=wind.x||b.x>=wind.x+wind.w||b.y<=wind.y||b.y>=wind.y+wind.h)continue;
       if(b.vy>-250)b.vy-=1500*dt*Math.min(1,(b.y-wind.y)/50+.2);
       if(wind.push)b.vx+=wind.push*dt;
       b.vx*=Math.exp(-1.2*dt);
@@ -373,12 +378,14 @@ export class World{
     }
     for(const pad of this.pads)pad.hit=Math.max(0,pad.hit-dt);
     this.updateGates(dt);
+    tickleVents(this);
     watchProps(this,dt);
     this.checkGoal();
   }
   moveUrchins(dt){
     for(const m of this.urchins){
       if(m.dead){m.dead+=dt;continue;}
+      if(m.sneeze>0){m.sneeze=Math.max(0,m.sneeze-dt);continue;}
       if(m.high!==undefined){
         m.phase+=dt;
         m.x=m.home+Math.sin(m.phase*.9)*m.far;m.y=m.high+Math.sin(m.phase*1.7)*16;
@@ -413,7 +420,7 @@ export class World{
     if(m.dead||!near(b,m,m.r*.8))return false;
     const dx=m.x-b.x,dy=m.y-b.y,far=Math.hypot(dx,dy)||1,drive=(b.vx*dx+b.vy*dy)/far;
     const above=dy>.42*far&&(b.vy>20||b.ground>.12&&b.vy>-40);
-    if(above||drive>185&&b.n>1){
+    if(above||m.sneeze>0||drive>185&&b.n>1){
       m.dead=.001;
       if(above)b.vy=-Math.max(230,Math.min(330,Math.abs(b.vy)*.8));
       this.say('squash',{x:m.x,y:m.y,body:b,above});

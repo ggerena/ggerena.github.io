@@ -1,4 +1,4 @@
-const CACHE='rocoto-v0.7.6';
+const CACHE='rocoto-v0.8.0';
 const FILES=[
   './',
   './index.html',
@@ -33,6 +33,7 @@ const FILES=[
   './assets/kitchen.mjs',
   './assets/lang-menu.mjs',
   './assets/levels.mjs',
+  './assets/levels2.mjs',
   './assets/links.mjs',
   './assets/note.png',
   './assets/pal0.png',
@@ -41,6 +42,7 @@ const FILES=[
   './assets/pixel.mjs',
   './assets/poster.mjs',
   './assets/props.mjs',
+  './assets/quirks.mjs',
   './assets/rocoto10.png',
   './assets/rocoto18.png',
   './assets/rocoto30.png',
@@ -53,6 +55,7 @@ const FILES=[
   './assets/tree0.png',
   './assets/tree1.png',
   './assets/urchin.png',
+  './assets/valley.mjs',
   './assets/voxel.mjs',
   './assets/world.mjs',
 ];

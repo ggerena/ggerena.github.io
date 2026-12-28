@@ -5,7 +5,7 @@ const TUNE_B=[4,null,5,7,6,null,5,4,3,null,2,4,5,null,3,2,4,null,6,7,5,null,4,2,
 const PHRASES=[TUNE_A,TUNE_B];
 const ROOTS=[130.81,130.81,174.61,196];
 const CHORDS=[[0,2,4],[0,2,4],[3,5,7],[1,4,6]];
-const MOODS=[{key:1,beat:.215},{key:1.3348,beat:.2},{key:.8409,beat:.235}];
+const MOODS=[{key:1,beat:.215},{key:1.3348,beat:.2},{key:.8409,beat:.235},{key:1.1225,beat:.195},{key:.9439,beat:.225}];
 
 let audio=null,master=null,muted=false,next=0,beat=0;
 
@@ -67,6 +67,10 @@ export const sfx={
   bump(force,size){tone(250-size*4+force*60,.14,{to:90,volume:.05+.1*force});},
   jump(size){tone(300-size*3,.2,{to:640-size*6,type:'triangle',volume:.16});sing(760-size*9,.12,{vowel:'i',volume:.07,bend:.7});},
   boing(){tone(200,.34,{to:780,type:'triangle',volume:.24});tone(300,.26,{to:1180,volume:.1,delay:.04});sing(880,.3,{vowel:'i',volume:.1,bend:.5,delay:.06});},
+  giggle(i){for(let k=0;k<3;k++)sing(rung(5+i%4+k*2),.09,{vowel:'i',volume:.09,delay:k*.07});tone(260,.24,{to:900,type:'triangle',volume:.14});},
+  pof(){tone(210,.16,{to:95,volume:.18});sing(300,.18,{vowel:'u',volume:.09,bend:1.3});},
+  pollen(count){[7,9,11].forEach((n,i)=>tone(rung(n),.12,{type:'triangle',volume:.06,delay:i*.05}));if(!count)return;sing(520,.2,{vowel:'a',volume:.12,bend:.7,delay:.05});sing(980,.16,{vowel:'i',volume:.16,bend:1.6,delay:.27});},
+  yawn(){sing(170,.7,{vowel:'o',volume:.2,bend:1.5});tone(120,.8,{to:420,volume:.14,delay:.3});sing(rung(4),.4,{vowel:'a',volume:.11,delay:.7});},
   split(count){for(let i=0;i<Math.min(6,count);i++){tone(420+i*90,.09,{to:700+i*90,type:'triangle',volume:.1,delay:i*.035});}sing(1046,.16,{vowel:'i',volume:.1,delay:.1});},
   call(){[0,2,4].forEach(n=>sing(SCALE[n]/2,.7,{vowel:'o',volume:.11}));},
   join(count){tone(rung(count%8),.12,{type:'triangle',volume:.12});},

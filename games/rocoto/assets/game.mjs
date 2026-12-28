@@ -1,18 +1,18 @@
-import {loadSprites} from './voxel.mjs?v=8';
-import {World,LEVELS,MOST,NEED,CHORUS,chorusTier,within} from './world.mjs?v=9';
-import {Scene} from './scene.mjs?v=8';
+import {loadSprites} from './voxel.mjs?v=9';
+import {World,LEVELS,MOST,NEED,CHORUS,chorusTier,within} from './world.mjs?v=10';
+import {Scene} from './scene.mjs?v=9';
 import {Input} from './input.mjs?v=7';
-import {t,lang,setLang,pick} from './i18n.mjs?v=13';
-import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=7';
+import {t,lang,setLang,pick} from './i18n.mjs?v=14';
+import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=8';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=5';
-import {drawHud} from './hud.mjs?v=1';
+import {drawHud} from './hud.mjs?v=2';
 import {drawLink,drawSelect} from './links.mjs?v=1';
 import {createTracker} from './telemetry.mjs?v=3';
 import {mountFeedback} from './feedback.mjs?v=11';
 import * as intro from './intro.mjs?v=2';
 import {paintTitle,drawShareBackdrop,drawShareFrame} from './poster.mjs?v=1';
 import {openLangMenu,closeLangMenu} from './lang-menu.mjs?v=1';
-const APP_VERSION='0.7.6',URL_HOME='https://ggerena.cl/games/rocoto/';
+const APP_VERSION='0.8.0',URL_HOME='https://ggerena.cl/games/rocoto/';
 const playContext=()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null});
 const tel=createTracker('rocoto',{version:APP_VERSION,context:playContext});
 const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:pauseForFeedback,getContext:playContext});
@@ -50,6 +50,7 @@ let introSeen=loadFlag(SEEN);
 const homeScreen=name=>['menu','controls'].includes(name);
 const calmScreen=name=>['menu','controls','intro'].includes(name);
 
+const TINTS=['leaf','red','lilac','leaf','lilac'],TITLES=[C.leafD,C.redD,C.lilacD,C.leafD,C.lilacD];
 const S={screen:'menu',then:'menu',level:0,world:null,t:0,since:0,buttons:[],pressed:'',freeze:0,says:[],note:'',busy:false,result:null,run:0,ran:-9,combo:0,rang:0,squashed:-9,called:-9,hint:null,moved:false,via:'play'};
 const view={};
 const LANGS=[['es','ES','Español'],['en','EN','English'],['pt','PT','Português (BR)'],['ja','JA','日本語']];
@@ -288,7 +289,7 @@ function panelExtras(gyro,note){
 function composeMenu(note){
   const size=Math.min(12,px(22)),tall=Math.min(px(56),view.h*.28),links={kind:'pair',dot:true,h:Math.min(px(44),view.h*.22),pair:[['story',t('story'),'link',size],['controls',t('controls'),'link',size]]};
   const play=button('play',t('play'),'sun',tall,{size:Math.min(20,tall*.6)});
-  return {rows:[play,gap(px(8)),{kind:'levels',h:36},...(note?[gap(3),note]:[]),links],title:'',tint:'red'};
+  return {rows:[play,gap(px(8)),{kind:'levels',h:view.side?36:76},...(note?[gap(3),note]:[]),links],title:'',tint:'red'};
 }
 function composeControls(inner,gyro,note){
   const rows=[{kind:'gesture',h:HINT.h+3},text(t(padsOn()?'touchHelp':'keysHelp'),10,C.ink,inner,2),...panelExtras(gyro,note),gap(px(8)),button('back',t('back'),'sun',Math.min(px(44),view.h*.15))];
@@ -297,8 +298,8 @@ function composeControls(inner,gyro,note){
 function composeCard(inner,gyro,extra){
   const {level}=S.world;
   const tail=view.side&&gyro?[{kind:'pair',h:30,pair:[['go',t('go'),'sun',16],['gyro',gyro.title,gyro.skin,11,gyro.on]]},...extra.slice(2)]:[button('go',t('go'),'sun',30),...extra];
-  const rows=[text(pick(level.name),17,[C.leafD,C.redD,C.lilacD][level.theme],inner,2),text(pick(level.goalText),view.side?10:11,C.ink,inner,3),text(t('cardStar',{need:NEED}),10,C.leafD,inner-14,3,{goal:{ok:true},left:true}),{kind:'gesture',h:HINT.h+3},text(moveText(),10,C.inkL,inner,4),...tail];
-  return {rows,title:t('level',{code:level.code}),tint:['leaf','red','lilac'][level.theme]};
+  const rows=[text(pick(level.name),17,TITLES[level.theme],inner,2),text(pick(level.goalText),view.side?10:11,C.ink,inner,3),text(t('cardStar',{need:NEED}),10,C.leafD,inner-14,3,{goal:{ok:true},left:true}),{kind:'gesture',h:HINT.h+3},text(moveText(),10,C.inkL,inner,4),...tail];
+  return {rows,title:t('level',{code:level.code}),tint:TINTS[level.theme]};
 }
 function composePause(extra){
   return {rows:[button('resume',t('resume'),'sun',32),gap(6),{kind:'pair',h:26,pair:[['again',t('again')],['menu',t('menu')]]},gap(5),button('feedback',t('feedback'),'cream',24,{size:13}),...extra],title:t('pauseTitle'),tint:'red'};
@@ -310,7 +311,8 @@ function composeResult(inner,note){
   const rows=[{kind:'stars',h:32},...goals.map(goal=>text(t(goal.key,goal.vars),10.5,goal.ok?C.ink:C.inkL,inner-14,3,{goal,left:true})),gap(3),
     last?button('menu',t('backToMenu'),'sun',30,{size:15}):button('next',t('next'),'sun',30),gap(5),
     {kind:'pair',h:26,pair},...(!last&&!view.side?[gap(5),{kind:'pair',h:24,pair:[['share',t('share'),'lilac',13],fb]}]:[]),...(note?[gap(3),note]:[])];
-  return {rows,title:t(last?'worldDone':'won'),tint:'leaf'};
+  const [n,stage]=S.world.level.code.split('-');
+  return {rows,title:t(stage==='3'?'worldDone':'won',{n}),tint:'leaf'};
 }
 function compose(){
   const {screen}=S;
@@ -340,8 +342,8 @@ function addPanelButtons(panel,add){
 }
 function addLevelButtons(part,add){
   LEVELS.forEach((level,i)=>{
-    const each=(part.w+4)/LEVELS.length,stars=save.stars[i];
-    add('level'+i,t(unlocked(i)?'levelOpen':'levelLocked',{code:level.code,name:pick(level.name),stars}),part.x+i*each,part.y,each-4,part.h,{level:i,off:!unlocked(i),skin:unlocked(i)?stars?'leaf':'sun':'off'});
+    const across=view.side?LEVELS.length:3,each=(part.w+4)/across,stars=save.stars[i],high=view.side?part.h:36;
+    add('level'+i,t(unlocked(i)?'levelOpen':'levelLocked',{code:level.code,name:pick(level.name),stars}),part.x+i%across*each,part.y+Math.floor(i/across)*(high+4),each-4,high,{level:i,off:!unlocked(i),skin:unlocked(i)?stars?'leaf':'sun':'off'});
   });
 }
 function addPairButtons(part,add){
@@ -446,7 +448,24 @@ function chorusTalk(gate,n){
   talk(gate.x,gate.y-104,value,C.sunL,14);
   say(`${t('gateSay')}. ${value}`);
 }
+function tickled({pad,body},now,hit){
+  const solo=body.n===1;
+  scene.dent(body,0,-1,solo?2.2:1.2);scene.mood(body,solo?'happy':'squish',.6,now);
+  if(now-(pad.rang??-9)<.12)return;
+  pad.rang=now;pad.laughs=(pad.laughs??0)+1;
+  scene.spark(pad.x,pad.y-22,'bit',solo?8:3,['#ffe27a','#fff3dc','#ffb45e']);
+  hit(solo?()=>sfx.giggle(pad.laughs):sfx.pof);
+}
 const REACTORS={
+  pollen(e,{hit}){
+    scene.sign(e.x,e.y,e.reach);
+    for(const m of e.hit)scene.spark(m.x,m.y-8,'bit',8,['#ffe27a','#ffffff']);
+    hit(()=>{sfx.pollen(e.hit.length);if(e.hit.length){talk(e.hit[0].x,e.hit[0].y-28,t('achoo'),C.sunL,15);say(t('achooSay'));}});
+  },
+  wake(e,{world,now,hit}){
+    scene.moodAll(world,'happy',1,now);scene.spark(e.x,e.y-14,'leaf',10);scene.shake=1;
+    hit(()=>{sfx.yawn();talk(e.x,e.y-60,t('yawn'),C.sunL,17);say(t('yawnSay'));});
+  },
   bump(e,{now,hit}){
     const force=Math.min(1,e.speed/420);
     scene.dent(e.body,e.nx,e.ny,force*1.5);
@@ -458,6 +477,7 @@ const REACTORS={
     if(now-S.rang>.05){S.rang=now;hit(()=>sfx.jump(e.body.n));}
   },
   boing(e,{now,hit}){
+    if(e.pad.ticklish){tickled(e,now,hit);return;}
     scene.dent(e.body,0,-1,2.2);scene.mood(e.body,'happy',.7,now);
     scene.spark(e.pad.x,e.pad.y-20,'bit',8,['#ffe1e6','#f78bab','#ffe27a']);
     hit(sfx.boing);
@@ -579,7 +599,8 @@ function demo(){
 function hintBlocked(hint,world){
   const apart=world.bodies.length>1;
   if(hint.kind==='split'&&(apart||world.count<2))return true;
-  return Boolean(hint.gate&&(!apart||world.gates.every(gate=>gate.opening)));
+  if(hint.vent!==undefined&&world.winds[hint.vent].awake||hint.apart&&!apart)return true;
+  return Boolean(hint.gate&&(!apart||world.gates.every(gate=>gate.opening||gate.x<hint.x||gate.x>hint.to+60)));
 }
 function findHint(){
   const {world}=S,{lead}=world;
@@ -592,7 +613,7 @@ function tickPlay(dt,world){
   if(S.freeze>0)S.freeze-=dt;
   else world.advance(dt,act).forEach(react);
   S.hint=S.screen==='play'?findHint():null;
-  if(S.hint?.kind==='join')callGate(world);
+  if(S.hint?.gate)callGate(world);
   if(input.down.size&&!S.moved){S.moved=true;wake();}
   return !!world.gather;
 }

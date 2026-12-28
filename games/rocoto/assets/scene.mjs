@@ -1,8 +1,9 @@
-import {multiply,rotation,picture,cast,IDENTITY} from './voxel.mjs?v=8';
+import {multiply,rotation,picture,cast,IDENTITY} from './voxel.mjs?v=9';
 import {C,surface,noise,blit,oval} from './pixel.mjs?v=5';
-import {chorusTier} from './world.mjs?v=9';
+import {chorusTier} from './world.mjs?v=10';
 import {drawRestaurant,drawAwning} from './kitchen.mjs?v=1';
 import {drawFans,drawConductor,drawSplitSign,drawSpiral,drawDizzyStars,Butterfly} from './stage.mjs?v=1';
+import {drawMushroom,drawVent,drawPollen,drawSneezer} from './valley.mjs?v=1';
 
 const CHUNK=128, RAYS=28, SPINS=40, KEEP=110, VIEW=.28;
 const TAU=Math.PI*2;
@@ -21,6 +22,12 @@ const THEMES=[
   {sky:['#d9cbf5','#e4d9f9','#eee6fb','#f6effb'],cloud:['#f4ecfd','#e6daf7'],far:[['#d6c8f0','#dccff3'],['#c8b7e8','#cfbfec']],trees:0,cave:true,
     grass:['#ffd3e2','#f7a9c6','#e58bb2'],edge:'#7b5aa8',rim:'#bba6e6',soil:['#a894dc','#9a85d0','#8d78c5','#8570bd'],mark:'#a08bd6',blade:'#ee9cbf',
     decor:[['crystal',5],['bloom',1]]},
+  {sky:['#9ddedc','#bceee2','#dff5df','#fff5d3'],cloud:['#fffef3','#e0f4e9'],far:[['#c2e5cc','#d2efd6'],['#9fd5be','#b3e1c5']],trees:.8,
+    grass:['#f3ef91','#cde574','#94ce65'],edge:'#448d69',rim:'#bc836d',soil:['#f1c398','#e9af86','#dc9979','#ce896e'],mark:'#edb78f',blade:'#80bd68',
+    decor:[['bush2',3],['tree1',3],['bloom',4]]},
+  {sky:['#8272bc','#ab90d9','#e1aed1','#ffcfaf'],cloud:['#ffe4d7','#edc5dd'],far:[['#c6a0ce','#d5aed5'],['#a483bb','#ba90c5']],trees:0,cave:true,
+    grass:['#ffde91','#ffb878','#ed8972'],edge:'#764875',rim:'#a17ab0',soil:['#9577ac','#86669e','#78588f','#684b80'],mark:'#9070a4',blade:'#ef956e',
+    decor:[['crystal',4],['bloom',2]]},
 ].map(theme=>({...theme,ink:Object.fromEntries(['edge','rim','mark','blade'].map(k=>[k,rgb(theme[k])])),tones:{grass:theme.grass.map(rgb),soil:theme.soil.map(rgb)}}));
 
 export class Scene{
@@ -125,7 +132,7 @@ export class Scene{
   }
   plant(world){
     const {field,level}=world,[w]=level.size,out=[],bag=this.theme.decor.flatMap(([key,n])=>Array(n).fill(key));
-    const busy=[...world.pads,...world.gates,...world.flags,world.goal,...world.pals,...world.fans?.spots??[]],{kitchen}=level;
+    const busy=[...world.pads,...world.gates,...world.flags,world.goal,...world.pals,...world.winds.filter(w=>w.sleeping).map(w=>w.nose),...world.fans?.spots??[]],{kitchen}=level;
     for(let x=kitchen?kitchen.x+kitchen.w+30:90;x<w-60;x+=46){
       const px=x+hash(x,3)*34;
       let from=0;
@@ -267,7 +274,7 @@ export class Scene{
       s.vel[i]+=force*b.r*(k>0?-6*k*k:2.6*(1-k*k));
     }
   }
-  sign(x,y){this.signs.push({x,y,life:1});}
+  sign(x,y,reach=0){this.signs.push({x,y,reach,life:1});}
   pulse(b,force){const s=this.state(b);for(let i=0;i<RAYS;i++)s.vel[i]+=force*b.r*(5+2*Math.cos(i/RAYS*TAU*2));}
   soften(b,dt,t,singing){
     const s=this.state(b),{field}=this.world,speed=Math.hypot(b.vx,b.vy),air=b.ground>.08,dir=Math.atan2(b.vy,b.vx);
@@ -362,7 +369,7 @@ export class Scene{
     this.things(g,world,t,seen);
     this.drawBodies(g,world,t,show,seen);
     this.flutter.draw(g,t,this.calm);
-    for(const sign of this.signs)drawSplitSign(g,sign.x,sign.y,1-sign.life,this.calm);
+    for(const sign of this.signs)if(sign.reach)drawPollen(g,sign,this.calm);else drawSplitSign(g,sign.x,sign.y,1-sign.life,this.calm);
     g.globalAlpha=.88-.66*this.reveal;
     for(const [image,x,y] of covers)g.drawImage(image,x,y);
     g.globalAlpha=1;
@@ -427,7 +434,7 @@ export class Scene{
     }
   }
   things(g,world,t,seen){
-    for(const wind of world.winds)if(seen(wind.x+wind.w/2,wind.y+wind.h/2,wind.h/2+60))this.wind(g,wind,t);
+    for(const wind of world.winds)if(seen(wind.x+wind.w/2,wind.y+wind.h/2,wind.h/2+60))this.drawWind(g,wind,t);
     for(const f of world.flags)if(seen(f.x,f.y,80))blit(g,this.get(f.on?'flagOn':'flagOff',{yaw:f.on?Math.round(Math.sin(t*3)*4)*.07:.5}),f.x,f.y+1,{center:true});
     for(const p of world.pads)if(seen(p.x,p.y,60))this.drawPad(g,p,t);
     for(const gate of world.gates)if(seen(gate.x,gate.y,120))this.drawGate(g,gate,t,world.bodies.length>1);
@@ -439,7 +446,12 @@ export class Scene{
     for(const p of world.pals)if(!p.got&&seen(p.x,p.y,30))this.drawPal(g,p,t);
     for(const m of world.urchins)if(seen(m.x,m.y,30)&&m.dead<.5)this.urchin(g,m,t,world);
   }
+  drawWind(g,wind,t){
+    if(wind.awake)this.wind(g,wind,t);
+    if(wind.sleeping)drawVent(g,wind,t,this.calm);
+  }
   drawPad(g,p,t){
+    if(p.ticklish){drawMushroom(g,p,t,this.calm);return;}
     const k=p.hit/.5,tall=p.hit?1+.5*k*Math.cos((1-k)*14):1+.03*Math.round(Math.sin(t*3+p.x)*2)/2;
     blit(g,this.get('bouncer',{roll:p.angle,tall:Math.round(tall*20)/20}),p.x,p.y+2,{center:true});
   }
@@ -496,6 +508,7 @@ export class Scene{
     }
   }
   urchin(g,m,t,world){
+    if(m.sneeze>0&&!m.dead){drawSneezer(g,m,this.get('urchin',{roll:Math.PI}),t,this.calm);return;}
     const fade=m.dead?1-m.dead/.5:1,turn=m.high===undefined?m.x/m.r:Math.sin(t*1.4)*.5;
     const roll=Math.round(Math.sin(turn)*3)/24*TAU/2,tall=m.dead?.3:1;
     g.globalAlpha=fade;
