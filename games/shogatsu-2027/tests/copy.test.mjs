@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BOSS_ID, MICRO_IDS } from '../src/microgames.mjs';
 import { LANGS, LANG_NAMES, copyKeys, pickLang, t } from '../src/i18n.mjs';
-import { SHARE_URL, shareResult, shareText } from '../src/share.mjs';
+import { GAME_URL, SHARE_URL, shareResult, shareText } from '../src/share.mjs';
 
 const ALL_IDS = [...MICRO_IDS, BOSS_ID];
 
@@ -52,4 +52,17 @@ test('compartir: hoja nativa, luego portapapeles y al final texto a mano', async
   assert.ok(copied.every((text) => text.endsWith(SHARE_URL)));
   assert.equal(await shareResult({ clipboard: { writeText: fail('NotAllowedError') } }, 'ja', result), 'manual');
   assert.equal(await shareResult({}, 'ja', result), 'manual');
+});
+
+test('compartir enlace del menú: hoja nativa, portapapeles o manual', async () => {
+  const shared = [];
+  const copied = [];
+  const clipboard = { writeText: async (text) => { copied.push(text); } };
+  assert.equal(await shareResult({ share: async (data) => { shared.push(data); }, canShare: () => true, clipboard }, 'ja'), 'shared');
+  assert.equal(shared[0].url, GAME_URL);
+  assert.equal(await shareResult({ clipboard }, 'es'), 'copied');
+  assert.equal(copied[0], GAME_URL);
+  assert.equal(await shareResult({ share: async () => { throw Object.assign(new Error('x'), { name: 'AbortError' }); } }, 'en'), 'cancelled');
+  assert.equal(await shareResult({ clipboard: { writeText: async () => { throw new Error('x'); } } }, 'ja'), 'manual');
+  assert.equal(await shareResult({}, 'ja'), 'manual');
 });

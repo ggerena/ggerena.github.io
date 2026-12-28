@@ -684,7 +684,7 @@ const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.12';
+const VERSION = '0.4.13';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -3941,6 +3941,7 @@ modules['share'] = (() => {
 const { RANK_KANJI, t } = modules['i18n'];
 
 const SHARE_URL = 'https://ggerena.cl/games/shogatsu-2027/?r=share';
+const GAME_URL = 'https://ggerena.cl/games/shogatsu-2027/';
 const X_URL = 'https://ggerena.cl/games/shogatsu-2027/?r=x&c=share';
 const COPIED_MS = 2200;
 
@@ -3955,7 +3956,8 @@ function xShareUrl(lang, result) {
 }
 
 async function tryNativeShare(nav, payload) {
-  if (!nav.share || (nav.canShare && !nav.canShare(payload))) return null;
+  if (!nav.share) return null;
+  if (nav.canShare && !nav.canShare(payload)) return null;
   try {
     await nav.share(payload);
     return 'shared';
@@ -3965,11 +3967,14 @@ async function tryNativeShare(nav, payload) {
 }
 
 async function shareResult(nav, lang, result) {
-  const text = shareText(lang, result);
-  const native = await tryNativeShare(nav, { title: t(lang, 'title'), text, url: SHARE_URL });
+  const text = result ? `${shareText(lang, result)}\n${SHARE_URL}` : GAME_URL;
+  const payload = result
+    ? { title: t(lang, 'title'), text, url: SHARE_URL }
+    : { title: t(lang, 'title'), url: GAME_URL };
+  const native = await tryNativeShare(nav, payload);
   if (native) return native;
   try {
-    await nav.clipboard.writeText(`${text}\n${SHARE_URL}`);
+    await nav.clipboard.writeText(text);
     return 'copied';
   } catch {
     return 'manual';
@@ -3979,44 +3984,59 @@ async function shareResult(nav, lang, result) {
 function mountShare(getResult, onShare) {
   const button = document.getElementById('btn-share');
   const area = document.getElementById('share-text');
+  const menuButton = document.getElementById('btn-share-menu');
+  const menuArea = document.getElementById('menu-share-text');
   let timer = 0;
 
   function reset() {
     clearTimeout(timer);
     button.textContent = t(document.documentElement.lang, 'share');
+    menuButton.textContent = t(document.documentElement.lang, 'share');
     area.hidden = true;
+    menuArea.hidden = true;
   }
 
-  const AFTER = {
-    copied(lang) {
-      button.textContent = t(lang, 'copied');
+  function notify(method, result) {
+    if (typeof onShare === 'function') onShare(method, result);
+  }
+
+  function reveal(targetArea, value) {
+    targetArea.value = value;
+    targetArea.hidden = false;
+    targetArea.focus({ preventScroll: true });
+    targetArea.select();
+  }
+
+  function after(targetButton, targetArea, lang, outcome, result, text) {
+    if (outcome === 'cancelled') return;
+    notify(outcome, result);
+    if (outcome === 'copied') {
+      targetButton.textContent = t(lang, 'copied');
       timer = setTimeout(reset, COPIED_MS);
-    },
-    manual(lang, result) {
-      area.value = `${shareText(lang, result)}\n${SHARE_URL}`;
-      area.hidden = false;
-      area.focus({ preventScroll: true });
-      area.select();
-    },
-  };
+    }
+    if (outcome === 'manual') reveal(targetArea, text);
+  }
 
   button.addEventListener('click', async () => {
     const { lang, ...result } = getResult();
     reset();
     const outcome = await shareResult(navigator, lang, result);
-    if (outcome !== 'cancelled') {
-      if (typeof onShare === 'function') onShare(outcome, result);
-      AFTER[outcome]?.(lang, result);
-    }
+    after(button, area, lang, outcome, result, `${shareText(lang, result)}\n${SHARE_URL}`);
   });
   document.getElementById('btn-share-x').addEventListener('click', (event) => {
     const { lang, ...result } = getResult();
     event.currentTarget.href = xShareUrl(lang, result);
-    if (typeof onShare === 'function') onShare('x', result);
+    notify('x', result);
+  });
+  menuButton.addEventListener('click', async () => {
+    const lang = document.documentElement.lang;
+    reset();
+    const outcome = await shareResult(navigator, lang);
+    after(menuButton, menuArea, lang, outcome, { menu: true }, GAME_URL);
   });
   return { reset };
 }
-return { SHARE_URL, X_URL, shareText, xShareUrl, shareResult, mountShare };
+return { SHARE_URL, GAME_URL, X_URL, shareText, xShareUrl, shareResult, mountShare };
 })();
 modules['unlock'] = (() => {
 const { MICRO_IDS } = modules['microgames'];
