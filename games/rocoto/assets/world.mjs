@@ -1,7 +1,7 @@
-import {Field,hills,rounded,path} from './field.mjs?v=5';
-import {LEVELS} from './levels.mjs?v=9';
-import {makeProps,watchProps} from './props.mjs?v=1';
-import {makeQuirks,padPower,pollinate,tickleVents} from './quirks.mjs?v=1';
+import {Field,hills,rounded,path} from './field.mjs?v=6';
+import {LEVELS} from './levels.mjs?v=10';
+import {makeProps,watchProps} from './props.mjs?v=2';
+import {makeQuirks,padPower,pollinate,tickleVents} from './quirks.mjs?v=2';
 
 export {LEVELS};
 export const GRAVITY=640, LEAN=.42, SOLID=.88, MOST=12, NEED=8, CHORUS=4;

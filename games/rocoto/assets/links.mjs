@@ -1,4 +1,4 @@
-import {C,label,measure} from './pixel.mjs?v=5';
+import {C,label,measure} from './pixel.mjs?v=6';
 
 export function drawLink(g,item,y){
   const cx=item.x+item.w/2,base=y+item.h/2+item.size*.36,wide=Math.min(item.w-8,measure(g,item.title,item.size));

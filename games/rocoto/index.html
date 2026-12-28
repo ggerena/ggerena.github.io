@@ -49,6 +49,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-beh
 .lm-rocoto{margin:0;padding:3px;background:#fff6e2;border:4px solid #43213f;border-radius:0;box-shadow:4px 4px 0 #43213f;font:400 1.4rem/1.2 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:#43213f;display:flex;flex-direction:column;gap:3px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .pwa-upd{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:5px 7px 5px 11px;background:#fff6e2;border:4px solid #43213f;border-radius:0;box-shadow:4px 4px 0 #43213f;color:#43213f;font:400 1.25rem/1 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
 :lang(ja) .pwa-upd{font-family:"DotGothic16","Jersey 10",sans-serif;font-size:.95rem}
+:lang(ko) #app,:lang(ko) .pwa-upd,.lm-opt:lang(ko){font-family:"Jersey 10","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+:lang(zh) #app,:lang(zh) .pwa-upd,.lm-opt:lang(zh){font-family:"Jersey 10","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
 .pwa-upd-act{border:3px solid #43213f;border-radius:0;background:#ffc63f;color:#43213f;padding:4px 10px;font:inherit;cursor:pointer;white-space:nowrap}
 .pwa-upd-x{border:0;background:transparent;color:#43213f;font:inherit;padding:2px 6px;cursor:pointer;line-height:1}
 .lm-rocoto .lm-opt{display:block;width:100%;min-height:42px;margin:0;padding:6px 18px;border:3px solid transparent;border-radius:0;background:#fff6e2;color:#43213f;font:inherit;font-size:1.4rem;text-align:left;white-space:nowrap;cursor:pointer;touch-action:manipulation}
@@ -76,21 +78,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;overscroll-beh
 <script>
 (function(){
 var saved=null;try{saved=localStorage.getItem('rocotoLang');}catch(e){}
-var lang=saved==='es'||saved==='en'||saved==='pt'||saved==='ja'?saved:/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
+var lang=saved==='es'||saved==='en'||saved==='pt'||saved==='ja'||saved==='ko'||saved==='zh'?saved:/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':/^zh/i.test(navigator.language)?'zh':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 document.documentElement.lang=lang;
-var boot={en:['Rocoto · Let\u2019s roll!','Loading…','Retry'],pt:['Rocoto · Bora rolar!','Carregando…','Tentar de novo'],ja:['ロコト · ころがろう！','よみこみちゅう…','もう いちど']}[lang];
+var boot={en:['Rocoto · Let\u2019s roll!','Loading…','Retry'],pt:['Rocoto · Bora rolar!','Carregando…','Tentar de novo'],ja:['ロコト · ころがろう！','よみこみちゅう…','もう いちど'],ko:['로코토 · 굴러가자!','불러오는 중…','다시 시도'],zh:['Rocoto · 滚起来！','加载中…','重试']}[lang];
 if(boot){document.title=boot[0];document.getElementById('loadText').textContent=boot[1];document.getElementById('retry').textContent=boot[2];}
 })();
-window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
+window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。',ko:'불러오는 데 시간이 걸려요. 연결을 확인해 주세요.',zh:'加载时间较长，请检查网络连接。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){
 var had=Boolean(navigator.serviceWorker.controller),wait=null,rel=false;
-var copy={es:['✨ Nueva versión','Actualizar','Cerrar'],en:['✨ New version','Update','Close'],pt:['✨ Nova versão','Atualizar','Fechar'],ja:['✨ しんバージョン','こうしん','とじる']};
+var copy={es:['✨ Nueva versión','Actualizar','Cerrar'],en:['✨ New version','Update','Close'],pt:['✨ Nova versão','Atualizar','Fechar'],ja:['✨ しんバージョン','こうしん','とじる'],ko:['✨ 새 버전','업데이트','닫기'],zh:['✨ 新版本','更新','关闭']};
 function show(w){if(w)wait=w;if(document.getElementById('pwa-upd'))return;var c=copy[(document.documentElement.lang||'es').slice(0,2)]||copy.es,b=document.createElement('div'),s=document.createElement('span'),a=document.createElement('button'),x=document.createElement('button');b.id='pwa-upd';b.className='pwa-upd';b.setAttribute('role','status');s.textContent=c[0];a.type='button';a.className='pwa-upd-act';a.textContent=c[1];a.addEventListener('click',function(e){e.stopPropagation();if(rel)return;rel=true;if(wait)wait.postMessage({type:'SKIP_WAITING'});location.reload();});x.type='button';x.className='pwa-upd-x';x.textContent='✕';x.setAttribute('aria-label',c[2]);x.addEventListener('click',function(e){e.stopPropagation();b.remove();});b.append(s,a,x);document.body.appendChild(b);}
 navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!rel)show(null);});
 navigator.serviceWorker.register('./sw.js').then(function(reg){if(reg.waiting&&had)show(reg.waiting);reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)show(nw);});});}).catch(function(){});
 });
 </script>
-<script type="module" src="./assets/game.mjs?v=23"></script>
+<script type="module" src="./assets/game.mjs?v=24"></script>
 </body>
 </html>

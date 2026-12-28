@@ -1,9 +1,9 @@
-import {multiply,rotation,picture,cast,IDENTITY} from './voxel.mjs?v=9';
-import {C,surface,noise,blit,oval} from './pixel.mjs?v=5';
-import {chorusTier} from './world.mjs?v=10';
-import {drawRestaurant,drawAwning} from './kitchen.mjs?v=1';
-import {drawFans,drawConductor,drawSplitSign,drawSpiral,drawDizzyStars,Butterfly} from './stage.mjs?v=1';
-import {drawMushroom,drawVent,drawPollen,drawSneezer} from './valley.mjs?v=1';
+import {multiply,rotation,picture,cast,IDENTITY} from './voxel.mjs?v=10';
+import {C,surface,noise,blit,oval} from './pixel.mjs?v=6';
+import {chorusTier} from './world.mjs?v=11';
+import {drawRestaurant,drawAwning} from './kitchen.mjs?v=2';
+import {drawFans,drawConductor,drawSplitSign,drawSpiral,drawDizzyStars,Butterfly} from './stage.mjs?v=2';
+import {drawMushroom,drawVent,drawPollen,drawSneezer} from './valley.mjs?v=2';
 
 const CHUNK=128, RAYS=28, SPINS=40, KEEP=110, VIEW=.28;
 const TAU=Math.PI*2;

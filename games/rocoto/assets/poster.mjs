@@ -1,4 +1,4 @@
-import {C,blit,label,measure} from './pixel.mjs?v=5';
+import {C,blit,label,measure} from './pixel.mjs?v=6';
 
 export function paintTitle(g,cx,y,size,time,calm){
   const colors=['#ff6b6b','#5cc4e6','#8fdc7a','#ffc845','#b48cf0','#ff9d5c'];

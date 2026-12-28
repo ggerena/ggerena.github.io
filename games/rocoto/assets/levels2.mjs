@@ -1,15 +1,15 @@
 const THIN=11.5;
 const block=(x0,y0,x1,y1)=>[[x0,y1],[x0,y0],[x1,y0],[x1,y1]];
 const ledge=(x0,x1,y)=>[[x0,y+18],[x0+34,y],[x1-34,y],[x1,y+18],[x1-34,y+40],[x0+34,y+40]];
-const SPLIT={es:'No cabes: ¡divídete!',en:'Too big: split up!',pt:'Não cabe: divida-se!',ja:'せまいよ: わかれよう！'};
-const JOIN={es:'¡Júntense para abrir!',en:'Merge to open it!',pt:'Juntem-se para abrir!',ja:'あつまって あけよう！'};
-const BOUNCE={es:'¡Divídete y rebota!',en:'Split and bounce!',pt:'Divida-se e pule!',ja:'わかれて はずもう！'};
-const POLLEN={es:'¡Júntense cerca!',en:'Merge near them!',pt:'Juntem-se bem perto!',ja:'ちかくで あつまろう！'};
-const TICKLE={es:'¡Divídete y hazle cosquillas!',en:'Split and tickle it!',pt:'Divida-se e faça cócegas!',ja:'わかれて くすぐろう！'};
+const SPLIT={es:'No cabes: ¡divídete!',en:'Too big: split up!',pt:'Não cabe: divida-se!',ja:'せまいよ: わかれよう！',ko:'너무 커요: 나눠요!',zh:'太大了：分开！'};
+const JOIN={es:'¡Júntense para abrir!',en:'Merge to open it!',pt:'Juntem-se para abrir!',ja:'あつまって あけよう！',ko:'합쳐서 열어요!',zh:'合体打开它！'};
+const BOUNCE={es:'¡Divídete y rebota!',en:'Split and bounce!',pt:'Divida-se e pule!',ja:'わかれて はずもう！',ko:'나눠서 통통!',zh:'分开弹跳！'};
+const POLLEN={es:'¡Júntense cerca!',en:'Merge near them!',pt:'Juntem-se bem perto!',ja:'ちかくで あつまろう！',ko:'가까이에서 합쳐요!',zh:'靠近后合体！'};
+const TICKLE={es:'¡Divídete y hazle cosquillas!',en:'Split and tickle it!',pt:'Divida-se e faça cócegas!',ja:'わかれて くすぐろう！',ko:'나눠서 간질여요!',zh:'分开挠痒痒！'};
 
 export const WORLD2=[
   {
-    code:'2-1',name:{es:'Setas Cosquillosas',en:'Ticklish Mushrooms',pt:'Cogumelos com Cócegas',ja:'くすぐったい キノコ'},goalText:{es:'Divídete y rebota hasta las nubes.',en:'Split up and bounce into the clouds.',pt:'Divida-se e pule até as nuvens.',ja:'わかれて くもまで はずもう。'},theme:3,size:[6600,1450],hue:0,
+    code:'2-1',name:{es:'Setas Cosquillosas',en:'Ticklish Mushrooms',pt:'Cogumelos com Cócegas',ja:'くすぐったい キノコ',ko:'간지럼 버섯',zh:'痒痒蘑菇'},goalText:{es:'Divídete y rebota hasta las nubes.',en:'Split up and bounce into the clouds.',pt:'Divida-se e pule até as nuvens.',ja:'わかれて くもまで はずもう。',ko:'나눠서 구름까지 튀어 올라요.',zh:'分开弹到云朵上。'},theme:3,size:[6600,1450],hue:0,
     ground:[[-20,680],[80,780],[120,1050],[180,1080],[500,1080],[760,1110],[1100,1080],[1470,1080],[1500,935],[1780,930],[2080,990],[2250,990],[3100,990],[3350,1040],[3650,1040],[3900,1080],[4300,1080],[4550,1100],[4680,1100],[4710,1280],[4970,1280],[5000,920],[5300,920],[5620,990],[5850,950],[6150,1080],[6480,1080],[6540,790],[6620,750]],
     solids:[block(2280,450,2680,1040),ledge(3470,3810,880),ledge(4120,4460,920)],
     tubes:[[[2250,978,THIN],[2380,978,THIN],[2480,994,THIN],[2580,978,THIN],[2710,978,THIN]]],
@@ -25,7 +25,7 @@ export const WORLD2=[
     hints:[{x:560,to:760,kind:'split',text:BOUNCE},{x:1260,to:1480,top:950,kind:'split',text:BOUNCE},{x:2090,to:2300,kind:'split',text:SPLIT},{x:2700,to:2930,kind:'join',text:JOIN,gate:true},{x:3280,to:3460,top:900,kind:'split',text:BOUNCE}],
   },
   {
-    code:'2-2',name:{es:'¡Achís, Erizos!',en:'Achoo, Urchins!',pt:'Atchim, Ouriços!',ja:'ウニの くしゃみ'},goalText:{es:'Júntense y hagan estornudar a los erizos.',en:'Merge and make the urchins sneeze.',pt:'Juntem-se e façam os ouriços espirrar.',ja:'あつまって ウニを くすぐろう。'},theme:3,pollen:true,size:[6750,1500],hue:1,
+    code:'2-2',name:{es:'¡Achís, Erizos!',en:'Achoo, Urchins!',pt:'Atchim, Ouriços!',ja:'ウニの くしゃみ',ko:'에취, 성게!',zh:'阿嚏，海胆！'},goalText:{es:'Júntense y hagan estornudar a los erizos.',en:'Merge and make the urchins sneeze.',pt:'Juntem-se e façam os ouriços espirrar.',ja:'あつまって ウニを くすぐろう。',ko:'합쳐서 성게가 재채기하게 해요.',zh:'合体让海胆打喷嚏。'},theme:3,pollen:true,size:[6750,1500],hue:1,
     ground:[[-20,600],[70,680],[120,930],[180,950],[480,950],[1100,950],[1120,905],[1300,905],[1480,980],[1800,990],[2100,1040],[2330,1040],[2360,1260],[2610,1260],[2640,890],[2900,890],[4000,890],[4250,1000],[4450,1080],[4920,1100],[5200,1030],[5500,950],[5800,980],[6100,1080],[6350,1150],[6590,1150],[6650,850],[6770,820]],
     solids:[block(520,420,850,1000),[[1590,640],[1690,600],[1860,600],[1960,640],[1960,875],[1900,912],[1650,912],[1590,875]],block(3040,360,3440,950),ledge(4520,5050,885)],
     tubes:[[[490,938,THIN],[650,938,THIN],[750,950,THIN],[880,938,THIN]],[[3010,878,THIN],[3150,878,THIN],[3290,894,THIN],[3470,878,THIN]]],
@@ -42,7 +42,7 @@ export const WORLD2=[
     hints:[{x:330,to:520,kind:'split',text:SPLIT},{x:860,to:1030,kind:'join',text:JOIN,gate:true},{x:1480,to:1900,kind:'join',text:POLLEN,apart:true},{x:2880,to:3050,kind:'split',text:SPLIT},{x:3450,to:3590,kind:'join',text:JOIN,gate:true}],
   },
   {
-    code:'2-3',name:{es:'El Volcán Dormilón',en:'The Sleepy Volcano',pt:'O Vulcão Dorminhoco',ja:'ねぼすけ かざん'},goalText:{es:'Despierta al volcán y vuela con el coro.',en:'Wake the volcano and fly with the choir.',pt:'Acorde o vulcão e voe com o coro.',ja:'かざんを おこして そらへ とぼう。'},theme:4,pollen:true,size:[7000,1650],hue:2,
+    code:'2-3',name:{es:'El Volcán Dormilón',en:'The Sleepy Volcano',pt:'O Vulcão Dorminhoco',ja:'ねぼすけ かざん',ko:'잠꾸러기 화산',zh:'贪睡火山'},goalText:{es:'Despierta al volcán y vuela con el coro.',en:'Wake the volcano and fly with the choir.',pt:'Acorde o vulcão e voe com o coro.',ja:'かざんを おこして そらへ とぼう。',ko:'화산을 깨우고 합창과 함께 날아요.',zh:'叫醒火山，和合唱一起飞翔。'},theme:4,pollen:true,size:[7000,1650],hue:2,
     ground:[[-20,820],[70,880],[120,1170],[180,1190],[850,1190],[880,900],[1120,900],[1450,940],[1800,940],[2600,940],[2800,1080],[3000,1080],[3040,1350],[3300,1350],[3330,860],[3700,860],[4700,860],[4950,1000],[5150,1000],[5340,1000],[5370,700],[5600,700],[5800,750],[6050,980],[6300,1200],[6550,1320],[6820,1320],[6890,1000],[7020,950]],
     roofs:[[[-20,450],[600,700],[680,470],[1000,400],[2600,450],[2900,650],[3100,400],[3600,350],[4700,380],[5000,500],[5200,250],[5600,250],[5900,400],[6300,800],[7020,950]]],
     solids:[ledge(1460,1740,765),block(1880,300,2260,1000),block(3990,200,4390,920)],
