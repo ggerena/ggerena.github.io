@@ -16,7 +16,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.8';
+const APP_VERSION = '0.8.9';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -495,6 +495,8 @@ const PWA_UPDATE_COPY = {
   en: ['✨ New version', 'Update', 'Close'],
   ja: ['✨ しんバージョン', 'こうしん', 'とじる'],
   pt: ['✨ Nova versão', 'Atualizar', 'Fechar'],
+  ko: ['✨ 새 버전', '업데이트', '닫기'],
+  zh: ['✨ 新版本', '更新', '关闭'],
 };
 
 function showPwaUpdateBanner(onReload) {
