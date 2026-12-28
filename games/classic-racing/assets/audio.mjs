@@ -2,7 +2,7 @@
 // square-wave 8-bit music, FM 16-bit music and 32-bit techno, all with engine hum. No audio files.
 import { COAST_TUNE, RALLY_TUNE, RAVE_TUNE, TURBO_TUNE } from './music.mjs';
 import { BREAK_TUNE, HOUSE_TUNE, SUNRISE_TUNE } from './club-tunes.mjs';
-import { ANTIGRAV_TUNE, OVAL_TUNE, STREET_TUNE } from './arcade-tunes.mjs';
+import { ANTIGRAV_TUNE, OVAL_TUNE, STREET_TUNE, SUMMIT_TUNE } from './arcade-tunes.mjs';
 import { createClubBand, clubSteps } from './club-band.mjs';
 import { createFmBand, COAST_STEPS } from './fm-band.mjs';
 import { createRaveBand, RAVE_STEPS } from './rave-band.mjs';
@@ -24,15 +24,21 @@ function shifted(pace, gears) {
   return low + Math.min(1, (pace - from) / (to - from)) * (to - low);
 }
 
+const CLUB_TUNES = {
+  oval: OVAL_TUNE,
+  antigrav: ANTIGRAV_TUNE,
+  'sixty-four-bit': BREAK_TUNE,
+  'one-twenty-eight-bit': HOUSE_TUNE,
+  street: STREET_TUNE,
+  summit: SUMMIT_TUNE,
+  'modern-hd': SUNRISE_TUNE,
+};
+const RESTS = { 'modern-hd': 0.3 };
+
 const BANDS = {
   'sixteen-bit': createFmBand,
   'thirty-two-bit': createRaveBand,
-  oval: (AC) => createClubBand(AC, OVAL_TUNE),
-  antigrav: (AC) => createClubBand(AC, ANTIGRAV_TUNE),
-  'sixty-four-bit': (AC) => createClubBand(AC, BREAK_TUNE),
-  'one-twenty-eight-bit': (AC) => createClubBand(AC, HOUSE_TUNE),
-  street: (AC) => createClubBand(AC, STREET_TUNE),
-  'modern-hd': (AC) => createClubBand(AC, SUNRISE_TUNE),
+  ...Object.fromEntries(Object.entries(CLUB_TUNES).map(([era, tune]) => [era, (AC) => createClubBand(AC, tune)])),
 };
 
 // How each engine sounds and what its tyres do when sliding.
@@ -50,6 +56,7 @@ const ENGINES = {
   'sixty-four-bit': { types: ['sawtooth', 'triangle'], base: 60, range: 80, cutoff: 520, bright: 480, level: 0.012, lift: 1.15, speed: [120, 365], skid: [1900, 0.035] },
   'one-twenty-eight-bit': { types: ['sawtooth', 'sawtooth'], base: 54, range: 92, cutoff: 560, bright: 640, level: 0.011, lift: 1.18, speed: [120, 375], skid: [2300, 0.03] },
   street: { types: ['sawtooth', 'square'], base: 48, range: 96, cutoff: 460, bright: 760, level: 0.012, lift: 1.22, speed: [120, 380], skid: [2000, 0.035] },
+  summit: { types: ['sawtooth', 'triangle'], base: 66, range: 108, cutoff: 640, bright: 820, level: 0.011, lift: 1.08, speed: [120, 385], skid: [1800, 0.025], gears: [0, 0.45, 0.7, 0.88] },
   'modern-hd': { types: ['sawtooth', 'triangle'], base: 50, range: 104, cutoff: 620, bright: 900, level: 0.01, lift: 1.2, speed: [120, 385], skid: [1700, 0.03] },
 };
 
@@ -301,6 +308,9 @@ export function createAudio() {
       fmTone(440, { ratio: 2, index: 2, dur: 0.22, vol: 0.06 }, now, AC.destination, 1320);
       tone({ freq: 1760, dur: 0.09, vol: 0.05, delay: 0.2 });
     },
+    apex() {
+      [587, 740, 880, 1175].forEach((freq, i) => tone({ freq, dur: 0.16, vol: 0.05, delay: i * 0.055, type: 'triangle' }));
+    },
     slip() {
       tone({ freq: 1500, endFreq: 420, dur: 0.38, vol: 0.05, type: 'triangle' });
     },
@@ -380,12 +390,7 @@ export function createAudio() {
     ...Object.fromEntries(Object.entries(CHIP_TUNES).map(([era, { step, melody }]) => [era, { step, play: chipStep, length: melody.length }])),
     'sixteen-bit': { step: COAST_TUNE.step, play: bandStep, length: COAST_STEPS },
     'thirty-two-bit': { step: RAVE_TUNE.step, play: bandStep, length: RAVE_STEPS },
-    oval: { step: OVAL_TUNE.step, play: bandStep, length: clubSteps(OVAL_TUNE) },
-    antigrav: { step: ANTIGRAV_TUNE.step, play: bandStep, length: clubSteps(ANTIGRAV_TUNE) },
-    'sixty-four-bit': { step: BREAK_TUNE.step, play: bandStep, length: clubSteps(BREAK_TUNE) },
-    'one-twenty-eight-bit': { step: HOUSE_TUNE.step, play: bandStep, length: clubSteps(HOUSE_TUNE) },
-    street: { step: STREET_TUNE.step, play: bandStep, length: clubSteps(STREET_TUNE) },
-    'modern-hd': { step: SUNRISE_TUNE.step, play: bandStep, length: clubSteps(SUNRISE_TUNE), rest: 0.3 },
+    ...Object.fromEntries(Object.entries(CLUB_TUNES).map(([era, tune]) => [era, { step: tune.step, play: bandStep, length: clubSteps(tune), rest: RESTS[era] }])),
   };
 
   function scheduleMusic() {

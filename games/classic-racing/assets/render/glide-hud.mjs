@@ -1,5 +1,6 @@
 import { levelProgress } from '../eras.mjs';
 import { trickCue } from '../tricks.mjs';
+import { suggestedGear } from '../road-line.mjs';
 import { rpmOf } from './coast-hud.mjs';
 
 const ROUND = '"Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif';
@@ -18,6 +19,8 @@ export function readout(state, T) {
     boost: state.sim.boost > 0,
     nitro: state.sim.nitro,
     cells: state.sim.cfg.NITRO?.full || 0,
+    gear: suggestedGear(state.sim),
+    line: Math.min(1, state.sim.lineHold / (state.sim.cfg.LINE?.hold || 1)),
     cue: trickCue(state, T),
     drift: state.sim.driftShow > 0 ? `DRIFT +${state.sim.driftPaid}` : '',
   };
@@ -149,6 +152,47 @@ export function drawStreetHud(ctx, info) {
   write(ctx, info.coins, 432, 38, { size: 14, weight: 800, color: '#ffcf4a', align: 'right', edge });
   if (info.cue) write(ctx, info.cue.text, 220, 72, { size: info.cue.done ? 27 : 20, weight: 900, color: info.cue.done ? '#7cdcff' : '#ffe14d', align: 'center', max: 300, edge });
   else write(ctx, info.drift, 220, 72, { size: 24, weight: 900, color: '#ffcf4a', align: 'center', max: 220, edge });
+}
+
+const TOP_KMH = 380;
+const DIAL = [384, 263, 48];
+
+function drawDial(ctx, [x, y, radius]) {
+  arc(ctx, [x, y, radius / 2], 0, 6.3, radius, 'rgba(16, 24, 33, 0.88)');
+  arc(ctx, [x, y, radius], 0, 6.3, 2, '#d4dce4');
+  for (let kmh = 0; kmh <= TOP_KMH; kmh += 20) {
+    const angle = FROM + (SWEEP * kmh) / TOP_KMH;
+    const long = kmh % 100 === 0;
+    arc(ctx, [x, y, radius - (long ? 6 : 4)], angle - 0.018, angle + 0.018, long ? 9 : 5, kmh >= 340 ? '#ff5a4a' : '#ffffff');
+    if (long && kmh) write(ctx, String(kmh), x + Math.cos(angle) * (radius - 18), y + Math.sin(angle) * (radius - 18), { size: 9, align: 'center' });
+  }
+}
+
+function drawGear(ctx, gear) {
+  ctx.fillStyle = 'rgba(16, 24, 33, 0.88)';
+  ctx.fillRect(404, 180, 28, 28);
+  ctx.strokeStyle = '#ffb52c';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(405, 181, 26, 26);
+  write(ctx, String(gear), 418, 195, { size: 20, weight: 800, color: '#ffc44c', align: 'center' });
+}
+
+export function drawSummitHud(ctx, info) {
+  const edge = '#101821';
+  drawDial(ctx, DIAL);
+  needle(ctx, [DIAL[0], DIAL[1], 38], Math.min(1, info.speed / TOP_KMH));
+  write(ctx, String(info.speed), 384, 289, { size: 22, weight: 800, align: 'center', edge });
+  write(ctx, 'km/h', 384, 304, { size: 10, align: 'center' });
+  drawGear(ctx, info.gear);
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = info.boost ? '#ffd052' : info.line * 3 >= i + 1 ? '#19d8cf' : 'rgba(16, 24, 33, 0.6)';
+    ctx.fillRect(362 + i * 13, 194, 11, 8);
+  }
+  write(ctx, info.label, 12, 13, { size: 12, edge, max: 60 });
+  write(ctx, info.score, 12, 32, { size: 22, weight: 800, edge });
+  write(ctx, info.goal, 220, 20, { size: 22, weight: 800, align: 'center', edge });
+  dots(ctx, info.lives, { x: 382, y: 20, gap: 21, radius: 7, on: '#e8383c', off: 'rgba(16, 24, 33, 0.45)' });
+  if (info.cue) write(ctx, info.cue.text, 220, 51, { size: info.cue.done ? 21 : 16, weight: 800, color: info.cue.done ? '#ffd052' : '#ffffff', align: 'center', max: 330, edge });
 }
 
 export function drawFloatingHud(ctx, info) {

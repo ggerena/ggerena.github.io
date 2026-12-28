@@ -15,6 +15,7 @@ export function trickCue(state, T) {
   const { sim, phase } = state;
   if (phase !== 'play' || sim.calming) return null;
   if (sim.closed) return { text: formatStr(T.wallCue || '{arrow}', { arrow: sim.closed < 0 ? '►' : '◄' }), warning: true };
+  if (sim.cfg.LINE) return sim.boost > 0 ? done(T.lineBonus) : teach(T.lineCue, state);
   if (sim.cfg.DRAFT) return sim.boost > 0 ? done(T.draftBonus) : teach(T.draftCue, state);
   if (sim.cfg.NITRO) return nitroCue(state, T) || teach(T.nearCue, state);
   if (sim.cfg.CHARGES) return sim.boost > 0 ? done(T.nitroBonus) : teach(T.nitroCue, state);

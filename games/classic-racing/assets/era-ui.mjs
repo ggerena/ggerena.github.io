@@ -7,7 +7,7 @@ import { drawTurbo, drawTurboIcon } from './render/turbo.mjs';
 import { drawEightBit, drawEightBitIcon } from './render/eight-bit.mjs';
 import { drawSixteenBit, drawSixteenBitIcon } from './render/sixteen-bit.mjs';
 import { ANTIGRAVITY, SPEED_OVAL, drawThirtyTwoBit, drawThirtyTwoBitIcon } from './render/thirty-two-bit.mjs';
-import { SIXTY_FOUR, ONE_TWENTY_EIGHT, STREET_RACE, MODERN_HD } from './render/glide.mjs';
+import { SIXTY_FOUR, ONE_TWENTY_EIGHT, STREET_RACE, SUMMIT_CIRCUIT, MODERN_HD } from './render/glide.mjs';
 
 export const ERA_UI = {
   crt: { draw: CRT.draw, icon: CRT.drawIcon, sharp: 1 },
@@ -24,6 +24,7 @@ export const ERA_UI = {
   'sixty-four-bit': { draw: SIXTY_FOUR.draw, icon: SIXTY_FOUR.drawIcon, sharp: 1 },
   'one-twenty-eight-bit': { draw: ONE_TWENTY_EIGHT.draw, icon: ONE_TWENTY_EIGHT.drawIcon, sharp: 2 },
   street: { draw: STREET_RACE.draw, icon: STREET_RACE.drawIcon, sharp: 2 },
+  summit: { draw: SUMMIT_CIRCUIT.draw, icon: SUMMIT_CIRCUIT.drawIcon, sharp: 2 },
   'modern-hd': { draw: MODERN_HD.draw, icon: MODERN_HD.drawIcon, sharp: 3 },
 };
 

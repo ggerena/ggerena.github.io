@@ -1,8 +1,9 @@
 import {
   CIRCUIT, COAST_ROAD, APEX_ROAD, OVAL_ROAD, ANTIGRAV_ROAD, MEADOW_ROAD, NEON_ROAD, STREET_ROAD, GOLDEN_ROAD,
-  STRAIGHT_ROAD, NIGHT_ROAD, TURBO_ROAD,
+  STRAIGHT_ROAD, NIGHT_ROAD, TURBO_ROAD, SUMMIT, SUMMIT_ROAD,
 } from './track.mjs';
-import { CIRCUIT_HIT, SHIP_HIT, STOCK_HIT, TOURING_HIT, TUNER_HIT } from './road-hits.mjs';
+import { createLine } from './road-line.mjs';
+import { CIRCUIT_HIT, GRIP_HIT, SHIP_HIT, STOCK_HIT, TOURING_HIT, TUNER_HIT } from './road-hits.mjs';
 
 const LEFT = -2 / 3;
 
@@ -279,6 +280,22 @@ export const STREET_CFG = {
   NITRO: { near: 0.42, full: 3, boost: 1.6, show: 0.8, bonus: 'nitroBonus' },
 };
 
+// LINE: a corner pays when the car keeps within `width` of the racing line for `hold` seconds, `apex` of them near the apex, and is still on it at the exit.
+export const SUMMIT_CFG = {
+  ...STREET_CFG,
+  START_KMH: 290,
+  CRUISE_KMH: 330,
+  LATERAL: 1.65,
+  PUSH: 0.38,
+  COIN_CHANCE: 0,
+  HIT: GRIP_HIT,
+  BOOST_KMH: 24,
+  BOOST_ACCEL: 110,
+  NITRO: null,
+  track: SUMMIT_ROAD,
+  LINE: { path: createLine(SUMMIT), width: 0.2, hold: 0.85, apex: 0.2, apexFrom: 0.35, apexTo: 0.65, pay: 0.8, slip: 0.35, wait: 0.9, reach: 24, near: 0.32, boost: 1.4 },
+};
+
 export const GOLDEN_CFG = {
   ...NEON_CFG,
   START_KMH: 290,
@@ -305,5 +322,6 @@ export const ROAD_CFGS = {
   'sixty-four-bit': MEADOW_CFG,
   'one-twenty-eight-bit': NEON_CFG,
   street: STREET_CFG,
+  summit: SUMMIT_CFG,
   'modern-hd': GOLDEN_CFG,
 };

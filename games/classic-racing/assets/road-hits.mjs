@@ -17,6 +17,7 @@ export const STOCK_HIT = { ...always(contact(1, 0.6, 0.8, 28, 3)), graze: contac
 export const SHIP_HIT = always(contact(1, 0.48, 0.6, 12));
 export const TOURING_HIT = always(contact(1, 0.68, 0.55, 9));
 export const TUNER_HIT = always(contact(1, 0.5, 0.7, 20));
+export const GRIP_HIT = { graze: contact(0, 0.96, 0.12, 2), car: contact(1, 0.76, 0.32, 5), wall: contact(1, 0.62, 0.42, 7) };
 
 function takeHit(road, facts, { kind, cause, side }) {
   const rule = road.cfg.HIT[kind];

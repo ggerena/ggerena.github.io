@@ -30,7 +30,7 @@ export function skyLeft(view) {
 
 export function drawSky(ctx, view, theme) {
   const left = skyLeft(view);
-  for (const x of [left, left + SKY_W]) if (x < W) blit(ctx, theme.sky, x, 0, SKY_W, SKY_H);
+  for (const x of [left, left + SKY_W]) if (x < W) blit(ctx, theme.sky, x, 0, SKY_W + 1, SKY_H);
 }
 
 export function mirrorSky(ctx, view, theme, slabs) {

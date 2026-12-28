@@ -16,7 +16,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.7';
+const APP_VERSION = '0.8.8';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -123,7 +123,7 @@ const ON_EVENT = {
   bump: () => audio.sfx.bump(),
   pause: (ev) => audio.sfx.pause(ev.paused),
   coin: () => audio.sfx.coin(),
-  boost: () => audio.sfx.boost(),
+  boost: (ev, st) => audio.sfx[st.sim.cfg.LINE ? 'apex' : 'boost'](),
   near: (ev) => audio.sfx.drift(ev.chain + 2),
   overtake: () => audio.sfx.tick(true),
   passed(ev, st) {

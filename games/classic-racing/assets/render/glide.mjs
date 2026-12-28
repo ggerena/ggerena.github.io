@@ -8,11 +8,12 @@ import { bake, blit, fade } from './bakery.mjs';
 import { drawCar } from './glide-cars.mjs';
 import { MEADOW_THEME, NEON_THEME, GOLDEN_THEME } from './glide-themes.mjs';
 import { STREET_THEME } from './glide-street.mjs';
+import { SUMMIT_THEME } from './glide-summit.mjs';
 import { drawLine, drawPad, drawRoad, fogAt, inkAt, quad, sceneAt, slabsOf, sliceAt, wall, EDGE } from './glide-road.mjs';
 import {
   blast, bloom, boostFlames, drawRain, drawSky, flare, glitter, headLights, lensFlare, mirrorSky, speedLines, streak, tailLights, tyreSmoke, underglow,
 } from './glide-fx.mjs';
-import { drawAnalogHud, drawArcHud, drawFloatingHud, drawStreetHud, readout } from './glide-hud.mjs';
+import { drawAnalogHud, drawArcHud, drawFloatingHud, drawStreetHud, drawSummitHud, readout } from './glide-hud.mjs';
 
 const SPOT = 12;
 const CAM_BACK = 7;
@@ -62,7 +63,7 @@ function propsOf(view, theme) {
     const z = k * SPOT - view.scroll;
     for (const prop of sceneAt(view, theme, z).props(k)) list.push({ z: z + 0.01, prop });
   }
-  return list.reverse();
+  return [...list.reverse(), ...(theme.marks?.(view) || [])];
 }
 
 function drawRails(ctx, theme, slabs) {
@@ -138,7 +139,7 @@ function drawLamps(ctx, spot, theme, { sim, reducedMotion }) {
 
 function drawExhaust(ctx, spot, { view, theme }, state) {
   const { sim } = state;
-  if (sim.boost > 0) boostFlames(ctx, spot, view.clock, theme.flame);
+  if (sim.boost > 0 && !theme.calm) boostFlames(ctx, spot, view.clock, theme.flame);
   if (isWreck(state)) blast(ctx, spot, state);
   else if (sim.skid) tyreSmoke(ctx, spot, state);
 }
@@ -173,12 +174,13 @@ function drawWorld(ctx, theme, state, { hidePlayer, goldBand }) {
   const props = propsOf(view, theme);
   drawSky(ctx, view, theme);
   drawGround(ctx, scene, slabs, props);
+  theme.paint?.(ctx, view, state);
   if (goldBand && !state.reducedMotion) drawLine(ctx, view);
   for (const item of state.sim.objects) if (item.kind === 'pad' && item.z > -4) drawPad(ctx, view, lateralOf(state.sim, item.x), item);
   drawObjects(ctx, scene, props, state.sim);
   if (!hidePlayer && !view.cockpit) drawPlayer(ctx, scene, state);
   if (theme.wet && !theme.dry) drawRain(ctx, state);
-  if (state.sim.boost > 0 && !state.reducedMotion) speedLines(ctx, state.clock);
+  if (state.sim.boost > 0 && !theme.calm && !state.reducedMotion) speedLines(ctx, state.clock);
   bloom(ctx, theme.bloom);
   lensFlare(ctx, view, theme);
   if (view.cockpit) drawCockpit(ctx, state, state.era);
@@ -221,4 +223,5 @@ function createEra(theme, drawHud) {
 export const SIXTY_FOUR = createEra(MEADOW_THEME, drawAnalogHud);
 export const ONE_TWENTY_EIGHT = createEra(NEON_THEME, drawArcHud);
 export const STREET_RACE = createEra(STREET_THEME, drawStreetHud);
+export const SUMMIT_CIRCUIT = createEra(SUMMIT_THEME, drawSummitHud);
 export const MODERN_HD = createEra(GOLDEN_THEME, drawFloatingHud);

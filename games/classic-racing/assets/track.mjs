@@ -10,7 +10,7 @@ export const SEGMENTS = [
 
 export const TRACK_LENGTH = SEGMENTS.reduce((sum, [length]) => sum + length, 0);
 
-function ease(v) {
+export function ease(v) {
   const t = Math.max(0, Math.min(1, v));
   return t * t * (3 - 2 * t);
 }
@@ -44,6 +44,12 @@ export const ANTIGRAV = [
 export const STREET = [
   [240, 0, 0, 'strip'], [170, -0.9, 0, 'strip'], [120, 0, 1.5, 'strip'], [190, 0.95, 0, 'harbor'], [130, 0, -1.5, 'harbor'],
   [180, -0.8, 0, 'harbor'], [150, 0, 2, 'flyover'], [170, 0.85, 0, 'flyover'], [140, 0, -2, 'flyover'], [180, -0.95, 0, 'strip'],
+];
+
+// Mountain circuit: long corners joined by straights where the racing line crosses the road.
+export const SUMMIT = [
+  [240, 0, 0, 'pits'], [100, 0, 0, 'pits'], [280, 0.7, 3, 'forest'], [160, 0, 2, 'ridge'], [300, -0.85, -3, 'ridge'],
+  [180, 0, -2, 'forest'], [260, -0.65, 2, 'forest'], [170, 0, 1, 'ridge'], [300, 0.9, -3, 'pits'], [140, 0, 0, 'pits'],
 ];
 
 export const MEADOW = [
@@ -107,6 +113,7 @@ export const APEX_ROAD = createTrack(APEX);
 export const OVAL_ROAD = createTrack(OVAL);
 export const ANTIGRAV_ROAD = createTrack(ANTIGRAV);
 export const STREET_ROAD = createTrack(STREET);
+export const SUMMIT_ROAD = createTrack(SUMMIT);
 export const MEADOW_ROAD = createTrack(MEADOW);
 export const NEON_ROAD = createTrack(NEON);
 export const GOLDEN_ROAD = createTrack(GOLDEN);

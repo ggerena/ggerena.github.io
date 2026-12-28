@@ -1,4 +1,4 @@
-// Original tunes of 1994 (funky speedway rock), 1995 (hypnotic trance) and 2003 (night breaks). Same format as club-tunes.
+// Original tunes of 1994 (funky speedway rock), 1995 (hypnotic trance), 2003 (night breaks) and 2004 (jazz fusion). Same format as club-tunes.
 const HOOK = [[0, 81, 2], [2, 83, 2], [4, 86, 3], [8, 85, 2], [10, 83, 2], [12, 81, 4]];
 const SHOUT = [[0, 78, 3], [4, 81, 3], [8, 83, 2], [10, 81, 2], [12, 78, 3]];
 const CLIMB = [[0, 79, 2], [2, 81, 2], [4, 83, 2], [6, 86, 4], [12, 88, 4]];
@@ -98,5 +98,38 @@ export const STREET_TUNE = {
     comp: { type: 'square', spread: 10, from: 2600, to: 500, q: 4, vol: 0.07, length: 0.2 },
     pad: { type: 'sawtooth', spread: 16, from: 500, to: 1100, q: 1, vol: 0.045, attack: 0.4 },
     lead: { type: 'sawtooth', spread: 14, from: 3000, to: 1200, q: 5, vol: 0.13 },
+  },
+};
+
+const CLIMBING = [[0, 78, 2], [3, 81, 1], [4, 83, 3], [8, 81, 2], [11, 78, 1], [12, 76, 4]];
+const VALLEY = [[2, 74, 2], [4, 76, 2], [7, 78, 3], [12, 81, 4]];
+const RUN = [[0, 85, 1], [1, 83, 1], [2, 81, 2], [6, 78, 2], [8, 79, 2], [11, 81, 1], [12, 83, 4]];
+const PEAK = [[0, 86, 3], [4, 85, 2], [7, 83, 1], [8, 81, 6]];
+
+export const SUMMIT_TUNE = {
+  step: 60 / 126 / 4,
+  level: 0.44,
+  chords: [
+    [38, 57, 61, 64, 66], [35, 57, 62, 66, 69], [40, 55, 59, 62, 66], [33, 55, 59, 61, 66],
+    [43, 54, 59, 62, 66], [42, 57, 61, 64, 69], [40, 55, 59, 62, 67], [33, 55, 61, 64, 66],
+  ],
+  lead: [[], CLIMBING, VALLEY, RUN, CLIMBING, PEAK, VALLEY, RUN],
+  bass: [[0, 0, 3, 'slap'], [3, 7, 1, 'slap'], [4, 12, 2, 'pop'], [7, 0, 1, 'slap'], [8, 0, 2, 'slap'], [10, 7, 1, 'slap'], [11, 12, 1, 'pop'], [14, -1, 2, 'slap']],
+  comp: ['x..x......x..x..', '..x...x..x....x.'],
+  arp: [],
+  pads: false,
+  duck: [0.85, 0.08],
+  drums: {
+    kick: 'x......x..x.....',
+    snare: '....x..o.o..x..o',
+    hat: 'x.xxx.xxx.xxx.xo',
+    open: '..............x.',
+    fill: '........x.xxo.xx',
+  },
+  voices: {
+    slap: { type: 'triangle', spread: 0, from: 1900, to: 320, q: 3, vol: 0.4 },
+    pop: { type: 'sawtooth', spread: 0, from: 2600, to: 600, q: 4, vol: 0.15 },
+    comp: { type: 'sine', spread: 7, from: 3600, to: 1300, q: 1, vol: 0.17, length: 0.42 },
+    lead: { type: 'triangle', spread: 5, from: 4800, to: 2200, q: 2, vol: 0.24 },
   },
 };

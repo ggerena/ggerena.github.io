@@ -12,7 +12,7 @@ import { createCoastView, project } from './coast-view.mjs';
 import { ANTIGRAVITY, SPEED_OVAL, drawThirtyTwoBit, drawThirtyTwoBitPlayer } from './thirty-two-bit.mjs';
 import { createApexView } from './apex-view.mjs';
 import { sliceAt } from './glide-road.mjs';
-import { SIXTY_FOUR, ONE_TWENTY_EIGHT, STREET_RACE, MODERN_HD } from './glide.mjs';
+import { SIXTY_FOUR, ONE_TWENTY_EIGHT, STREET_RACE, SUMMIT_CIRCUIT, MODERN_HD } from './glide.mjs';
 import { GATE_SKINS, gateRect, drawGate } from './evolution-gate.mjs';
 
 const CX = W / 2;
@@ -74,7 +74,8 @@ const GATES = {
     gate: groundGate(ONE_TWENTY_EIGHT.theme.cfg),
     skin: GATE_SKINS.street,
   },
-  street: { drawOld: STREET_RACE.draw, drawNew: MODERN_HD.draw, drawCar: STREET_RACE.drawPlayer, gate: groundGate(STREET_RACE.theme.cfg), skin: GATE_SKINS.golden },
+  street: { drawOld: STREET_RACE.draw, drawNew: SUMMIT_CIRCUIT.draw, drawCar: STREET_RACE.drawPlayer, gate: groundGate(STREET_RACE.theme.cfg), skin: GATE_SKINS.summit },
+  summit: { drawOld: SUMMIT_CIRCUIT.draw, drawNew: MODERN_HD.draw, drawCar: SUMMIT_CIRCUIT.drawPlayer, gate: groundGate(SUMMIT_CIRCUIT.theme.cfg), skin: GATE_SKINS.golden },
 };
 
 function drawSweepBand(g, wy, progress, minY) {

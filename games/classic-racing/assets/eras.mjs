@@ -1,4 +1,4 @@
-// Era catalogue and pacing for Classic Racing, from the first arcade cabinets (1974) to street racing (2003).
+// Era catalogue and pacing for Classic Racing, from the first arcade cabinets (1974) to the mountain circuit (2004).
 
 export const ERA_RUN_LAP_S = 15;
 
@@ -20,6 +20,7 @@ const CHAIN = [
   { id: 'sixty-four-bit', badge: 'era64', year: 1997, label: '64 BIT', goal: 28, speed: 310, hasCoins: true, bonusLives: 1 },
   { id: 'one-twenty-eight-bit', badge: 'era128', year: 2001, label: '128 BIT', goal: 28, speed: 320, hasCoins: true },
   { id: 'street', badge: 'eraStreet', year: 2003, label: 'STREET', goal: 26, speed: 325, hasCoins: true, bonusLives: 1 },
+  { id: 'summit', badge: 'eraSummit', year: 2004, label: 'SUMMIT', goal: 30, speed: 330 },
 ];
 
 // Levels kept with their road, music and renderer, but outside the race.
@@ -30,7 +31,7 @@ const ARCHIVED = [
 export const ERA_ORDER = CHAIN.map((info) => info.id);
 export const START_ERA = ERA_ORDER[0];
 export const FINAL_ERA = ERA_ORDER.at(-1);
-export const COCKPIT_ERAS = new Set(['thirty-two-bit', 'oval', 'antigrav', 'sixty-four-bit', 'one-twenty-eight-bit', 'street', 'modern-hd']);
+export const COCKPIT_ERAS = new Set(['thirty-two-bit', 'oval', 'antigrav', 'sixty-four-bit', 'one-twenty-eight-bit', 'street', 'summit', 'modern-hd']);
 
 const totalUpTo = (i) => CHAIN.slice(0, i).reduce((sum, { goal }) => sum + goal, 0);
 

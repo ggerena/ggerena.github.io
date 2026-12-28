@@ -431,7 +431,7 @@ function bindFeedbackEvents(ctx) {
   ctx.sendBtn.addEventListener('click', () => handleSend(ctx));
 }
 
-export function mountFeedback({ game, version = '0.8.7', getContext, onOpen, onClose, onVersionSecret, captureCanvas, home = true } = {}) {
+export function mountFeedback({ game, version = '0.8.8', getContext, onOpen, onClose, onVersionSecret, captureCanvas, home = true } = {}) {
   if (document.getElementById('gg-fb-backdrop')) return;
   const devActive = initDevMode();
   const dom = createFeedbackDom(version, devActive, home);

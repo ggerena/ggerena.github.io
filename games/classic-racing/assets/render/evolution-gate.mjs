@@ -18,6 +18,7 @@ export const GATE_SKINS = {
   oval: { label: '1994', post: ['#f8f8f8', '#1040c8', '#6c9cff', '#0c2468'], band: ['#c81018', '#e83038', '#ffd018', '#fff2b0'] },
   antigrav: { label: '1995', post: ['#40206c', '#ff4fb0', '#ff9cd8', '#180c38'], band: ['#180c38', '#34186c', '#40f0ff', '#c0fbff'] },
   street: { label: '2003', post: ['#1c2830', '#5cff8c', '#c8ffd8', '#0a1014'], band: ['#081016', '#16262e', '#b46cff', '#e0c8ff'] },
+  summit: { label: '2004', post: ['#f8f6ea', '#d83236', '#ff9c94', '#8a2024'], band: ['#101821', '#28465e', '#f6be24', '#fff2b0'] },
   meadow: { label: '64 BIT', post: ['#f8f8f4', '#e23e36', '#ffb0a8', '#902822'], band: ['#1c5cc0', '#3f8cf0', '#ffd23f', '#fff2b0'] },
   neon: { label: '128 BIT', post: ['#2a3060', '#ff4fa0', '#ff9ccc', '#101430'], band: ['#141838', '#2c3474', '#ff4fa0', '#ffc0dc'] },
   golden: { label: 'HD', post: ['#f6f2ea', '#d8d0c4', '#ffffff', '#a89c8c'], band: ['#2c2a30', '#48444c', '#ffffff', '#ffffff'] },

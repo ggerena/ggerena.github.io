@@ -249,7 +249,7 @@ function drawDashHd(ctx, sim, angle, reducedMotion) {
   drawWheelRound(ctx, angle, '#121418', '#e0a868', '#252830');
 }
 
-const CABINS = { oval: 'thirty-two-bit', antigrav: 'one-twenty-eight-bit', street: 'one-twenty-eight-bit' };
+const CABINS = { oval: 'thirty-two-bit', antigrav: 'one-twenty-eight-bit', street: 'one-twenty-eight-bit', summit: 'sixty-four-bit' };
 
 export function drawCockpit(ctx, state, level) {
   const era = CABINS[level] || level;

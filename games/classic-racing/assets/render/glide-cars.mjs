@@ -105,6 +105,7 @@ export const TUNER_CARS = garage(
   [['#18a8d8', '#10141c'], ['#7c3cd8', '#f0f0f8'], ['#f0a010', '#10141c'], ['#48c848', '#10141c']].map((colors) => tunerCar(...colors)),
   NIGHT,
 );
+export const SUMMIT_CARS = garage(modernCar('#f6be24'), ['#f4f6f8', '#1c58c0', '#c82430', '#2c7850'].map(modernCar), SOFT);
 export const GOLDEN_CARS = garage(modernCar('#d81420'), STREET, SUNSET);
 
 export function drawCar(ctx, car, spot, yaw, { alpha = 1, flip = 1 } = {}) {

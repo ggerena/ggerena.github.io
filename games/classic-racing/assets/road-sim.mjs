@@ -2,6 +2,7 @@
 import { ROAD, coin, pad } from './road-cfgs.mjs';
 import { approach, car, startMerge, steerRival } from './road-rivals.mjs';
 import { NO_HURT, dentedCruise, healRoad, hitCar, hitWall, kicked, shoveRival } from './road-hits.mjs';
+import { NO_LINE, followLine } from './road-line.mjs';
 import { BRIDGE, NO_HAZARD, closedLane, driveHazard, resolveBridge, resolveOil, slipping } from './road-hazards.mjs';
 
 export * from './road-cfgs.mjs';
@@ -10,7 +11,7 @@ export * from './road-cfgs.mjs';
 const NO_DRIFT = { drift: 0, slide: 0, driftHold: 0, driftTime: 0, driftPaid: 0, driftShow: 0 };
 
 // draftHold: seconds behind the same rival; nitro: cells filled; nearShow: seconds left on screen.
-const NO_TRICK = { draftHold: 0, nitro: 0, nearShow: 0 };
+const NO_TRICK = { draftHold: 0, nitro: 0, nearShow: 0, ...NO_LINE };
 
 export function createRoad(cfg = ROAD) {
   return {
@@ -37,6 +38,8 @@ export function createRoad(cfg = ROAD) {
     ...NO_DRIFT,
     ...NO_TRICK,
     tricks: 0,
+    lineTurn: -1,
+    lineDone: -1,
     ...NO_HURT,
     ...NO_HAZARD,
     hazardIn: cfg.HAZARD_FIRST,
@@ -358,6 +361,7 @@ function stepOnce(road, h, input, passed, rng, facts) {
   }
   moveTraffic(road, h, passed, facts);
   updateDraft(road, h, facts);
+  if (followLine(road, h)) payTrick(road, road.cfg.LINE.boost, facts);
 }
 
 export function stepRoad(road, dt, input, passed, rng) {

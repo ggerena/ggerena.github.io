@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v0.8.7';
+const CACHE = 'classic-racing-v0.8.8';
 const FILES = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const FILES = [
   './assets/road-cfgs.mjs',
   './assets/road-hazards.mjs',
   './assets/road-hits.mjs',
+  './assets/road-line.mjs',
   './assets/road-rivals.mjs',
   './assets/render/road-projection.mjs',
   './assets/input.mjs',
@@ -70,6 +71,9 @@ const FILES = [
   './assets/render/glide-art.mjs',
   './assets/render/glide-themes.mjs',
   './assets/render/glide-street.mjs',
+  './assets/render/glide-summit.mjs',
+  './assets/render/summit-art.mjs',
+  './assets/render/summit-line.mjs',
   './assets/render/glide-fx.mjs',
   './assets/render/glide-hud.mjs',
   './assets/render/evolution-gate.mjs',
