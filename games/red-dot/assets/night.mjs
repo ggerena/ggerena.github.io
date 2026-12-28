@@ -1,6 +1,6 @@
 // © Gery Gerena — https://ggerena.cl
 import {W} from './levels.mjs';
-import {G,MAX_HP} from './rules.mjs';
+import {G,JUMP_X,MAX_HP} from './rules.mjs';
 import {clamp,ease,lerp} from './util.mjs';
 import {VAC} from './vacuum.mjs';
 
@@ -20,6 +20,21 @@ export function darkness(world){
   if(!world.level.dark)return 0;
   const fall=clamp((world.time-DARK.at)/DARK.fade,0,1),back=world.status==='won'?1-clamp((world.goal.endT??0)/.4,0,1):1;
   return DARK.depth*fall*back;
+}
+
+function rugTip(world){
+  const goal=world.rugGoal();
+  return world.need==='zoom'||!!goal&&!goal.visited&&world.target===world.cat.plat;
+}
+
+export function nightTip(world){
+  const cat=world.cat;
+  if(cat.distract>0)return 'tipFly';
+  if(world.level.noise==='lose'&&world.noise>=60)return 'tipNoise';
+  if(rugTip(world))return 'tipZoom';
+  if(cat.kneading)return 'tipKneading';
+  if(!cat.air&&cat.plat.kind==='blanket'&&cat.plat.reserve>0&&world.hp<70)return 'tipKnead';
+  return '';
 }
 
 export const night={
@@ -84,6 +99,12 @@ export const night={
       this.flyAway(FLY.rest*2);
     }else if(cat.distract<=0)f.calm=FLY.rest;
     return true;
+  },
+
+  rugGoal(rug=this.cat.plat){
+    if(rug?.kind!=='zoom')return null;
+    const far=q=>Math.max(q.x-rug.x-rug.w,rug.x-q.x-q.w)>JUMP_X;
+    return this.plats.find(q=>q.y<rug.y&&far(q)&&this.canReach(rug,q,{zoom:true}))??null;
   },
 
   needsZoom(){

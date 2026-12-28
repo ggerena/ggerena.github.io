@@ -64,7 +64,11 @@ function blanket(g,p){
   for(let i=0;i<left;i++){const hx=x+w-6-i*6;rect(g,hx,y+9,1,2,'#ff6f95');rect(g,hx+2,y+9,1,2,'#ff6f95');rect(g,hx+1,y+10,1,2,'#ff6f95');}
 }
 
-function zoomRug(g,p,t,calm,charge){
+function chevron(g,x,y,dir,color){
+  for(let i=0;i<5;i++)rect(g,x+dir*(2-Math.abs(i-2)),y+i,3,1,color);
+}
+
+function zoomRug(g,p,t,calm,charge,dir){
   const {x,y,w}=p,edge=x+w*charge;
   drawShelf(g,x,y+2,w);
   for(let i=x+5;i<x+w;i+=16){
@@ -73,11 +77,22 @@ function zoomRug(g,p,t,calm,charge){
     rect(g,i+1,y+7,1,5,'#a8743a');
   }
   rect(g,x,y+13,w,2,INK);
-  rect(g,x-1,y-1,w+2,4,INK);rect(g,x,y,w,2,'#ee3b48');rect(g,x,y,w,1,'#ff8f8a');
-  const shift=calm?0:Math.floor(t*14)%12;
-  for(let i=x+4+shift;i<x+w-4;i+=12){const color=i<edge?'#ffe94a':'#a8322f';rect(g,i,y,2,1,color);rect(g,i+1,y+1,2,1,color);}
-  if(charge>0){rect(g,x,y-1,Math.round(w*charge),1,'#ffc63f');rect(g,x,y+2,Math.round(w*charge),1,'#ffc63f');}
+  rect(g,x-1,y-1,w+2,10,INK);rect(g,x,y,w,8,'#ee3b48');rect(g,x,y,w,1,'#ff8f8a');
+  const shift=calm?0:Math.floor(t*10)%12,start=dir>0?x+3:x+w-6;
+  for(let i=0;i<w-23;i+=12)chevron(g,start+dir*(i+shift),y+2,dir,'#fff6e2');
+  if(charge>0){rect(g,x-1,y+8,w+2,5,INK);rect(g,x,y+9,Math.round(edge-x),3,'#ffc63f');}
   for(let i=1;i<5;i+=2){rect(g,x-2-i,y,1,2,'#fff09a');rect(g,x+w+1+i,y,1,2,'#fff09a');}
+}
+
+export function dashed(g,q,color,dash){
+  g.strokeStyle=color;g.lineWidth=1;g.setLineDash(dash);
+  g.strokeRect(Math.round(q.x)-1.5,Math.round(q.y)-2.5,Math.round(q.w)+3,12);
+  g.setLineDash([]);g.globalAlpha=1;
+}
+
+export function drawRugGoal(g,world){
+  const q=world.rugGoal();
+  if(q&&!q.visited)dashed(g,q,'#ffc63f',[4,2]);
 }
 
 function paper(g,p){
@@ -99,7 +114,10 @@ export function drawNightPlat(g,p,world,t,calm){
   else if(p.kind==='robot')drawInflated(g,p,{base:p.y+9,lightY:Math.round(p.y)+5,t,now:world.time,calm},()=>robot(g,p,t,calm));
   else if(p.kind==='bed')bed(g,p,world.time,calm);
   else if(p.kind==='blanket'){blanket(g,p);lootBump(g,p,world,t,calm);}
-  else if(p.kind==='zoom')zoomRug(g,p,t,calm,rugCharge(world.cat,p));
+  else if(p.kind==='zoom'){
+    const goal=world.rugGoal(p);
+    zoomRug(g,p,t,calm,rugCharge(world.cat,p),goal&&goal.x<p.x?-1:1);
+  }
   else paper(g,p);
 }
 

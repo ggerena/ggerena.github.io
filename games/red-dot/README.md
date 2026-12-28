@@ -58,12 +58,12 @@ Fiesta por el Día del Gato en Japón: 22 pescaditos, seis adornos para el caos 
 | --- | --- |
 | 1 · El Living | Sofá, mesa y 5 repisas escalonadas hasta el pajarito |
 | 2 · El Librero | Repisas en zigzag, adornos para combos y galleta extra en una repisa lateral |
-| 3 · Operación Punto Rojo | Repisas angostas, lámpara que se mece (hay que apuntar cuando está cerca) y pajarito coronado |
+| 3 · Operación Punto Rojo | Repisas angostas, lámpara que se mece (hay que apuntar cuando está cerca) y pajarito |
 | 4 · La Cocina | Bandejas que se deslizan sobre un riel: hay que saltar cuando se acercan |
 | 5 · El Ventanal | Cojines saltarines: desde un cojín el gato salta más alto |
 | 6 · La Torre del Gato | Cajas de cartón frágiles que tiemblan y se caen |
 | 7 · Misión Cortina | Dos lámparas que se mecen al revés, bandejas y cojines |
-| 8 · Caza Final: Punto Rojo | Torre final con todas las mecánicas y el pajarito coronado |
+| 8 · Caza Final: Punto Rojo | Torre final con todas las mecánicas y el pajarito |
 
 ### Capítulo 2 · Alerta en la Casa
 
@@ -76,7 +76,7 @@ Fiesta por el Día del Gato en Japón: 22 pescaditos, seis adornos para el caos 
 | 13 · La Despensa | Torre alta combinando cojines saltarines, cajas frágiles, bandejas y repisas enceradas |
 | 14 · El Ático | Vigas con lámparas que se mecen, cajas, cojines y aspiradora abajo |
 | 15 · El Invernadero | Ventanales con cojines, repisas enceradas, bandejas y perro con ovillos para distraerlo |
-| 16 · La Azotea | Gran final con perro, cojines, bandejas, lámparas, cajas, repisas enceradas y el pajarito coronado |
+| 16 · La Azotea | Gran final con perro, cojines, bandejas, lámparas, cajas, repisas enceradas y el pajarito |
 
 ### Capítulo 3 · Las tres de la mañana
 
@@ -88,7 +88,7 @@ Se desbloquea al completar el nivel 16. Guarda avance y récords y envía teleme
 | 18 · Taxi Aspiradora | La aspiradora robot es una plataforma móvil |
 | 19 · Cama Elástica | La cama rebota y lanza alto |
 | 20 · Amasando la Mantita | Amasar recupera Puntos Humanos (36 por mantita); aparece el medidor de ruido, sin castigo (cada ruido muestra «¡Shhh!» sobre el gato y hace parpadear la barra; dos ondas salen del impacto, según el ruido); primer tesoro oculto |
-| 21 · Los Zoomies | Correr por la alfombra enciende sus marcas y da aceleración y saltos largos |
+| 21 · Los Zoomies | Al apuntar a una repisa lejana desde la alfombra roja, el gato corre solo, llena la barra y da un salto largo; las flechas y el borde ámbar indican el destino |
 | 22 · El Papel Infinito | El rollo se desenrolla y forma un camino |
 | 23 · La Mosca | Distrae al gato; se espanta tocándola con el láser |
 | 24 · ¡No Despiertes al Humano! | Combina todo; si el ruido llena el medidor, se pierde |

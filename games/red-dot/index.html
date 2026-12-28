@@ -73,10 +73,16 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 .extras{display:flex;gap:6px;align-items:stretch}
 .fishc{display:flex;align-items:center;justify-content:center;padding:2px 8px 4px;border:3px solid var(--ink);border-radius:4px;background:#efe0c6;font-size:1.25rem;white-space:nowrap;min-height:40px}
 .fishc.gold{background:#ffc63f}
+.fishc.sky{flex:1 1 auto;min-width:0;border-color:transparent;background:#202044;color:#fff1bb;font-size:1.1rem;line-height:1;white-space:normal;text-align:center}
 .door{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:2px 8px 4px;font-size:1.25rem;overflow:hidden}
 .door span{overflow:hidden;text-overflow:ellipsis}
 .door canvas,.wear canvas{flex:none;image-rendering:pixelated;width:33px;height:27px}
 .wear canvas{width:24px;height:24px}
+#closetView{display:flex;justify-content:center;border-radius:4px;background:#f3dcc0}
+#closetView canvas{width:192px;height:92px;image-rendering:pixelated}
+#closetNow{color:#6f5a6c}
+.wear{position:relative}
+.wear.sun::after{content:"✓";position:absolute;top:-6px;right:-5px;width:18px;height:18px;border:2px solid var(--ink);border-radius:50%;background:#2c7a50;color:#fff;font:700 12px/14px sans-serif;text-align:center}
 .door.open canvas{animation:peek 2.4s ease-in-out infinite}
 @keyframes peek{0%,70%,100%{transform:none}80%{transform:translateY(-2px) rotate(-4deg)}90%{transform:translateY(-1px) rotate(3deg)}}
 .extras .icon{min-height:40px;height:auto;font-size:1.3rem}
@@ -274,10 +280,13 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
   <section id="closet" class="screen" role="dialog" aria-modal="true" aria-labelledby="closetTitle">
     <div class="panel">
       <h2 class="ribbon lilac" id="closetTitle" data-t="closet"></h2>
+      <div id="closetView" aria-hidden="true"></div>
+      <p class="note" id="closetNow"></p>
       <p class="tag" data-t="closetCat"></p>
       <div class="levels" id="closetCat"></div>
       <p class="tag" data-t="closetLaser"></p>
       <div class="levels" id="closetLaser"></div>
+      <p class="note" id="closetNote"></p>
       <button type="button" class="btn" id="closetClose" data-act="menu" data-t="devClose"></button>
     </div>
   </section>

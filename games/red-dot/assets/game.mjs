@@ -1,10 +1,11 @@
 // © Gery Gerena — https://ggerena.cl
 import {World,LEVELS,CHAPTERS,W,POINTS,quakes} from './world.mjs';
+import {nightTip} from './night.mjs';
 import {mirrorTip,demoPath,demoLearned,DEMO} from './mirror.mjs';
 import {DREAM_LEVELS} from './dream-levels.mjs';
 import {perks,gained,owns,dreamOf,partyTotal} from './rewards.mjs';
 import {STORE,STORE_DEV,devAllowed,loadSave,cleanLook} from './save.mjs';
-import {extrasRow,closetOptions,lookName} from './extras.mjs';
+import {extrasRow,closetOptions,closetPreview,lookName,lockedText} from './extras.mjs';
 import {fishShape,drawPartyCount} from './fish-art.mjs';
 import {Scene} from './scene.mjs';
 import {loadShareArt,storyImage,paintLogo} from './share-card.mjs';
@@ -22,7 +23,7 @@ import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.20.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.20.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -146,20 +147,27 @@ function fillCloset(){
   const {cat,laser}=closetOptions(save.fish,save.look);
   $('closetCat').replaceChildren(...cat);
   $('closetLaser').replaceChildren(...laser);
+  $('closetView').replaceChildren(closetPreview(save.look));
+  $('closetNow').textContent=`${t('wearNow')}: ${lookName('cat',save.look.cat)} · ${lookName('laser',save.look.laser)}`;
+  $('closetNote').textContent=t('wearNote');
 }
 function openCloset(){
   fillCloset();
   show('closet');
 }
 function wear(kind,id){
-  if(id&&!owns(save.fish,kind,id))return;
+  if(id&&!owns(save.fish,kind,id)){
+    $('closetNote').textContent=lockedText(kind,id);say(lockedText(kind,id));
+    return;
+  }
   save.look[kind]=id;persist();applyLook();fillCloset();
+  document.querySelector(`#closet [data-kind="${kind}"][data-id="${id}"]`)?.focus({preventScroll:true});
   say(t('wearSet',{name:lookName(kind,id)}));
 }
 function openDoor(n){
-  const p=perks(save.fish,n),dream=dreamOf(n);
-  if(dream&&p.door){S.via='door';startDream(n);return;}
-  const note=t(dream?'doorNote':p.stars?'starsOpen':'starsNote');
+  if(!dreamOf(n))return;
+  if(perks(save.fish,n).door){S.via='door';startDream(n);return;}
+  const note=t('doorNote');
   $('menuNote').textContent=note;say(note);
 }
 function devLevelButton(i){
@@ -830,15 +838,6 @@ function drawNoise(world,x,y,w){
   const bx=x+52,bw=w-57;
   rect(ctx,bx,y+3,bw,7,C.ink);
   rect(ctx,bx+1,y+4,(bw-2)*level,5,level>.65?C.red:level>.3?C.sun:C.sky);
-}
-function nightTip(world){
-  const cat=world.cat;
-  if(cat.distract>0)return 'tipFly';
-  if(world.level.noise==='lose'&&world.noise>=60)return 'tipNoise';
-  if(world.need==='zoom')return 'tipZoom';
-  if(cat.kneading)return 'tipKneading';
-  if(!cat.air&&cat.plat.kind==='blanket'&&cat.plat.reserve>0&&world.hp<70)return 'tipKnead';
-  return '';
 }
 function dogDanger(world){
   return world.dog?.state==='warn'&&!world.cat.air&&quakes(world.level,world.cat.plat);

@@ -80,10 +80,10 @@ const DAY_LEVELS=[
     code:3,theme:'night',top:-438,start:150,fish:{on:'side2',x:6},
     name:{es:'Operación Punto Rojo',en:'Operation Red Dot',pt:'Operação Ponto Vermelho',ja:'さくせん レッドドット'},
     goal:{
-      es:'Repisas angostas y una lámpara que se mece: apunta cuando esté cerca. ¡El pajarito coronado espera arriba!',
-      en:'Narrow shelves and a swinging lamp: aim when it comes close. The crowned bird waits at the top!',
-      pt:'Prateleiras estreitas e uma luminária que balança: mire quando ela estiver perto. O passarinho coroado espera lá em cima!',
-      ja:'せまい たなと ゆれる ランプ。ちかづいたら ねらおう。おうかんの ことりは いちばん うえ！',
+      es:'Repisas angostas y una lámpara que se mece: apunta cuando esté cerca. ¡El pajarito espera arriba!',
+      en:'Narrow shelves and a swinging lamp: aim when it comes close. The bird waits at the top!',
+      pt:'Prateleiras estreitas e uma luminária que balança: mire quando ela estiver perto. O passarinho espera lá em cima!',
+      ja:'せまい たなと ゆれる ランプ。ちかづいたら ねらおう。ことりは いちばん うえ！',
     },
     win:birdWin,
     plats:[
@@ -113,7 +113,7 @@ const DAY_LEVELS=[
       {kind:'clock',on:'s8',x:8},
       {kind:'bottle',on:'s9',x:24},
       {kind:'treat',on:'side2',x:16},
-      {kind:'goal',look:'trophy',on:'s10',x:20},
+      {kind:'goal',look:'bird',on:'s10',x:20},
     ],
   },
 {
@@ -284,10 +284,10 @@ const DAY_LEVELS=[
     code:8,theme:'final',top:-704,start:150,fish:{on:'side',x:6},
     name:{es:'Caza Final: Punto Rojo',en:'Final Hunt: Red Dot',pt:'Caçada Final: Ponto Vermelho',ja:'さいしゅうさくせん'},
     goal:{
-      es:'La torre final: cojines, bandejas, cajas frágiles y lámparas. ¡Usa todo lo aprendido para llegar al pajarito coronado!',
-      en:'The final tower: cushions, trays, flimsy boxes and lamps. Use everything you learned to reach the crowned bird!',
-      pt:'A torre final: almofadas, bandejas, caixas frágeis e luminárias. Use tudo o que aprendeu para chegar ao passarinho coroado!',
-      ja:'さいごの タワー。クッション、トレー、ダンボール、ランプ。ぜんぶ つかって おうかんの ことりへ！',
+      es:'La torre final: cojines, bandejas, cajas frágiles y lámparas. ¡Usa todo lo aprendido para llegar al pajarito!',
+      en:'The final tower: cushions, trays, flimsy boxes and lamps. Use everything you learned to reach the bird!',
+      pt:'A torre final: almofadas, bandejas, caixas frágeis e luminárias. Use tudo o que aprendeu para chegar ao passarinho!',
+      ja:'さいごの タワー。クッション、トレー、ダンボール、ランプ。ぜんぶ つかって ことりへ！',
     },
     win:birdWin,
     plats:[
@@ -326,7 +326,7 @@ const DAY_LEVELS=[
       {kind:'frame',on:'s5',x:8},
       {kind:'yarn',on:'b4',x:23},
       {kind:'treat',on:'side2',x:12},
-      {kind:'goal',look:'trophy',on:'s6',x:25},
+      {kind:'goal',look:'bird',on:'s6',x:25},
     ],
   },
   {
@@ -460,7 +460,7 @@ const DAY_LEVELS=[
       {kind:'clock',on:'s8',x:10},
       {kind:'yarn',on:'s9',x:30},
       {kind:'treat',on:'side2',x:12},
-      {kind:'goal',look:'trophy',on:'s10',x:22},
+      {kind:'goal',look:'bird',on:'s10',x:22},
     ],
   },
   {
@@ -612,8 +612,8 @@ const DAY_LEVELS=[
   {
     code:16,theme:'rooftop',top:-662,start:100,fish:{on:'s14',x:6},risky:true,dog:{x0:24,x1:176,speed:24,every:7,reach:-130},boss:true,
     name:{es:'La Azotea',en:'The Rooftop',pt:'O Terraço',ja:'おくじょう'},
-    goal:{es:'¡Última subida! Esquiva al perro y sigue al pajarito coronado hasta la cima.',en:'One last climb! Dodge the dog and follow the crowned bird to the top.',pt:'Última subida! Desvie do cachorro e siga o passarinho coroado até o topo.',ja:'さいごの のぼり！ イヌを よけて おうかんの ことりを おいかけよう！'},
-    win:{es:'¡El pajarito coronado voló sobre la ciudad!',en:'The crowned bird soared over the city!',pt:'O passarinho coroado voou sobre a cidade!',ja:'おうかんの ことりが まちの そらへ！'},
+    goal:{es:'¡Última subida! Esquiva al perro y sigue al pajarito hasta la cima.',en:'One last climb! Dodge the dog and follow the bird to the top.',pt:'Última subida! Desvie do cachorro e siga o passarinho até o topo.',ja:'さいごの のぼり！ イヌを よけて ことりを おいかけよう！'},
+    win:{es:'¡El pajarito voló sobre la ciudad!',en:'The bird soared over the city!',pt:'O passarinho voou sobre a cidade!',ja:'ことりが まちの そらへ！'},
     plats:[
       {id:'floor',kind:'floor',x:0,w:200,y:0},
       {id:'sofa',kind:'sofa',x:142,w:50,y:-18},
@@ -648,7 +648,7 @@ const DAY_LEVELS=[
       {kind:'yarn',on:'s15',x:30},
       {kind:'treat',on:'s14',x:16},
       {kind:'frame',on:'s17',x:30},
-      {kind:'goal',look:'trophy',on:'s19',x:22},
+      {kind:'goal',look:'bird',on:'s19',x:22},
     ],
   },
 ];

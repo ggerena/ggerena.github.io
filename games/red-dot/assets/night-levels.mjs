@@ -128,10 +128,10 @@ export const NIGHT_LEVELS=[
     code:21,top:-526,start:150,fish:{on:'s2',x:20},noise:'show',
     name:{es:'Los Zoomies',en:'The Zoomies',pt:'Os Zoomies',ja:'ダッシュ タイム'},
     goal:{
-      es:'Haz correr al gato por la alfombra larga, de un lado a otro, hasta que le den los zoomies: así salta mucho más lejos.',
-      en:'Run the cat back and forth along the long rug until it gets the zoomies: then it jumps much farther.',
-      pt:'Faça o gato correr pelo tapete comprido, de um lado para o outro, até bater os zoomies: assim ele pula muito mais longe.',
-      ja:'ながい ラグを いったりきたり はしると ダッシュ モード！ とおくまで とべるよ。',
+      es:'Súbete a la alfombra roja y apunta a la repisa lejana: el gato corre solo, toma impulso y salta mucho más lejos.',
+      en:'Get on the red rug and aim at the far shelf: the cat runs up by itself and jumps much farther.',
+      pt:'Suba no tapete vermelho e mire na prateleira longe: o gato corre sozinho, pega impulso e pula muito mais longe.',
+      ja:'あかい ラグに のって とおくの たなを ねらおう。ねこが じぶんで はしって おおジャンプ！',
     },
     plats:[
       floor,
@@ -276,7 +276,7 @@ export const NIGHT_LEVELS=[
       {kind:'treat',on:'m1',x:12},
       {kind:'yarn',on:'s4',x:10},
       {kind:'treat',on:'m2',x:40},
-      {kind:'goal',look:'trophy',on:'s5',x:24},
+      {kind:'goal',look:'bird',on:'s5',x:24},
     ],
   }),
 ];

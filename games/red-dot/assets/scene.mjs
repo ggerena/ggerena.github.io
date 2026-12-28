@@ -11,7 +11,7 @@ import {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,lampArt,drawTray,drawCush
 import {drawSecretBox} from './secret-art.mjs';
 import {withBox} from './things.mjs';
 import {drawHum} from './vacuum-art.mjs';
-import {NIGHT_KINDS,drawNightPlat,drawNightFront,makeWave,stepWaves,drawWaves} from './night-art.mjs';
+import {dashed,drawRugGoal,NIGHT_KINDS,drawNightPlat,drawNightFront,makeWave,stepWaves,drawWaves} from './night-art.mjs';
 import {drawMirrorBack,drawMirrorFront} from './mirror-art.mjs';
 import {drawFish,drawHeart,PINK_BANG} from './fish-art.mjs';
 import {magicDot,drawMarks,LASER_STYLE} from './laser-art.mjs';
@@ -170,13 +170,13 @@ function catShapes(P,{eyes,lx=0,ly=0,blink=false,angles,claw=false,wear=null}){
 
 export const paint=(g,shapes,k)=>paintShapes(g,shapes,k,CAT);
 
-export function drawCat(g,x,y,face,name,t,k=1){
+export function drawCat(g,x,y,face,name,t,k=1,wear=null){
   const pose=ALIAS[name]??name,w=Object.fromEntries(POSES.map(p=>[p,p===pose?1:0]));
   const P=blend(w,{t,br:0,hop:Math.abs(Math.sin(t*8)),gait:1,ph:t*34,rise:name==='fall'?-1:1,wig:Math.sin(t*36),vib:Math.sin(t*40)*.6});
   g.save();
   g.translate(Math.round(x),Math.round(y));
   if(face<0)g.scale(-1,1);
-  paint(g,catShapes(P,{eyes:EYES[pose],lx:1,ly:name==='look'?-1:0,angles:tailAim(P,t*P.tf),claw:pose==='swipe'}),k);
+  paint(g,catShapes(P,{eyes:EYES[pose],lx:1,ly:name==='look'?-1:0,angles:tailAim(P,t*P.tf),claw:pose==='swipe',wear}),k);
   g.restore();
 }
 
@@ -530,9 +530,8 @@ export class Scene{
       return;
     }
     const am=world.amague;
-    ctx.globalAlpha=am?.55+.3*Math.sin(world.time*14):.6;ctx.strokeStyle=am?'#ffc63f':'#ee3b48';ctx.lineWidth=1;ctx.setLineDash(am?[2,2]:[3,3]);
-    ctx.strokeRect(Math.round(q.x)-1.5,Math.round(q.y)-2.5,Math.round(q.w)+3,12);
-    ctx.setLineDash([]);ctx.globalAlpha=1;
+    ctx.globalAlpha=am?.55+.3*Math.sin(world.time*14):.6;
+    dashed(ctx,q,am?'#ffc63f':'#ee3b48',am?[2,2]:[3,3]);
   }
   drawHints(ctx,world,t,calm){
     ctx.globalAlpha=calm?.3:.24+.1*Math.sin(t*5);
@@ -547,6 +546,7 @@ export class Scene{
       }
     }
     ctx.globalAlpha=1;
+    drawRugGoal(ctx,world);
     this.drawTarget(ctx,world);
   }
   drawEmote(ctx,cat,t,calm){

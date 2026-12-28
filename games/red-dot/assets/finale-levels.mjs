@@ -145,7 +145,7 @@ export const FINALE_LEVELS=[
       pt:'A luz acaba! Seu laser é a lanterna: procure as prateleiras. Na persiana, marque a faixa e apague-o.',
       ja:'でんきが きえる！ レーザーを ライトに して たなを さがそう。シャッターでは しまを てらして レーザーを けそう。',
     },
-    win:{es:'¡Volvió la luz y el pajarito coronado saluda!',en:'The lights are back and the crowned bird says hi!',pt:'A luz voltou e o passarinho coroado acena!',ja:'でんきが ついた！ おうかんの ことりが ごあいさつ。'},
+    win:{es:'¡Volvió la luz y el pajarito saluda!',en:'The lights are back and the bird says hi!',pt:'A luz voltou e o passarinho acena!',ja:'でんきが ついた！ ことりが ごあいさつ。'},
     stripes:[{x:78,y:-406,w:46,h:14}],
     plats:[
       floor,
@@ -178,7 +178,7 @@ export const FINALE_LEVELS=[
       {kind:'treat',on:'m1',x:42},
       {kind:'bottle',on:'s7',x:38},
       {kind:'clock',on:'s9',x:34},
-      {kind:'goal',look:'trophy',on:'s10',x:18},
+      {kind:'goal',look:'bird',on:'s10',x:18},
     ],
   },
 ];

@@ -3,7 +3,8 @@ import {t} from './i18n.mjs';
 import {CHAPTERS} from './levels.mjs';
 import {perks,owns,dreamOf,LOOKS,LASERS,GOALS} from './rewards.mjs';
 import {surface,rect,oval,tri} from './pixel.mjs';
-import {LASER_STYLE} from './laser-art.mjs';
+import {LASER_STYLE,magicDot} from './laser-art.mjs';
+import {drawCat,drawDot,drawShelf} from './scene.mjs';
 
 const INK='#2b1d2e';
 const CAT_ICON={'':'🐱',straw:'🍓',hero:'🦸',nightcap:'🌙',lucky:'🔔',stars:'🌟'};
@@ -36,13 +37,15 @@ function doorArt(g,got,open){
   for(let i=0;i<3;i++)rect(g,5+i*4.5,14,3,2,i<got?'#ffc63f':'#5a4458');
 }
 
-function fishCounter(p,n){
+function badge(cls,text,label){
   const el=document.createElement('span');
-  el.className='fishc'+(p.trophy?' gold':'');
-  el.textContent=`🐟 ${p.got}/8${p.trophy?' 🏆':''}`;
-  el.setAttribute('role','img');
-  el.setAttribute('aria-label',t(p.trophy?'fishTrophy':'fishAria',{n:p.got,code:CHAPTERS[n].code}));
+  el.className='fishc'+cls;el.textContent=text;
+  el.setAttribute('role','img');el.setAttribute('aria-label',label);
   return el;
+}
+
+function fishCounter(p,n){
+  return badge(p.trophy?' gold':'',`🐟 ${p.got}/8${p.trophy?' 🏆':''}`,t(p.trophy?'fishTrophy':'fishAria',{n:p.got,code:CHAPTERS[n].code}));
 }
 
 function doorButton(p,n){
@@ -53,16 +56,15 @@ function doorButton(p,n){
   return b;
 }
 
-function starsButton(p,n){
-  const got=Math.min(p.got,GOALS.stars),b=button(p.stars?'sun door':'door','door',t(p.stars?'starsOpen':'starsLocked',{n:got}),{n:String(n)});
-  b.textContent=p.stars?`🌠 ${t('starsShort')}`:`🌠 ${got}/${GOALS.stars}`;
-  return b;
+function starsBadge(p){
+  const got=Math.min(p.got,GOALS.stars),text=p.stars?`🌠 ${t('starsShort')} ✓`:`🌠 ${t('starsShort')} · 🐟 ${got}/${GOALS.stars}`;
+  return badge(' sky',text,t(p.stars?'starsOpen':'starsLocked',{n:got}));
 }
 
 export function extrasRow(fish,n){
   const p=perks(fish,n),closet=button('icon','closet',t('closet'));
   closet.textContent='👕';
-  return [fishCounter(p,n),(dreamOf(n)?doorButton:starsButton)(p,n),closet];
+  return [fishCounter(p,n),(dreamOf(n)?doorButton:starsBadge)(p,n),closet];
 }
 
 function swatch(id){
@@ -70,17 +72,28 @@ function swatch(id){
   return pixels(12,12,g=>{oval(g,6,6,5,5,S.edge);oval(g,6,6,4,4,S.halo);(S.hues??[]).forEach((c,i)=>rect(g,3+i%2*3,3+(i>>1)*3,3,3,c));oval(g,6,6,1.6,1.6,'#ffffff');});
 }
 
-function option(kind,id,on,n,fish){
-  const open=!id||owns(fish,kind,id),name=lookName(kind,id);
-  const label=open?name:t(kind==='cat'?'lockedLook':'lockedLaser',{name,code:CHAPTERS[n]?.code});
+const LIST={cat:LOOKS,laser:LASERS};
+export const lockedText=(kind,id)=>t(kind==='cat'?'lockedLook':'lockedLaser',{name:lookName(kind,id),code:CHAPTERS[LIST[kind].indexOf(id)].code});
+
+export function closetPreview({cat,laser}){
+  return pixels(96,46,g=>{
+    drawShelf(g,8,38,80);
+    drawCat(g,36,38,1,'stand',0,1,cat?{kind:cat,flap:0,bob:0}:null);
+    if(!laser){drawDot(g,72,24,0,1.5);return;}
+    g.translate(72,24);magicDot(g,0,1.3,laser,false);
+  });
+}
+
+function option(kind,id,on,fish){
+  const open=!id||owns(fish,kind,id),label=open?lookName(kind,id):lockedText(kind,id);
   const b=button(open?(on?'sun wear':'wear'):'off wear','wear',label,{kind,id});
-  b.disabled=!open;b.setAttribute('aria-pressed',String(on));
+  b.setAttribute('aria-pressed',String(on));
   if(kind==='cat')b.textContent=open?CAT_ICON[id]:'🔒';
   else b.append(open?swatch(id):'🔒');
   return b;
 }
 
 export function closetOptions(fish,look){
-  const list=(kind,ids)=>['',...ids].map((id,i)=>option(kind,id,look[kind]===id,i-1,fish));
+  const list=(kind,ids)=>['',...ids].map(id=>option(kind,id,look[kind]===id,fish));
   return {cat:list('cat',LOOKS),laser:list('laser',LASERS)};
 }

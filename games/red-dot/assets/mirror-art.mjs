@@ -1,8 +1,10 @@
 // © Gery Gerena — https://ggerena.cl
 import {oval,rect} from './pixel.mjs';
 import {MEMORY,shutterOpen} from './mirror.mjs';
+import {clamp} from './util.mjs';
 
 const INK='#2b1d2e',RED='#ff3b4e';
+const ZED=[[0,0,5],[3,1,1],[2,2,1],[1,3,1],[0,4,5]];
 
 function looking(g,m){
   const {x,y,w,h,skew}=m;
@@ -38,9 +40,20 @@ function stripe(g,r,t){
   g.globalAlpha=1;
 }
 
+function zed(g,x,y){
+  for(const [dx,dy,w] of ZED)rect(g,x+dx-1,y+dy-1,w+2,3,INK);
+  for(const [dx,dy,w] of ZED)rect(g,x+dx,y+dy,w,1,'#ffffff');
+}
+
+function shutterEye(g,x,y,asleep,L){
+  oval(g,x,y,9,6,INK);oval(g,x,y,8,5,'#fff6e2');
+  if(asleep){rect(g,x-5,y,10,1,INK);rect(g,x-3,y+1,6,1,INK);zed(g,x+11,y-9);return;}
+  const live=L.on&&!L.memory,dx=live?clamp((L.x-x)/6,-4,4):0,dy=live?clamp((L.y-y)/10,-1,1):0;
+  oval(g,x+dx,y+dy,3,3,INK);rect(g,x+dx-1,y+dy-2,1,1,'#ffffff');
+}
+
 function shutter(g,world,shelf,t,calm){
-  const L=world.laser,x=shelf.x,w=shelf.w,top=shelf.y-28,h=26,open=shutterOpen(world);
-  const lit=L.on&&!L.memory&&!L.blocked&&Math.abs(L.x-(x+w/2))<=w/2+6&&L.y>=top-4&&L.y<=shelf.y+8;
+  const x=shelf.x,w=shelf.w,top=shelf.y-28,h=26,open=shutterOpen(world);
   const armed=!open&&!!world.mark,beat=armed&&(calm||t%.4<.2),grow=beat&&!calm?1:0;
   rect(g,x-2-grow,top-2-grow,w+4+2*grow,h+4+2*grow,INK);
   rect(g,x-1-grow,top-1-grow,w+2+2*grow,h+2+2*grow,beat?'#b6ff9e':'#f2c48a');
@@ -53,10 +66,7 @@ function shutter(g,world,shelf,t,calm){
     rect(g,x,top,w,h,'#4a3a48');
     for(let i=top+1;i<top+h-1;i+=4){rect(g,x+1,i,w-2,2,'#2b2330');rect(g,x+1,i,w-2,1,beat?'#5fd38a':'#6b5a68');}
   }
-  const ex=x+w/2,ey=top+(open?14:12);
-  oval(g,ex,ey,8,5,INK);oval(g,ex,ey,7,4,'#fff6e2');
-  if(lit){oval(g,ex,ey,3,3,INK);rect(g,ex-1,ey-2,1,1,'#ffffff');}
-  else{rect(g,ex-5,ey,10,1,INK);rect(g,ex-3,ey+1,6,1,INK);}
+  shutterEye(g,x+w/2,top-3,open,world.laser);
 }
 
 export function drawMirrorBack(g,world,t,calm){
