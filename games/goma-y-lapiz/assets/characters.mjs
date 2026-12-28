@@ -1,17 +1,37 @@
 import { PALETTE, getEraserDimensions } from './rules.mjs';
 
-function roundedBodyPath(ctx, hw, hh, r) {
+function roundedBodyPath(ctx, hw, hh, r, wear = 0) {
+  const topCut = r * 1.15 + wear * hh * 0.85;
+  const lowCut = r * 0.8 + wear * hh * 0.4;
   ctx.beginPath();
-  ctx.moveTo(-hw + r, -hh);
+  ctx.moveTo(-hw + topCut, -hh);
   ctx.lineTo(hw - r * 0.85, -hh);
   ctx.quadraticCurveTo(hw, -hh, hw, -hh + r * 0.85);
   ctx.lineTo(hw, hh - r * 0.7);
   ctx.quadraticCurveTo(hw, hh, hw - r * 0.9, hh);
-  ctx.lineTo(-hw + r * 0.65, hh);
-  ctx.quadraticCurveTo(-hw, hh, -hw, hh - r * 0.8);
-  ctx.lineTo(-hw, -hh + r * 1.15);
-  ctx.quadraticCurveTo(-hw + 3, -hh + 4, -hw + r, -hh);
+  ctx.lineTo(-hw + lowCut, hh);
+  ctx.quadraticCurveTo(-hw, hh, -hw, hh - lowCut);
+  ctx.lineTo(-hw, -hh + topCut * 0.8);
+  ctx.quadraticCurveTo(-hw + 2, -hh + 3, -hw + topCut, -hh);
   ctx.closePath();
+}
+
+function drawGomaWear(ctx, hw, hh, splitX, wear) {
+  ctx.fillStyle = 'rgba(52,51,66,0.42)';
+  const smudges = Math.round(wear * 7);
+  for (let i = 0; i < smudges; i += 1) {
+    ctx.beginPath();
+    ctx.ellipse(-hw + 2 + ((i * 5) % Math.max(4, splitX + hw)), -hh * 0.7 + ((i * 7) % (hh * 1.5)), 3.4, 1.5, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (wear < 0.35) return;
+  ctx.fillStyle = PALETTE.paper;
+  ctx.beginPath();
+  ctx.moveTo(splitX, -hh - 1);
+  ctx.lineTo(splitX + 9 * wear, -hh - 1);
+  ctx.lineTo(splitX + 3, -hh + 5 * wear);
+  ctx.lineTo(splitX, -hh + 9 * wear);
+  ctx.fill();
 }
 
 export function drawGoma(ctx, x, y, opts = {}) {
@@ -43,20 +63,22 @@ export function drawGoma(ctx, x, y, opts = {}) {
   ctx.scale(breathe, squashY * (2 - breathe));
 
   const r = Math.min(5 * scale, hh * 0.45);
-  roundedBodyPath(ctx, hw, hh, r);
+  const wear = 1 - ratio;
+  roundedBodyPath(ctx, hw, hh, r, wear);
   ctx.save();
   ctx.clip();
   ctx.fillStyle = PALETTE.eraserPink;
   ctx.fillRect(-hw - 2, -hh - 2, splitX + hw + 2, h + 4);
-  ctx.fillStyle = PALETTE.eraserBlue;
+  ctx.fillStyle = PALETTE.ink;
   ctx.fillRect(splitX, -hh - 2, hw - splitX + 2, h + 4);
   ctx.fillStyle = 'rgba(52,59,75,0.12)';
   ctx.fillRect(-hw, hh * 0.55, w, hh * 0.6);
-  ctx.fillStyle = PALETTE.danger;
-  ctx.fillRect(-hw, -hh + h * 0.16, w, Math.max(2, h * 0.1));
+  ctx.fillStyle = PALETTE.paper;
+  ctx.fillRect(splitX, hh * 0.62, hw - splitX, Math.max(1.6, h * 0.08));
+  drawGomaWear(ctx, hw, hh, splitX, wear);
   ctx.restore();
 
-  roundedBodyPath(ctx, hw, hh, r);
+  roundedBodyPath(ctx, hw, hh, r, wear);
   ctx.strokeStyle = PALETTE.eraserStroke;
   ctx.lineWidth = 1.8;
   ctx.stroke();
@@ -72,8 +94,8 @@ export function drawGoma(ctx, x, y, opts = {}) {
   const eyeY = -hh * 0.04;
   const eyeSpread = Math.min(5.2 * scale, (hw - splitX) * 0.34);
 
-  ctx.fillStyle = PALETTE.eraserStroke;
-  ctx.strokeStyle = PALETTE.eraserStroke;
+  ctx.fillStyle = PALETTE.paper;
+  ctx.strokeStyle = PALETTE.paper;
   ctx.lineWidth = 1.5;
 
   if (erasing) {
@@ -113,7 +135,7 @@ export function drawGoma(ctx, x, y, opts = {}) {
 
   if (mustache > 0) {
     ctx.save();
-    ctx.strokeStyle = PALETTE.graphite;
+    ctx.strokeStyle = PALETTE.pencil;
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     const mp = Math.min(1, mustache);
@@ -159,9 +181,33 @@ export function drawGoma(ctx, x, y, opts = {}) {
   ctx.restore();
 }
 
+function drawPencilWear(ctx, hexX, hexW, halfH, wear) {
+  const chips = Math.round(wear * 6);
+  ctx.fillStyle = PALETTE.wood;
+  for (let i = 0; i < chips; i += 1) {
+    const x = hexX + 3 + ((i * 11) % Math.max(4, hexW - 6));
+    const top = i % 2 ? -halfH : halfH - 3;
+    ctx.beginPath();
+    ctx.moveTo(x, top);
+    ctx.lineTo(x + 5, top + 0.6);
+    ctx.lineTo(x + 3, top + 3);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (wear < 0.3) return;
+  ctx.strokeStyle = PALETTE.eraserStroke;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(hexX + hexW * 0.78, -halfH);
+  ctx.lineTo(hexX + hexW * 0.72, -halfH * 0.2);
+  ctx.lineTo(hexX + hexW * 0.8, halfH * 0.3);
+  ctx.stroke();
+}
+
 export function drawPencil(ctx, x, y, opts = {}) {
   const {
     length = 92,
+    startLength = 92,
     angleDeg = -28,
     mood = 'smug',
     sharpened = false,
@@ -172,6 +218,7 @@ export function drawPencil(ctx, x, y, opts = {}) {
   const bodyLen = Math.max(12, (length - 20) * scale);
   const halfH = 8.5 * scale;
   const coneLen = 14 * scale;
+  const wear = Math.max(0, Math.min(1, 1 - length / startLength));
   const bob = mood === 'panic' ? Math.sin(time * 24) * 2.5 : Math.sin(time * 2.2) * 1.2;
 
   ctx.save();
@@ -197,6 +244,7 @@ export function drawPencil(ctx, x, y, opts = {}) {
   ctx.fillRect(hexX, halfH * 0.38, hexW, halfH * 0.62);
   ctx.strokeStyle = PALETTE.eraserStroke;
   ctx.strokeRect(hexX, -halfH, hexW, halfH * 2);
+  drawPencilWear(ctx, hexX, hexW, halfH, wear);
 
   ctx.beginPath();
   ctx.moveTo(0, -halfH);
@@ -209,7 +257,7 @@ export function drawPencil(ctx, x, y, opts = {}) {
 
   ctx.beginPath();
   ctx.moveTo(coneLen * 0.56, -halfH * 0.44);
-  ctx.lineTo(coneLen + (sharpened ? 3 * scale : 0), 0);
+  ctx.lineTo(sharpened ? coneLen + 3 * scale : coneLen * (1 - wear * 0.25), 0);
   ctx.lineTo(coneLen * 0.56, halfH * 0.44);
   ctx.closePath();
   ctx.fillStyle = PALETTE.graphite;
@@ -244,13 +292,16 @@ export function drawPencil(ctx, x, y, opts = {}) {
 export function drawPencilSignature(ctx, x, y, alpha = 0.85) {
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.strokeStyle = PALETTE.danger;
-  ctx.lineWidth = 1.2;
-  ctx.setLineDash([3, 2]);
+  ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(x - 10, y + 4);
   ctx.bezierCurveTo(x - 4, y - 5, x + 2, y + 6, x + 10, y - 2);
   ctx.lineTo(x + 16, y + 1);
+  ctx.strokeStyle = PALETTE.paper;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.strokeStyle = PALETTE.danger;
+  ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
 }
@@ -430,7 +481,7 @@ export function drawSacapuntas(ctx, x, y, opts = {}) {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#9BB0BA';
+  ctx.fillStyle = '#C3CFD0';
   ctx.fillRect(-10, -16, 12, 7);
   ctx.strokeRect(-10, -16, 12, 7);
   ctx.fillStyle = PALETTE.eraserStroke;

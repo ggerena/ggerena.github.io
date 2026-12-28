@@ -1,556 +1,203 @@
 import { drawGoma, drawPencil, drawSacapuntas, drawTinta } from './characters.mjs';
-import { drawDog, drawDoodleSegment, drawOwnerSignatures, drawPencilActor, drawPlanPreview } from './duel-render.mjs';
-import { getSceneryCanvas, sketchLine } from './scenery.mjs';
+import { drawDog, drawOwnerSignatures, drawPencilActor, drawPlanPreview } from './duel-render.mjs';
 import { drawEffects } from './effects.mjs';
-import {
-  BRIDGE_W,
-  ERASER_RADIUS,
-  LOCK_HALF_W,
-  LOCK_HEIGHT,
-  LOGICAL_H,
-  LOGICAL_W,
-  PALETTE,
-  PULLEY_OFFSET_X,
-  ROCK_H,
-  ROCK_W,
-  ROPE_FADE_MS,
-  ROWS,
-  SEG_SIZE,
-  TICK_HZ,
-  createRng,
-  fromSub,
-} from './rules.mjs';
+import { drawErasables, drawGraphiteBar } from './graphite.mjs';
+import { drawHouse, drawMachinery } from './machinery.mjs';
+import { drawResidue } from './residue.mjs';
+import { ERASER_RADIUS, LOGICAL_H, LOGICAL_W, PALETTE, ROWS, TICK_HZ, fromSub } from './rules.mjs';
+import { drawStageDepth, drawStageFront, getSceneStage, getStage } from './stage.mjs';
+import { drawSticker } from './sticker.mjs';
+import { WORLDS, worldOfLevel } from './themes.mjs';
 
-let paperCanvas = null;
+const TAU = Math.PI * 2;
+const RIM = '#FBF4E2';
 
-function buildPaperTexture() {
-  if (typeof document === 'undefined') return null;
-  const c = document.createElement('canvas');
-  c.width = LOGICAL_W;
-  c.height = LOGICAL_H;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = PALETTE.paper;
-  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-  const rng = createRng(20261219);
-  ctx.fillStyle = 'rgba(231, 224, 202, 0.35)';
-  for (let i = 0; i < 420; i += 1) {
-    ctx.fillRect(rng() * LOGICAL_W, rng() * LOGICAL_H, 1.4, 1.4);
-  }
-
-  ctx.strokeStyle = PALETTE.grid;
-  ctx.lineWidth = 0.85;
+function ring(ctx, x, y, r, color, dash = []) {
   ctx.beginPath();
-  for (let x = 24; x < LOGICAL_W; x += 24) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, LOGICAL_H);
-  }
-  for (let y = 24; y < LOGICAL_H; y += 24) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(LOGICAL_W, y);
-  }
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.strokeStyle = RIM;
+  ctx.lineWidth = 4;
   ctx.stroke();
-
-  ctx.strokeStyle = PALETTE.margin;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(28, 0);
-  ctx.lineTo(28, LOGICAL_H);
+  ctx.setLineDash(dash);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.8;
   ctx.stroke();
-
-  for (let y = 78; y < LOGICAL_H; y += 96) {
-    ctx.fillStyle = PALETTE.desk;
-    ctx.beginPath();
-    ctx.arc(13, y, 5.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = PALETTE.paperShadow;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-
-  return c;
+  ctx.setLineDash([]);
 }
 
-function drawHouse(ctx, x, y, inkHome, time) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = '#F7F1DC';
-  ctx.strokeStyle = PALETTE.ink;
+function drawFingerTether(ctx, { x, y, rawY }) {
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = RIM;
   ctx.lineWidth = 2;
-  ctx.fillRect(-20, -28, 36, 28);
-  ctx.strokeRect(-20, -28, 36, 28);
-
-  ctx.fillStyle = '#D97B6C';
   ctx.beginPath();
-  ctx.moveTo(-25, -27);
-  ctx.lineTo(-2, -48);
-  ctx.lineTo(21, -27);
-  ctx.closePath();
+  ctx.moveTo(x, rawY);
+  ctx.lineTo(x, y + ERASER_RADIUS);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(231,121,120,0.3)';
+  ctx.beginPath();
+  ctx.arc(x, rawY, 12, 0, TAU);
   ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = PALETTE.wood;
-  ctx.fillRect(-10, -16, 12, 16);
-  ctx.strokeRect(-10, -16, 12, 16);
-
-  ctx.fillStyle = inkHome ? '#FCE48B' : '#BFD7E8';
-  ctx.fillRect(5, -22, 8, 8);
-  ctx.strokeRect(5, -22, 8, 8);
-
-  if (inkHome) {
-    const bob = Math.sin(time * 8) * 1.5;
-    ctx.fillStyle = PALETTE.ink;
-    ctx.beginPath();
-    ctx.arc(9, -18 + bob, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
 }
 
-function drawRowsAndMargins(ctx, world) {
+function drawPointerGuide(ctx, world, pointer, time) {
+  if (!pointer || (!pointer.active && !pointer.hover)) return;
+  const { x, y, active } = pointer;
   ctx.save();
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
-
-  for (let r = 0; r < ROWS.length; r += 1) {
-    const row = ROWS[r];
-    const cutouts = [];
-    for (const b of world.bodies) {
-      if (b.row === r) cutouts.push([b.x - ROCK_W / 2, b.x + ROCK_W / 2]);
-    }
-    for (const br of world.bridges) {
-      if (br.row === r) cutouts.push([br.x - BRIDGE_W / 2, br.x + BRIDGE_W / 2]);
-    }
-    cutouts.sort((a, b) => a[0] - b[0]);
-
-    let cursor = 36;
-    const end = 354;
-    for (const [l, ri] of cutouts) {
-      if (l > cursor) sketchLine(ctx, cursor, row.y, l, row.y, r + cursor, 0.7);
-      cursor = Math.max(cursor, ri);
-    }
-    if (cursor < end) sketchLine(ctx, cursor, row.y, end, row.y, r + 7, 0.7);
-  }
-
-  ctx.strokeStyle = PALETTE.inkLight;
-  ctx.lineWidth = 2;
-  const drawLadder = (x, y0, y1) => {
-    sketchLine(ctx, x - 4, y0, x - 4, y1, x, 0.6);
-    sketchLine(ctx, x + 4, y0, x + 4, y1, x + 1, 0.6);
-    ctx.beginPath();
-    for (let y = y0 + 14; y < y1; y += 16) {
-      ctx.moveTo(x - 4, y);
-      ctx.lineTo(x + 4, y + 1);
-    }
-    ctx.stroke();
-  };
-  drawLadder(348, ROWS[0].y, ROWS[1].y);
-  drawLadder(42, ROWS[1].y, ROWS[2].y);
-
-  drawHouse(ctx, 356, ROWS[2].y, world.status === 'won', world.tick / TICK_HZ);
-  ctx.restore();
-}
-
-function drawGraphiteRect(ctx, x, y, w, h, alpha = 1) {
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = PALETTE.graphite;
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = PALETTE.graphiteSoft;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let d = 2; d < w + h; d += 5) {
-    ctx.moveTo(x + Math.min(w, d), y + Math.max(0, d - w));
-    ctx.lineTo(x + Math.max(0, d - h), y + Math.min(h, d));
-  }
-  ctx.stroke();
-  ctx.strokeStyle = PALETTE.eraserStroke;
-  ctx.lineWidth = 1.1;
-  ctx.strokeRect(x, y, w, h);
-  ctx.restore();
-}
-
-function drawRopeSegment(ctx, seg, world) {
-  if (!seg.active && !seg.detached) return;
-  let drop = 0;
-  let alpha = 1;
-  if (seg.detached) {
-    const elapsedMs = ((world.tick - seg.cutTick) / TICK_HZ) * 1000;
-    if (elapsedMs > ROPE_FADE_MS) return;
-    const p = elapsedMs / ROPE_FADE_MS;
-    drop = p * 26;
-    alpha = 1 - p;
-  }
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = PALETTE.graphite;
-  ctx.lineWidth = 3.2;
-  ctx.beginPath();
-  ctx.moveTo(seg.x - 1.5, seg.y - 6 + drop);
-  ctx.lineTo(seg.x + 1.5, seg.y + drop);
-  ctx.lineTo(seg.x - 1.5, seg.y + 6 + drop);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawWallsAndRopes(ctx, world) {
-  for (const seg of world.segments) {
-    if (seg.kind === 'rope') {
-      drawRopeSegment(ctx, seg, world);
-      continue;
-    }
-    if (!seg.active) continue;
-    if (seg.kind === 'doodle') {
-      drawDoodleSegment(ctx, seg);
-    } else if (seg.kind === 'wall') {
-      drawGraphiteRect(ctx, seg.x - SEG_SIZE / 2, seg.y - SEG_SIZE / 2, SEG_SIZE, SEG_SIZE);
-    } else if (seg.kind === 'pulleyWall') {
-      const mech = world.mechanisms.find((m) => m.id === seg.owner);
-      const lift = mech ? fromSub(mech.liftSub) : 0;
-      drawGraphiteRect(ctx, seg.x - SEG_SIZE / 2, seg.y - lift - SEG_SIZE / 2, SEG_SIZE, SEG_SIZE);
-    } else if (seg.kind === 'bridge') {
-      drawGraphiteRect(ctx, seg.x - SEG_SIZE / 2, seg.y - SEG_SIZE / 2, SEG_SIZE, SEG_SIZE - 2);
-    } else if (seg.kind === 'spike') {
-      const baseY = ROWS[seg.row].y;
-      ctx.save();
-      ctx.fillStyle = PALETTE.graphite;
-      ctx.strokeStyle = PALETTE.eraserStroke;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(seg.x - 10, baseY);
-      ctx.lineTo(seg.x, baseY - 24);
-      ctx.lineTo(seg.x + 10, baseY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = PALETTE.danger;
-      ctx.beginPath();
-      ctx.moveTo(seg.x - 4, baseY - 14);
-      ctx.lineTo(seg.x, baseY - 24);
-      ctx.lineTo(seg.x + 4, baseY - 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = PALETTE.paper;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(seg.x, baseY - 24, 2, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-
-  for (const br of world.bridges) {
-    ctx.fillStyle = PALETTE.ink;
-    ctx.fillRect(br.x - BRIDGE_W / 2 - 4, br.y - 2, 6, 8);
-    ctx.fillRect(br.x + BRIDGE_W / 2 - 2, br.y - 2, 6, 8);
-  }
-}
-
-function drawWallCaps(ctx, world) {
-  const seen = new Set();
-  for (const seg of world.segments) {
-    if (seg.kind !== 'wall' || seen.has(seg.owner)) continue;
-    seen.add(seg.owner);
-    const siblings = world.segments.filter((s) => s.owner === seg.owner);
-    const topY = Math.min(...siblings.map((s) => s.y)) - SEG_SIZE / 2;
-    ctx.fillStyle = PALETTE.ink;
-    ctx.fillRect(seg.x - 8, topY - 4, 16, 4);
-  }
-}
-
-function drawMechanisms(ctx, world, fx, time) {
-  for (const body of world.bodies) {
-    const yTop = fromSub(body.ySub);
-    ctx.save();
-    ctx.strokeStyle = PALETTE.inkLight;
-    ctx.setLineDash([4, 4]);
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(body.x - ROCK_W / 2, body.targetY, ROCK_W, ROCK_H);
-    ctx.beginPath();
-    ctx.moveTo(body.x - ROCK_W / 2, body.startY);
-    ctx.lineTo(body.x - ROCK_W / 2, body.targetY);
-    ctx.moveTo(body.x + ROCK_W / 2, body.startY);
-    ctx.lineTo(body.x + ROCK_W / 2, body.targetY);
-    ctx.stroke();
-    ctx.restore();
-
-    const sq = body.squashTicks > 0 ? 1.08 : 1;
-    ctx.save();
-    ctx.translate(body.x, yTop + body.h / 2);
-    ctx.scale(sq, 2 - sq);
-    ctx.fillStyle = PALETTE.graphiteSoft;
-    ctx.strokeStyle = PALETTE.ink;
-    ctx.lineWidth = 2.2;
-    ctx.fillRect(-body.w / 2, -body.h / 2, body.w, body.h);
-    ctx.strokeRect(-body.w / 2, -body.h / 2, body.w, body.h);
-    ctx.restore();
-  }
-
-  for (const mech of world.mechanisms) {
-    if (mech.type === 'pulley') {
-      const lift = fromSub(mech.liftSub);
-      const wheelY = mech.y - 144;
-      const wx = mech.x + PULLEY_OFFSET_X * mech.side;
-      const weightTop = mech.weightTopY + lift;
-
-      ctx.save();
-      ctx.strokeStyle = PALETTE.ink;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(mech.x, wheelY);
-      ctx.lineTo(wx, wheelY);
-      ctx.moveTo(mech.x, wheelY);
-      ctx.lineTo(mech.x, mech.y - 72 - lift);
-      ctx.stroke();
-
-      ctx.strokeStyle = PALETTE.inkLight;
-      ctx.setLineDash([3, 3]);
-      ctx.strokeRect(wx - 12, mech.weightTopY, 24, 72);
-      ctx.setLineDash([]);
-
-      const drawWheel = (cx) => {
-        ctx.save();
-        ctx.translate(cx, wheelY);
-        ctx.rotate((lift / 48) * Math.PI * 1.8 * mech.side);
-        ctx.fillStyle = PALETTE.metal;
-        ctx.strokeStyle = PALETTE.eraserStroke;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-6, 0);
-        ctx.lineTo(6, 0);
-        ctx.moveTo(0, -6);
-        ctx.lineTo(0, 6);
-        ctx.stroke();
-        ctx.restore();
-      };
-      drawWheel(mech.x);
-      drawWheel(wx);
-
-      const tremble = !mech.released ? Math.sin(time * 18) * 0.7 : 0;
-      ctx.fillStyle = PALETTE.metal;
-      ctx.strokeStyle = PALETTE.eraserStroke;
-      ctx.lineWidth = 1.8;
-      ctx.fillRect(wx - 12 + tremble, weightTop, 24, 24);
-      ctx.strokeRect(wx - 12 + tremble, weightTop, 24, 24);
-      ctx.fillStyle = PALETTE.eraserStroke;
-      ctx.beginPath();
-      ctx.arc(wx - 8 + tremble, weightTop + 4, 1.5, 0, Math.PI * 2);
-      ctx.arc(wx + 8 + tremble, weightTop + 4, 1.5, 0, Math.PI * 2);
-      ctx.restore();
-    } else if (mech.type === 'lock' && !mech.unlocked) {
-      const shake = fx.lockShake > 0 ? Math.sin(time * 60) * 3 : 0;
-      ctx.save();
-      ctx.translate(mech.x + shake, mech.y);
-      ctx.fillStyle = PALETTE.metal;
-      ctx.strokeStyle = PALETTE.eraserStroke;
-      ctx.lineWidth = 2;
-      ctx.fillRect(-LOCK_HALF_W, -LOCK_HEIGHT, LOCK_HALF_W * 2, LOCK_HEIGHT);
-      ctx.strokeRect(-LOCK_HALF_W, -LOCK_HEIGHT, LOCK_HALF_W * 2, LOCK_HEIGHT);
-      ctx.fillStyle = PALETTE.eraserStroke;
-      for (const ry of [-42, -26, -10]) {
-        ctx.beginPath();
-        ctx.arc(-6, ry, 1.4, 0, Math.PI * 2);
-        ctx.arc(6, ry, 1.4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = PALETTE.pencil;
-      ctx.fillRect(-3, -32, 6, 12);
-      ctx.strokeRect(-3, -32, 6, 12);
-      ctx.restore();
-    }
-  }
-}
-
-function drawPointerGuide(ctx, world, pointerState, time) {
-  if (!pointerState || (!pointerState.active && !pointerState.hover)) return;
-  const { x, y, rawY, isTouch, active } = pointerState;
-  ctx.save();
-  if (isTouch && active && rawY !== undefined) {
-    ctx.strokeStyle = 'rgba(33,76,128,0.32)';
-    ctx.setLineDash([4, 4]);
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(x, rawY);
-    ctx.lineTo(x, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(33,76,128,0.12)';
-    ctx.beginPath();
-    ctx.arc(x, rawY, 12, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.strokeStyle = active ? PALETTE.danger : 'rgba(33,76,128,0.45)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(x, y, ERASER_RADIUS, 0, Math.PI * 2);
-  ctx.stroke();
-
+  if (pointer.isTouch && active) drawFingerTether(ctx, pointer);
+  ring(ctx, x, y, ERASER_RADIUS, active ? PALETTE.danger : PALETTE.ink);
   if (active) {
-    drawGoma(ctx, x, y - 4, {
+    drawSticker(ctx, 'goma', x, y - 4, 96, (c) => drawGoma(c, 0, 0, {
       remaining: world.remaining,
       budget: world.budget,
-      tiltDeg: -10,
+      tiltDeg: -10 + Math.sin(time * 34) * 5,
       erasing: true,
       time,
       scale: 0.72,
-    });
+    }));
   }
   ctx.restore();
 }
 
-function drawFirstLevelHint(ctx, world, pointerState, time) {
-  if (world.levelId !== 1 || world.erasedCount > 0 || (pointerState && pointerState.everTouched)) return;
-  const phase = (time % 2.2) / 2.2;
-  const gx = 174;
-  const gy = 144 + Math.sin(phase * Math.PI * 2) * 8;
+function drawFirstLevelHint(ctx, world, pointer, time) {
+  if (world.levelId !== 1 || world.erasedCount > 0 || pointer?.everTouched) return;
+  const y = 170 + Math.sin(((time % 2.2) / 2.2) * TAU) * 8;
   ctx.save();
-  ctx.strokeStyle = PALETTE.danger;
-  ctx.lineWidth = 1.8;
-  ctx.setLineDash([4, 3]);
+  ring(ctx, 174, 144, ERASER_RADIUS + 2 + Math.sin(time * 5) * 2, PALETTE.danger, [4, 3]);
+  ctx.fillStyle = PALETTE.eraserPink;
+  ctx.strokeStyle = RIM;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(gx, 144, ERASER_RADIUS + 2 + Math.sin(time * 5) * 2, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = 'rgba(237,137,154,0.5)';
-  ctx.beginPath();
-  ctx.arc(gx, gy + 26, 9, 0, Math.PI * 2);
+  ctx.arc(174, y, 9, 0, TAU);
   ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
 function drawPageCornerTurn(ctx, fx) {
   if (fx.pageTurn <= 0) return;
   const s = fx.pageTurn * 90;
-  ctx.save();
-  ctx.fillStyle = PALETTE.paperShadow;
-  ctx.beginPath();
-  ctx.moveTo(LOGICAL_W, LOGICAL_H - s);
-  ctx.lineTo(LOGICAL_W - s, LOGICAL_H);
-  ctx.lineTo(LOGICAL_W, LOGICAL_H);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#F0E9D4';
-  ctx.beginPath();
-  ctx.moveTo(LOGICAL_W, LOGICAL_H - s);
-  ctx.lineTo(LOGICAL_W - s, LOGICAL_H);
-  ctx.lineTo(LOGICAL_W - s * 0.45, LOGICAL_H - s * 0.45);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
+  const flap = (color, x, y) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(LOGICAL_W, LOGICAL_H - s);
+    ctx.lineTo(LOGICAL_W - s, LOGICAL_H);
+    ctx.lineTo(x, y);
+    ctx.closePath();
+    ctx.fill();
+  };
+  flap(PALETTE.paperShadow, LOGICAL_W, LOGICAL_H);
+  flap(RIM, LOGICAL_W - s * 0.45, LOGICAL_H - s * 0.45);
 }
 
 function isInkUnderTunnel(world, inkX) {
   return world.segments.some((seg) => seg.row === world.ink.row && seg.active && world.tunnelsUsed.has(seg.owner) && Math.abs(inkX - seg.x) <= 18);
 }
 
-export function renderWorld(ctx, world, fx, pointerState, time) {
-  if (!paperCanvas) paperCanvas = buildPaperTexture();
+function drawInkActor(ctx, world, time) {
+  const { ink } = world;
+  const x = fromSub(ink.x);
+  drawSticker(ctx, 'tinta', x, fromSub(ink.y) - 16, 72, (c) => drawTinta(c, 0, 16, {
+    dir: ink.direction,
+    state: world.status === 'won' ? 'home' : ink.state,
+    time,
+    ducking: ink.state === 'walk' && isInkUnderTunnel(world, x),
+  }));
+}
 
+function gomaMood(world) {
+  if (world.status === 'lost') return 'grumpy';
+  return world.remaining < world.budget * 0.25 ? 'worried' : 'calm';
+}
+
+function drawRestingGoma(ctx, world, fx, pointer, time) {
+  const lost = world.status === 'lost';
+  if (!lost && pointer?.active) return;
+  drawSticker(ctx, 'goma', 72, 558, 96, (c) => drawGoma(c, 0, 0, {
+    remaining: world.remaining,
+    budget: world.budget,
+    mood: gomaMood(world),
+    mustache: lost ? fx.mustacheProgress : 0,
+    time,
+    scale: 0.9,
+  }));
+}
+
+function applyShake(ctx, fx, time) {
+  if (fx.shakeTime <= 0 || fx.reducedMotion) return;
+  const a = fx.shakeAmp * (fx.shakeTime / 0.18);
+  ctx.translate(Math.sin(time * 70) * a, Math.cos(time * 55) * a);
+}
+
+export function renderWorld(ctx, world, fx, pointer, time) {
+  const theme = worldOfLevel(world.levelId);
+  const stage = getStage(theme, world);
   ctx.save();
-  if (fx.shakeTime > 0 && !fx.reducedMotion) {
-    const a = fx.shakeAmp * (fx.shakeTime / 0.18);
-    ctx.translate(Math.sin(time * 70) * a, Math.cos(time * 55) * a);
-  }
-
-  if (paperCanvas) {
-    ctx.drawImage(paperCanvas, 0, 0);
-  } else {
-    ctx.fillStyle = PALETTE.paper;
-    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-  }
-
-  const scenery = getSceneryCanvas(world.scenery);
-  if (scenery) ctx.drawImage(scenery, 0, 0, LOGICAL_W, LOGICAL_H);
-  drawRowsAndMargins(ctx, world);
-  drawMechanisms(ctx, world, fx, time);
-  drawWallsAndRopes(ctx, world);
-  drawWallCaps(ctx, world);
+  applyShake(ctx, fx, time);
+  drawStageDepth(ctx, stage, fx.parallax);
+  drawResidue(ctx);
+  drawHouse(ctx, 360, ROWS[2].y, world.status === 'won', world.tick / TICK_HZ);
+  drawMachinery(ctx, world, theme, fx, time);
+  drawErasables(ctx, world, fx.fresh);
   drawOwnerSignatures(ctx, world);
   drawPlanPreview(ctx, world, time);
-  drawPencilActor(ctx, world, time);
   drawDog(ctx, world, time);
-
-  const inkX = fromSub(world.ink.x);
-  const inkY = fromSub(world.ink.y);
-  drawTinta(ctx, inkX, inkY, {
-    dir: world.ink.direction,
-    state: world.status === 'won' ? 'home' : world.ink.state,
-    time,
-    ducking: world.ink.state === 'walk' && isInkUnderTunnel(world, inkX),
-  });
-
-  if (world.status === 'lost' || (!pointerState?.active && world.levelId !== 0)) {
-    drawGoma(ctx, 72, 558, {
-      remaining: world.remaining,
-      budget: world.budget,
-      mood: world.status === 'lost' ? 'grumpy' : world.remaining < world.budget * 0.25 ? 'worried' : 'calm',
-      mustache: world.status === 'lost' ? fx.mustacheProgress : 0,
-      time,
-      scale: 0.9,
-    });
-  }
-
-  drawFirstLevelHint(ctx, world, pointerState, time);
+  drawInkActor(ctx, world, time);
+  drawRestingGoma(ctx, world, fx, pointer, time);
+  drawPencilActor(ctx, world, time, fx.reducedMotion);
+  drawFirstLevelHint(ctx, world, pointer, time);
   drawEffects(ctx, fx);
-  drawPointerGuide(ctx, world, pointerState, time);
+  drawStageFront(ctx, stage, fx.parallax);
+  drawPointerGuide(ctx, world, pointer, time);
   drawPageCornerTurn(ctx, fx);
   ctx.restore();
 }
 
-export function renderTitleScene(ctx, time) {
-  if (!paperCanvas) paperCanvas = buildPaperTexture();
-  if (paperCanvas) ctx.drawImage(paperCanvas, 0, 0);
-  else {
-    ctx.fillStyle = PALETTE.paper;
-    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-  }
+function titleBarHeight(cycle) {
+  if (cycle < 0.45) return (cycle / 0.45) * 90;
+  return cycle < 0.75 ? 90 : (1 - (cycle - 0.75) / 0.25) * 90;
+}
 
-  const cycle = (time % 4) / 4;
-  const lineLen = cycle < 0.45 ? (cycle / 0.45) * 90 : cycle < 0.75 ? 90 : (1 - (cycle - 0.75) / 0.25) * 90;
+function titleInkX(cycle) {
+  if (cycle < 0.45) return 130 + cycle * 95;
+  return cycle < 0.78 ? 172 : Math.min(310, 172 + (cycle - 0.78) * 320);
+}
 
-  ctx.save();
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(46, 370);
-  ctx.lineTo(344, 370);
-  ctx.stroke();
-
-  if (lineLen > 2) {
-    drawGraphiteRect(ctx, 195 - 6, 370 - lineLen, 12, lineLen);
-  }
-
-  const gomaX = cycle > 0.65 && cycle < 0.92 ? 150 + Math.sin(((cycle - 0.65) / 0.27) * Math.PI) * 32 : 95;
-  drawGoma(ctx, gomaX, 342, {
-    remaining: 1,
+function drawTitleGoma(ctx, cycle, time) {
+  const rubbing = cycle > 0.65 && cycle < 0.92;
+  const x = rubbing ? 150 + Math.sin(((cycle - 0.65) / 0.27) * Math.PI) * 32 : 95;
+  drawSticker(ctx, 'goma', x, 350, 96, (c) => drawGoma(c, 0, 0, {
+    remaining: rubbing ? 0.7 : 1,
     budget: 1,
     armsCrossed: cycle < 0.62,
-    erasing: cycle >= 0.65 && cycle < 0.92,
-    tiltDeg: cycle >= 0.65 && cycle < 0.92 ? -10 : 0,
+    erasing: rubbing,
+    tiltDeg: rubbing ? -10 : 0,
     time,
-    scale: 1.05,
-  });
+    scale: 1.15,
+  }));
+}
 
-  drawPencil(ctx, 305, 315, {
+export function renderTitleScene(ctx, time) {
+  const stage = getSceneStage(WORLDS[0], 370);
+  const cycle = (time % 4) / 4;
+  const drawing = cycle < 0.45;
+  drawStageDepth(ctx, stage, Math.sin(time * 0.6));
+  const height = titleBarHeight(cycle);
+  if (drawing) {
+    ctx.fillStyle = PALETTE.danger;
+    ctx.fillRect(189, 370 - height, 12, height);
+  } else drawGraphiteBar(ctx, 189, 370 - height, 12, height);
+  drawTitleGoma(ctx, cycle, time);
+  drawSticker(ctx, 'pencil', 285, 300, 240, (c) => drawPencil(c, 0, 0, {
     length: 92,
-    angleDeg: cycle < 0.45 ? -145 : -120,
+    angleDeg: drawing ? 145 + Math.sin(time * 26) * 6 : -120,
     mood: cycle > 0.7 ? 'surprised' : 'smug',
     time,
-    scale: 0.95,
-  });
-
-  drawSacapuntas(ctx, 252, 370, { phase: cycle > 0.7 ? 'wag' : 'sit', time });
-
-  const tintaX = cycle < 0.45 ? 130 + cycle * 95 : cycle < 0.78 ? 172 : 172 + (cycle - 0.78) * 320;
-  drawTinta(ctx, Math.min(310, tintaX), 370, {
-    dir: 1,
+  }));
+  drawSticker(ctx, 'dog', 262, 350, 88, (c) => drawSacapuntas(c, 0, 20, { phase: cycle > 0.7 ? 'wag' : 'sit', time }));
+  drawSticker(ctx, 'tinta', titleInkX(cycle), 354, 72, (c) => drawTinta(c, 0, 16, {
     state: cycle >= 0.45 && cycle < 0.78 ? 'wait' : 'walk',
     time,
-  });
-  ctx.restore();
+  }));
+  drawStageFront(ctx, stage, Math.sin(time * 0.6));
 }

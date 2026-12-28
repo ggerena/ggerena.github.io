@@ -88,6 +88,13 @@ export function attachInput(hitZone, canvas, callbacks) {
     if (!state.active) state.hover = false;
   }
 
+  function onPlayKey(e, k) {
+    const isSpace = k === ' ' || e.code === 'Space';
+    if (isSpace) e.preventDefault();
+    if ((isSpace || k === 'd') && !e.repeat) callbacks.onDog?.();
+    if (k === 'f') callbacks.onFastForward?.(true);
+  }
+
   function onKeyDown(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (callbacks.isModalOpen?.()) return;
@@ -98,18 +105,14 @@ export function attachInput(hitZone, canvas, callbacks) {
       if (callbacks.onPause?.()) e.preventDefault();
     } else if (k === 'm') {
       if (callbacks.onMute?.()) e.preventDefault();
-    } else if (k === 'd' && !callbacks.isBlocked?.()) {
-      if (callbacks.onDog?.()) e.preventDefault();
-    } else if ((k === ' ' || e.code === 'Space') && !callbacks.isBlocked?.()) {
-      callbacks.onFastForward?.(true);
-      e.preventDefault();
+    } else if (!callbacks.isBlocked?.()) {
+      onPlayKey(e, k);
     }
   }
 
   function onKeyUp(e) {
-    if (e.key === ' ' || e.code === 'Space') {
-      callbacks.onFastForward?.(false);
-    }
+    if (e.key.toLowerCase() === 'f') callbacks.onFastForward?.(false);
+    if (e.code === 'Space' && !callbacks.isModalOpen?.() && !callbacks.isBlocked?.()) e.preventDefault();
   }
 
   const listeners = [

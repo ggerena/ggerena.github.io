@@ -3,7 +3,7 @@ import { processCommands } from './erase.mjs';
 import { updateMechanisms, updateTimers } from './mechanisms.mjs';
 import { createDog, createPencil, isPencilBusy, summonDog, updateDog, updatePencil } from './pencil.mjs';
 import { checkHazards, moveInk } from './physics.mjs';
-import { LIMIT_TICKS, ROWS, createRng, getPercent, getStars, toSub } from './rules.mjs';
+import { LIMIT_TICKS, ROWS, createRng, getPercent, fromSub, getStars, toSub } from './rules.mjs';
 
 export function createWorld(level, seed = 1) {
   const world = {
@@ -81,7 +81,7 @@ function finalizeLoss(world, reason, events) {
     ko: world.pencil.ko,
     tick: world.tick,
   };
-  events.push({ type: 'loss', reason, remaining: world.remaining });
+  events.push({ type: 'loss', reason, remaining: world.remaining, x: fromSub(world.ink.x), y: fromSub(world.ink.y) });
 }
 
 function hasActiveMotion(world) {

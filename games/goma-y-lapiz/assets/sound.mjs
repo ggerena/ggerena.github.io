@@ -62,8 +62,33 @@ function noiseBurst(s, freqLow, freqHigh, dur, gainVal = 0.14, delay = 0) {
   src.connect(filter);
   filter.connect(g);
   g.connect(s.masterGain);
-  src.start(now);
+  src.start(now, Math.random() * Math.max(0, 0.6 - dur - 0.03));
   src.stop(now + dur + 0.03);
+}
+
+function rubGrains(s) {
+  for (let i = 0; i < 7; i += 1) {
+    const low = 900 + Math.random() * 1900;
+    noiseBurst(s, low, low * 1.5, 0.014 + Math.random() * 0.016, 0.1 + Math.random() * 0.1, i * 0.012 + Math.random() * 0.006);
+  }
+}
+
+function woodKnock(s, pitch = 1, gain = 0.2, delay = 0) {
+  tone(s, 196 * pitch, 180 * pitch, 0.1, 'sine', gain, delay);
+  tone(s, 523 * pitch, 505 * pitch, 0.055, 'triangle', gain * 0.55, delay);
+  noiseBurst(s, 900 * pitch, 1700 * pitch, 0.022, gain * 0.6, delay);
+}
+
+function twang(s, delay = 0) {
+  tone(s, 330, 147, 0.34, 'sawtooth', 0.07, delay);
+  tone(s, 660, 294, 0.2, 'triangle', 0.13, delay);
+  noiseBurst(s, 2600, 4800, 0.03, 0.14, delay);
+}
+
+function splash(s) {
+  noiseBurst(s, 240, 1100, 0.38, 0.26);
+  noiseBurst(s, 1600, 3600, 0.16, 0.1, 0.04);
+  for (let i = 0; i < 4; i += 1) tone(s, 380 + i * 130, 900 + i * 170, 0.07, 'sine', 0.09, 0.14 + i * 0.075);
 }
 
 function playSequence(s, notes, dur, gainVal) {
@@ -75,23 +100,23 @@ const EVENT_HANDLERS = {
     const c = ensureContext(s);
     if (!c || s.muted || c.currentTime - s.lastEraseTime < 0.055) return;
     s.lastEraseTime = c.currentTime;
-    noiseBurst(s, 600, 2400, 0.085, 0.16);
-    noiseBurst(s, 2200, 5500, 0.075, 0.06, 0.01);
+    rubGrains(s);
   },
   ropeCut(s) {
-    tone(s, 900, 240, 0.09, 'triangle', 0.24);
+    twang(s);
+  },
+  bridgeErased(s) {
+    woodKnock(s, 0.8 + Math.random() * 0.5, 0.18);
   },
   rockLanded(s) {
     tone(s, 110, 45, 0.22, 'sine', 0.34);
     noiseBurst(s, 90, 420, 0.2, 0.2);
   },
   pulleyStart(s) {
-    tone(s, 380, 380, 0.06, 'triangle', 0.14, 0);
-    tone(s, 520, 520, 0.07, 'triangle', 0.14, 0.06);
+    for (let k = 0; k < 4; k += 1) woodKnock(s, 1.5 + k * 0.12, 0.08, k * 0.07);
   },
   pulleyOpened(s) {
-    tone(s, 380, 380, 0.06, 'triangle', 0.14, 0);
-    tone(s, 520, 520, 0.07, 'triangle', 0.14, 0.06);
+    woodKnock(s, 0.7, 0.26);
   },
   step(s) {
     const c = ensureContext(s);
@@ -119,6 +144,7 @@ const EVENT_HANDLERS = {
   },
   pencilDrew(s) {
     noiseBurst(s, 1800, 4200, 0.18, 0.12);
+    woodKnock(s, 1.3, 0.16, 0.03);
   },
   pencilDodge(s) {
     tone(s, 300, 900, 0.14, 'sine', 0.12);
@@ -137,6 +163,7 @@ const EVENT_HANDLERS = {
     playSequence(s, [523.25, 659.25, 783.99, 1046.5], 0.14, 0.2);
   },
   loss(s, ev) {
+    if (ev.reason !== 'outOfEraser' && ev.reason !== 'timeout') splash(s);
     if (ev.reason === 'spike') {
       tone(s, 1100, 620, 0.08, 'square', 0.12, 0);
       tone(s, 860, 420, 0.08, 'square', 0.12, 0.08);

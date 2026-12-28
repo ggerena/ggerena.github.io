@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.3.2';
+export const APP_VERSION = '0.4.0';
 export const STORAGE_KEY = 'goma-y-lapiz:v1';
 
 export const LOGICAL_W = 390;
@@ -78,24 +78,24 @@ export const ROWS = Object.freeze([
 ]);
 
 export const PALETTE = Object.freeze({
-  paper: '#FFFDF3',
-  paperShadow: '#E7E0CA',
-  grid: '#DCE8ED',
-  margin: '#EAB9B7',
-  ink: '#214C80',
-  inkLight: '#4779A8',
-  graphite: '#464441',
-  graphiteSoft: '#817D76',
-  eraserPink: '#ED899A',
-  eraserBlue: '#5284B5',
-  eraserStroke: '#343B4B',
-  pencil: '#E8B844',
-  wood: '#C9905D',
-  metal: '#7E929C',
-  danger: '#C83C36',
-  star: '#D89C24',
-  text: '#25364A',
-  desk: '#D8C5A6',
+  paper: '#F5E9CE',
+  paperShadow: '#DCC79C',
+  ink: '#18546A',
+  inkLight: '#3F7E92',
+  graphite: '#343342',
+  graphiteSoft: '#6B6A78',
+  eraserPink: '#E77978',
+  eraserStroke: '#2B2A38',
+  pencil: '#E5AE3A',
+  wood: '#D9A771',
+  twine: '#E3C48B',
+  brass: '#CF9C3F',
+  brassDark: '#94672A',
+  stone: '#5F93A3',
+  metal: '#93A2A6',
+  danger: '#C8352E',
+  star: '#C98A1B',
+  text: '#2B2A38',
 });
 
 export function toSub(val) {

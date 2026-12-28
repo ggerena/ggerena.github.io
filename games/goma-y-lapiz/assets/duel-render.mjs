@@ -1,6 +1,11 @@
 import { drawPencil, drawPencilSignature, drawSacapuntas } from './characters.mjs';
 import { planFootprint } from './pencil.mjs';
 import { PALETTE, PENCIL_DRAW_TICKS, SEG_SIZE } from './rules.mjs';
+import { drawSticker } from './sticker.mjs';
+import { CORRECTION } from './themes.mjs';
+
+const SMEAR_AT = 0.78;
+const FINISH_AT = 0.87;
 
 function ghostSpikes(ctx, fp, p) {
   const baseY = fp.b;
@@ -14,34 +19,38 @@ function ghostSpikes(ctx, fp, p) {
   }
 }
 
+function drawPlanStrokes(ctx, plan, fp, p) {
+  if (plan.draw.type === 'spikes') {
+    ghostSpikes(ctx, fp, Math.max(0.25, p));
+    return;
+  }
+  const w = fp.r - fp.l;
+  const h = fp.b - fp.t;
+  ctx.strokeRect(fp.l, fp.t, w, h);
+  ctx.beginPath();
+  for (let y = 0; y < h * p; y += 4) {
+    ctx.moveTo(fp.l + 1, fp.b - y);
+    ctx.lineTo(fp.r - 1, fp.b - Math.min(h, y + 4));
+  }
+  ctx.stroke();
+}
+
 export function drawPlanPreview(ctx, world, time) {
   const pen = world.pencil;
   if (pen.state !== 'draw' || !pen.plan) return;
   const fp = planFootprint(world, pen.plan);
   const p = Math.min(1, pen.ticks / PENCIL_DRAW_TICKS);
-  const pulse = 0.55 + Math.sin(time * 14) * 0.25;
   ctx.save();
-  ctx.strokeStyle = PALETTE.danger;
-  ctx.fillStyle = `rgba(200,60,54,${0.12 + p * 0.18})`;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([5, 4]);
-  ctx.globalAlpha = pulse + 0.2;
-  if (pen.plan.draw.type === 'spikes') ghostSpikes(ctx, fp, Math.max(0.25, p));
-  else {
-    ctx.strokeRect(fp.l, fp.t, fp.r - fp.l, fp.b - fp.t);
-    const h = (fp.b - fp.t) * p;
-    ctx.fillRect(fp.l, fp.b - h, fp.r - fp.l, h);
-  }
-  ctx.setLineDash([]);
-  ctx.globalAlpha = 0.7;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  const tipX = pen.x - 10;
-  const tipY = pen.y + 18;
-  ctx.moveTo(tipX, tipY);
-  const tx = (fp.l + fp.r) / 2 + Math.sin(time * 22) * ((fp.r - fp.l) / 2);
-  ctx.quadraticCurveTo(tipX - 10, (tipY + fp.t) / 2, tx, fp.b - (fp.b - fp.t) * p);
-  ctx.stroke();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = PALETTE.paper;
+  ctx.globalAlpha = 0.9;
+  ctx.lineWidth = 6.5;
+  drawPlanStrokes(ctx, pen.plan, fp, p);
+  ctx.globalAlpha = 0.8 + Math.sin(time * 14) * 0.2;
+  ctx.strokeStyle = CORRECTION;
+  ctx.lineWidth = 2.2;
+  drawPlanStrokes(ctx, pen.plan, fp, p);
   ctx.restore();
 }
 
@@ -56,24 +65,91 @@ function koStars(ctx, x, y, time) {
   ctx.restore();
 }
 
-export function drawPencilActor(ctx, world, time) {
-  const pen = world.pencil;
+function strikePose(pen, fp, time, calm) {
+  const p = Math.min(1, pen.ticks / PENCIL_DRAW_TICKS);
+  const target = { x: (fp.l + fp.r) / 2 + 6, y: Math.min(fp.b, fp.t + 16) - 14 };
+  if (calm) return { beat: 'prepare', x: pen.x, y: pen.y, angle: 112, stretch: 1 };
+  if (p < SMEAR_AT) {
+    const k = p / SMEAR_AT;
+    return { beat: 'prepare', x: pen.x + 20 * k, y: pen.y - 16 * k, angle: 112 + 44 * k + Math.sin(time * 30) * 7 * (1 - k), stretch: 1 - 0.12 * k };
+  }
+  if (p < FINISH_AT) {
+    const k = (p - SMEAR_AT) / (FINISH_AT - SMEAR_AT);
+    return { beat: 'smear', x: pen.x + 20 + (target.x - pen.x - 20) * k, y: pen.y - 16 + (target.y - pen.y + 16) * k, angle: 156 - 40 * k, stretch: 1.4, target };
+  }
+  return { beat: 'finish', x: target.x, y: target.y, angle: 108, stretch: 0.92, target };
+}
+
+function drawSmear(ctx, pen, pose) {
+  const x0 = Math.min(350, pen.x + 30);
+  const y0 = pen.y - 44;
+  const { x, y } = pose;
+  const blade = (color, spread, reach) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo(x0 + spread, (y0 + y) / 2, x - reach, y + 12);
+    ctx.quadraticCurveTo(x0 - spread, (y0 + y) / 2, x0, y0);
+    ctx.fill();
+  };
+  ctx.save();
+  blade(PALETTE.paper, 34, 8);
+  blade(PALETTE.pencil, 25, 7);
+  blade(CORRECTION, 9, 6);
+  ctx.restore();
+}
+
+function drawImpact(ctx, { x, y }, time) {
+  ctx.save();
+  ctx.translate(x - 8, y + 14);
+  ctx.lineCap = 'round';
+  for (const [color, width] of [[PALETTE.paper, 5], [CORRECTION, 2]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    for (let i = 0; i < 7; i += 1) {
+      const a = (i / 7) * Math.PI * 2 + 0.2;
+      const r = 17 + Math.sin(time * 40 + i) * 2;
+      ctx.moveTo(Math.cos(a) * 11, Math.sin(a) * 11);
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function restPose(pen, time) {
   const hopY = pen.hop > 0 ? -Math.sin((pen.hop / 30) * Math.PI) * 26 : 0;
-  let angleDeg = -24;
-  let mood = 'smug';
-  if (pen.state === 'fly') angleDeg = -10;
-  else if (pen.state === 'draw') {
-    angleDeg = 112 + Math.sin(time * 30) * 7;
-    mood = 'ready';
-  } else if (pen.state === 'stunned') {
-    angleDeg = -70 + Math.sin(time * 9) * 20;
-    mood = 'grumpy';
-  } else if (pen.state === 'ko') {
-    angleDeg = 8;
-    mood = 'grumpy';
-  } else if (pen.length < pen.startLength * 0.5) mood = 'nervous';
-  if (pen.hop > 0) mood = 'surprised';
-  drawPencil(ctx, pen.x, pen.y + hopY, { length: pen.length, angleDeg, mood, time, scale: 0.8, sharpened: pen.length < pen.startLength });
+  const angles = { fly: -10, stunned: -70 + Math.sin(time * 9) * 20, ko: 8 };
+  return { beat: 'rest', x: pen.x, y: pen.y + hopY, angle: angles[pen.state] ?? -24, stretch: 1 };
+}
+
+function pencilMood(pen) {
+  if (pen.hop > 0) return 'surprised';
+  if (pen.state === 'draw') return 'ready';
+  if (pen.state === 'stunned' || pen.state === 'ko') return 'grumpy';
+  return pen.length < pen.startLength * 0.5 ? 'nervous' : 'smug';
+}
+
+export function drawPencilActor(ctx, world, time, calm = false) {
+  const pen = world.pencil;
+  const drawing = pen.state === 'draw' && pen.plan;
+  const pose = drawing ? strikePose(pen, planFootprint(world, pen.plan), time, calm) : restPose(pen, time);
+  if (pose.beat === 'smear') drawSmear(ctx, pen, pose);
+  if (pose.beat === 'finish') drawImpact(ctx, pose, time);
+  drawSticker(ctx, 'pencil', pose.x, pose.y, 240, (c) => {
+    const rad = (pose.angle * Math.PI) / 180;
+    c.rotate(rad);
+    c.scale(pose.stretch, 2 - pose.stretch);
+    drawPencil(c, 0, 0, {
+      length: pen.length,
+      startLength: pen.startLength,
+      angleDeg: 0,
+      mood: pencilMood(pen),
+      time,
+      scale: 0.8,
+    });
+  });
   if (pen.state === 'stunned' || pen.state === 'ko') koStars(ctx, pen.x - 18, pen.y, time);
   if (pen.state === 'ko') drawKoStamp(ctx, pen.x - 40, pen.y + 34);
 }
@@ -101,14 +177,14 @@ export function drawDog(ctx, world, time) {
   const target = dog.state === 'back' ? 338 : pen.x;
   const flip = dog.state === 'run' || dog.state === 'back' ? target < dog.x : dog.state === 'home';
   const arc = dog.state === 'run' || dog.state === 'back' ? -Math.abs(Math.sin(dog.ticks * 0.18)) * 10 : 0;
-  drawSacapuntas(ctx, dog.x, dog.y + arc, { phase: phaseMap[dog.state], time, scale: 0.95, flip });
+  drawSticker(ctx, 'dog', dog.x, dog.y + arc - 20, 88, (c) => drawSacapuntas(c, 0, 20, { phase: phaseMap[dog.state], time, scale: 0.95, flip }));
   if (dog.state === 'home') {
     ctx.save();
-    ctx.fillStyle = PALETTE.wood;
+    ctx.fillStyle = PALETTE.pencil;
     for (let i = 0; i < dog.maxCharges; i += 1) {
       ctx.globalAlpha = i < dog.charges ? 1 : 0.25;
       ctx.beginPath();
-      ctx.arc(dog.x - 8 + i * 8, dog.y + 7, 2.6, 0, Math.PI * 2);
+      ctx.arc(dog.x - 40 - i * 9, dog.y - 6, 3, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -144,11 +220,14 @@ const DOODLE_PIECES = {
 };
 
 export function drawDoodleSegment(ctx, seg) {
+  const paint = DOODLE_PIECES[seg.shape] || DOODLE_PIECES.scribble;
   ctx.save();
-  ctx.strokeStyle = PALETTE.graphite;
-  ctx.lineWidth = 2;
   ctx.lineCap = 'round';
-  (DOODLE_PIECES[seg.shape] || DOODLE_PIECES.scribble)(ctx, seg);
+  for (const [color, width] of [[PALETTE.paper, 7], [PALETTE.graphite, 2.4]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    paint(ctx, seg);
+  }
   if (seg.localIndex === 2) drawPencilSignature(ctx, seg.x + 4, seg.y + 12, 0.6);
   ctx.restore();
 }

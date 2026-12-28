@@ -412,7 +412,7 @@ function createFeedbackDom(pos, version, devActive, home = true) {
   return { pill, devBtn, backdrop };
 }
 
-export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = true, getContext, onOpen, onClose, onVersionSecret, captureCanvas } = {}) {
+export function mountFeedback({ game, version = '0.4.0', pos = 'bottom-left', home = true, getContext, onOpen, onClose, onVersionSecret, captureCanvas } = {}) {
   if (document.getElementById('gg-fb-pill')) return;
   let devActive = initDevMode();
   const { pill, devBtn, backdrop } = createFeedbackDom(pos, version, devActive, home);

@@ -22,6 +22,7 @@ import {
 } from './rules.mjs';
 import { createSound } from './sound.mjs';
 import { createTracker } from './telemetry.mjs';
+import { WORLDS, worldOfLevel } from './themes.mjs';
 import { createWorld, getResult, stepWorld } from './world.mjs';
 
 const SCREEN_IDS = ['screen-title', 'screen-intro', 'screen-levels', 'screen-pause', 'screen-win', 'screen-loss', 'screen-ending'];
@@ -190,16 +191,26 @@ function syncMuteButtons(c) {
   }
 }
 
+function appendWorldHeading(grid, lang, theme) {
+  const heading = document.createElement('h3');
+  heading.className = 'world-heading';
+  heading.dataset.world = theme.key;
+  heading.textContent = `${theme.id} · ${t(lang, theme.titleKey)}`;
+  grid.appendChild(heading);
+}
+
 function renderLevelGrid(c) {
   const grid = qs('levels-grid');
   if (!grid) return;
   grid.innerHTML = '';
   for (const lvl of LEVELS) {
+    if (lvl.id % 2 === 1) appendWorldHeading(grid, c.save.lang, worldOfLevel(lvl.id));
     const unlocked = lvl.id <= 1 || Boolean(c.save.results[String(lvl.id - 1)]?.done);
     const rec = c.save.results[String(lvl.id)];
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `level-card${unlocked ? '' : ' locked'}`;
+    btn.dataset.world = worldOfLevel(lvl.id).key;
     btn.disabled = !unlocked;
     const stText = rec ? starsString(rec.stars) : unlocked ? '☆☆☆' : '🔒';
     const bestText = rec ? `${getPercent(rec.remaining, lvl.budget)}%${rec.ko ? ' · K.O.' : ''}` : '';
@@ -217,6 +228,8 @@ function setMode(c, next) {
   qs('btn-ff')?.classList.remove('active');
   for (const id of SCREEN_IDS) qs(id).hidden = true;
   const showHud = HUD_MODES.has(next);
+  document.body.dataset.world = (showHud ? worldOfLevel(c.st.levelId) : WORLDS[0]).key;
+  document.body.classList.toggle('in-game', showHud);
   qs('hud-top').hidden = !showHud;
   qs('hud-bottom').hidden = !showHud;
   qs('prep-banner').hidden = next !== 'prep';
@@ -232,7 +245,7 @@ function startLevel(c, id) {
   const prev = c.save.results[String(id)];
   c.st.prevBestPct = prev ? getPercent(prev.remaining, lvl.budget) : null;
   c.st.world = createWorld(lvl, id * 100 + c.st.attempt);
-  c.st.fx = createEffects(id * 37 + c.st.attempt);
+  c.st.fx = createEffects(id * 37 + c.st.attempt, id);
   c.st.fx.reducedMotion = c.reducedMotion;
   c.st.prepTicksLeft = PREP_TICKS;
   c.st.lossTimer = 0;
@@ -540,8 +553,7 @@ function boot() {
     getContext: () => ({ level: c.st.levelId, mode: c.st.mode, pct: getPercent(c.st.world.remaining, c.st.world.budget) }),
     onOpen: () => {
       if (c.st.mode === 'playing' || c.st.mode === 'prep') {
-        c.st.modeBeforePause = c.st.mode;
-        setMode(c, 'paused');
+        togglePause(c);
       }
     },
   });

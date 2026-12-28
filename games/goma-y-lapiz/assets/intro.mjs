@@ -1,121 +1,96 @@
 import { drawGoma, drawPencil, drawPencilSignature, drawSacapuntas, drawTinta } from './characters.mjs';
-import { LOGICAL_H, LOGICAL_W, PALETTE } from './rules.mjs';
+import { drawGraphiteBar } from './graphite.mjs';
+import { drawHouse } from './machinery.mjs';
+import { LOGICAL_W, PALETTE } from './rules.mjs';
+import { drawStageDepth, drawStageFront, getSceneStage } from './stage.mjs';
+import { drawSticker } from './sticker.mjs';
+import { WORLDS } from './themes.mjs';
+
+const FLOOR = 340;
+
+const goma = (ctx, x, y, opts) => drawSticker(ctx, 'goma', x, y, 96, (c) => drawGoma(c, 0, 0, opts));
+const pencil = (ctx, x, y, opts) => drawSticker(ctx, 'pencil', x, y, 240, (c) => drawPencil(c, 0, 0, opts));
+const tinta = (ctx, x, opts) => drawSticker(ctx, 'tinta', x, FLOOR - 16, 72, (c) => drawTinta(c, 0, 16, opts));
+const bar = (ctx, x, h, gap = 0) => drawGraphiteBar(ctx, x, FLOOR - h, 14, h - gap);
+
+const PANELS = [
+  (ctx, k, time) => {
+    drawHouse(ctx, 92, FLOOR, false, time, 1.5);
+    tinta(ctx, 140 + k * 110, { state: 'walk', time });
+  },
+  (ctx, k, time) => {
+    bar(ctx, 210, Math.min(72, k * 110));
+    pencil(ctx, 275, FLOOR - 92, { length: 92, angleDeg: 145 + Math.sin(time * 26) * 6, mood: 'smug', time });
+    if (k > 0.55) drawPencilSignature(ctx, 250, FLOOR - 30, 0.9);
+    tinta(ctx, 160, { state: 'wait', time });
+  },
+  (ctx, k, time) => {
+    bar(ctx, 210, 72, 26);
+    goma(ctx, 200, FLOOR - 58, { remaining: 0.9, budget: 1, erasing: k < 0.5, tiltDeg: -8, time });
+    tinta(ctx, 160 + k * 120, { state: 'walk', time });
+  },
+  (ctx, k, time) => {
+    goma(ctx, 110, FLOOR - 16, { remaining: 0.5, budget: 1, mood: 'worried', time });
+    bar(ctx, 220, k * 52);
+    pencil(ctx, 290, FLOOR - 76, { length: 92, angleDeg: 150, mood: 'smug', time });
+  },
+];
+
+function wrapLines(ctx, text, maxWidth) {
+  const glue = text.includes(' ') ? ' ' : '';
+  const lines = [''];
+  for (const word of text.split(glue)) {
+    const last = lines.length - 1;
+    const test = lines[last] ? lines[last] + glue + word : word;
+    if (ctx.measureText(test).width > maxWidth) lines.push(word);
+    else lines[last] = test;
+  }
+  return lines;
+}
+
+function drawCaption(ctx, text, panel) {
+  ctx.save();
+  ctx.fillStyle = PALETTE.text;
+  ctx.textAlign = 'center';
+  ctx.font = '700 17px system-ui, sans-serif';
+  wrapLines(ctx, text, LOGICAL_W - 76).forEach((line, i) => ctx.fillText(line, LOGICAL_W / 2, 432 + i * 25));
+  for (let i = 0; i < 4; i += 1) {
+    ctx.globalAlpha = i === panel ? 1 : 0.3;
+    ctx.beginPath();
+    ctx.arc(LOGICAL_W / 2 - 24 + i * 16, 530, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 
 export function renderIntro(ctx, elapsedSec, labels) {
   const panel = Math.min(3, Math.floor(elapsedSec / 2));
-  const localT = (elapsedSec % 2) / 2;
-
-  ctx.fillStyle = PALETTE.paper;
-  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(24, 96, LOGICAL_W - 48, 300);
-
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = 'bold 14px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${panel + 1} / 4`, LOGICAL_W / 2, 126);
-
-  const floorY = 310;
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(46, floorY);
-  ctx.lineTo(344, floorY);
-  ctx.stroke();
-
-  if (panel === 0) {
-    ctx.fillStyle = '#F7F1DC';
-    ctx.strokeStyle = PALETTE.ink;
-    ctx.lineWidth = 2;
-    ctx.fillRect(70, floorY - 36, 42, 36);
-    ctx.strokeRect(70, floorY - 36, 42, 36);
-    ctx.fillStyle = '#D97B6C';
-    ctx.beginPath();
-    ctx.moveTo(64, floorY - 36);
-    ctx.lineTo(91, floorY - 62);
-    ctx.lineTo(118, floorY - 36);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    drawTinta(ctx, 130 + localT * 110, floorY, { dir: 1, state: 'walk', time: elapsedSec });
-  } else if (panel === 1) {
-    const h = Math.min(72, localT * 110);
-    ctx.fillStyle = PALETTE.graphite;
-    ctx.fillRect(210, floorY - h, 14, h);
-    drawPencil(ctx, 265, floorY - 76, { length: 92, angleDeg: -145, mood: 'smug', time: elapsedSec });
-    if (localT > 0.55) drawPencilSignature(ctx, 250, floorY - 40, 0.9);
-    drawTinta(ctx, 160, floorY, { dir: 1, state: 'wait', time: elapsedSec });
-  } else if (panel === 2) {
-    ctx.fillStyle = PALETTE.graphite;
-    ctx.fillRect(210, floorY - 72, 14, 46);
-    drawGoma(ctx, 200, floorY - 12, { remaining: 0.9, budget: 1, erasing: localT < 0.5, tiltDeg: -8, time: elapsedSec });
-    drawTinta(ctx, 160 + localT * 120, floorY, { dir: 1, state: 'walk', time: elapsedSec });
-  } else {
-    drawGoma(ctx, 110, floorY - 18, { remaining: 0.65, budget: 1, mood: 'worried', time: elapsedSec });
-    drawPencil(ctx, 290, floorY - 58, { length: 92, angleDeg: -135, mood: 'smug', time: elapsedSec });
-    const h = localT * 52;
-    ctx.fillStyle = PALETTE.graphite;
-    ctx.fillRect(220, floorY - h, 14, h);
-  }
-
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = '600 16px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  const caption = labels[panel] || '';
-  const words = caption.split(' ');
-  let line = '';
-  let y = 440;
-  for (const w of words) {
-    const test = line ? `${line} ${w}` : w;
-    if (ctx.measureText(test).width > LOGICAL_W - 64 && line) {
-      ctx.fillText(line, LOGICAL_W / 2, y);
-      line = w;
-      y += 24;
-    } else {
-      line = test;
-    }
-  }
-  if (line) ctx.fillText(line, LOGICAL_W / 2, y);
+  const stage = getSceneStage(WORLDS[0], FLOOR);
+  const drift = elapsedSec / 4 - 1;
+  drawStageDepth(ctx, stage, drift);
+  PANELS[panel](ctx, (elapsedSec % 2) / 2, elapsedSec);
+  drawCaption(ctx, labels[panel] || '', panel);
+  drawStageFront(ctx, stage, drift);
 }
 
 export function renderEndingScene(ctx, time) {
-  ctx.fillStyle = PALETTE.paper;
-  ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-  const floorY = 340;
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(42, floorY);
-  ctx.lineTo(348, floorY);
-  ctx.stroke();
-
-  ctx.fillStyle = '#F7F1DC';
-  ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 2;
-  ctx.fillRect(230, floorY - 62, 76, 62);
-  ctx.strokeRect(230, floorY - 62, 76, 62);
-  ctx.fillStyle = '#D97B6C';
-  ctx.beginPath();
-  ctx.moveTo(220, floorY - 62);
-  ctx.lineTo(268, floorY - 102);
-  ctx.lineTo(316, floorY - 62);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  drawTinta(ctx, 250, floorY, { dir: -1, state: 'home', time });
-  drawGoma(ctx, 185, floorY - 14, { remaining: 0.56, budget: 1, mood: 'smile', time });
-  drawSacapuntas(ctx, 130, floorY, { phase: 'sit', time });
-
+  const stage = getSceneStage(WORLDS[2], FLOOR);
   const cycle = time % 4;
-  if (cycle < 2.2) {
-    drawPencil(ctx, 74, floorY - 38, { length: 28, angleDeg: -10, mood: 'nervous', sharpened: true, time, scale: 0.85 });
-    ctx.fillStyle = PALETTE.graphite;
-    ctx.fillRect(92, floorY - Math.min(24, cycle * 20), 6, Math.min(24, cycle * 20));
-  } else {
-    drawPencil(ctx, 56, floorY - 38, { length: 28, angleDeg: 18, mood: 'panic', sharpened: true, time, scale: 0.85 });
-  }
+  const fleeing = cycle >= 2.2;
+  drawStageDepth(ctx, stage, Math.sin(time * 0.5));
+  drawHouse(ctx, 272, FLOOR, true, time, 1.9);
+  tinta(ctx, 222, { dir: -1, state: 'home', time });
+  goma(ctx, 176, FLOOR - 13, { remaining: 0.56, budget: 1, mood: 'smile', time });
+  drawSticker(ctx, 'dog', 126, FLOOR - 20, 88, (c) => drawSacapuntas(c, 0, 20, { phase: 'sit', time }));
+  if (!fleeing) drawGraphiteBar(ctx, 92, FLOOR - Math.min(24, cycle * 20), 6, Math.min(24, cycle * 20));
+  pencil(ctx, fleeing ? 56 : 74, FLOOR - 38, {
+    length: 28,
+    startLength: 92,
+    angleDeg: fleeing ? 18 : 40,
+    mood: fleeing ? 'panic' : 'nervous',
+    sharpened: true,
+    time,
+    scale: 0.85,
+  });
+  drawStageFront(ctx, stage, Math.sin(time * 0.5));
 }

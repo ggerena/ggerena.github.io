@@ -1,4 +1,4 @@
-const CACHE = 'goma-y-lapiz-v0.3.2';
+const CACHE = 'goma-y-lapiz-v0.4.0';
 const FILES = [
   './',
   './index.html',
@@ -10,21 +10,28 @@ const FILES = [
   './assets/erase.mjs',
   './assets/feedback.mjs',
   './assets/game.mjs',
+  './assets/graphite.mjs',
   './assets/i18n.mjs',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/input.mjs',
   './assets/intro.mjs',
   './assets/levels.mjs',
+  './assets/machinery.mjs',
   './assets/mechanisms.mjs',
+  './assets/paper.mjs',
   './assets/pencil.mjs',
   './assets/physics.mjs',
   './assets/render.mjs',
+  './assets/residue.mjs',
   './assets/rules.mjs',
   './assets/scenery.mjs',
   './assets/sound.mjs',
+  './assets/stage.mjs',
+  './assets/sticker.mjs',
   './assets/style.css',
   './assets/telemetry.mjs',
+  './assets/themes.mjs',
   './assets/world.mjs',
 ];
 
