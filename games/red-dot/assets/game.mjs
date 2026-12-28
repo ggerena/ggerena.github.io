@@ -23,7 +23,7 @@ import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.20.2',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.20.3',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -65,7 +65,7 @@ function localize(){
   $('keysHelp').textContent=t('keysHelp');
   for(const node of document.querySelectorAll('[data-t]'))node.textContent=t(node.dataset.t);
   $('langs').value=lang;
-  $('langs').setAttribute('aria-label',{es:'Idioma',en:'Language',pt:'Idioma',ja:'げんご'}[lang]);
+  $('langs').setAttribute('aria-label',{es:'Idioma',en:'Language',pt:'Idioma',ja:'げんご',ko:'언어',zh:'语言'}[lang]);
   $('pauseBtn').setAttribute('aria-label',t('pause'));
   $('installBtn').setAttribute('aria-label',t('install'));
   $('shareBtn').setAttribute('aria-label',t('share'));

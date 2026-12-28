@@ -1,19 +1,19 @@
 // © Gery Gerena — https://ggerena.cl
-const reflectionWin={es:'¡El reflejo no engañó a nadie… salvo al gato!',en:'The reflection fooled nobody… except the cat!',pt:'O reflexo não enganou ninguém… só o gato!',ja:'かがみに だまされたのは ねこ だけ！'};
+const reflectionWin={es:'¡El reflejo no engañó a nadie… salvo al gato!',en:'The reflection fooled nobody… except the cat!',pt:'O reflexo não enganou ninguém… só o gato!',ja:'かがみに だまされたのは ねこ だけ！',ko:'거울 속 모습에 속은 건 아무도 없어요… 고양이만 빼고!',zh:'倒影谁也没骗到……除了小猫！'};
 const floor={id:'floor',kind:'floor',x:0,w:200,y:0};
 const room=level=>({theme:'window',win:reflectionWin,...level});
 
-export const MIRROR_CHAPTER={code:4,name:{es:'La casa de los reflejos',en:'The House of Reflections',pt:'A casa dos reflexos',ja:'かがみの おうち'}};
+export const MIRROR_CHAPTER={code:4,name:{es:'La casa de los reflejos',en:'The House of Reflections',pt:'A casa dos reflexos',ja:'かがみの おうち',ko:'거울의 집',zh:'镜子之家'}};
 
 export const MIRROR_LEVELS=[
   room({
     code:25,top:-534,start:100,fish:{on:'side',x:8},
-    name:{es:'Espejito, espejito',en:'Mirror, Mirror',pt:'Espelho, espelho meu',ja:'かがみよ かがみ'},
+    name:{es:'Espejito, espejito',en:'Mirror, Mirror',pt:'Espelho, espelho meu',ja:'かがみよ かがみ',ko:'거울아, 거울아',zh:'魔镜啊魔镜'},
     goal:{
       es:'El vidrio tapa una repisa. Apunta al espejo inclinado: el punto rojo aparecerá al otro lado.',
       en:'Glass covers one shelf. Aim at the tilted mirror: the red dot will show up on the other side.',
       pt:'O vidro cobre uma prateleira. Mire no espelho inclinado: o ponto vermelho aparece do outro lado.',
-      ja:'ガラスの おくの たなは ねらえない。ななめの かがみを てらすと あかい てんが むこうに でるよ。',
+      ja:'ガラスの おくの たなは ねらえない。ななめの かがみを てらすと あかい てんが むこうに でるよ。',ko:'유리가 선반 하나를 막고 있어요. 기울어진 거울을 겨냥하면 빨간 점이 반대편에 나타나요.',zh:'玻璃挡住了一个架子。瞄准斜放的镜子：红点会出现在另一边。',
     },
     mirror:{x:36,y:-286,w:60,h:38,skew:8,to:'s4',glass:{x:132,y:-302,w:62,h:33}},
     plats:[
@@ -47,12 +47,12 @@ export const MIRROR_LEVELS=[
   }),
   room({
     code:26,top:-538,start:100,fish:{on:'side',x:8},shutter:'s5',
-    name:{es:'La pared que recuerda',en:'The Wall That Remembers',pt:'A parede que lembra',ja:'おぼえている かべ'},
+    name:{es:'La pared que recuerda',en:'The Wall That Remembers',pt:'A parede que lembra',ja:'おぼえている かべ',ko:'기억하는 벽',zh:'记得住的墙'},
     goal:{
       es:'Una persiana cierra el paso: toca la franja brillante y apaga el láser. El gato seguirá la marca.',
       en:'A shutter blocks the way: touch the glowing stripe and turn off the laser. The cat will follow the mark.',
       pt:'Uma persiana fecha o caminho: toque na faixa brilhante e apague o laser. O gato vai seguir a marca.',
-      ja:'シャッターが じゃまを している。ひかる しまを てらして レーザーを けそう。ねこが あとを おいかけるよ。',
+      ja:'シャッターが じゃまを している。ひかる しまを てらして レーザーを けそう。ねこが あとを おいかけるよ。',ko:'셔터가 길을 막아요: 빛나는 줄무늬를 비추고 레이저를 꺼요. 고양이가 흔적을 따라가요.',zh:'卷帘门挡路了：照亮发光条纹再关掉激光。小猫会跟着痕迹走。',
     },
     stripes:[
       {x:120,y:-60,w:44,h:18},
@@ -93,12 +93,12 @@ export const MIRROR_LEVELS=[
   }),
   room({
     code:27,top:-534,start:100,fish:{on:'side',x:8},
-    name:{es:'La huella de luz',en:'The Light Trace',pt:'A marca de luz',ja:'ひかりの あしあと'},
+    name:{es:'La huella de luz',en:'The Light Trace',pt:'A marca de luz',ja:'ひかりの あしあと',ko:'빛의 흔적',zh:'光的痕迹'},
     goal:{
       es:'Apunta al espejo y levanta el dedo. ¡La pared recuerda el reflejo!',
       en:'Aim at the mirror and let go of the laser. The wall remembers the reflection!',
       pt:'Aponte para o espelho e solte o laser. A parede lembra o reflexo!',
-      ja:'かがみを てらして レーザーを はなそう。かべが かがみの てんを おぼえているよ！',
+      ja:'かがみを てらして レーザーを はなそう。かべが かがみの てんを おぼえているよ！',ko:'거울을 겨냥하고 레이저를 놓아요. 벽이 반사된 점을 기억해요!',zh:'瞄准镜子再松开激光。墙会记住反射的光点！',
     },
     mirror:{x:24,y:-293,w:44,h:30,skew:6,to:'s4',glass:{x:124,y:-302,w:60,h:33}},
     stripes:[
@@ -137,12 +137,12 @@ export const MIRROR_LEVELS=[
   }),
   room({
     code:28,top:-562,start:100,fish:{on:'side',x:8},
-    name:{es:'Cuando apagas la luz',en:'When You Turn Off the Light',pt:'Quando você apaga a luz',ja:'ひかりを けすとき'},
+    name:{es:'Cuando apagas la luz',en:'When You Turn Off the Light',pt:'Quando você apaga a luz',ja:'ひかりを けすとき',ko:'불을 끄면',zh:'当你关掉灯'},
     goal:{
       es:'¡La luz asusta al pajarito! Deja una marca con el espejo y apaga el láser.',
       en:'The light scares the little bird! Leave a mark with the mirror and turn off the laser.',
       pt:'A luz assusta o passarinho! Deixe uma marca com o espelho e apague o laser.',
-      ja:'ひかりが ことりを こわがらせる！かがみで あとを のこして レーザーを けそう。',
+      ja:'ひかりが ことりを こわがらせる！かがみで あとを のこして レーザーを けそう。',ko:'빛이 아기 새를 놀라게 해요! 거울로 흔적을 남기고 레이저를 꺼요.',zh:'光会吓到小鸟！用镜子留下记号，再关掉激光。',
     },
     mirror:{x:24,y:-326,w:44,h:30,skew:6,to:'s5',glass:{x:122,y:-336,w:60,h:33}},
     shutter:'s5',

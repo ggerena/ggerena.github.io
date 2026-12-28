@@ -6,17 +6,17 @@ import {ROOF_LEVELS,ROOF_CHAPTER} from './roof-levels.mjs';
 
 export const W=200;
 
-const birdWin={es:'¡El pajarito voló al siguiente nivel!',en:'The little bird flew to the next level!',pt:'O passarinho voou para a próxima fase!',ja:'ことりは つぎの ステージへ とんでいった！'};
+const birdWin={es:'¡El pajarito voló al siguiente nivel!',en:'The little bird flew to the next level!',pt:'O passarinho voou para a próxima fase!',ja:'ことりは つぎの ステージへ とんでいった！',ko:'아기 새가 다음 스테이지로 날아갔어요!',zh:'小鸟飞到下一关了！'};
 
 const DAY_LEVELS=[
   {
     code:1,theme:'living',top:-236,start:100,fish:{on:'d',x:12},
-    name:{es:'El Living',en:'The Living Room',pt:'A Sala',ja:'リビング'},
+    name:{es:'El Living',en:'The Living Room',pt:'A Sala',ja:'リビング',ko:'거실',zh:'客厅'},
     goal:{
       es:'El gato salta poquito: apunta a la repisa más cercana y llévalo hasta el pajarito.',
       en:'The cat only jumps a little: aim at the nearest shelf and lead it to the little bird.',
       pt:'O gato pula pouquinho: mire na prateleira mais próxima e leve-o até o passarinho.',
-      ja:'ねこは すこししか とべない。ちかい たなを ねらって ことりへ！',
+      ja:'ねこは すこししか とべない。ちかい たなを ねらって ことりへ！',ko:'고양이는 조금밖에 못 뛰어요: 가장 가까운 선반을 겨냥해 아기 새에게 데려가요.',zh:'小猫跳得不远：瞄准最近的架子，带它去找小鸟。',
     },
     win:birdWin,
     plats:[
@@ -42,12 +42,12 @@ const DAY_LEVELS=[
   },
   {
     code:2,theme:'books',top:-340,start:60,fish:{on:'s3',x:12},
-    name:{es:'El Librero',en:'The Bookcase',pt:'A Estante',ja:'ほんだな'},
+    name:{es:'El Librero',en:'The Bookcase',pt:'A Estante',ja:'ほんだな',ko:'책장',zh:'书架'},
     goal:{
       es:'Repisas en zigzag: bota adornos para hacer combos y busca la galleta extra a un lado.',
       en:'Zigzag shelves: knock ornaments off for combos and find the bonus treat on the side.',
       pt:'Prateleiras em zigue-zague: derrube enfeites para fazer combos e procure o biscoito extra num canto.',
-      ja:'ジグザグの たな。かざりを おとして コンボ！ よこの おやつも さがそう。',
+      ja:'ジグザグの たな。かざりを おとして コンボ！ よこの おやつも さがそう。',ko:'지그재그 선반: 장식을 떨어뜨려 콤보를 만들고 옆의 보너스 간식도 찾아요.',zh:'之字形架子：打落摆件拿连击，别忘了旁边的额外零食。',
     },
     win:birdWin,
     plats:[
@@ -78,12 +78,12 @@ const DAY_LEVELS=[
   },
   {
     code:3,theme:'night',top:-438,start:150,fish:{on:'side2',x:6},
-    name:{es:'Operación Punto Rojo',en:'Operation Red Dot',pt:'Operação Ponto Vermelho',ja:'さくせん レッドドット'},
+    name:{es:'Operación Punto Rojo',en:'Operation Red Dot',pt:'Operação Ponto Vermelho',ja:'さくせん レッドドット',ko:'레드닷 작전',zh:'红点行动'},
     goal:{
       es:'Repisas angostas y una lámpara que se mece: apunta cuando esté cerca. ¡El pajarito espera arriba!',
       en:'Narrow shelves and a swinging lamp: aim when it comes close. The bird waits at the top!',
       pt:'Prateleiras estreitas e uma luminária que balança: mire quando ela estiver perto. O passarinho espera lá em cima!',
-      ja:'せまい たなと ゆれる ランプ。ちかづいたら ねらおう。ことりは いちばん うえ！',
+      ja:'せまい たなと ゆれる ランプ。ちかづいたら ねらおう。ことりは いちばん うえ！',ko:'좁은 선반과 흔들리는 램프: 가까이 올 때 겨냥해요. 새는 꼭대기에서 기다려요!',zh:'窄架子和摇晃的台灯：等它靠近再瞄准。小鸟在最上面等你！',
     },
     win:birdWin,
     plats:[
@@ -118,12 +118,12 @@ const DAY_LEVELS=[
   },
 {
     code:4,theme:'kitchen',top:-454,start:40,fish:{on:'s7',x:8},
-    name:{es:'La Cocina',en:'The Kitchen',pt:'A Cozinha',ja:'キッチン'},
+    name:{es:'La Cocina',en:'The Kitchen',pt:'A Cozinha',ja:'キッチン',ko:'부엌',zh:'厨房'},
     goal:{
       es:'Bandejas que se deslizan: espera a que la bandeja se acerque y salta encima. ¡Hay galleta extra en la esquina!',
       en:'Sliding trays: wait for the tray to come close, then jump on. There’s a bonus treat in the corner!',
       pt:'Bandejas que deslizam: espere a bandeja chegar perto e pule em cima. Tem biscoito extra no canto!',
-      ja:'すべる トレー。ちかづいたら とびのろう。すみには おまけの おやつ！',
+      ja:'すべる トレー。ちかづいたら とびのろう。すみには おまけの おやつ！',ko:'미끄러지는 쟁반: 쟁반이 가까이 오면 올라타요. 구석에 보너스 간식이 있어요!',zh:'滑动托盘：等托盘靠近再跳上去。角落里有额外零食！',
     },
     win:birdWin,
     plats:[
@@ -159,12 +159,12 @@ const DAY_LEVELS=[
   },
   {
     code:5,theme:'window',top:-494,start:100,fish:{on:'s5',x:30},
-    name:{es:'El Ventanal',en:'The Bay Window',pt:'A Janela Grande',ja:'まどべ'},
+    name:{es:'El Ventanal',en:'The Bay Window',pt:'A Janela Grande',ja:'まどべ',ko:'창가',zh:'大窗台'},
     goal:{
       es:'Cojines saltarines: desde un cojín el gato salta mucho más alto. ¡Úsalos para llegar arriba!',
       en:'Bouncy cushions: from a cushion the cat jumps much higher. Use them to reach the top!',
       pt:'Almofadas saltitantes: de uma almofada o gato pula muito mais alto. Use-as para chegar lá em cima!',
-      ja:'ぽよん クッション。クッションからだと ねこは もっと たかく とべる！',
+      ja:'ぽよん クッション。クッションからだと ねこは もっと たかく とべる！',ko:'푹신한 쿠션: 쿠션에서는 훨씬 높이 뛰어요. 꼭대기까지 올라가요!',zh:'弹弹靠垫：从靠垫起跳能跳得高很多。借它们登上顶端！',
     },
     win:birdWin,
     plats:[
@@ -198,12 +198,12 @@ const DAY_LEVELS=[
   },
   {
     code:6,theme:'tree',top:-476,start:100,fish:{on:'side',x:8},
-    name:{es:'La Torre del Gato',en:'The Cat Tree',pt:'A Torre do Gato',ja:'キャットタワー'},
+    name:{es:'La Torre del Gato',en:'The Cat Tree',pt:'A Torre do Gato',ja:'キャットタワー',ko:'캣타워',zh:'猫爬架'},
     goal:{
       es:'Cajas de cartón frágiles: tiemblan y se caen al rato. ¡No dejes al gato mucho tiempo encima!',
       en:'Flimsy cardboard boxes: they wobble and fall after a moment. Don’t leave the cat on them too long!',
       pt:'Caixas de papelão frágeis: tremem e caem logo. Não deixe o gato muito tempo em cima!',
-      ja:'よわい ダンボール。のると ぐらぐら して おちる。ながく のせないで！',
+      ja:'よわい ダンボール。のると ぐらぐら して おちる。ながく のせないで！',ko:'약한 골판지 상자: 흔들리다가 곧 떨어져요. 고양이를 오래 올려두지 마요!',zh:'脆弱的纸箱：晃一下就会掉。别让小猫待太久！',
     },
     win:birdWin,
     plats:[
@@ -238,12 +238,12 @@ const DAY_LEVELS=[
   },
   {
     code:7,theme:'curtain',top:-588,start:150,fish:{on:'side',x:6},
-    name:{es:'Misión Cortina',en:'Curtain Ops',pt:'Missão Cortina',ja:'カーテンだいさくせん'},
+    name:{es:'Misión Cortina',en:'Curtain Ops',pt:'Missão Cortina',ja:'カーテンだいさくせん',ko:'커튼 작전',zh:'窗帘行动'},
     goal:{
       es:'Dos lámparas que se mecen al revés, una bandeja que se desliza y un cojín saltarín. ¡Elige el momento!',
       en:'Two lamps swinging in opposite ways, a sliding tray and a bouncy cushion. Pick your moment!',
       pt:'Duas luminárias que balançam ao contrário, uma bandeja que desliza e uma almofada saltitante. Escolha o momento!',
-      ja:'ぎゃくに ゆれる ランプ ふたつ、すべる トレー、ぽよん クッション。タイミングが だいじ！',
+      ja:'ぎゃくに ゆれる ランプ ふたつ、すべる トレー、ぽよん クッション。タイミングが だいじ！',ko:'반대로 흔들리는 램프 두 개, 미끄러지는 쟁반, 푹신한 쿠션. 타이밍을 잡아요!',zh:'两盏反向摇摆的灯、一个滑动托盘和一个弹垫。看准时机！',
     },
     win:birdWin,
     plats:[
@@ -282,12 +282,12 @@ const DAY_LEVELS=[
   },
   {
     code:8,theme:'final',top:-704,start:150,fish:{on:'side',x:6},
-    name:{es:'Caza Final: Punto Rojo',en:'Final Hunt: Red Dot',pt:'Caçada Final: Ponto Vermelho',ja:'さいしゅうさくせん'},
+    name:{es:'Caza Final: Punto Rojo',en:'Final Hunt: Red Dot',pt:'Caçada Final: Ponto Vermelho',ja:'さいしゅうさくせん',ko:'최후의 사냥: 레드닷',zh:'最终狩猎：红点'},
     goal:{
       es:'La torre final: cojines, bandejas, cajas frágiles y lámparas. ¡Usa todo lo aprendido para llegar al pajarito!',
       en:'The final tower: cushions, trays, flimsy boxes and lamps. Use everything you learned to reach the bird!',
       pt:'A torre final: almofadas, bandejas, caixas frágeis e luminárias. Use tudo o que aprendeu para chegar ao passarinho!',
-      ja:'さいごの タワー。クッション、トレー、ダンボール、ランプ。ぜんぶ つかって ことりへ！',
+      ja:'さいごの タワー。クッション、トレー、ダンボール、ランプ。ぜんぶ つかって ことりへ！',ko:'마지막 탑: 쿠션, 쟁반, 약한 상자, 램프. 배운 것을 모두 써서 새에게 가요!',zh:'最后的高塔：靠垫、托盘、脆纸箱和台灯。用上学到的一切去找小鸟！',
     },
     win:birdWin,
     plats:[
@@ -331,12 +331,12 @@ const DAY_LEVELS=[
   },
   {
     code:9,theme:'moving',top:-500,start:100,fish:{on:'L7',x:10},risky:true,dare:['c1','b1','c2','b2','t1','b3'],
-    name:{es:'La Mudanza',en:'Moving Day',pt:'A Mudança',ja:'おひっこし'},
+    name:{es:'La Mudanza',en:'Moving Day',pt:'A Mudança',ja:'おひっこし',ko:'이삿날',zh:'搬家日'},
     goal:{
       es:'Dos rutas: la larga por repisas firmes o el atajo de cajas, cojines y bandejas. Ojo: aquí el gato salta adonde ve la bandeja, no adonde irá.',
       en:'Two routes: the long one on sturdy shelves or the shortcut of boxes, cushions and trays. Careful: here the cat jumps where the tray is, not where it will be.',
       pt:'Duas rotas: a longa por prateleiras firmes ou o atalho de caixas, almofadas e bandejas. Atenção: aqui o gato pula onde vê a bandeja, não onde ela vai estar.',
-      ja:'ルートは ふたつ。ながい たなの みちか、ハコと クッションと トレーの ちかみち。ねこは いまの トレーに とぶ。タイミングが だいじ！',
+      ja:'ルートは ふたつ。ながい たなの みちか、ハコと クッションと トレーの ちかみち。ねこは いまの トレーに とぶ。タイミングが だいじ！',ko:'두 갈래 길: 튼튼한 선반의 긴 길, 또는 상자·쿠션·쟁반의 지름길. 주의: 고양이는 쟁반이 갈 곳이 아니라 지금 있는 곳으로 뛰어요.',zh:'两条路：走结实架子的远路，或纸箱、靠垫和托盘的捷径。注意：小猫会跳向托盘现在的位置，而不是它将到的位置。',
     },
     win:birdWin,
     plats:[
@@ -377,12 +377,12 @@ const DAY_LEVELS=[
   },
   {
     code:10,theme:'wax',top:-530,start:40,fish:{on:'side2',x:6},risky:true,roomba:{x0:60,x1:150,speed:24},
-    name:{es:'El Piso Encerado',en:'The Waxed Floor',pt:'O Piso Encerado',ja:'ピカピカの ゆか'},
+    name:{es:'El Piso Encerado',en:'The Waxed Floor',pt:'O Piso Encerado',ja:'ピカピカの ゆか',ko:'왁스 칠한 바닥',zh:'打蜡地板'},
     goal:{
       es:'¡Cuidado con las repisas enceradas! Apunta encima de la aspiradora para subirte. De frente te asusta.',
       en:'Watch the waxed shelves! Point on top of the vacuum to hop on. Head-on, it scares you.',
       pt:'Cuidado com as prateleiras enceradas! Aponte em cima do aspirador para subir. De frente ele assusta.',
-      ja:'ワックスの たなに ちゅうい！ そうじきの うえを さすと のれるよ。まえから ぶつかると びっくりするよ。',
+      ja:'ワックスの たなに ちゅうい！ そうじきの うえを さすと のれるよ。まえから ぶつかると びっくりするよ。',ko:'왁스 칠한 선반을 조심해요! 청소기 위를 가리키면 올라타요. 정면으로 부딪히면 깜짝 놀라요.',zh:'小心打过蜡的架子！指向吸尘器顶部就能跳上去。迎面撞上会吓一跳。',
     },
     win:birdWin,
     plats:[
@@ -421,12 +421,12 @@ const DAY_LEVELS=[
   },
   {
     code:11,theme:'alert',top:-590,start:100,fish:{on:'side',x:6},risky:true,boss:true,dog:{x0:24,x1:176,speed:22,every:8,reach:-130},
-    name:{es:'¡El Perro del Living!',en:'The Living Room Dog!',pt:'O Cachorro da Sala!',ja:'リビングの イヌ！'},
+    name:{es:'¡El Perro del Living!',en:'The Living Room Dog!',pt:'O Cachorro da Sala!',ja:'リビングの イヌ！',ko:'거실의 개!',zh:'客厅里的狗！'},
     goal:{
       es:'El perro ladra y hace temblar las repisas bajas: mira el ¡! y salta a tiempo. Bota adornos y ovillos cerca de él para distraerlo.',
       en:'The dog barks and shakes the low shelves: watch for the ! and jump in time. Knock ornaments and yarn near it to distract it.',
       pt:'O cachorro late e faz as prateleiras baixas tremerem: veja o ! e pule a tempo. Derrube enfeites e novelos perto dele para distraí-lo.',
-      ja:'イヌが ほえると したの たなが ゆれる。！を みたら すぐ ジャンプ。かざりや けいとを イヌの ちかくに おとすと よそみ するよ。',
+      ja:'イヌが ほえると したの たなが ゆれる。！を みたら すぐ ジャンプ。かざりや けいとを イヌの ちかくに おとすと よそみ するよ。',ko:'개가 짖으면 낮은 선반이 흔들려요: ! 표시를 보고 제때 점프해요. 장식이나 털실을 근처에 떨어뜨려 주의를 돌려요.',zh:'狗一叫，低处的架子就会晃：看到！就及时跳。把摆件和毛线球丢到它附近分散注意。',
     },
     win:birdWin,
     plats:[
@@ -465,8 +465,8 @@ const DAY_LEVELS=[
   },
   {
     code:12,theme:'hall',top:-524,start:40,fish:{on:'s11',x:6},risky:true,roomba:{x0:60,x1:154,speed:26},
-    name:{es:'El Pasillo',en:'The Hallway',pt:'O Corredor',ja:'ろうか'},
-    goal:{es:'Esquiva la aspiradora y cruza las repisas enceradas hasta el pajarito.',en:'Dodge the vacuum and cross the slick shelves to the bird.',pt:'Desvie do aspirador e atravesse as prateleiras enceradas até o passarinho.',ja:'そうじきを よけて すべる たなから ことりへ！'},
+    name:{es:'El Pasillo',en:'The Hallway',pt:'O Corredor',ja:'ろうか',ko:'복도',zh:'走廊'},
+    goal:{es:'Esquiva la aspiradora y cruza las repisas enceradas hasta el pajarito.',en:'Dodge the vacuum and cross the slick shelves to the bird.',pt:'Desvie do aspirador e atravesse as prateleiras enceradas até o passarinho.',ja:'そうじきを よけて すべる たなから ことりへ！',ko:'청소기를 피하고 미끄러운 선반을 건너 새에게 가요.',zh:'躲开吸尘器，穿过滑溜溜的架子找小鸟。'},
     win:birdWin,
     plats:[
       {id:'floor',kind:'floor',x:0,w:200,y:0},
@@ -500,8 +500,8 @@ const DAY_LEVELS=[
   },
   {
     code:13,theme:'pantry',top:-546,start:40,fish:{on:'s12',x:6},risky:true,
-    name:{es:'La Despensa',en:'The Pantry',pt:'A Despensa',ja:'パントリー'},
-    goal:{es:'Rebota en los cojines y salta de las cajas antes de que caigan.',en:'Bounce on cushions and leap off boxes before they fall.',pt:'Quique nas almofadas e pule das caixas antes que caiam.',ja:'クッションで はずんで ハコが おちる まえに ジャンプ！'},
+    name:{es:'La Despensa',en:'The Pantry',pt:'A Despensa',ja:'パントリー',ko:'식료품 창고',zh:'储藏室'},
+    goal:{es:'Rebota en los cojines y salta de las cajas antes de que caigan.',en:'Bounce on cushions and leap off boxes before they fall.',pt:'Quique nas almofadas e pule das caixas antes que caiam.',ja:'クッションで はずんで ハコが おちる まえに ジャンプ！',ko:'쿠션에서 튕기고 상자가 떨어지기 전에 뛰어요.',zh:'在靠垫上弹跳，趁纸箱掉落前跳走。'},
     win:birdWin,
     plats:[
       {id:'floor',kind:'floor',x:0,w:200,y:0},
@@ -535,8 +535,8 @@ const DAY_LEVELS=[
   },
   {
     code:14,theme:'attic',top:-584,start:40,fish:{on:'s12',x:6},risky:true,roomba:{x0:60,x1:154,speed:26},
-    name:{es:'El Ático',en:'The Attic',pt:'O Sótão',ja:'やねうら'},
-    goal:{es:'De caja en caja, espera que se acerque la lámpara y salta.',en:'Hop across the boxes and jump when the lamp swings near.',pt:'De caixa em caixa, espere a luminária chegar perto e pule.',ja:'ハコを わたって ランプが ちかづいたら とぼう！'},
+    name:{es:'El Ático',en:'The Attic',pt:'O Sótão',ja:'やねうら',ko:'다락방',zh:'阁楼'},
+    goal:{es:'De caja en caja, espera que se acerque la lámpara y salta.',en:'Hop across the boxes and jump when the lamp swings near.',pt:'De caixa em caixa, espere a luminária chegar perto e pule.',ja:'ハコを わたって ランプが ちかづいたら とぼう！',ko:'상자를 건너다니며 램프가 가까이 흔들릴 때 점프해요.',zh:'在纸箱间跳跃，台灯荡近时再跳。'},
     win:birdWin,
     plats:[
       {id:'floor',kind:'floor',x:0,w:200,y:0},
@@ -572,8 +572,8 @@ const DAY_LEVELS=[
   },
   {
     code:15,theme:'sunroom',top:-614,start:100,fish:{on:'s13',x:6},risky:true,dog:{x0:24,x1:176,speed:24,every:7,reach:-130,intro:true},
-    name:{es:'El Invernadero',en:'The Sunroom',pt:'A Estufa',ja:'サンルーム'},
-    goal:{es:'Distrae al perro con ovillos y rebota entre las plantas.',en:'Distract the dog with yarn and bounce through the plants.',pt:'Distraia o cachorro com novelos e quique entre as plantas.',ja:'けいとで イヌの きを ひいて はっぱの あいだを とぼう！'},
+    name:{es:'El Invernadero',en:'The Sunroom',pt:'A Estufa',ja:'サンルーム',ko:'선룸',zh:'阳光房'},
+    goal:{es:'Distrae al perro con ovillos y rebota entre las plantas.',en:'Distract the dog with yarn and bounce through the plants.',pt:'Distraia o cachorro com novelos e quique entre as plantas.',ja:'けいとで イヌの きを ひいて はっぱの あいだを とぼう！',ko:'털실로 개의 주의를 돌리고 화분 사이를 튕겨 다녀요.',zh:'用毛线球引开狗狗，在植物间弹跳。'},
     win:birdWin,
     plats:[
       {id:'floor',kind:'floor',x:0,w:200,y:0},
@@ -611,9 +611,9 @@ const DAY_LEVELS=[
   },
   {
     code:16,theme:'rooftop',top:-662,start:100,fish:{on:'s14',x:6},risky:true,dog:{x0:24,x1:176,speed:24,every:7,reach:-130},boss:true,
-    name:{es:'La Azotea',en:'The Rooftop',pt:'O Terraço',ja:'おくじょう'},
-    goal:{es:'¡Última subida! Esquiva al perro y sigue al pajarito hasta la cima.',en:'One last climb! Dodge the dog and follow the bird to the top.',pt:'Última subida! Desvie do cachorro e siga o passarinho até o topo.',ja:'さいごの のぼり！ イヌを よけて ことりを おいかけよう！'},
-    win:{es:'¡El pajarito voló sobre la ciudad!',en:'The bird soared over the city!',pt:'O passarinho voou sobre a cidade!',ja:'ことりが まちの そらへ！'},
+    name:{es:'La Azotea',en:'The Rooftop',pt:'O Terraço',ja:'おくじょう',ko:'옥상',zh:'天台'},
+    goal:{es:'¡Última subida! Esquiva al perro y sigue al pajarito hasta la cima.',en:'One last climb! Dodge the dog and follow the bird to the top.',pt:'Última subida! Desvie do cachorro e siga o passarinho até o topo.',ja:'さいごの のぼり！ イヌを よけて ことりを おいかけよう！',ko:'마지막 오르막! 개를 피해 새를 따라 꼭대기까지 가요.',zh:'最后一段攀登！躲开狗狗，跟着小鸟到顶。'},
+    win:{es:'¡El pajarito voló sobre la ciudad!',en:'The bird soared over the city!',pt:'O passarinho voou sobre a cidade!',ja:'ことりが まちの そらへ！',ko:'새가 도시 위로 날아올랐어요!',zh:'小鸟飞过了城市！'},
     plats:[
       {id:'floor',kind:'floor',x:0,w:200,y:0},
       {id:'sofa',kind:'sofa',x:142,w:50,y:-18},
@@ -656,8 +656,8 @@ const DAY_LEVELS=[
 export const LEVELS=[...DAY_LEVELS,...NIGHT_LEVELS,...MIRROR_LEVELS,...FINALE_LEVELS,...ROOF_LEVELS];
 
 export const CHAPTERS=[
-  {id:'living',code:1,badge:'cookie',levels:[0,1,2,3,4,5,6,7],name:{es:'El Living',en:'The Living Room',pt:'A Sala',ja:'リビング'}},
-  {id:'alert',code:2,badge:'bang',levels:[8,9,10,11,12,13,14,15],name:{es:'Alerta en la Casa',en:'House Alert',pt:'Alerta na Casa',ja:'いえの だいピンチ'}},
+  {id:'living',code:1,badge:'cookie',levels:[0,1,2,3,4,5,6,7],name:{es:'El Living',en:'The Living Room',pt:'A Sala',ja:'リビング',ko:'거실',zh:'客厅'}},
+  {id:'alert',code:2,badge:'bang',levels:[8,9,10,11,12,13,14,15],name:{es:'Alerta en la Casa',en:'House Alert',pt:'Alerta na Casa',ja:'いえの だいピンチ',ko:'집안 비상',zh:'家中警报'}},
   {id:'night',code:3,badge:'zz',levels:[16,17,18,19,20,21,22,23],name:NIGHT_CHAPTER.name},
   {id:'mirror',code:4,badge:'mirror',levels:[24,25,26,27,28,29,30,31],name:MIRROR_CHAPTER.name},
   {id:'roof',code:5,badge:'moon',levels:[32,33,34,35,36,37,38,39],name:ROOF_CHAPTER.name},

@@ -1,7 +1,7 @@
 // © Gery Gerena — https://ggerena.cl
 const floor={id:'floor',kind:'floor',x:0,w:200,y:0};
-const name={es:'El sueño del gato',en:'The Cat’s Dream',pt:'O sonho do gato',ja:'ねこの ゆめ'};
-const win={es:'¡A la caja gigante! El gato ronca feliz: zzz…',en:'Into the giant box! The cat snores happily: zzz…',pt:'Para a caixa gigante! O gato ronca feliz: zzz…',ja:'きょだい ダンボールで すやすや… zzz'};
+const name={es:'El sueño del gato',en:'The Cat’s Dream',pt:'O sonho do gato',ja:'ねこの ゆめ',ko:'고양이의 꿈',zh:'小猫的梦'};
+const win={es:'¡A la caja gigante! El gato ronca feliz: zzz…',en:'Into the giant box! The cat snores happily: zzz…',pt:'Para a caixa gigante! O gato ronca feliz: zzz…',ja:'きょだい ダンボールで すやすや… zzz',ko:'거대한 상자 속으로! 고양이가 행복하게 코를 골아요: zzz…',zh:'跳进超大纸箱！小猫幸福地打呼噜：zzz…'};
 const dream=(chapter,level)=>({dream:chapter,name,win,...level});
 
 export const DREAM_LEVELS=[
@@ -11,7 +11,7 @@ export const DREAM_LEVELS=[
       es:'Almohadas flotantes y cojines saltarines: guía al gato hasta la caja de cartón gigante.',
       en:'Floating pillows and bouncy cushions: lead the cat to the giant cardboard box.',
       pt:'Travesseiros flutuantes e almofadas saltitantes: leve o gato até a caixa de papelão gigante.',
-      ja:'ふわふわ まくらと ぽよんクッション。きょだい ダンボールまで つれていこう。',
+      ja:'ふわふわ まくらと ぽよんクッション。きょだい ダンボールまで つれていこう。',ko:'둥둥 뜨는 베개와 푹신한 쿠션: 고양이를 커다란 골판지 상자까지 데려가요.',zh:'飘浮的枕头和弹弹靠垫：带小猫走到超大纸箱。',
     },
     plats:[
       floor,
@@ -36,7 +36,7 @@ export const DREAM_LEVELS=[
       es:'¡Vuelo de superhéroe! Algunas almohadas flotan de lado a lado: salta cuando estén cerca.',
       en:'Superhero flight! Some pillows drift side to side: jump when they come close.',
       pt:'Voo de super-herói! Alguns travesseiros flutuam de um lado para o outro: pule quando estiverem perto.',
-      ja:'ヒーローの そらとぶ ゆめ！ ゆれる まくらは ちかづいたら ジャンプ。',
+      ja:'ヒーローの そらとぶ ゆめ！ ゆれる まくらは ちかづいたら ジャンプ。',ko:'슈퍼히어로 비행! 일부 베개가 좌우로 흔들려요: 가까이 올 때 점프해요.',zh:'超级英雄飞行！有些枕头会左右飘动：靠近时再跳。',
     },
     plats:[
       floor,
@@ -61,7 +61,7 @@ export const DREAM_LEVELS=[
       es:'Sueño de medianoche: rebota en la cama, escóndete en la caja y llega a la caja gigante.',
       en:'Midnight dream: bounce on the bed, hide in the box and reach the giant box.',
       pt:'Sonho da meia-noite: quique na cama, esconda-se na caixa e chegue à caixa gigante.',
-      ja:'まよなかの ゆめ。ベッドで はねて、ハコに かくれて、きょだい ダンボールへ。',
+      ja:'まよなかの ゆめ。ベッドで はねて、ハコに かくれて、きょだい ダンボールへ。',ko:'한밤의 꿈: 침대에서 튕기고, 상자에 숨고, 거대한 상자까지 가요.',zh:'午夜之梦：在床上弹跳，躲进盒子，到达超大纸箱。',
     },
     plats:[
       floor,
@@ -81,14 +81,14 @@ export const DREAM_LEVELS=[
   }),
   dream(3,{
     code:104,theme:'dream4',top:-440,start:100,party:true,
-    name:{es:'Especial Neko no Hi',en:'Neko no Hi Special',pt:'Especial Neko no Hi',ja:'ねこのひ スペシャル'},
+    name:{es:'Especial Neko no Hi',en:'Neko no Hi Special',pt:'Especial Neko no Hi',ja:'ねこのひ スペシャル',ko:'네코노히 스페셜',zh:'猫之日特别关'},
     goal:{
       es:'¡2/22, el Día del Gato en Japón! Junta los 22 pescaditos con zoomies en las alfombras. La caja de cartón es la meta: al entrar, termina la fiesta.',
       en:'2/22 is Cat Day in Japan! Collect all 22 little fish with zoomies on the rugs. The cardboard box is the goal: jumping in ends the party.',
       pt:'2/22, o Dia do Gato no Japão! Junte os 22 peixinhos com zoomies nos tapetes. A caixa de papelão é a meta: ao entrar, a festa acaba.',
-      ja:'2がつ 22にちは ねこのひ！ ラグで ダッシュして さかなを 22ひき あつめよう。ダンボールの はこが ゴール。はいると パーティーは おしまい。',
+      ja:'2がつ 22にちは ねこのひ！ ラグで ダッシュして さかなを 22ひき あつめよう。ダンボールの はこが ゴール。はいると パーティーは おしまい。',ko:'2월 22일은 일본의 고양이의 날! 러그에서 우다다를 하며 작은 물고기 22마리를 모두 모아요. 골판지 상자가 목표예요. 들어가면 파티가 끝나요.',zh:'2月22日是日本的猫之日！在地毯上疯跑，收集全部22条小鱼。纸箱就是终点：跳进去派对就结束。',
     },
-    win:{es:'¡Nyan, nyan, nyan! El gato duerme feliz en su día.',en:'Nyan, nyan, nyan! The cat naps happily on its day.',pt:'Nyan, nyan, nyan! O gato dorme feliz no seu dia.',ja:'にゃん にゃん にゃん！ ねこのひに ぐっすり すやすや。'},
+    win:{es:'¡Nyan, nyan, nyan! El gato duerme feliz en su día.',en:'Nyan, nyan, nyan! The cat naps happily on its day.',pt:'Nyan, nyan, nyan! O gato dorme feliz no seu dia.',ja:'にゃん にゃん にゃん！ ねこのひに ぐっすり すやすや。',ko:'냥, 냥, 냥! 고양이의 날, 고양이가 행복하게 낮잠을 자요.',zh:'喵、喵、喵！在自己的节日里，小猫开心地打盹。'},
     plats:[
       floor,
       {id:'c1',kind:'cushion',x:20,w:36,y:-12},

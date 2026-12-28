@@ -5,14 +5,14 @@ export const FINALE_LEVELS=[
   {
     code:29,theme:'threeam',night:true,noise:'lose',top:-500,start:150,fish:{on:'side',x:8},
     dog:{x0:24,x1:176,speed:22,every:7,reach:-130},
-    name:{es:'Silencio, Perro',en:'Hush, Doggy',pt:'Silêncio, Cachorro',ja:'しずかに、イヌさん'},
+    name:{es:'Silencio, Perro',en:'Hush, Doggy',pt:'Silêncio, Cachorro',ja:'しずかに、イヌさん',ko:'쉿, 멍멍아',zh:'嘘，狗狗'},
     goal:{
       es:'Los ladridos y lo que se rompe hacen ruido. Los ovillos no: déjalos caer cerca del perro para distraerlo.',
       en:'Barks and broken things make noise. Yarn doesn’t: drop it near the dog to distract it.',
       pt:'Latidos e coisas quebradas fazem barulho. Novelos não: derrube-os perto do cachorro para distraí-lo.',
-      ja:'ほえる こえと こわれた ものは うるさい。けいとは しずか。イヌの ちかくに おとして きを そらそう。',
+      ja:'ほえる こえと こわれた ものは うるさい。けいとは しずか。イヌの ちかくに おとして きを そらそう。',ko:'짖는 소리와 깨지는 물건은 시끄러워요. 털실은 조용해요: 개 근처에 떨어뜨려 주의를 돌려요.',zh:'狗叫和打碎东西会很吵。毛线球没声音：丢在狗狗附近分散它的注意。',
     },
-    win:{es:'¡Shh! Ni el perro ni el humano dijeron nada.',en:'Shh! Neither the dog nor the human said a word.',pt:'Shh! Nem o cachorro nem o humano disseram nada.',ja:'しーっ！ イヌも にんげんも しずかな まま。'},
+    win:{es:'¡Shh! Ni el perro ni el humano dijeron nada.',en:'Shh! Neither the dog nor the human said a word.',pt:'Shh! Nem o cachorro nem o humano disseram nada.',ja:'しーっ！ イヌも にんげんも しずかな まま。',ko:'쉿! 개도 사람도 아무 말 안 했어요.',zh:'嘘！狗和主人都没出声。'},
     plats:[
       floor,
       {id:'sofa',kind:'sofa',x:8,w:56,y:-18},
@@ -49,14 +49,14 @@ export const FINALE_LEVELS=[
   {
     code:30,theme:'wax',top:-600,start:30,fish:{on:'side',x:7},
     roomba:{x0:80,x1:170,speed:24},
-    name:{es:'Bandejas en movimiento',en:'Moving Trays',pt:'Bandejas em movimento',ja:'うごく トレー'},
+    name:{es:'Bandejas en movimiento',en:'Moving Trays',pt:'Bandejas em movimento',ja:'うごく トレー',ko:'움직이는 쟁반',zh:'移动托盘'},
     goal:{
       es:'Viaja sobre las bandejas. Puedes subirte a la aspiradora del piso, pero evita su parachoques.',
       en:'Ride the trays. You can hop on the floor vacuum, but avoid its bumper.',
       pt:'Viaje nas bandejas. Você pode subir no aspirador do chão, mas evite o para-choque dele.',
-      ja:'トレーに のって すすもう。ゆかの そうじきにも のれるけど、バンパーには きをつけて。',
+      ja:'トレーに のって すすもう。ゆかの そうじきにも のれるけど、バンパーには きをつけて。',ko:'쟁반을 타고 가요. 바닥의 청소기에 올라탈 수 있지만 범퍼는 피해요.',zh:'乘着托盘前进。可以跳上地板上的吸尘器，但要避开防撞条。',
     },
-    win:{es:'¡Qué paseo por las alturas!',en:'What a ride up high!',pt:'Que passeio pelas alturas!',ja:'たかい ところの おさんぽ、たのしかったね！'},
+    win:{es:'¡Qué paseo por las alturas!',en:'What a ride up high!',pt:'Que passeio pelas alturas!',ja:'たかい ところの おさんぽ、たのしかったね！',ko:'높은 곳 산책, 정말 신났어요!',zh:'高处漫步真过瘾！'},
     plats:[
       floor,
       {id:'sofa',kind:'sofa',x:14,w:52,y:-18},
@@ -93,14 +93,14 @@ export const FINALE_LEVELS=[
   {
     code:31,theme:'sunroom',top:-660,start:100,fish:{on:'side',x:12},
     flee:[{on:'nest',x:14},{on:'s7',x:28}],
-    name:{es:'El pajarito se escapa',en:'The Little Bird Gets Away',pt:'O passarinho escapa',ja:'にげる ことり'},
+    name:{es:'El pajarito se escapa',en:'The Little Bird Gets Away',pt:'O passarinho escapa',ja:'にげる ことり',ko:'도망가는 아기 새',zh:'小鸟逃跑了'},
     goal:{
       es:'¡Hoy no se deja atrapar! Vuela a otra repisa dos veces. Síguelo, aunque haya que bajar.',
       en:'It won’t be caught today! It flies to another shelf twice. Follow it, even if you must go down.',
       pt:'Hoje ele não se deixa pegar! Voa para outra prateleira duas vezes. Siga-o, mesmo que precise descer.',
-      ja:'きょうの ことりは すばやい！ 2かい べつの たなへ にげる。したに もどっても おいかけよう。',
+      ja:'きょうの ことりは すばやい！ 2かい べつの たなへ にげる。したに もどっても おいかけよう。',ko:'오늘은 쉽게 안 잡혀요! 다른 선반으로 두 번 날아가요. 내려가야 해도 따라가요.',zh:'今天可抓不到它！它会飞到别的架子两次。就算要往下走也要追上。',
     },
-    win:{es:'¡A la tercera fue la vencida!',en:'Third time’s the charm!',pt:'Na terceira deu certo!',ja:'3どめで ついに おいついた！'},
+    win:{es:'¡A la tercera fue la vencida!',en:'Third time’s the charm!',pt:'Na terceira deu certo!',ja:'3どめで ついに おいついた！',ko:'삼세번 만에 성공!',zh:'第三次终于成功！'},
     plats:[
       floor,
       {id:'p1',kind:'shelf',x:60,w:44,y:-36},
@@ -138,14 +138,14 @@ export const FINALE_LEVELS=[
   },
   {
     code:32,theme:'threeam',night:true,dark:true,boss:true,top:-646,start:150,fish:{on:'side',x:18},shutter:'s6',
-    name:{es:'Apagón',en:'Blackout',pt:'Apagão',ja:'ていでん'},
+    name:{es:'Apagón',en:'Blackout',pt:'Apagão',ja:'ていでん',ko:'정전',zh:'停电'},
     goal:{
       es:'¡Se corta la luz! Tu láser es la linterna: busca las repisas. En la persiana, marca la franja y apágalo.',
       en:'The power goes out! Your laser is the flashlight: find the shelves. At the shutter, mark the stripe and turn it off.',
       pt:'A luz acaba! Seu laser é a lanterna: procure as prateleiras. Na persiana, marque a faixa e apague-o.',
-      ja:'でんきが きえる！ レーザーを ライトに して たなを さがそう。シャッターでは しまを てらして レーザーを けそう。',
+      ja:'でんきが きえる！ レーザーを ライトに して たなを さがそう。シャッターでは しまを てらして レーザーを けそう。',ko:'전기가 나갔어요! 레이저가 손전등이에요: 선반을 찾아요. 셔터 앞에서는 줄무늬를 비추고 레이저를 꺼요.',zh:'停电了！激光就是手电筒：找出架子。遇到卷帘门时，照亮条纹再关掉激光。',
     },
-    win:{es:'¡Volvió la luz y el pajarito saluda!',en:'The lights are back and the bird says hi!',pt:'A luz voltou e o passarinho acena!',ja:'でんきが ついた！ ことりが ごあいさつ。'},
+    win:{es:'¡Volvió la luz y el pajarito saluda!',en:'The lights are back and the bird says hi!',pt:'A luz voltou e o passarinho acena!',ja:'でんきが ついた！ ことりが ごあいさつ。',ko:'불이 들어왔고 새가 인사해요!',zh:'灯亮了，小鸟在打招呼！'},
     stripes:[{x:78,y:-406,w:46,h:14}],
     plats:[
       floor,

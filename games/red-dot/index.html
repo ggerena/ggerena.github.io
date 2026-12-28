@@ -41,6 +41,8 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 .btn:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 var(--d),inset 0 2px 0 var(--l)}
 .pwa-upd{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:5px 7px 5px 11px;border:3px solid var(--ink);border-radius:4px;background:#fff6e2;color:var(--ink);box-shadow:inset 0 -3px 0 #e9c99a,0 3px 0 #2b1d2e55;font:400 1.25rem/1 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
 :lang(ja) .pwa-upd{font-family:"DotGothic16","Jersey 10",sans-serif;font-size:.95rem}
+:lang(ko) #app,:lang(ko) .pwa-upd,.lm-opt:lang(ko){font-family:"Jersey 10","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+:lang(zh) #app,:lang(zh) .pwa-upd,.lm-opt:lang(zh){font-family:"Jersey 10","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
 .pwa-upd-act{border:2px solid var(--ink);border-radius:3px;background:#e03c31;color:#fff6e2;box-shadow:inset 0 -2px 0 #a3201a;padding:4px 10px;font:inherit;cursor:pointer;white-space:nowrap}
 .pwa-upd-x{border:0;background:transparent;color:var(--ink);font:inherit;padding:2px 6px;cursor:pointer;line-height:1}
 .btn:disabled{cursor:default}
@@ -204,7 +206,7 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
     <span class="grow"></span>
     <button type="button" id="playFb" class="btn icon fb" data-act="feedback" hidden><span aria-hidden="true">💬</span></button>
     <select id="langs" class="btn" aria-label="Idioma">
-      <option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option>
+      <option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option><option value="ko" lang="ko" data-short="KO">한국어</option><option value="zh" lang="zh" data-short="ZH">简体中文</option>
     </select>
     <button type="button" id="muteBtn" class="btn sun icon" data-act="mute"></button>
   </div>
@@ -302,16 +304,16 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 <script>
 (function(){
 var saved=null;try{saved=localStorage.getItem('redDotLang');}catch(e){}
-var lang=saved==='es'||saved==='en'||saved==='pt'||saved==='ja'?saved:/^ja/i.test(navigator.language)?'ja':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
+var lang=saved==='es'||saved==='en'||saved==='pt'||saved==='ja'||saved==='ko'||saved==='zh'?saved:/^ja/i.test(navigator.language)?'ja':/^ko/i.test(navigator.language)?'ko':/^zh/i.test(navigator.language)?'zh':/^es/i.test(navigator.language)?'es':/^pt/i.test(navigator.language)?'pt':'en';
 document.documentElement.lang=lang;
-var boot={en:['The Hunt for the Red Dot','Loading…','Retry'],pt:['A Caçada do Ponto Vermelho','Carregando…','Tentar de novo'],ja:['あかい てんを おいかけろ！','よみこみちゅう…','もう いちど']}[lang];
+var boot={en:['The Hunt for the Red Dot','Loading…','Retry'],pt:['A Caçada do Ponto Vermelho','Carregando…','Tentar de novo'],ja:['あかい てんを おいかけろ！','よみこみちゅう…','もう いちど'],ko:['빨간 점을 쫓아라!','불러오는 중…','다시 시도'],zh:['追捕小红点','加载中…','重试']}[lang];
 if(boot){document.title=boot[0];document.getElementById('loadText').textContent=boot[1];document.getElementById('retry').textContent=boot[2];}
 })();
-window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
+window.setTimeout(function(){var box=document.getElementById('load');if(!box.hidden&&document.getElementById('retry').hidden){document.getElementById('loadText').textContent={en:'Loading is taking a while. Check your connection.',pt:'O carregamento está demorando. Verifique sua conexão.',ja:'よみこみに じかんが かかっています。つうしんを たしかめてね。',ko:'불러오는 데 시간이 걸려요. 연결을 확인해 주세요.',zh:'加载时间较长，请检查网络连接。'}[document.documentElement.lang]||'La carga está tardando. Revisa tu conexión.';document.getElementById('retry').hidden=false;}},15000);
 document.getElementById('retry').addEventListener('click',function(){location.reload();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){
 var had=Boolean(navigator.serviceWorker.controller),wait=null,rel=false;
-var copy={es:['✨ Nueva versión','Actualizar','Cerrar'],en:['✨ New version','Update','Close'],pt:['✨ Nova versão','Atualizar','Fechar'],ja:['✨ しんバージョン','こうしん','とじる']};
+var copy={es:['✨ Nueva versión','Actualizar','Cerrar'],en:['✨ New version','Update','Close'],pt:['✨ Nova versão','Atualizar','Fechar'],ja:['✨ しんバージョン','こうしん','とじる'],ko:['✨ 새 버전','업데이트','닫기'],zh:['✨ 新版本','更新','关闭']};
 function show(w){if(w)wait=w;if(document.getElementById('pwa-upd'))return;var c=copy[(document.documentElement.lang||'es').slice(0,2)]||copy.es,b=document.createElement('div'),s=document.createElement('span'),a=document.createElement('button'),x=document.createElement('button');b.id='pwa-upd';b.className='pwa-upd';b.setAttribute('role','status');s.textContent=c[0];a.type='button';a.className='pwa-upd-act';a.textContent=c[1];a.addEventListener('click',function(e){e.stopPropagation();if(rel)return;rel=true;if(wait)wait.postMessage({type:'SKIP_WAITING'});location.reload();});x.type='button';x.className='pwa-upd-x';x.textContent='✕';x.setAttribute('aria-label',c[2]);x.addEventListener('click',function(e){e.stopPropagation();b.remove();});b.append(s,a,x);document.body.appendChild(b);}
 navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!rel)show(null);});
 navigator.serviceWorker.register('./sw.js').then(function(reg){if(reg.waiting&&had)show(reg.waiting);reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed'&&navigator.serviceWorker.controller)show(nw);});});}).catch(function(){});

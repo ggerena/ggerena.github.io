@@ -1,19 +1,19 @@
 // © Gery Gerena — https://ggerena.cl
-const roofWin={es:'¡Otra teja conquistada! La luna los mira contenta.',en:'Another rooftop conquered! The moon looks on happily.',pt:'Mais um telhado conquistado! A lua observa contente.',ja:'やねを のぼったよ！ おつきさまも にこにこ。'};
+const roofWin={es:'¡Otra teja conquistada! La luna los mira contenta.',en:'Another rooftop conquered! The moon looks on happily.',pt:'Mais um telhado conquistado! A lua observa contente.',ja:'やねを のぼったよ！ おつきさまも にこにこ。',ko:'또 하나의 지붕 정복! 달님이 흐뭇하게 바라봐요.',zh:'又征服了一座屋顶！月亮开心地看着。'};
 const floor={id:'floor',kind:'floor',x:0,w:200,y:0};
 const roof=level=>({theme:'moonroof',night:true,win:roofWin,...level});
 
-export const ROOF_CHAPTER={code:5,name:{es:'El Tejado',en:'The Rooftop',pt:'O Telhado',ja:'やねの うえ'}};
+export const ROOF_CHAPTER={code:5,name:{es:'El Tejado',en:'The Rooftop',pt:'O Telhado',ja:'やねの うえ',ko:'옥상',zh:'天台'}};
 
 export const ROOF_LEVELS=[
   roof({
     code:33,top:-622,start:150,fish:{on:'side',x:10},
-    name:{es:'A la luz de la luna',en:'By Moonlight',pt:'À luz da lua',ja:'つきあかり'},
+    name:{es:'A la luz de la luna',en:'By Moonlight',pt:'À luz da lua',ja:'つきあかり',ko:'달빛 아래',zh:'月光下'},
     goal:{
       es:'Súbete a la bandeja, descansa en la mantita y acércate a la luna.',
       en:'Hop on the tray, rest on the blanket and get closer to the moon.',
       pt:'Suba na bandeja, descanse na mantinha e chegue perto da lua.',
-      ja:'トレーに のって、もうふで やすんで、おつきさまの ちかくへ。',
+      ja:'トレーに のって、もうふで やすんで、おつきさまの ちかくへ。',ko:'쟁반에 올라타고, 담요에서 쉬고, 달에 가까이 가요.',zh:'跳上托盘，在毛毯上休息，靠近月亮。',
     },
     plats:[
       floor,
@@ -49,12 +49,12 @@ export const ROOF_LEVELS=[
   roof({
     code:34,top:-652,start:30,fish:{on:'side',x:14},
     roomba:{x0:80,x1:170,speed:24},
-    name:{es:'Tejas resbaladizas',en:'Slippery Tiles',pt:'Telhas escorregadias',ja:'つるつる やね'},
+    name:{es:'Tejas resbaladizas',en:'Slippery Tiles',pt:'Telhas escorregadias',ja:'つるつる やね',ko:'미끄러운 기와',zh:'滑溜瓦片'},
     goal:{
       es:'Las tejas mojadas resbalan y la caja cede. Usa las dos bandejas para cruzar.',
       en:'Wet tiles are slippery and the box gives way. Use the two trays to get across.',
       pt:'As telhas molhadas escorregam e a caixa cede. Use as duas bandejas para atravessar.',
-      ja:'ぬれた やねは すべるし、ハコは おちるよ。2まいの トレーで わたろう。',
+      ja:'ぬれた やねは すべるし、ハコは おちるよ。2まいの トレーで わたろう。',ko:'젖은 기와는 미끄럽고 상자는 무너져요. 쟁반 두 개로 건너가요.',zh:'湿瓦片很滑，纸箱会塌。用两个托盘过去。',
     },
     plats:[
       floor,
@@ -91,12 +91,12 @@ export const ROOF_LEVELS=[
   }),
   roof({
     code:35,top:-622,start:60,fish:{on:'side',x:8},
-    name:{es:'Luna de espejo',en:'Mirror Moon',pt:'Lua de espelho',ja:'かがみの つき'},
+    name:{es:'Luna de espejo',en:'Mirror Moon',pt:'Lua de espelho',ja:'かがみの つき',ko:'거울 달',zh:'镜中月'},
     goal:{
       es:'La repisa quedó detrás de un vidrio. Apunta al espejo inclinado para llevar el punto; arriba espera una mantita.',
       en:'One shelf is behind glass. Aim at the tilted mirror to send the dot there; a blanket waits above.',
       pt:'Uma prateleira ficou atrás do vidro. Mire no espelho inclinado para levar o ponto; lá em cima há uma mantinha.',
-      ja:'たなは ガラスの むこう。ななめの かがみを てらして てんを とどけよう。うえには もうふが あるよ。',
+      ja:'たなは ガラスの むこう。ななめの かがみを てらして てんを とどけよう。うえには もうふが あるよ。',ko:'선반 하나가 유리 뒤에 있어요. 기울어진 거울을 겨냥해 점을 보내요. 위에는 담요가 있어요.',zh:'有个架子在玻璃后面。瞄准斜镜把光点送过去；上面有毛毯。',
     },
     mirror:{x:20,y:-304,w:46,h:32,skew:6,to:'s4',glass:{x:130,y:-311,w:62,h:34}},
     plats:[
@@ -132,12 +132,12 @@ export const ROOF_LEVELS=[
   }),
   roof({
     code:36,top:-622,start:150,fish:{on:'side',x:8},noise:'lose',
-    name:{es:'Pasitos de seda',en:'Silky Little Steps',pt:'Passinhos de seda',ja:'しずかな あしおと'},
+    name:{es:'Pasitos de seda',en:'Silky Little Steps',pt:'Passinhos de seda',ja:'しずかな あしおと',ko:'살금살금',zh:'轻手轻脚'},
     goal:{
       es:'¡Shh! Lo frágil hace ruido al romperse. El ovillo es silencioso y en las mantitas el ruido baja más rápido.',
       en:'Shh! Fragile things make noise when they break. Yarn is silent, and noise drops faster on the blankets.',
       pt:'Shh! O que é frágil faz barulho ao quebrar. O novelo é silencioso e, nas mantinhas, o barulho baixa mais rápido.',
-      ja:'しーっ！ こわれものは おとが でる。けいとは しずか。もうふで ふみふみ すると おとが はやく さがるよ。',
+      ja:'しーっ！ こわれものは おとが でる。けいとは しずか。もうふで ふみふみ すると おとが はやく さがるよ。',ko:'쉿! 깨지기 쉬운 물건은 소리가 나요. 털실은 조용하고, 담요 위에서는 소음이 빨리 줄어요.',zh:'嘘！易碎物摔碎会有声音。毛线球没声音，在毛毯上噪音降得更快。',
     },
     plats:[
       floor,
@@ -173,12 +173,12 @@ export const ROOF_LEVELS=[
   }),
   roof({
     code:37,top:-620,start:80,fish:{on:'side',x:16},
-    name:{es:'Salto entre tejados',en:'Rooftop Leap',pt:'Salto entre telhados',ja:'やねから やねへ'},
+    name:{es:'Salto entre tejados',en:'Rooftop Leap',pt:'Salto entre telhados',ja:'やねから やねへ',ko:'지붕 건너뛰기',zh:'屋顶大跳'},
     goal:{
       es:'El otro tejado está lejos: apunta allá y el gato correrá por la alfombra para tomar vuelo. Si falla, el cojín lo devuelve.',
       en:'The other roof is far: aim at it and the cat will dash along the rug for a long jump. If it misses, the cushion bounces it back.',
       pt:'O outro telhado está longe: mire nele e o gato correrá pelo tapete para pegar impulso. Se falhar, a almofada o devolve.',
-      ja:'むこうの やねは とおい。ねらうと ラグを はしって おおジャンプ！ しっぱいしても クッションで もどれるよ。',
+      ja:'むこうの やねは とおい。ねらうと ラグを はしって おおジャンプ！ しっぱいしても クッションで もどれるよ。',ko:'건너편 지붕은 멀어요: 겨냥하면 고양이가 러그를 달려 멀리 뛰어요. 놓치면 쿠션이 다시 튕겨 줘요.',zh:'另一座屋顶很远：瞄准它，小猫会沿地毯助跑大跳。没跳到靠垫会把它弹回来。',
     },
     plats:[
       floor,
@@ -216,14 +216,14 @@ export const ROOF_LEVELS=[
   roof({
     code:38,top:-622,start:100,dark:true,fish:{on:'side',x:16},
     flee:[{on:'nest',x:28}],
-    name:{es:'¿Dónde está el pajarito?',en:'Where Is the Little Bird?',pt:'Cadê o passarinho?',ja:'ことりは どこ'},
+    name:{es:'¿Dónde está el pajarito?',en:'Where Is the Little Bird?',pt:'Cadê o passarinho?',ja:'ことりは どこ',ko:'아기 새는 어디에?',zh:'小鸟在哪里？'},
     goal:{
       es:'Una nube tapó la luna. Usa el láser como linterna: el pajarito se escapará una vez a una repisa más alta.',
       en:'A cloud covered the moon. Use the laser as a flashlight: the little bird will slip away once to a higher shelf.',
       pt:'Uma nuvem cobriu a lua. Use o laser como lanterna: o passarinho vai escapar uma vez para uma prateleira mais alta.',
-      ja:'くもが つきを かくした。レーザーを ライトに しよう。ことりは 1かい うえの たなへ にげるよ。',
+      ja:'くもが つきを かくした。レーザーを ライトに しよう。ことりは 1かい うえの たなへ にげるよ。',ko:'구름이 달을 가렸어요. 레이저를 손전등 삼아요: 새는 한 번 더 높은 선반으로 도망가요.',zh:'云遮住了月亮。把激光当手电筒：小鸟会逃到更高的架子一次。',
     },
-    win:{es:'¡Ahí estaba! Volvió la luna y se vio todo.',en:'There it was! The moon came back and lit everything up.',pt:'Lá estava ele! A lua voltou e iluminou tudo.',ja:'みつけた！ つきが でて ぜんぶ みえたよ。'},
+    win:{es:'¡Ahí estaba! Volvió la luna y se vio todo.',en:'There it was! The moon came back and lit everything up.',pt:'Lá estava ele! A lua voltou e iluminou tudo.',ja:'みつけた！ つきが でて ぜんぶ みえたよ。',ko:'찾았다! 달이 다시 나와 모두 환해졌어요.',zh:'找到啦！月亮出来，一切都亮了。'},
     plats:[
       floor,
       {id:'p1',kind:'shelf',x:42,w:50,y:-35},
@@ -257,12 +257,12 @@ export const ROOF_LEVELS=[
   }),
   roof({
     code:39,top:-640,start:100,fish:{on:'side',x:8},shutter:'s5',
-    name:{es:'El último reflejo',en:'The Last Reflection',pt:'O último reflexo',ja:'さいごの かがみ'},
+    name:{es:'El último reflejo',en:'The Last Reflection',pt:'O último reflexo',ja:'さいごの かがみ',ko:'마지막 반사',zh:'最后的倒影'},
     goal:{
       es:'Lleva el punto con el espejo hasta la franja y apaga el láser: la persiana se abre. Después, mantita y última bandeja.',
       en:'Use the mirror to put the dot on the stripe, then turn off the laser: the shutter opens. Then a blanket and the last tray.',
       pt:'Use o espelho para levar o ponto até a faixa e apague o laser: a persiana se abre. Depois, mantinha e última bandeja.',
-      ja:'かがみで しまを てらして レーザーを けすと シャッターが あくよ。もうふで やすんだら さいごの トレーへ。',
+      ja:'かがみで しまを てらして レーザーを けすと シャッターが あくよ。もうふで やすんだら さいごの トレーへ。',ko:'거울로 점을 줄무늬에 비춘 뒤 레이저를 끄면 셔터가 열려요. 그다음 담요와 마지막 쟁반이에요.',zh:'用镜子把光点照到条纹上再关掉激光：卷帘门就开了。然后是毛毯和最后的托盘。',
     },
     mirror:{x:24,y:-326,w:44,h:30,skew:6,to:'s5',glass:{x:122,y:-336,w:60,h:33}},
     stripes:[{x:130,y:-318,w:44,h:12}],
@@ -301,14 +301,14 @@ export const ROOF_LEVELS=[
   roof({
     code:40,top:-771,start:150,boss:true,stay:true,fish:{on:'side',x:16},
     flee:[{on:'s5',x:30},{on:'s8',x:32}],
-    name:{es:'La noche de los gatos',en:'The Night of the Cats',pt:'A noite dos gatos',ja:'ねこの よる'},
+    name:{es:'La noche de los gatos',en:'The Night of the Cats',pt:'A noite dos gatos',ja:'ねこの よる',ko:'고양이들의 밤',zh:'猫咪之夜'},
     goal:{
       es:'La gran noche: bandeja, salto largo y tres repisas hasta la luna llena. El pajarito coronado se escapará dos veces.',
       en:'The big night: tray, long jump and three shelves up to the full moon. The crowned bird will slip away twice.',
       pt:'A grande noite: bandeja, salto longo e três prateleiras até a lua cheia. O passarinho coroado vai escapar duas vezes.',
-      ja:'とくべつな よる！ トレー、おおジャンプ、さいごの 3つの たなで まんげつへ。おうかんの ことりは 2かい にげるよ。',
+      ja:'とくべつな よる！ トレー、おおジャンプ、さいごの 3つの たなで まんげつへ。おうかんの ことりは 2かい にげるよ。',ko:'대망의 밤: 쟁반, 긴 점프, 보름달까지 선반 세 개. 왕관 쓴 새는 두 번 도망가요.',zh:'盛大的夜晚：托盘、远跳，再过三个架子到满月。戴皇冠的小鸟会逃两次。',
     },
-    win:{es:'¡Esta vez no se escapó! Se quedó contigo',en:'This time it didn’t fly away! It stayed with you',pt:'Desta vez ele não escapou! Ficou com você',ja:'こんどは にげなかった！ いっしょだね。'},
+    win:{es:'¡Esta vez no se escapó! Se quedó contigo',en:'This time it didn’t fly away! It stayed with you',pt:'Desta vez ele não escapou! Ficou com você',ja:'こんどは にげなかった！ いっしょだね。',ko:'이번에는 도망가지 않았어요! 곁에 남았어요',zh:'这次它没飞走！留在你身边了'},
     plats:[
       floor,
       {id:'s1',kind:'shelf',x:118,w:52,y:-35},
