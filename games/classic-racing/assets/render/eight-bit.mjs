@@ -7,7 +7,7 @@ import { drawPixelPlayer, drawPixelRival, drawPixelCoin, drawExplosion, drawSmok
 
 export function poseFor(state) {
   if (!state.sim?.active) return Math.sign(state.playerLane - state.lanePosition);
-  return Math.abs(state.sim.steer) > 0.35 ? Math.sign(state.sim.steer) : 0;
+  return Math.abs(state.sim.steer) > 0.8 ? Math.sign(state.sim.steer) : 0;
 }
 
 const INK = { pink: '#ff8cb4', white: '#ffffff', yellow: '#ffff78', green: '#8cff78' };

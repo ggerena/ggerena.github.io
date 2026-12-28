@@ -341,8 +341,8 @@ export function createGame(rng = Math.random) {
 
   function start(mode) {
     setMode(mode);
-    const { bests, nextMode, reducedMotion } = state;
-    Object.assign(state, makeInitialState(), { phase: 'play', mode: nextMode, nextMode, bests, best: bests[nextMode], reducedMotion, bannerT: 1.2, gapSinceSpawn: 1 });
+    const { bests, nextMode, reducedMotion, held } = state;
+    Object.assign(state, makeInitialState(), { phase: 'play', mode: nextMode, nextMode, bests, best: bests[nextMode], reducedMotion, held, bannerT: 1.2, gapSinceSpawn: 1 });
     return [{ type: 'start', era: state.era, mode: state.mode }];
   }
 

@@ -1,5 +1,6 @@
 // Continuous road simulation (no DOM). It only reports facts: the engine owns lives, score and record.
 import { ROAD, coin, pad } from './road-cfgs.mjs';
+import { approach, car, startMerge, steerRival } from './road-rivals.mjs';
 import { BRIDGE, NO_HAZARD, closedLane, driveHazard, resolveBridge, resolveOil, slipping } from './road-hazards.mjs';
 
 export * from './road-cfgs.mjs';
@@ -23,6 +24,7 @@ export function createRoad(cfg = ROAD) {
     scrollBase: 0,
     heading: 0,
     speed: cfg.START_KMH,
+    entry: cfg.START_KMH,
     playerX: 0,
     steer: 0,
     invulnerable: 0,
@@ -50,6 +52,7 @@ export function changeRoad(road, cfg) {
     scrollBase: road.scrollBase + road.distance / 0.2,
     heading: road.heading,
     speed: road.speed,
+    entry: Math.max(cfg.START_KMH, Math.min(cfg.CRUISE_KMH, road.speed)),
     steer: road.steer,
     playerX: (road.playerX * road.cfg.HALF_PX) / cfg.HALF_PX,
     touched: true,
@@ -80,16 +83,12 @@ export function activateRoad(road, lanePosition, scroll, cfg = ROAD) {
 }
 
 export function cruiseSpeed(road) {
-  const { START_KMH, CRUISE_KMH, CRUISE_S } = road.cfg;
-  return START_KMH + (CRUISE_KMH - START_KMH) * Math.min(1, road.time / CRUISE_S);
+  const { CRUISE_KMH, CRUISE_S } = road.cfg;
+  return road.entry + (CRUISE_KMH - road.entry) * Math.min(1, road.time / CRUISE_S);
 }
 
 export function closingSpeed(passed, { base, extra, span } = ROAD.CLOSING) {
   return base + extra * Math.max(0, Math.min(1, passed / span));
-}
-
-function approach(value, target, step) {
-  return value < target ? Math.min(target, value + step) : Math.max(target, value - step);
 }
 
 function updateSteer(road, h, input) {
@@ -180,12 +179,7 @@ export function nearestLane(lanes, x) {
   return gaps.indexOf(Math.min(...gaps));
 }
 
-function car(cfg, lane, color) {
-  return { kind: 'car', x: cfg.LANE_X[lane], z: cfg.SPAWN_Z, prevZ: cfg.SPAWN_Z, color, done: false };
-}
-
 const TRUCK_REACH = 2.75;
-
 function spawnRow(road, passed, rng) {
   const { cfg } = road;
   const pick = (n) => Math.floor(rng() * n);
@@ -200,6 +194,7 @@ function spawnRow(road, passed, rng) {
   if (chance > 0 && rng() < chance) {
     road.objects.push(car(cfg, free.splice(pick(free.length), 1)[0], pick(cfg.COLORS)));
   }
+  startMerge(road, rival, first, free);
   if (rng() < cfg.COIN_CHANCE) road.objects.push(coin(cfg.LANE_X[free[pick(free.length)]], cfg.SPAWN_Z + cfg.COIN_BEHIND));
   road.touched = false;
 }
@@ -208,7 +203,7 @@ function spawnPad(road, passed, rng) {
   const { cfg } = road;
   const eta = cfg.PAD_Z / (road.speed / 3.6);
   const travel = (closingSpeed(passed, cfg.CLOSING) / 3.6) * eta;
-  const clear = cfg.LANE_X.filter((x, lane) => lane !== closedLane(road) && !road.objects.some((item) => item.kind === 'car' && item.x === x
+  const clear = cfg.LANE_X.filter((x, lane) => lane !== closedLane(road) && !road.objects.some((item) => item.kind === 'car' && (item.home ?? item.x) === x
     && item.z - travel > -4 && item.z - travel < 26));
   if (clear.length) road.objects.push(pad(clear[Math.floor(rng() * clear.length)], cfg.PAD_Z));
 }
@@ -301,6 +296,7 @@ function moveTraffic(road, h, passed, facts) {
   for (const item of road.objects) {
     item.prevZ = item.z;
     item.z -= pace(road, item, closing) * h;
+    if (item.kind === 'car') steerRival(road, item, closing, h);
     RESOLVE[item.kind](road, item, facts);
   }
   road.objects = road.objects.filter((item) => item.z + (item.length || 0) > -6 && item.z < 180);

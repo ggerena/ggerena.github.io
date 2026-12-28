@@ -179,20 +179,13 @@ function drawBurst(ctx, x, y, [inner, outer], blink) {
   px(ctx, x - 13, y - 13, 26, 26, inner);
 }
 
-function drawSpinning(ctx, x, y, paint, turn) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(turn);
-  drawCar(ctx, 0, 0, paint);
-  ctx.restore();
-}
-
 function drawHero(ctx, state, theme) {
   const { sim, phase } = state;
   const x = xOf(sim.playerX);
   if (phase === 'crash') drawBurst(ctx, x, PLAYER_Y, theme.burst, state.blinkPhase);
   else if ((phase !== 'over' || state.won) && !blinksOut(state)) {
-    drawSpinning(ctx, x, PLAYER_Y, theme.player, sim.slip > 0 ? Math.sin(sim.slip * 16) * 0.45 : sim.steer * 0.12);
+    const skid = sim.slip > 0 && !state.reducedMotion ? Math.sign(Math.sin(sim.slip * 50)) * 2 : 0;
+    drawCar(ctx, x + skid, PLAYER_Y, theme.player);
   }
   if (sim.prize > 0) write(ctx, '+2', x, PLAYER_Y - 38 - (0.7 - sim.prize) * 30, { color: '#ffffff', size: 20, align: 'center' });
 }

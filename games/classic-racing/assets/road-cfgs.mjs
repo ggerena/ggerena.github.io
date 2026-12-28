@@ -32,10 +32,12 @@ export const ROAD = {
   INVULN_S: 1.5,
   QUIET_S: 2.5,
   ROW_S: 2.5,
-  FIRST_ROW_S: 2,
+  FIRST_ROW_S: 1.4,
   SPAWN_Z: 38,
   CAR_LENGTH: 1.5,
   CAR_HIT: 0.32,
+  SWAY: 0.07,
+  MERGE_EVERY: 3,
   COIN_HIT: 0.25,
   HALF_PX: 220,
   LANE_X: [LEFT, 0, 2 / 3],
@@ -61,6 +63,7 @@ const TOPDOWN_CFG = {
   LATERAL: 1.6,
   PUSH: 0,
   X_LIMIT: 0.84,
+  CAR_HIT: 0.34,
   START_KMH: 90,
   CRUISE_KMH: 110,
   RESPAWN_KMH: 90,
@@ -73,7 +76,7 @@ const TOPDOWN_CFG = {
 };
 
 export const CRT_CFG = {
-  ...TOPDOWN_CFG, STEER_IN_S: 0.016, STEER_OUT_S: 0.016, LATERAL: 1.5, TRUCK_EVERY: 4, HAZARD: 'oil', HAZARD_FIRST: 5, HAZARD_S: 3.4,
+  ...TOPDOWN_CFG, STEER_IN_S: 0.016, STEER_OUT_S: 0.016, LATERAL: 1.5, TRUCK_EVERY: 4, MERGE_EVERY: 0, HAZARD: 'oil', HAZARD_FIRST: 5, HAZARD_S: 3.4,
 };
 
 export const NIGHT_CFG = {
@@ -87,6 +90,7 @@ export const NIGHT_CFG = {
   RESPAWN_KMH: 80,
   FIRST_ROW_S: 3,
   ROW_S: 4,
+  MERGE_EVERY: 0,
   track: NIGHT_ROAD,
   twoCarChance: () => 0,
 };
@@ -133,6 +137,7 @@ export const COAST_CFG = {
   GRASS_X: 0.97,
   SIGN_X: 1.12,
   CAR_HIT: 0.26,
+  SWAY: 0.05,
   COIN_HIT: 0.2,
   START_KMH: 180,
   CRUISE_KMH: 240,

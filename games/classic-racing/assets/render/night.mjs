@@ -51,11 +51,10 @@ function drawRival(ctx, view, { x: lateral, z }) {
   for (const side of [-1, 1]) px(ctx, x + side * w * 0.36 - w * 0.1, y - w * 0.24, w * 0.2, w * 0.13, '#ffffff');
 }
 
-function drawHood(ctx, { sim, phase, blinkPhase }) {
-  const lean = sim.steer * 5;
+function drawHood(ctx, { phase, blinkPhase }) {
   const tone = phase === 'crash' && blinkPhase ? '#8a8a8a' : '#5a5a5a';
-  for (let i = 0; i < 6; i++) px(ctx, W / 2 - 58 - i * 9 + lean, H - 30 + i * 5, 116 + i * 18, 5, i ? '#242424' : tone);
-  for (const side of [-1, 1]) px(ctx, W / 2 + side * 78 - 14 + lean, H - 22, 28, 8, '#d0d0d0');
+  for (let i = 0; i < 6; i++) px(ctx, W / 2 - 58 - i * 9, H - 30 + i * 5, 116 + i * 18, 5, i ? '#242424' : tone);
+  for (const side of [-1, 1]) px(ctx, W / 2 + side * 78 - 14, H - 22, 28, 8, '#d0d0d0');
 }
 
 export function drawNight(ctx, state, { T = {} } = {}) {

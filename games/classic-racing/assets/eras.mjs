@@ -1,4 +1,4 @@
-// Era catalogue and pacing for Classic Racing, from the first arcade cabinets (1974) to HD (2025).
+// Era catalogue and pacing for Classic Racing, from the first arcade cabinets (1974) to street racing (2003).
 
 export const ERA_RUN_LAP_S = 15;
 
@@ -20,6 +20,10 @@ const CHAIN = [
   { id: 'sixty-four-bit', badge: 'era64', year: 1997, label: '64 BIT', goal: 24, speed: 310, hasCoins: true, bonusLives: 1 },
   { id: 'one-twenty-eight-bit', badge: 'era128', year: 2001, label: '128 BIT', goal: 24, speed: 320, hasCoins: true },
   { id: 'street', badge: 'eraStreet', year: 2003, label: 'STREET', goal: 20, speed: 325, hasCoins: true, bonusLives: 1 },
+];
+
+// Levels kept with their road, music and renderer, but outside the race.
+const ARCHIVED = [
   { id: 'modern-hd', badge: 'eraHd', year: 2025, label: 'HD', goal: 24, speed: 330, hasCoins: true },
 ];
 
@@ -32,7 +36,7 @@ const totalUpTo = (i) => CHAIN.slice(0, i).reduce((sum, { goal }) => sum + goal,
 
 export const META_PASSES = totalUpTo(CHAIN.length);
 
-export const ERAS = Object.fromEntries(CHAIN.map((info, i) => [info.id, {
+export const ERAS = Object.fromEntries([...CHAIN, ...ARCHIVED].map((info, i) => [info.id, {
   title: `${info.year} · ${info.label}`,
   next: ERA_ORDER[i + 1] || null,
   startAt: totalUpTo(i),
@@ -76,5 +80,5 @@ export function levelProgress(state) {
   const total = seconds || eraInfo(state.era).goal;
   const reached = Math.min(total, seconds ? state.lapT : state.levelPassed);
   const done = Math.floor(reached);
-  return { done, total, left: Math.max(1, Math.ceil(total - reached)), timed: seconds > 0, share: reached / total, text: `${done}/${total}${seconds ? ' s' : ''}` };
+  return { done, total, passes: state.levelPassed, left: Math.max(1, Math.ceil(total - reached)), timed: seconds > 0, share: reached / total, text: `${done}/${total}${seconds ? ' s' : ''}` };
 }
