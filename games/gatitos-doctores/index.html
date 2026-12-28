@@ -5,8 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="only light">
-  <meta name="theme-color" content="#E6F7F2">
-  <meta name="description" content="Gatitos Doctores: siete microjuegos de clínica felina. Purrito, temperatura, pastilla y más, con tres corazones.">
+  <meta name="theme-color" content="#FFF3DD">
+  <meta name="description" content="Gatitos Doctores: una clínica felina ilustrada con tres jornadas, siete atenciones y un paciente final.">
   <meta property="og:title" content="Gatitos Doctores">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ggerena.cl/games/gatitos-doctores/">
@@ -21,13 +21,18 @@
   <main id="stage">
     <canvas id="game" aria-hidden="true"></canvas>
     <button id="btn-pause" class="round" type="button" aria-label="Pausa">⏸&#xFE0E;</button>
+    <button id="ver-play" class="ver-play" type="button" data-version>v0.2.0</button>
+    <p id="live" class="sr" role="status" aria-live="polite"></p>
     <section class="screen menu" aria-label="Portada">
       <h1>Gatitos Doctores</h1>
-      <p class="menu-sub">7 microjuegos rápidos · sigue la pista arriba</p>
+      <p class="menu-sub">Tres jornadas en la clínica felina</p>
+      <p class="dedic-cats">Con cariño para Mango y Canela 🐾</p>
       <button id="btn-play" class="play" type="button">Jugar</button>
-      <p class="dedic">Para Pepi y Rodrigo, con cariño 🐾</p>
-      <p class="dedic-cats">Para Mango y Canela 🐾</p>
-      <button id="ver-menu" class="ver" type="button" data-version>v0.1.7</button>
+      <button id="btn-endless" class="endless" type="button" hidden>Turno infinito</button>
+      <div class="foot">
+        <p class="dedic">Para Pepi y Rodrigo, con cariño 🐾</p>
+        <button id="ver-menu" class="ver" type="button" data-version>v0.2.0</button>
+      </div>
     </section>
     <section class="screen paused" aria-label="Pausa">
       <div class="card">
@@ -36,21 +41,25 @@
         <button id="btn-sound" class="secondary" type="button" aria-pressed="true">Sonido: sí</button>
         <button id="btn-pause-fb" class="secondary" type="button">Opina</button>
         <button id="btn-pause-menu" class="secondary" type="button">Volver al inicio</button>
-        <button id="ver-pause" class="ver" type="button" data-version>v0.1.7</button>
+        <button id="ver-pause" class="ver" type="button" data-version>v0.2.0</button>
       </div>
     </section>
     <section class="screen result" aria-label="Fin del turno">
       <div class="card over">
-        <h2>Fin del turno</h2>
+        <h2 id="over-title">Fin del turno</h2>
         <dl class="stats">
           <div><dt>Atenciones</dt><dd id="res-att">0</dd></div>
           <div><dt>Mejor racha</dt><dd id="res-streak">0</dd></div>
         </dl>
         <p class="last"><span>Último motivo</span><strong id="res-why"></strong></p>
-        <button id="btn-retry" class="primary" type="button">Otro turno</button>
-        <button id="btn-result-fb" class="secondary" type="button">Opina</button>
+        <p class="unlocked">Turno infinito desbloqueado</p>
+        <button id="btn-endless-over" class="primary" type="button">Turno infinito</button>
+        <div class="pair">
+          <button id="btn-retry" class="primary" type="button">Otro turno</button>
+          <button id="btn-result-fb" class="secondary" type="button">Opina</button>
+        </div>
         <p class="credits">Para Pepi y Rodrigo, que saben que una pastilla puede volver.</p>
-        <button id="ver-result" class="ver" type="button" data-version>v0.1.7</button>
+        <button id="ver-result" class="ver" type="button" data-version>v0.2.0</button>
       </div>
     </section>
   </main>
