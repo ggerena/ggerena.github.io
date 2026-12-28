@@ -24,6 +24,7 @@ Abrir <http://localhost:8080/>. Todas las rutas son relativas: sirve publicar la
 
 - **Puntos Humanos (0–100, parte en 80):** bajan si el láser está fuera del alcance del gato (`?` y luego `💢`), si queda quieto más de 2,5 s o apagado más de 1 s (`💤` y luego `💢`). En 0 se acaba la partida. En el nivel 1 el aburrimiento empieza a contar recién cuando el jugador mueve el láser por primera vez (5 px); antes no se gana ni se pierde nada.
 - **Alcance:** el gato solo sube una repisa por salto (hasta 44 px de alto y 44 px de distancia; 64 px de alto si salta desde un cojín). Apuntar hasta 10 px bajo el borde de una repisa cuenta como apuntarle. Las repisas a las que puede saltar tienen un punteado tenue; la que apunta el láser se destaca con línea clara y patitas si el gato alcanza, o con un borde rojo punteado si no.
+- **El amague:** si dejas el láser quieto ~0,45 s sobre una repisa que el gato no alcanza desde donde está pero sí con impulso (hasta 24 px más lejos, misma altura), el gato se agacha, mueve el trasero para tomar impulso, avisa con un borde ámbar punteado y un sonido sutil, y lanza un salto más largo. Esperar quieto durante la carga no gasta Puntos Humanos; si mueves o apagas el láser, cancela sin saltar. Constante `AMAGUE` en `assets/rules.mjs`.
 - **Cajas de cartón:** al pisarlas tiemblan 1,8 s y se caen; vuelven 2,5 s después. Si el gato seguía encima, cae a la repisa de abajo.
 - **Puntaje y combos:** cazar el punto, pisar una repisa nueva, botar adornos (taza, maceta, libros, florero, despertador, ovillo, portarretrato y botellita) y comer galletas suman puntaje con combo `x2`…`x5` y recuperan Puntos Humanos.
 - **¡Caos total!:** botar todos los adornos de un nivel (si tiene 3 o más) da `+400`.
@@ -103,7 +104,7 @@ Se desbloquea al completar el nivel 24. Guarda avance y récords y envía teleme
 | 27 · La huella de luz | El reflejo del espejo también deja una marca en las franjas |
 | 28 · Cuando apagas la luz | Una persiana protege la repisa: se abre al apagar el láser con una marca reflejada |
 | 29 · Silencio, Perro | Los ladridos y lo que se rompe llenan el medidor de ruido; los ovillos distraen al perro en silencio y las mantitas son refugio |
-| 30 · Guerra de Aspiradoras | La aspiradora del piso asusta y las de arriba son taxis, entre cajas y repisas enceradas |
+| 30 · Bandejas en movimiento | La aspiradora del piso se puede abordar (asusta de frente) y arriba hay bandejas, entre cajas y repisas enceradas |
 | 31 · El pajarito se escapa | El pajarito huye dos veces a otra repisa y se atrapa a la tercera |
 | 32 · Apagón | Se corta la luz: el láser es la linterna y del gato solo se ven los ojos y un halo |
 
@@ -113,13 +114,13 @@ Se desbloquea al completar el nivel 32 y cierra la campaña.
 
 | Nivel | Novedad |
 | --- | --- |
-| 33 · A la luz de la luna | Robot taxi, repisas amplias y mantita |
-| 34 · Tejas resbaladizas | Aspiradora abajo, dos robots taxi arriba, tejas que resbalan y una caja que cede |
+| 33 · A la luz de la luna | Bandeja móvil, repisas amplias y mantita |
+| 34 · Tejas resbaladizas | Aspiradora abajo, dos bandejas arriba, tejas que resbalan y una caja que cede |
 | 35 · Luna de espejo | El espejo inclinado es obligatorio para llegar detrás del vidrio; mantita al salir |
 | 36 · Pasitos de seda | Adornos frágiles y ruido que hace perder; dos mantitas y un ovillo silencioso |
-| 37 · Salto entre tejados | Carrera por la alfombra ancha, robot taxi y cojín para recuperarse |
+| 37 · Salto entre tejados | Carrera por la alfombra ancha, bandeja móvil y cojín para recuperarse |
 | 38 · ¿Dónde está el pajarito? | A oscuras con el láser de linterna; el pajarito escapa una vez |
-| 39 · El último reflejo | Espejo, franja, persiana y láser apagado; mantita y último robot taxi |
+| 39 · El último reflejo | Espejo, franja, persiana y láser apagado; mantita y última bandeja |
 | 40 · La noche de los gatos | Final en tres actos: el pajarito coronado escapa dos veces y a la tercera se queda |
 
 ### Cajas secretas de ratones
@@ -138,7 +139,7 @@ Son decorativos: no dan puntos ni cambian colisiones, dificultad o ruido. Con mo
 
 ### Aspiradora glotona
 
-En los niveles con aspiradora o robot taxi (10, 12, 14, 18, 24, 30, 33, 34, 37, 39 y 40), los adornos que caen cerca se aspiran: hasta 3 cargas, visibles en 3 luces y en el tamaño. Si el gato cae encima con cargas, la aspiradora estornuda y lo lanza (52, 80 o 112 px; el láser lo guía en el aire), da 100 puntos por carga y se vacía. Sin cargas solo lo lleva. En el nivel 24, el único con aspiradora y medidor de ruido, su zumbido reduce 60 % el ruido de lo que se rompe a menos de 46 px. Reglas en `assets/vacuum.mjs`.
+En los niveles con aspiradora (10, 12, 14, 18, 24, 30 y 34), los adornos que caen cerca se aspiran: hasta 3 cargas, visibles en 3 luces y en el tamaño. Si el gato cae encima con cargas, la aspiradora estornuda y lo lanza (52, 80 o 112 px; el láser lo guía en el aire), da 100 puntos por carga y se vacía. Sin cargas solo lo lleva. En el nivel 24, el único con aspiradora y medidor de ruido, su zumbido reduce 60 % el ruido de lo que se rompe a menos de 46 px. Reglas en `assets/vacuum.mjs`.
 
 ## Modo desarrollador
 
@@ -169,7 +170,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | `assets/i18n.mjs` | Textos ES / EN / PT / JA |
 | `assets/telemetry.mjs`, `assets/feedback.mjs` | Kit común de los juegos de ggerena.cl |
 | `scripts/verify.mjs` | Sintaxis, caché offline, PNG y simulaciones de balance |
-| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs`, `scripts/verify-vacuum.mjs`, `scripts/verify-paths.mjs`, `scripts/verify-secret.mjs`, `scripts/verify-loot.mjs` | Tesoros en mantas, premios de caminos dobles, aspiradora glotona, Capítulo 3, Capítulo 4 (25–28 y 29–32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría (los llama `verify.mjs`) |
+| `scripts/verify-night.mjs`, `scripts/verify-mirror.mjs`, `scripts/verify-finale.mjs`, `scripts/verify-roof.mjs`, `scripts/verify-fish.mjs`, `scripts/verify-isolation.mjs`, `scripts/verify-vacuum.mjs`, `scripts/verify-paths.mjs`, `scripts/verify-secret.mjs`, `scripts/verify-loot.mjs`, `scripts/verify-amague.mjs` | Tesoros en mantas, premios de caminos dobles, aspiradora glotona, Capítulo 3, Capítulo 4 (25-28 y 29-32 con Neko no Hi y textos), Capítulo 5, pescaditos y niveles secretos, y recorrido del menú con guardado y telemetría, y el amague (los llama `verify.mjs`) |
 | `scripts/build_icons.py` | Genera `icon-192.png` e `icon-512.png` (Pillow) |
 
 ## Verificar

@@ -83,6 +83,8 @@ export const sfx={
   start(){[0,2,4,7].forEach((n,i)=>tone(rung(n),.12,{type:'triangle',volume:.12,delay:i*.08}));},
   laser(){tone(1800,.05,{to:2400,type:'square',volume:.025});},
   jump(){tone(320,.16,{to:720,type:'triangle',volume:.12});},
+  amague(){for(let i=0;i<3;i++)tone(150-i*8,.06,{to:120,type:'triangle',volume:.05,delay:i*.07});},
+  amagueJump(){tone(360,.2,{to:860,type:'triangle',volume:.13});},
   land(){tone(140,.07,{to:90,volume:.08});},
   pounce(){meow(700,.18,{volume:.07,bend:1.4,end:1.1});},
   catch(mult){tone(rung(2+mult),.1,{type:'triangle',volume:.13});tone(rung(4+mult),.12,{type:'triangle',volume:.1,delay:.06});},

@@ -47,7 +47,7 @@ const POSE={
     return {...BASE,bx:0,by:-7+bob,brx:7+reach,bry:4.2,hx:8+reach*.5,hy:-11+bob*.7,huy:-6+bob,cx:5,cy:-6+bob,crx:2,cry:1.5,
       trx:-7,try:-8+bob,ta:PI+.2,tc:.06,tamp:.18+.17*g,tf:3+7*g,...LEGS([foot(-4,0),foot(6,PI),foot(-2,.55),foot(4,PI+.55)])};
   },
-  crouch:c=>{const w=c.wig;return {...BASE,bx:w*.5,by:-5.2,brx:8,bry:4,hx:9,hy:-8,hux:-4+w*.5,huy:-4,cx:6,cy:-4,crx:1.5,cry:1.2,
+  crouch:c=>{const w=c.wig*(c.amague>0?2.2:1);return {...BASE,bx:w*.5,by:-5.2,brx:8,bry:4,hx:9,hy:-8,hux:-4+w*.5,huy:-4,cx:6,cy:-4,crx:1.5,cry:1.2,
     trx:-8+w,try:-5,ta:PI-.1,tc:.14,tamp:.3,tf:12,...LEGS([[-5+w,-3,-6+w,-1],[8,-3,8,-1],[-2+w,-3,-3+w,-1],[5,-3,5,-1]])};},
   air:c=>{
     const u=(c.rise+1)/2,m=(a,b)=>lerp(b,a,u);
@@ -375,7 +375,7 @@ export class Scene{
     const k=ease(RATE[r.pose],dt);
     for(const p of POSES)r.w[p]+=((p===r.pose?1:0)-r.w[p])*k;
     const speed=c.air?0:Math.abs(c.vx);
-    if(!calm){r.ph+=speed*dt*TAU/16;r.wph+=36*dt;r.vph+=40*dt;}
+    if(!calm){r.ph+=speed*dt*TAU/16;r.wph+=(c.amague>0?74:36)*dt;r.vph+=40*dt;}
     r.gait+=(clamp(speed/50,0,1)-r.gait)*ease(10,dt);
     if(c.air){r.rise=clamp(-c.vy/260,-1,1);r.vy=c.vy;}
     const P=r.P=blend(r.w,{t:r.clock,br:calm?0:Math.sin(r.clock*1.8),hop:calm?0:Math.abs(Math.sin(r.clock*8)),gait:r.gait,ph:r.ph,rise:r.rise,wig:calm?0:Math.sin(r.wph),vib:calm?0:Math.sin(r.vph)*.6});
@@ -412,7 +412,7 @@ export class Scene{
       return 'look';
     }
     if(c.air)return c.vy<0?'jump':'fall';
-    if(c.crouch>0)return 'crouch';
+    if(c.amague>0||c.crouch>0)return 'crouch';
     if(c.swipe>0)return 'swipe';
     if(c.run)return 'run';
     if(c.kneading)return 'knead';
@@ -538,7 +538,8 @@ export class Scene{
       for(const x of [q.x-9,q.x+q.w+2])ctx.drawImage(PAW_MARK,Math.round(x),Math.round(q.y-6));
       return;
     }
-    ctx.globalAlpha=.6;ctx.strokeStyle='#ee3b48';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    const am=world.amague;
+    ctx.globalAlpha=am?.55+.3*Math.sin(world.time*14):.6;ctx.strokeStyle=am?'#ffc63f':'#ee3b48';ctx.lineWidth=1;ctx.setLineDash(am?[2,2]:[3,3]);
     ctx.strokeRect(Math.round(q.x)-1.5,Math.round(q.y)-2.5,Math.round(q.w)+3,12);
     ctx.setLineDash([]);ctx.globalAlpha=1;
   }

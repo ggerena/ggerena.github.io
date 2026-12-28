@@ -75,7 +75,7 @@ export const night={
       events.push({type:'fly_buzz',x:f.x,y:f.y});
     }
     cat.distract-=dt;
-    cat.crouch=0;cat.plan=null;this.reach=true;this.stillT=0;
+    cat.crouch=0;cat.amague=0;cat.plan=null;this.reach=true;this.amague=false;this.stillT=0;
     cat.goal=clamp(f.x,P.x+3,P.x+P.w-3);
     cat.face=f.x>cat.x?1:-1;
     if(gap<13){

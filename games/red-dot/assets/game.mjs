@@ -22,7 +22,7 @@ import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.19.14',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.20.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -695,7 +695,8 @@ function loud(e,w){
   scene.pop(w.cat.x,w.cat.y-34,t('noisePop'),'#ff6f95');
 }
 const REACTORS={
-  jump:e=>{if(!e.pounce)S.jumped=true;(e.pounce?sfx.pounce:e.boing?sfx.boing:sfx.jump)();},
+  amague:e=>{sfx.amague();scene.spark(e.x,e.y+8,['#ffc63f','#fff09a'],5,.4);},
+  jump:e=>{if(!e.pounce)S.jumped=true;(e.pounce?sfx.pounce:e.amague?sfx.amagueJump():e.boing?sfx.boing:sfx.jump)();},
   land:()=>sfx.land(),
   tip:()=>sfx.tip(),
   creak:()=>sfx.creak(),
@@ -854,6 +855,7 @@ function tipKey(world){
   if(dogDanger(world))return 'tipDog';
   const extra=nightTip(world)||mirrorTip(world);
   if(extra)return forTouch(extra);
+  if(world.amague&&!world.cat.air)return 'tipAmague';
   if(world.mood==='far')return 'tipFar';
   if(world.mood==='confused'&&world.farT>.35)return 'tipFar';
   if(world.mood==='angry'||world.mood==='bored')return world.laser.on?'tipBored':'tipOff';

@@ -1,6 +1,6 @@
 // © Gery Gerena — https://ggerena.cl
 import {W} from './levels.mjs';
-import {G,BAND,UNDER,REACH_X,JUMP_X,MAX_HP,ROOMBA} from './rules.mjs';
+import {G,BAND,UNDER,REACH_X,JUMP_X,MAX_HP,ROOMBA,AMAGUE} from './rules.mjs';
 import {clamp} from './util.mjs';
 import {AMBUSH} from './night.mjs';
 import {shutterOpen} from './mirror.mjs';
@@ -44,6 +44,39 @@ export const brain={
     this.need=!this.reach&&this.needsZoom()?'zoom':'';
     if(this.need)this.reach=true;
     if(!this.reach&&on&&this.level.risky&&this.nearMiss(P,T))this.reach=this.short=true;
+    this.amague=on&&!this.reach&&this.canAmague(P,T)&&this.shutterAllows(T);
+    if(this.reach)this.cat.amague=0;
+  },
+
+  stepAmague(dt,events){
+    const cat=this.cat;
+    if(cat.amague>0){
+      if(!this.amague||this.stillT<AMAGUE.wait||cat.plan.to!==this.target){
+        cat.amague=0;
+        cat.plan=null;
+        return true;
+      }
+      cat.amague-=dt;
+      if(cat.amague<=0){
+        cat.amague=0;
+        this.launch(events);
+      }
+      return true;
+    }
+    if(!this.amague||this.stillT<AMAGUE.wait)return false;
+    const T=this.target;
+    cat.plan={
+      to:T,
+      amague:true,
+      x:clamp(this.laser.x,T.x+4,T.x+T.w-4)-T.x
+    };
+    cat.amague=AMAGUE.windup;
+    events.push({
+      type:'amague',
+      x:cat.x,
+      y:cat.y-8
+    });
+    return true;
   },
 
   think(dt,events){
@@ -51,7 +84,7 @@ export const brain={
     this.lookAtLaser();
     this.coolDown(dt);
     cat.goal=null;
-    if(cat.air)return;
+    if(cat.air){cat.amague=0;return;}
     if(cat.plat.kind==='ambush')cat.ambushT+=dt;
     if(this.distracted(dt,events))return;
     this.checkReach();
@@ -60,10 +93,10 @@ export const brain={
       if(cat.crouch<=0)this.launch(events);
       return;
     }
-    if(!this.reach)return;
+    if(!this.reach)return this.stepAmague(dt,events);
     if(this.target===cat.plat)this.stalk(events);
     else if(this.need==='zoom')this.runUp();
-    else if(!this.hiding())this.lineUp();
+    else this.lineUp();
   },
 
   hiding(){
@@ -103,6 +136,7 @@ export const brain={
   },
 
   lineUp(){
+    if(this.hiding())return;
     if(this.target.kind==='roomba'&&this.cat.plat===this.floor)return this.hopOn();
     const cat=this.cat,P=cat.plat,T=this.target,{land,launch}=this.takeoff();
     if(Math.abs(launch-cat.x)>2)cat.goal=launch;
@@ -115,8 +149,9 @@ export const brain={
       return {vy0,flight:2*vy0/G};
     }
     const rise=from.y-plan.to.y;
-    if(from.kind==='zoom'){
-      const h=Math.max(rise,0)+26,vy0=Math.sqrt(2*G*h);
+    if(plan.amague||from.kind==='zoom'){
+      const h=Math.max(rise,0)+(plan.amague?AMAGUE.h:26);
+      const vy0=Math.sqrt(2*G*h);
       return {vy0,flight:vy0/G+Math.sqrt(2*(h-rise)/G)};
     }
     if(rise>0){
@@ -135,7 +170,8 @@ export const brain={
   },
 
   canLaunch(plan,from){
-    return (plan.pounce!==undefined||plan.short||this.canReach(from,plan.to))&&this.shutterAllows(plan.to);
+    const ok=plan.amague?this.canAmague(from,plan.to):plan.pounce!==undefined||plan.short||this.canReach(from,plan.to);
+    return ok&&this.shutterAllows(plan.to);
   },
 
   launch(events){
@@ -143,13 +179,27 @@ export const brain={
     cat.plan=null;
     if(!plan||!this.canLaunch(plan,from))return;
     const {vy0,flight}=this.arc(plan,from),landX=this.landingX(plan,flight);
-    const top=from.kind==='zoom'?260:170;
+    const top=plan.amague?AMAGUE.speed:from.kind==='zoom'?260:170;
     cat.vx=clamp((landX-cat.x)/flight,-top,top);cat.vy=-vy0;
     if(Math.abs(cat.vx)>5)cat.face=cat.vx>0?1:-1;
-    cat.air=true;cat.jump={to:plan.to,from,pounce:plan.pounce!==undefined,short:!!plan.short};cat.plat=null;
-    const boing=from.kind==='cushion'&&!cat.jump.pounce;
+    cat.air=true;
+    cat.jump={
+      to:plan.to,
+      from,
+      pounce:plan.pounce!==undefined,
+      short:!!plan.short
+    };
+    cat.plat=null;
+    const boing=from.kind==='cushion'&&!cat.jump.pounce&&!plan.amague;
     if(boing)from.hitT=this.time;
-    events.push({type:'jump',x:cat.x,y:cat.y,pounce:cat.jump.pounce,boing});
+    events.push({
+      type:'jump',
+      x:cat.x,
+      y:cat.y,
+      pounce:cat.jump.pounce,
+      boing,
+      amague:plan.amague
+    });
     if(from.kind==='ambush'&&!cat.jump.pounce)events.push({type:'ambush',x:cat.x,y:cat.y-24});
   },
 
