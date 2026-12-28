@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only dark">
+  <meta name="theme-color" content="#160d26">
+  <meta name="description" content="Cruza la estación a la carrera, esquiva por un pelo y alcanza el tren antes de que cierren las puertas.">
+  <title>¡Al tren!</title>
+  <link rel="canonical" href="https://ggerena.cl/games/train-rush/">
+  <meta property="og:url" content="https://ggerena.cl/games/train-rush/">
+  <meta property="og:title" content="¡Al tren! / Train Rush / でんしゃにまにあえ！">
+  <meta property="og:description" content="Cruza la estación a la carrera y alcanza el tren.">
+  <meta property="og:image" content="https://ggerena.cl/games/train-rush/assets/og-cover.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="title">
+  <div id="safe" aria-hidden="true"></div>
+  <canvas id="stage" aria-label="Train Rush"></canvas>
+  <p id="toast" role="status" aria-live="polite"></p>
+  <div id="hint" hidden><span class="finger" aria-hidden="true"></span><span id="hint-text"></span></div>
+  <button id="btn-pause" type="button">Ⅱ</button>
+  <button id="btn-dash" type="button" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M8 1h3v2H8zM6 4h5v2H9v3h3v2H9v1H7v3H5v-4h1V6H4v2H2V6h1V5h3zM0 11h4v1H0zM1 13h3v1H1zM0 3h3v1H0z"/></svg></button>
+
+  <section id="screen-title" class="screen">
+    <header class="sign">
+      <h1 data-t="title"></h1>
+      <div class="band"><span data-t="sub"></span></div>
+    </header>
+    <div class="spacer"></div>
+    <div class="board">
+      <button id="level-0" class="row" type="button"><span class="time"></span><span class="name"></span><span class="stars"></span><span class="best"></span></button>
+      <button id="level-1" class="row" type="button"><span class="time"></span><span class="name"></span><span class="stars"></span><span class="best"></span></button>
+      <button id="level-2" class="row" type="button"><span class="time"></span><span class="name"></span><span class="stars"></span><span class="best"></span></button>
+    </div>
+    <button id="btn-start" class="go" type="button" data-t="start"></button>
+    <div class="options">
+      <button id="btn-lang" type="button"></button>
+      <button id="btn-sound" type="button"></button>
+      <button id="btn-vibrate" type="button"></button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen veil" hidden>
+    <div class="ticket">
+      <h2 data-t="pause"></h2>
+      <button id="btn-resume" class="go" type="button" data-t="resume"></button>
+      <button id="btn-pause-retry" type="button" data-t="retry"></button>
+      <button id="btn-pause-menu" type="button" data-t="menu"></button>
+    </div>
+  </section>
+
+  <section id="screen-result" class="screen veil" hidden>
+    <div class="ticket">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <div id="result-stars" class="stars big"></div>
+      <ul id="result-goals"></ul>
+      <div id="result-data"></div>
+      <button id="btn-next" class="go" type="button" data-t="next" hidden></button>
+      <button id="btn-retry" class="go alt" type="button" data-t="retry"></button>
+      <button id="btn-menu" type="button" data-t="menu"></button>
+    </div>
+  </section>
+  <button id="btn-update" type="button" data-t="update" hidden></button>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
