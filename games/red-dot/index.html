@@ -121,12 +121,12 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 @keyframes lit{50%{background:#fff09a;box-shadow:0 0 0 2px #ffc63f}}
 #resMain{white-space:normal}
 .chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-bottom:3px}
-.chap{min-width:0;min-height:38px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:1.2rem;padding:2px 2px 5px;--f:#efe0c6;--l:#fff6e2;--d:#d9c09a}
+.chap{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:1.2rem;padding:2px 2px 5px;--f:#efe0c6;--l:#fff6e2;--d:#d9c09a}
 .chap .num{font-size:1.5rem}
 .chap .badge{flex:none;image-rendering:pixelated}
 .chap[aria-selected="true"]{--f:#ffc63f;--l:#fff09a;--d:#d2801f}
-.chap.locked{color:#8a7380}
-.chap.locked[aria-selected="true"]{--f:#d9c6bd;--l:#eadcd2;--d:#b79d9a}
+.chap.locked{color:#5a4458}
+.chap.locked[aria-selected="true"]{--f:#5a4458;--l:#7a5f78;--d:#3d2f3c;color:#fff6e2}
 .lvl{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:1.7rem;padding:2px 4px 5px}
 .lvl .badge{image-rendering:pixelated}
 .note{min-height:0;font-size:1.15rem;line-height:1.05;color:#a3203a}
@@ -162,7 +162,7 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
   .panel{gap:7px;padding:10px 12px 12px}
   .big{min-height:46px;font-size:1.75rem}
   .lvl{min-height:38px;font-size:1.5rem}
-  .chap{min-height:34px;padding:1px 2px 4px}
+  .chapters .chap{min-height:44px;padding:1px 2px 4px}
   .levels{gap:5px}
   .btn{min-height:40px}
   .fishc,.door,.extras .icon{min-height:36px}

@@ -22,7 +22,7 @@ import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.20.0',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.20.1',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -238,7 +238,7 @@ function show(name){
 
 function resetSceneFX(){
   scene.bits=[];scene.puffs=[];scene.pops=[];scene.trail=[];scene.waves=[];scene.hearts=[];S.loudAt=-9;
-  scene.follow(S.world,0,true);
+  scene.follow(S.world,0,true);scene.mark(S.world);
 }
 function menuChapter(){
   if(!S.world||S.world.demo)return chapterAt(nextLevel());
@@ -773,7 +773,7 @@ function stepDemo(dt,world){
 const demoPhase=()=>(DEMO.time-S.demoLeft)%DEMO.loop/DEMO.loop;
 function update(dt){
   S.t+=dt;S.since+=dt;
-  const world=S.world,screen=S.screen;
+  const world=S.world,screen=S.screen;scene.mark(world);
   if(screen==='menu'||screen==='intro')world.step(dt,demoLaser(world));
   else if(screen==='play'){
     if(S.bonus){stepBonus(dt);return;}
@@ -887,7 +887,7 @@ function draw(){
   const world=S.world;
   ctx.setTransform(1,0,0,1,0,0);
   const finger=S.screen==='play'&&S.mode==='touch'&&S.pointer.on?scene.toWorld(S.pointer.fingerX*view.ratio,S.pointer.fingerY*view.ratio):null;
-  scene.draw(ctx,world,S.t,{calm:still.matches,hints:S.screen==='play'||S.screen==='card',mood:S.screen==='result'&&world.status==='won'?'happy':'',touchOrigin:finger});
+  scene.draw(ctx,world,S.t,{calm:still.matches,hints:S.screen==='play'||S.screen==='card',mood:S.screen==='result'&&world.status==='won'?'happy':'',touchOrigin:finger,alpha:drawAlpha});
   if(S.screen==='play'&&S.bonus&&drawBonusOverlay(ctx,S.bonus,scene,view,ui))return;
   ui();
   if(S.screen==='menu')drawLogo();
@@ -897,12 +897,12 @@ function draw(){
 }
 
 const STEP=1/60;
-let last=0,acc=0;
+let last=0,acc=0,drawAlpha=1;
 function frame(now){
   acc=Math.min(.05,acc+Math.max(0,(now-last)/1000));
   last=now;
   while(acc>=STEP-1e-6){update(STEP);acc-=STEP;}
-  draw();
+  drawAlpha=clamp(acc/STEP,0,1);draw();
   requestAnimationFrame(frame);
 }
 

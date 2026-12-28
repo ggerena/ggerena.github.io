@@ -26,7 +26,7 @@ import {endTime,staying} from './celebrate.mjs';
 
 export {drawShelf,drawSlip,drawRoomba,drawDog,drawPlat,drawTray,drawCushion,drawBox,drawSecretBox,itemBob,drawItem,wallStrip,floorStrip};
 
-const TAU=Math.PI*2,PI=Math.PI,G_FALL=720,R=FINE,SW=60,SH=50,OX=30,OY=38,TRAIL=.18,SHAKE=.24;
+const TAU=Math.PI*2,PI=Math.PI,G_FALL=720,R=FINE,SW=60,SH=50,OX=30,OY=38,TRAIL=.18,SHAKE=.24,MAX_BITS=160;
 const PAW_MARK=pawArt('#fffbd0');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,k)=>a+(b-a)*k;
@@ -203,8 +203,9 @@ export class Scene{
     this.calm=false;this.mood='';this.rig=null;this.pool=[];this.at=0;this.air=new AirFX();this.living=new LivingWorld();
     this.catBuf=surface(SW*R,SH*R);
     this.shakeT=0;this.shakeF=0;
-    this.look={cat:'',laser:''};this.hearts=[];this.waves=[];this.fishOwned=false;this.shooting=false;
+    this.look={cat:'',laser:''};this.hearts=[];this.waves=[];this.fishOwned=false;this.shooting=false;this.bitPool=[];this.prev={x:0,y:0,camX:0,camY:0};this.catPos=[0,0];
   }
+  mark(world){const c=world.cat,prev=this.prev;prev.x=c.x;prev.y=c.y;prev.camX=this.camX;prev.camY=this.camY;}
   cheer(x,y){
     if(this.calm)return;
     for(let i=0;i<3;i++)this.hearts.push({x:x+(i-1)*7,y:y-i*2,vx:(i-1)*6,life:1.1+i*.15});
@@ -244,11 +245,13 @@ export class Scene{
   }
   toWorld(px,py){return {x:this.camX+px/this.s,y:this.camY+py/this.s};}
   toScreen(x,y){return [(x-this.camX)*this.s,(y-this.camY)*this.s];}
+  addBit(x,y,vx,vy,life,color){
+    if(this.bits.length>=MAX_BITS)return;
+    const b=this.bitPool.pop()??{};Object.assign(b,{x,y,vx,vy,life,color});this.bits.push(b);
+  }
   spark(x,y,colors,n=8,force=1){
-    for(let i=0;i<n;i++){
-      const a=Math.random()*TAU,v=(30+Math.random()*60)*force;
-      this.bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40*force,life:.5+Math.random()*.4,color:colors[i%colors.length]});
-    }
+    if(this.calm)return;
+    for(let i=0;i<n;i++){const a=Math.random()*TAU,v=(30+Math.random()*60)*force;this.addBit(x,y,Math.cos(a)*v,Math.sin(a)*v-40*force,.5+Math.random()*.4,colors[i%colors.length]);}
   }
   pop(x,y,text,color){this.pops.push({x,y,text,color,life:1.1});}
   dust(x,y,force){
@@ -275,13 +278,13 @@ export class Scene{
     if(this.calm)return;
     for(const it of items){
       if(it.kind!=='frame'||it.state!=='fall'||Math.random()>=dt*24)continue;
-      this.bits.push({x:it.x+(Math.random()*2-1)*5,y:it.y-6+(Math.random()*2-1)*5,vx:(Math.random()*2-1)*20,vy:-20-Math.random()*20,life:.35+Math.random()*.2,color:Math.random()<.5?'#ffffff':'#fff09a'});
+      this.addBit(it.x+(Math.random()*2-1)*5,it.y-6+(Math.random()*2-1)*5,(Math.random()*2-1)*20,-20-Math.random()*20,.35+Math.random()*.2,Math.random()<.5?'#ffffff':'#fff09a');
     }
   }
   update(dt,world){
     this.shakeT=Math.max(0,this.shakeT-dt);
     for(const b of this.bits){b.vy+=260*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}
-    this.bits=this.bits.filter(b=>b.life>0);
+    this.bitPool.push(...this.bits.filter(b=>b.life<=0));this.bits=this.bits.filter(b=>b.life>0);
     for(const p of this.puffs){const k=ease(5,dt);p.vx-=p.vx*k;p.vy-=p.vy*k;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
     this.puffs=this.puffs.filter(p=>p.life>0);
     for(const p of this.pops){p.life-=dt;p.y-=18*dt;}
@@ -405,24 +408,12 @@ export class Scene{
     const c=world.cat;
     if(world.status==='won'&&typeof world.goal?.endT==='number'){
       const et=world.goal.endT;
-      if(staying(world))return 'happy';
-      if(world.goal.look==='bigbox')return et<.3?'crouch':'sleep';
-      if(et<.18)return 'crouch';
-      if(et<.38)return 'swipe';
-      return 'look';
+      return staying(world)?'happy':world.goal.look==='bigbox'?(et<.3?'crouch':'sleep'):et<.18?'crouch':et<.38?'swipe':'look';
     }
-    if(c.air)return c.vy<0?'jump':'fall';
-    if(c.amague>0||c.crouch>0)return 'crouch';
-    if(c.swipe>0)return 'swipe';
-    if(c.run)return 'run';
-    if(c.kneading)return 'knead';
-    if(world.status==='won'||c.happy>0||mood==='happy')return 'happy';
     const m=world.mood;
-    if(world.status==='lost'||m==='far'||m==='angry')return 'angry';
-    if(m==='bored')return 'sleep';
-    if(m==='confused')return 'look';
-    if(m==='wait')return world.touched?'look':'sleep';
-    return 'stand';
+    return c.air?(c.vy<0?'jump':'fall'):c.amague>0||c.crouch>0?'crouch':c.swipe>0?'swipe':c.run?'run':c.kneading?'knead':
+      world.status==='won'||c.happy>0||mood==='happy'?'happy':world.status==='lost'||m==='far'||m==='angry'?'angry':
+      m==='bored'?'sleep':m==='confused'?'look':m==='wait'?(world.touched?'look':'sleep'):'stand';
   }
   emoteOf(world){
     if(staying(world))return 'heart';
@@ -488,11 +479,11 @@ export class Scene{
     g.translate(OX*R,OY*R);
     const P=world.tempt?{...r.P,ear:Math.min(r.P.ear,-.4)}:r.P;
     paint(g,catShapes(P,{eyes,lx:r.lx,ly:r.ly,blink:!this.calm&&r.clock%3.6<.11,angles:r.ang,claw:r.w.swipe>.5,wear:this.wearOf(r,c)}),R);
-    const [dx,dy]=this.endShift(world,c);
+    const [px,py]=this.catPos,[dx,dy]=this.endShift(world,c,px);
     const into=c.air?0:c.plat?.openK??0;
     ctx.save();
-    if(into){ctx.beginPath();ctx.rect(c.x-60,c.y-90,120,91);ctx.clip();}
-    ctx.translate(c.x+dx,c.y+dy-6+into*30);
+    if(into){ctx.beginPath();ctx.rect(px-60,py-90,120,91);ctx.clip();}
+    ctx.translate(px+dx,py+dy-6+into*30);
     ctx.rotate(c.face*r.tilt);
     ctx.translate(0,6);
     ctx.scale(c.face*r.sx,r.sy);
@@ -505,20 +496,20 @@ export class Scene{
     const calm=this.calm,fast=c.air?1:0;
     return {kind,flap:calm?0:Math.sin(r.clock*(5+9*fast))*(.8+1.7*fast),bob:calm?0:Math.abs(Math.sin(r.clock*(4+6*fast)))*(1+fast)};
   }
-  endShift(world,c){
+  endShift(world,c,x0=c.x){
     const goal=world.goal;
     if(world.status!=='won'||typeof goal?.endT!=='number')return [0,0];
     if(goal.look==='bigbox'){
       const u=this.calm?1:clamp((goal.endT-.05)/.25,0,1);
-      return [(goal.x-c.x)*u,4*u-8*Math.sin(PI*u)];
+      return [(goal.x-x0)*u,4*u-8*Math.sin(PI*u)];
     }
     if(staying(world)){
       const u=this.calm?1:clamp(goal.endT/.3,0,1);
-      return [(goal.x-c.face*17-c.x)*u,-5*Math.sin(PI*u)];
+      return [(goal.x-c.face*17-x0)*u,-5*Math.sin(PI*u)];
     }
     if(this.calm)return [0,0];
     const u=clamp((goal.endT-.18)/.20,0,1),arc=Math.sin(PI*u);
-    return [clamp(c.x+c.face*3*arc,c.plat.x+1,c.plat.x+c.plat.w-1)-c.x,-4*arc];
+    return [clamp(x0+c.face*3*arc,c.plat.x+1,c.plat.x+c.plat.w-1)-x0,-4*arc];
   }
   drawWorldPlats(ctx,world,ft,calm,top){
     for(const p of world.plats){
@@ -561,11 +552,11 @@ export class Scene{
   drawEmote(ctx,cat,t,calm){
     const r=this.rig;
     if(!r.emote)return;
-    const icon=r.emote==='tempt'?PINK_BANG:ICON[r.emote];
+    const [px,py]=this.catPos,icon=r.emote==='tempt'?PINK_BANG:ICON[r.emote];
     this.stamp(ctx,g=>{
       rect(g,-7,-6,14,12,CAT.o);rect(g,-6,-5,12,10,'#ffffff');rect(g,-1,6,3,2,CAT.o);rect(g,0,5,1,2,'#ffffff');
       g.drawImage(icon,Math.round(-icon.width/2),Math.round(-icon.height/2));
-    },cat.x+cat.face*2,cat.y-34+(calm?0:Math.sin(t*6)),{w:20,h:20,ox:10,oy:9,scale:Math.max(0,r.pop),pivot:8});
+    },px+cat.face*2,py-34+(calm?0:Math.sin(t*6)),{w:20,h:20,ox:10,oy:9,scale:Math.max(0,r.pop),pivot:8});
   }
   drawLaser(ctx,world,ft,touchOrigin){
     const L=world.laser;
@@ -611,10 +602,10 @@ export class Scene{
     const y=cue.y+(calm?0:Math.sin(t*TAU/1.2));
     this.stamp(ctx,g=>goalCueArt(g,cue.above,cue.dark),cue.x,y,{w:14,h:18,ox:7,oy:9,alpha:cue.dark?.65:1});
   }
-  draw(ctx,world,t,{calm=false,hints=true,mood,touchOrigin=null}={}){
+  draw(ctx,world,t,{calm=false,hints=true,mood,touchOrigin=null,alpha=1}={}){
     this.calm=calm;this.mood=mood;this.at=0;
-    const {camX,camY}=this,[dx,dy]=this.shakeShift();
-    this.camX+=dx;this.camY+=dy;
+    const cat=world.cat,camX=this.camX,camY=this.camY,[dx,dy]=this.shakeShift(),p=this.prev,a=clamp(alpha,0,1);
+    this.catPos=[lerp(p.x,cat.x,a),lerp(p.y,cat.y,a)];this.camX=lerp(p.camX,camX,a)+dx;this.camY=lerp(p.camY,camY,a)+dy;
     this.paintWorld(ctx,world,t,{calm,hints,touchOrigin});
     this.camX=camX;this.camY=camY;
   }
