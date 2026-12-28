@@ -684,7 +684,7 @@ const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.13';
+const VERSION = '0.4.14';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;

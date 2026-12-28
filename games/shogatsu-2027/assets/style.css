@@ -226,8 +226,9 @@ h1, h2, p { margin: 0; }
     font-size: 15px;
   }
 }
-[data-mode="play"] .fb-pill,
-[data-mode="play"] #gg-fb-pill { display: none !important; }
+[data-mode="play"] #gg-fb-pill { min-height: 0; padding: 3px 8px; font-size: 11px; opacity: .72; }
+[data-mode="play"] #gg-fb-pill .gg-fb-word { display: none; }
+[data-mode="play"] #gg-fb-pill::before { content: ""; position: absolute; inset: -9px -4px; }
 
 .fb-backdrop {
   position: fixed;
