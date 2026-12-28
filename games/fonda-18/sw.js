@@ -1,5 +1,5 @@
 const PREFIX = 'fonda-18-';
-const CACHE = `${PREFIX}v0.1.4`;
+const CACHE = `${PREFIX}v0.2.0`;
 const FILES = [
   './',
   './index.html',
