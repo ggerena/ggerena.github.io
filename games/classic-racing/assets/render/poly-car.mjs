@@ -19,7 +19,7 @@ const INK = {
   chrome: solid('#a4acb8'), under: solid('#2a2c36'),
 };
 
-const paint = (number, body, stripe, wing = body) => ({ body: solid(body), stripe: solid(stripe), wing: solid(wing), roundel: roundel(body, number) });
+const paint = (number, body, stripe, wing = body, roof = body) => ({ roof: solid(roof), body: solid(body), stripe: solid(stripe), wing: solid(wing), roundel: roundel(body, number) });
 
 export const HERO_PAINT = paint('3', '#e4141c', '#ffd018');
 export const RIVAL_PAINTS = [
@@ -40,8 +40,9 @@ const WEDGE = {
 };
 const STOCK = {
   body: [[0, 0.98, 0.2, 0.86], [0.5, 1.04, 0.13, 0.9], [1.1, 1.03, 0.12, 0.9], [2.1, 1, 0.12, 0.86], [3.1, 1.02, 0.12, 0.78], [3.9, 1, 0.13, 0.7], [4.6, 0.92, 0.16, 0.54]],
-  roof: { rear: 0.35, back: 1.35, front: 2.2, nose: 3, height: 1.28, base: 0.8, top: 0.62 },
+  roof: { rear: 0.3, back: 0.85, front: 2.2, nose: 2.9, height: 1.42, base: 0.84, top: 0.7 },
   wing: 1.04,
+  badge: [1.35, 2.5, 0.2, 0.84],
 };
 const HATCH = {
   body: [[0, 0.9, 0.22, 0.86], [0.4, 0.95, 0.17, 0.9], [1.1, 0.94, 0.15, 0.9], [1.9, 0.92, 0.15, 0.88], [2.8, 0.94, 0.15, 0.82], [3.4, 0.9, 0.16, 0.74], [3.8, 0.78, 0.2, 0.56]],
@@ -128,7 +129,7 @@ function inset(mat, corners, amount, lift) {
   return facing(mat, corners.map((p) => lerp(p, middle, amount).map((v, i) => v + n[i] * lift)), n);
 }
 
-function greenhouse({ body, stripe, roundel: badge }, { rear, back, front, nose, height, base, top }, deck) {
+function greenhouse({ body, roof, stripe, roundel: badge }, { rear, back, front, nose, height, base, top }, deck) {
   const low = (side, z) => [side * base, deck, z];
   const high = (side, z) => [side * top, height, z];
   const tailGlass = [low(-1, rear), low(1, rear), high(1, back), high(-1, back)];
@@ -142,7 +143,7 @@ function greenhouse({ body, stripe, roundel: badge }, { rear, back, front, nose,
     flat(body, tailGlass),
     inset(INK.glass, tailGlass, 0.12, 0.015),
     ...slats,
-    flat(body, [high(-1, back), high(1, back), high(1, front), high(-1, front)]),
+    flat(roof, [high(-1, back), high(1, back), high(1, front), high(-1, front)]),
     facing(stripe, [[-0.16, height + 0.012, back], [0.16, height + 0.012, back], [0.16, height + 0.012, front], [-0.16, height + 0.012, front]], [0, 1, 0]),
     flat(INK.glass, [high(-1, front), high(1, front), low(1, nose), low(-1, nose)]),
     facing(badge, [[-0.3, height + 0.02, back + 0.05], [0.3, height + 0.02, back + 0.05], [0.3, height + 0.02, front - 0.05], [-0.3, height + 0.02, front - 0.05]], [0, 1, 0], roofUv),
@@ -205,10 +206,10 @@ function spoiler(mat, height, deck) {
   ];
 }
 
-function door(mat, side) {
+function door(mat, side, [z0, z1, y0, y1] = [1.65, 2.2, 0.26, 0.74]) {
   const x = side * 1.005;
   const uv = side < 0 ? [[1, 1], [0, 1], [0, 0], [1, 0]] : [[0, 1], [1, 1], [1, 0], [0, 0]];
-  return facing(mat, [[x, 0.26, 1.65], [x, 0.26, 2.2], [x * 0.97, 0.74, 2.2], [x * 0.97, 0.74, 1.65]], [side, 0.35, 0], uv);
+  return facing(mat, [[x * 1.04, y0, z0], [x * 1.04, y0, z1], [x, y1, z1], [x, y1, z0]], [side, 0.35, 0], uv);
 }
 
 function buildCar(shape, colors, braking = false) {
@@ -219,7 +220,7 @@ function buildCar(shape, colors, braking = false) {
     ...loft(colors.body, shape.body),
     ...tailCap(colors, shape.body[0]),
     ...greenhouse(colors, shape.roof, shape.body[1][3]),
-    ...[-1, 1].flatMap((side) => [...wheel(side, 0.78), ...wheel(side, 3.3), door(colors.roundel, side)]),
+    ...[-1, 1].flatMap((side) => [...wheel(side, 0.78), ...wheel(side, 3.3), door(colors.roundel, side, shape.badge)]),
     ...tailPanel(deck, braking),
     ...spoiler(colors.wing, shape.wing, deck),
     strip(hood.slice(0, 2)), strip(hood.slice(1, 3)),
@@ -230,10 +231,14 @@ const SHAPES = [WEDGE, COUPE, HATCH];
 export const HERO = [false, true].map((braking) => buildCar(COUPE, HERO_PAINT, braking));
 export const RIVALS = RIVAL_PAINTS.map((colors, i) => buildCar(SHAPES[i % SHAPES.length], colors));
 
-export const STOCK_HERO = [false, true].map((braking) => buildCar(STOCK, paint('7', '#e4141c', '#ffffff', '#f8d020'), braking));
+// A crushed rear corner: vertices behind the axle move in and down on one side.
+const crush = (faces) => faces.map((face) => ({ ...face, points: face.points.map(([x, y, z]) => (z < 0.7 && x > 0.4 ? [x - 0.2, y - (y > 0.5 ? 0.14 : 0), z + 0.24] : [x, y, z])) }));
+
+export const STOCK_HERO = [false, true].map((braking) => buildCar(STOCK, paint('7', '#e4141c', '#ffffff', '#f8d020', '#1c48e0'), braking));
+export const STOCK_BENT = STOCK_HERO.map(crush);
 export const STOCK_RIVALS = [
-  paint('2', '#1c50e0', '#ffd018', '#ffd018'), paint('8', '#ffc800', '#1c1c24'), paint('5', '#18a048', '#ffffff', '#ffffff'),
-  paint('3', '#f4f4fa', '#e02020', '#1c50e0'), paint('9', '#ff6c10', '#1c48e0', '#1c48e0'), paint('2', '#24242c', '#30e0e0', '#30e0e0'),
+  paint('2', '#1c50e0', '#ffd018', '#ffd018', '#f4f4fa'), paint('8', '#ffc800', '#1c1c24', '#ffc800', '#1c1c24'), paint('5', '#18a048', '#ffffff', '#ffffff', '#ffd018'),
+  paint('3', '#f4f4fa', '#e02020', '#1c50e0', '#e02020'), paint('9', '#ff6c10', '#1c48e0', '#1c48e0'), paint('2', '#24242c', '#30e0e0', '#30e0e0'),
 ].map((colors) => buildCar(STOCK, colors));
 
 const LIGHT = normalise([-0.45, 0.8, -0.55]);

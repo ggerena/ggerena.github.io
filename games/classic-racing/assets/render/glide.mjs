@@ -1,4 +1,5 @@
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
+import { hurtYaw } from '../road-hits.mjs';
 import { blinksOut, shake } from './eight-bit.mjs';
 import { isBraking } from './sixteen-bit.mjs';
 import { FAR, anchorAt, createApexView, isCockpitView, lateralOf } from './apex-view.mjs';
@@ -121,23 +122,40 @@ function drawObjects(ctx, scene, props, sim) {
   }
 }
 
+const isDown = ({ phase, won }) => phase === 'crash' || (phase === 'over' && !won);
+const isWreck = (state) => isDown(state) && !state.sim.cfg.HIT;
+
+function spinOf(state) {
+  if (state.reducedMotion) return 0;
+  return isWreck(state) ? Math.sin((1.25 - state.crashT) * 6) * 1.13 : hurtYaw(state.sim);
+}
+
+function drawLamps(ctx, spot, theme, { sim, reducedMotion }) {
+  const braking = isBraking(sim);
+  if (!theme.night && !braking) return;
+  tailLights(ctx, spot, { alpha: braking ? 0.9 : 0.5, trail: theme.night && !reducedMotion ? 46 : 0, lean: -sim.steer * 26 });
+}
+
+function drawExhaust(ctx, spot, { view, theme }, state) {
+  const { sim } = state;
+  if (sim.boost > 0) boostFlames(ctx, spot, view.clock, theme.flame);
+  if (isWreck(state)) blast(ctx, spot, state);
+  else if (sim.skid) tyreSmoke(ctx, spot, state);
+}
+
 function drawPlayer(ctx, { view, theme }, state) {
   const { sim } = state;
-  const down = state.phase === 'crash' || (state.phase === 'over' && !state.won);
-  if (!down && blinksOut(state)) return;
+  if (!isDown(state) && blinksOut(state)) return;
   const x = lateralOf(sim);
   const spot = spotAt(view, 0, x);
   spot.y += shake(state) * 0.5;
-  const spin = down && !state.reducedMotion ? Math.sin((1.25 - state.crashT) * 6) * 0.6 : 0;
-  const yaw = facing(view, 0, x) + sim.steer * 0.13 + sim.slide * 0.46 + spin;
+  const yaw = facing(view, 0, x) + sim.steer * 0.13 + sim.slide * 0.46 + spinOf(state);
   drawShadow(ctx, spot);
   if (theme.night) headLights(ctx, spot);
   if (theme.halo) underglow(ctx, spot, theme.halo.hero);
   drawCar(ctx, theme.cars.hero, spot, yaw);
-  if (theme.night || isBraking(sim)) tailLights(ctx, spot, { alpha: isBraking(sim) ? 0.9 : 0.5, trail: theme.night && !state.reducedMotion ? 46 : 0, lean: -sim.steer * 26 });
-  if (sim.boost > 0) boostFlames(ctx, spot, view.clock, theme.flame);
-  if (sim.skid && !down) tyreSmoke(ctx, spot, state);
-  if (down) blast(ctx, spot, state);
+  drawLamps(ctx, spot, theme, state);
+  drawExhaust(ctx, spot, { view, theme }, state);
 }
 
 function drawGround(ctx, { view, theme }, slabs, props) {

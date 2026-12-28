@@ -2,6 +2,7 @@ import {
   CIRCUIT, COAST_ROAD, APEX_ROAD, OVAL_ROAD, ANTIGRAV_ROAD, MEADOW_ROAD, NEON_ROAD, STREET_ROAD, GOLDEN_ROAD,
   STRAIGHT_ROAD, NIGHT_ROAD, TURBO_ROAD,
 } from './track.mjs';
+import { CIRCUIT_HIT, SHIP_HIT, STOCK_HIT, TOURING_HIT, TUNER_HIT } from './road-hits.mjs';
 
 const LEFT = -2 / 3;
 
@@ -128,6 +129,7 @@ export const TURBO_CFG = {
   twoCarChance: (passed) => (passed >= 3 ? 0.4 : 0),
 };
 
+// CHARGES: nitro bottles available in the level; each one is picked up on the road and fires at once.
 export const COAST_CFG = {
   ...ROAD,
   HALF_PX: 272,
@@ -154,8 +156,9 @@ export const COAST_CFG = {
   PAD_S: 5.5,
   PAD_Z: 170,
   PAD_HIT: 0.22,
-  BOOST_S: 1.5,
-  BOOST_KMH: 55,
+  CHARGES: 3,
+  BOOST_S: 1.2,
+  BOOST_KMH: 45,
   BOOST_ACCEL: 180,
   track: COAST_ROAD,
   twoCarChance: (passed) => (passed >= 12 ? 0.5 : 0.3),
@@ -169,18 +172,20 @@ export const APEX_CFG = {
   CRUISE_S: 12,
   RESPAWN_KMH: 120,
   RECOVER: 95,
-  CRASH_BRAKE: 750,
+  CRASH_BRAKE: 300,
   ROW_S: 1.7,
   FIRST_ROW_S: 6.5,
   SPAWN_Z: 72,
   COLORS: 6,
   CLOSING: { base: 72, extra: 12, span: 32 },
   COIN_CHANCE: 0.35,
-  PAD_S: 7,
+  PAD_S: 0,
+  CHARGES: 0,
   track: APEX_ROAD,
   twoCarChance: (passed) => (passed >= 16 ? 0.6 : 0.45),
-  opening: () => [-0.25, 0.25].map((x) => pad(x, 90)),
-  DRIFT: { curve: 0.5, hold: 0.12, keep: 0.28, ease: 0.22, kmh: 12, lateral: 0.9, push: 0.2, tick: 0.4, max: 6, show: 0.9 },
+  opening: () => [],
+  HIT: CIRCUIT_HIT,
+  DRIFT: { curve: 0.65, hold: 0.22, keep: 0.28, ease: 0.28, kmh: 0, lateral: 0.9, push: 0.2, tick: 0.4, max: 6, show: 0.9 },
 };
 
 // DRAFT: sitting behind a rival for `hold` seconds, between `near` and `far` metres, pays with a burst of speed.
@@ -193,12 +198,12 @@ export const OVAL_CFG = {
   FIRST_ROW_S: 2,
   SPAWN_Z: 76,
   CLOSING: { base: 73, extra: 7, span: 20 },
-  PAD_S: 0,
   LATERAL: 1.65,
   BOOST_KMH: 32,
+  HIT: STOCK_HIT,
+  DRIFT: null,
   track: OVAL_ROAD,
   twoCarChance: () => 0.4,
-  opening: () => [],
   DRAFT: { near: 14, far: 30, width: 0.17, hold: 0.24, boost: 0.8 },
 };
 
@@ -221,6 +226,9 @@ export const ANTIGRAV_CFG = {
   HAZARD_S: 4.5,
   HAZARD_Z: 170,
   HAZARD_WARN_S: 2.9,
+  HIT: SHIP_HIT,
+  DRIFT: null,
+  opening: () => [-0.25, 0.25].map((x) => pad(x, 90)),
   track: ANTIGRAV_ROAD,
   twoCarChance: () => 0.4,
 };
@@ -234,6 +242,8 @@ export const MEADOW_CFG = {
   SPAWN_Z: 78,
   COLORS: 4,
   CLOSING: { base: 76, extra: 8, span: 24 },
+  HIT: TOURING_HIT,
+  DRIFT: null,
   track: MEADOW_ROAD,
   twoCarChance: () => 0.5,
 };
@@ -245,8 +255,12 @@ export const NEON_CFG = {
   ROW_S: 1.55,
   SPAWN_Z: 84,
   CLOSING: { base: 82, extra: 8, span: 24 },
+  CRASH_BRAKE: 750,
+  HIT: null,
+  BOOST_KMH: 30,
   track: NEON_ROAD,
   twoCarChance: () => 0.55,
+  NITRO: { near: 0.42, full: 2, boost: 0.9, show: 0.8, bonus: 'riskBonus' },
 };
 
 // NITRO: passing a rival closer than `near` fills one of `full` cells; the last one fires the nitro.
@@ -257,11 +271,12 @@ export const STREET_CFG = {
   ROW_S: 1.5,
   SPAWN_Z: 88,
   CLOSING: { base: 85, extra: 8, span: 20 },
-  PAD_S: 0,
+  CRASH_BRAKE: 300,
+  HIT: TUNER_HIT,
+  BOOST_KMH: 55,
   track: STREET_ROAD,
   twoCarChance: () => 0.58,
-  opening: () => [],
-  NITRO: { near: 0.42, full: 3, boost: 1.6, show: 0.8 },
+  NITRO: { near: 0.42, full: 3, boost: 1.6, show: 0.8, bonus: 'nitroBonus' },
 };
 
 export const GOLDEN_CFG = {
@@ -271,6 +286,7 @@ export const GOLDEN_CFG = {
   ROW_S: 1.45,
   SPAWN_Z: 90,
   CLOSING: { base: 88, extra: 8, span: 24 },
+  NITRO: null,
   track: GOLDEN_ROAD,
   twoCarChance: () => 0.6,
 };

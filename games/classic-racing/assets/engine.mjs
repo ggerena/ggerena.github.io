@@ -352,8 +352,9 @@ export function createGame(rng = Math.random) {
     return [{ type: 'pause', paused: state.paused }];
   }
 
-  function triggerCrash() {
+  function triggerCrash({ soft = false } = {}) {
     state.lives--;
+    if (soft && state.lives > 0) return [{ type: 'crash', lives: state.lives, gameOver: false, soft }];
     state.crashLane = state.playerLane;
     state.crashT = 1.25;
     state.phase = 'crash';
@@ -423,7 +424,8 @@ export function createGame(rng = Math.random) {
     slip: (events) => events.push({ type: 'slip' }),
     near: (events, fact) => events.push(rewardNear(fact)),
     drift: (events, fact) => events.push(rewardDrift(fact)),
-    hit: (events) => events.push(...triggerCrash()),
+    scrape: (events) => events.push({ type: 'scrape' }),
+    hit: (events, fact) => events.push(...triggerCrash(fact)),
   };
 
   function stepDriving(dt) {

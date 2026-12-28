@@ -30,10 +30,10 @@ export const APEX = [
   [150, 0, 0, 'city'], [150, -0.75, -2, 'city'], [120, 0, 0, 'city'],
 ];
 
-// Superspeedway: long banked left-handers, a seaside stretch and a tunnel.
+// Superspeedway: long banked left-handers, a seaside stretch and packed grandstands.
 export const OVAL = [
   [240, 0, 0, 'stands'], [260, -0.85, 0, 'bank'], [110, 0, 0, 'shore'], [190, 0.7, 2, 'shore'], [100, 0, 0, 'shore'],
-  [210, -0.9, -2, 'tunnel'], [110, 0, 0, 'stands'], [280, -0.8, 0, 'bank'], [130, 0, 0, 'stands'],
+  [210, -0.9, -2, 'stands'], [110, 0, 0, 'stands'], [280, -0.8, 0, 'bank'], [130, 0, 0, 'stands'],
 ];
 
 export const ANTIGRAV = [

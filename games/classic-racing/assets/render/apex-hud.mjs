@@ -92,8 +92,30 @@ function mapPoint(MAP, share) {
   return from.map((v, k) => v + (to[k] - v) * t);
 }
 
-export const RIDGE_BOARD = { cfg: APEX_CFG, map: MAP, badge: 'era32', plates: '#f01820' };
-export const OVAL_BOARD = { cfg: OVAL_CFG, map: OVAL_MAP, badge: 'eraOval', plates: '#ffe060' };
+// Speedway gauge: a blue panel with a climbing bar graph and the speed in big yellow figures.
+const BARS = 12;
+
+function drawPanel(ctx, speed, hot) {
+  ctx.fillStyle = '#1030a0';
+  ctx.fillRect(322, 254, 112, 56);
+  ctx.fillStyle = '#ffd018';
+  ctx.fillRect(322, 254, 112, 3);
+  const lit = Math.round(rpmOf(speed) * BARS);
+  for (let i = 0; i < BARS; i++) {
+    ctx.fillStyle = i >= lit ? '#0c1c60' : i > 9 ? '#ff3020' : '#40e060';
+    ctx.fillRect(328 + i * 8.5, 276 - i, 6, 4 + i);
+  }
+  text(ctx, String(speed), 392, 297, { font: BIG, fill: hot ? '#30f0ff' : '#ffe040', align: 'right', max: 66, edge: 4 });
+  text(ctx, 'km/h', 430, 302, { fill: '#ffffff', align: 'right', max: 34 });
+}
+
+function drawClock(ctx, speed, hot) {
+  drawDial(ctx, speed);
+  drawSpeed(ctx, speed, hot);
+}
+
+export const RIDGE_BOARD = { cfg: APEX_CFG, map: MAP, badge: 'era32', plates: '#f01820', gauge: drawClock };
+export const OVAL_BOARD = { cfg: OVAL_CFG, map: OVAL_MAP, badge: 'eraOval', plates: '#ffe060', gauge: drawPanel };
 
 function drawMap(ctx, sim, { cfg, map }) {
   const [left, top] = [8, 50];
@@ -111,27 +133,30 @@ function drawMap(ctx, sim, { cfg, map }) {
 }
 
 const CUE_S = 16;
+const HINT = LABEL.replace('13px', '17px');
+const YELLOW = '#ffe040';
 
-function drawDrift(ctx, state, T, { cfg }) {
-  const { sim, drifts, blinkPhase, phase } = state;
-  if (sim.driftShow > 0) {
-    text(ctx, `DRIFT +${sim.driftPaid}`, 220, 74, { font: BIG, fill: metal(ctx, FIRE, 63, 22), align: 'center', max: 200, edge: 5 });
-    return;
-  }
-  const trick = trickCue(state, T);
-  if (trick) {
-    text(ctx, trick.text, 220, 74, { font: trick.done ? BIG : LABEL.replace('13px', '17px'), fill: trick.done ? '#30f0ff' : '#ffe040', align: 'center', max: 300, edge: 5 });
-    return;
-  }
-  if (phase !== 'play' || drifts) return;
-  const arrow = sim.steer < 0 ? '◄' : '►';
-  if (sim.drift) {
-    text(ctx, formatStr(T.driftRelease || '{arrow}', { arrow }), 220, 74, { font: LABEL.replace('13px', '17px'), fill: '#ffe040', align: 'center', max: 300, edge: 4 });
-    return;
-  }
+// The slide is taught until the first one: which way to hold and when to let go.
+function lessonOf({ sim, drifts, blinkPhase, phase }, T, { cfg }) {
+  if (phase !== 'play' || drifts || !sim.cfg.DRIFT) return '';
+  if (sim.drift) return formatStr(T.driftRelease || '{arrow}', { arrow: sim.steer < 0 ? '◄' : '►' });
   const ahead = sim.cfg === cfg ? curveNow(sim, sim.distance + 30) : 0;
-  if (sim.time > CUE_S || Math.abs(ahead) < 0.4 || blinkPhase) return;
-  text(ctx, formatStr(T.driftCue || '{arrow}', { arrow: ahead < 0 ? '◄' : '►' }), 220, 74, { font: LABEL.replace('13px', '17px'), fill: '#ffe040', align: 'center', max: 300, edge: 4 });
+  if (sim.time > CUE_S || Math.abs(ahead) < 0.4 || blinkPhase) return '';
+  return formatStr(T.driftCue || '{arrow}', { arrow: ahead < 0 ? '◄' : '►' });
+}
+
+function noticeOf(state, T, look) {
+  const { sim } = state;
+  if (sim.driftShow > 0) return { text: `DRIFT +${sim.driftPaid}`, font: BIG, fire: true };
+  const trick = trickCue(state, T);
+  if (trick) return trick.done ? { text: trick.text, font: BIG, fill: '#30f0ff' } : { text: trick.text, font: HINT, fill: YELLOW };
+  return { text: lessonOf(state, T, look), font: HINT, fill: YELLOW };
+}
+
+function drawNotice(ctx, state, T, look) {
+  const notice = noticeOf(state, T, look);
+  if (!notice.text) return;
+  text(ctx, notice.text, 220, 74, { font: notice.font, fill: notice.fire ? metal(ctx, FIRE, 63, 22) : notice.fill, align: 'center', max: 300, edge: 5 });
 }
 
 export function drawApexHud(ctx, state, T, look = RIDGE_BOARD) {
@@ -148,7 +173,6 @@ export function drawApexHud(ctx, state, T, look = RIDGE_BOARD) {
   text(ctx, `●${pickups}`, 432, 12, { fill: '#ffd23f', align: 'right', max: 60 });
   text(ctx, T[look.badge] || '32 BIT', 432, 30, { fill: '#c8e0ff', align: 'right', max: 92 });
   drawMap(ctx, sim, look);
-  drawDial(ctx, speed);
-  drawSpeed(ctx, speed, sim.boost > 0);
-  drawDrift(ctx, state, T, look);
+  look.gauge(ctx, speed, sim.boost > 0);
+  drawNotice(ctx, state, T, look);
 }

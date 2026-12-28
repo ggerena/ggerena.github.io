@@ -1,6 +1,6 @@
 // Synthesized audio for Classic Racing: piezoelectric beeps (LCD),
 // square-wave 8-bit music, FM 16-bit music and 32-bit techno, all with engine hum. No audio files.
-import { BIT_TUNE, COAST_TUNE, RALLY_TUNE, RAVE_TUNE, TURBO_TUNE } from './music.mjs';
+import { COAST_TUNE, RALLY_TUNE, RAVE_TUNE, TURBO_TUNE } from './music.mjs';
 import { BREAK_TUNE, HOUSE_TUNE, SUNRISE_TUNE } from './club-tunes.mjs';
 import { ANTIGRAV_TUNE, OVAL_TUNE, STREET_TUNE } from './arcade-tunes.mjs';
 import { createClubBand, clubSteps } from './club-band.mjs';
@@ -11,6 +11,17 @@ const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 function enginePace(speedKmh = 100, [lo, hi] = [60, 204]) {
   return Math.max(0, Math.min(1.2, ((speedKmh - lo) / (hi - lo)) * 1.2));
+}
+
+// Every gear starts lower and climbs again: the pitch falls 18 % at each change.
+const GEAR_DROP = 0.18;
+function shifted(pace, gears) {
+  if (!gears) return pace;
+  const gear = gears.filter((from) => pace >= from).length - 1;
+  const from = gears[gear];
+  const to = gears[gear + 1] ?? 1;
+  const low = gear ? Math.max(0, from - GEAR_DROP) : 0;
+  return low + Math.min(1, (pace - from) / (to - from)) * (to - low);
 }
 
 const BANDS = {
@@ -31,7 +42,7 @@ const ENGINES = {
   monaco: { types: ['sawtooth', 'square'], base: 58, range: 34, cutoff: 420, bright: 180, level: 0.022, speed: [60, 130] },
   rally: { types: ['square', 'triangle'], base: 62, range: 30, cutoff: 380, bright: 160, level: 0.014, speed: [60, 130] },
   turbo: { types: ['sawtooth', 'square'], base: 50, range: 62, cutoff: 400, bright: 300, level: 0.02, speed: [80, 215] },
-  'eight-bit': { types: ['sawtooth', 'square'], base: 46, range: 56, cutoff: 360, bright: 240, level: 0.024, speed: [60, 204] },
+  'eight-bit': { types: ['sawtooth', 'square'], base: 55, range: 90, cutoff: 700, bright: 700, level: 0.038, speed: [60, 190], gears: [0, 0.3, 0.62] },
   'sixteen-bit': { types: ['triangle', 'sawtooth'], base: 52, range: 62, cutoff: 420, bright: 260, level: 0.016, lift: 1.12, speed: [90, 295], skid: [1400, 0.02] },
   'thirty-two-bit': { types: ['sawtooth', 'sawtooth'], base: 58, range: 76, cutoff: 480, bright: 420, level: 0.013, lift: 1.15, speed: [120, 355], skid: [2100, 0.04] },
   oval: { types: ['sawtooth', 'square'], base: 44, range: 62, cutoff: 420, bright: 520, level: 0.014, lift: 1.14, speed: [120, 375], skid: [1500, 0.035] },
@@ -42,7 +53,7 @@ const ENGINES = {
   'modern-hd': { types: ['sawtooth', 'triangle'], base: 50, range: 104, cutoff: 620, bright: 900, level: 0.01, lift: 1.2, speed: [120, 385], skid: [1700, 0.03] },
 };
 
-const CHIP_TUNES = { rally: RALLY_TUNE, turbo: TURBO_TUNE, 'eight-bit': BIT_TUNE };
+const CHIP_TUNES = { rally: RALLY_TUNE, turbo: TURBO_TUNE };
 
 export function createAudio() {
   let AC = null;
@@ -254,6 +265,11 @@ export function createAudio() {
       tone({ freq: 180, dur: 0.09, vol: 0.11, delay: 0.07 });
       tone({ freq: 130, dur: 0.11, vol: 0.11, delay: 0.14 });
     },
+    scrape() {
+      resume();
+      noise(0.16, 0.09);
+      tone({ freq: 150, endFreq: 70, dur: 0.14, vol: 0.1, type: 'triangle' });
+    },
     tick(overtake) {
       if (overtake) {
         tone({ freq: 1568, dur: 0.035, vol: 0.055 });
@@ -399,8 +415,8 @@ export function createAudio() {
 
   function engineVoice(opts) {
     const { speed } = engineOf();
-    const pace = enginePace(opts.speedKmh, speed);
-    const { types, base, range, cutoff, bright, level, lift = 1 } = engineOf();
+    const { types, base, range, cutoff, bright, level, lift = 1, gears } = engineOf();
+    const pace = shifted(enginePace(opts.speedKmh, speed), gears);
     return { types, base: (base + pace * range) * (opts.boost ? lift : 1), cutoff: cutoff + Math.min(1, pace) * bright, level };
   }
 

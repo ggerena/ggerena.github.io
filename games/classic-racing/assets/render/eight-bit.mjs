@@ -63,17 +63,17 @@ export function drawEightBitIcon(ctx, x, y, size = 72) {
   ctx.restore();
 }
 
-function drawObject(ctx, state, view, item) {
+function drawObject(ctx, state, view, item, drawRival) {
   const at = projectPoint(view, item.z, item.x);
   if (item.kind === 'coin') drawPixelCoin(ctx, at.x, at.y, at.scale, state.clock);
-  else drawPixelRival(ctx, at.x, at.y, at.scale, item.color, turnAt(view, item.z));
+  else drawRival(ctx, at.x, at.y, at.scale, item.color, turnAt(view, item.z));
 }
 
-export function drawTraffic(ctx, state, view) {
+export function drawTraffic(ctx, state, view, drawRival = drawPixelRival) {
   if (!state.sim?.active) return;
   const visible = state.sim.objects.filter((item) => item.z < Z_FAR && item.z > -2.5);
   visible.sort((a, b) => b.z - a.z);
-  for (const item of visible) drawObject(ctx, state, view, item);
+  for (const item of visible) drawObject(ctx, state, view, item, drawRival);
 }
 
 export function playerScreenX(state, view = createView(state)) {

@@ -17,6 +17,7 @@ export function readout(state, T) {
     coins: `●${state.pickups}`,
     boost: state.sim.boost > 0,
     nitro: state.sim.nitro,
+    cells: state.sim.cfg.NITRO?.full || 0,
     cue: trickCue(state, T),
     drift: state.sim.driftShow > 0 ? `DRIFT +${state.sim.driftPaid}` : '',
   };
@@ -83,6 +84,13 @@ export function drawAnalogHud(ctx, info) {
   write(ctx, info.drift, 220, 72, { size: 26, font: ROUND, color: '#ffb02c', edge, align: 'center', max: 220 });
 }
 
+function riskCells(ctx, { cells, nitro, boost }) {
+  for (let i = 0; i < cells; i++) {
+    ctx.fillStyle = boost || i < nitro ? '#ffcf7a' : 'rgba(160, 200, 255, 0.25)';
+    ctx.fillRect(282 + i * 20, 296, 16, 5);
+  }
+}
+
 export function drawArcHud(ctx, info) {
   const cyan = info.boost ? '#ffffff' : '#5fe6ff';
   const dial = [380, 262, 46];
@@ -100,13 +108,14 @@ export function drawArcHud(ctx, info) {
   ctx.fillRect(160, 32, 120 * info.share, 2);
   dots(ctx, info.lives, { x: 394, y: 17, gap: 15, radius: 4.5, on: '#ff5a7a', off: 'rgba(160, 200, 255, 0.25)' });
   write(ctx, info.coins, 430, 37, { size: 13, weight: 600, color: '#ffcf7a', align: 'right' });
-  write(ctx, info.drift, 220, 66, { size: 23, weight: 300, color: '#ffcf7a', align: 'center', max: 220 });
+  riskCells(ctx, info);
+  if (info.cue) write(ctx, info.cue.text, 220, 66, { size: 23, weight: 500, color: info.cue.done ? '#7cdcff' : '#ffcf7a', align: 'center', max: 300 });
 }
 
 const LIME = '#7cff9c';
 
-function nitroCells(ctx, { nitro, boost }) {
-  for (let i = 0; i < 3; i++) {
+function nitroCells(ctx, { nitro, boost, cells }) {
+  for (let i = 0; i < cells; i++) {
     ctx.fillStyle = boost || i < nitro ? '#5cc8ff' : 'rgba(120, 200, 255, 0.22)';
     ctx.beginPath();
     ctx.moveTo(300 + i * 13, 306);

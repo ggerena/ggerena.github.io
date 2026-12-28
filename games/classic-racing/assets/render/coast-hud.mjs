@@ -1,4 +1,5 @@
 import { levelProgress } from '../eras.mjs';
+import { trickCue } from '../tricks.mjs';
 import { px } from './eight-bit-world.mjs';
 import { drawHeart } from './eight-bit.mjs';
 
@@ -65,6 +66,16 @@ function drawSpeed(ctx, speed, boosting) {
   drawRpm(ctx, speed);
 }
 
+// Nitro bottles left in this level.
+function drawBottles(ctx, { cfg, tricks }) {
+  for (let i = 0; i < cfg.CHARGES; i++) {
+    const left = 124 + i * 14;
+    px(ctx, left, 296, 10, 19, DARK);
+    px(ctx, left + 3, 292, 4, 4, DARK);
+    px(ctx, left + 2, 298, 6, 15, i < cfg.CHARGES - tricks ? '#30f0ff' : '#48485a');
+  }
+}
+
 export function drawCoastHud(ctx, state, T) {
   ctx.textBaseline = 'middle';
   pill(ctx, T.score || 'SCORE', 8, 58, '#b200a2');
@@ -74,5 +85,8 @@ export function drawCoastHud(ctx, state, T) {
   for (let i = 0; i < 3; i++) drawHeart(ctx, 304 + i * 18, 10, i < state.lives ? '#f30030' : '#184878');
   outlined(ctx, `●${state.pickups}`, 430, 17, '#ffd23f', 'right');
   drawSpeed(ctx, Math.round(state.sim.speed), state.sim.boost > 0);
+  drawBottles(ctx, state.sim);
+  const cue = trickCue(state, T);
+  if (cue) outlined(ctx, cue.text, 220, 52, cue.done ? '#30f0ff' : '#ffff30', 'center');
   outlined(ctx, T.era16 || '16 BIT', 430, 307, '#f3f300', 'right');
 }

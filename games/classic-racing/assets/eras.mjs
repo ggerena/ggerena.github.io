@@ -3,23 +3,23 @@
 export const ERA_RUN_LAP_S = 15;
 
 const CHAIN = [
-  { id: 'crt', badge: 'eraCrt', year: 1974, label: 'CRT', goal: 6, speed: 70 },
-  { id: 'night', badge: 'eraNight', year: 1976, label: 'NIGHT', goal: 0, seconds: 14, speed: 75 },
-  { id: 'monaco', badge: 'eraMonaco', year: 1979, label: 'MONACO', goal: 6, speed: 80 },
-  { id: 'rally', badge: 'eraRally', year: 1980, label: 'RALLY', goal: 6, speed: 80, hasCoins: true },
+  { id: 'crt', badge: 'eraCrt', year: 1974, label: 'CRT', goal: 8, speed: 70 },
+  { id: 'night', badge: 'eraNight', year: 1976, label: 'NIGHT', goal: 0, seconds: 18, speed: 75 },
+  { id: 'monaco', badge: 'eraMonaco', year: 1979, label: 'MONACO', goal: 8, speed: 80 },
+  { id: 'rally', badge: 'eraRally', year: 1980, label: 'RALLY', goal: 8, speed: 80, hasCoins: true },
   {
     id: 'lcd', badge: 'eraLcd', year: 1981, label: 'LCD', goal: 4, speed: 85,
     minGap: 2, twoCarChance: 0.1, baseTickMs: 600, minTickMs: 540, tickStepMs: 12, tickEvery: 2,
   },
-  { id: 'turbo', badge: 'eraTurbo', year: 1981, label: 'TURBO', goal: 8, speed: 150 },
+  { id: 'turbo', badge: 'eraTurbo', year: 1981, label: 'TURBO', goal: 12, speed: 150 },
   { id: 'eight-bit', badge: 'era8', year: 1985, label: '8 BIT', goal: 16, speed: 190, hasCoins: true },
-  { id: 'sixteen-bit', badge: 'era16', year: 1991, label: '16 BIT', goal: 24, speed: 240, hasCoins: true },
+  { id: 'sixteen-bit', badge: 'era16', year: 1991, label: '16 BIT', goal: 26, speed: 240, hasCoins: true },
   { id: 'thirty-two-bit', badge: 'era32', year: 1993, label: '32 BIT', goal: 32, speed: 300, hasCoins: true },
-  { id: 'oval', badge: 'eraOval', year: 1994, label: 'OVAL', goal: 20, speed: 320, hasCoins: true, bonusLives: 1 },
-  { id: 'antigrav', badge: 'eraAntigrav', year: 1995, label: 'ANTIGRAV', goal: 20, speed: 360, hasCoins: true },
-  { id: 'sixty-four-bit', badge: 'era64', year: 1997, label: '64 BIT', goal: 24, speed: 310, hasCoins: true, bonusLives: 1 },
-  { id: 'one-twenty-eight-bit', badge: 'era128', year: 2001, label: '128 BIT', goal: 24, speed: 320, hasCoins: true },
-  { id: 'street', badge: 'eraStreet', year: 2003, label: 'STREET', goal: 20, speed: 325, hasCoins: true, bonusLives: 1 },
+  { id: 'oval', badge: 'eraOval', year: 1994, label: 'OVAL', goal: 26, speed: 320, hasCoins: true, bonusLives: 1 },
+  { id: 'antigrav', badge: 'eraAntigrav', year: 1995, label: 'ANTIGRAV', goal: 24, speed: 360, hasCoins: true },
+  { id: 'sixty-four-bit', badge: 'era64', year: 1997, label: '64 BIT', goal: 28, speed: 310, hasCoins: true, bonusLives: 1 },
+  { id: 'one-twenty-eight-bit', badge: 'era128', year: 2001, label: '128 BIT', goal: 28, speed: 320, hasCoins: true },
+  { id: 'street', badge: 'eraStreet', year: 2003, label: 'STREET', goal: 26, speed: 325, hasCoins: true, bonusLives: 1 },
 ];
 
 // Levels kept with their road, music and renderer, but outside the race.

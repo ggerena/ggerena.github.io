@@ -1,6 +1,7 @@
 // Continuous road simulation (no DOM). It only reports facts: the engine owns lives, score and record.
 import { ROAD, coin, pad } from './road-cfgs.mjs';
 import { approach, car, startMerge, steerRival } from './road-rivals.mjs';
+import { NO_HURT, dentedCruise, healRoad, hitCar, hitWall, kicked, shoveRival } from './road-hits.mjs';
 import { BRIDGE, NO_HAZARD, closedLane, driveHazard, resolveBridge, resolveOil, slipping } from './road-hazards.mjs';
 
 export * from './road-cfgs.mjs';
@@ -36,6 +37,7 @@ export function createRoad(cfg = ROAD) {
     ...NO_DRIFT,
     ...NO_TRICK,
     tricks: 0,
+    ...NO_HURT,
     ...NO_HAZARD,
     hazardIn: cfg.HAZARD_FIRST,
     rows: 0,
@@ -63,8 +65,7 @@ export function changeRoad(road, cfg) {
 export function calmRoad(road) {
   road.calming = true;
   road.boost = 0;
-  road.invulnerable = 0;
-  road.closed = 0;
+  Object.assign(road, NO_HURT, { invulnerable: 0, closed: 0 });
   road.objects = road.objects.filter((item) => item.kind === 'car' || (item.kind === 'bridge' && item.z < BRIDGE.NOSE));
 }
 
@@ -84,7 +85,7 @@ export function activateRoad(road, lanePosition, scroll, cfg = ROAD) {
 
 export function cruiseSpeed(road) {
   const { CRUISE_KMH, CRUISE_S } = road.cfg;
-  return road.entry + (CRUISE_KMH - road.entry) * Math.min(1, road.time / CRUISE_S);
+  return (road.entry + (CRUISE_KMH - road.entry) * Math.min(1, road.time / CRUISE_S)) * dentedCruise(road);
 }
 
 export function closingSpeed(passed, { base, extra, span } = ROAD.CLOSING) {
@@ -163,7 +164,7 @@ function movePlayer(road, h, facts) {
   const curve = curveNow(road);
   const pace = Math.min(1.08, road.speed / cfg.CRUISE_KMH);
   const [lateral, push] = gripOf(road);
-  const x = road.playerX + (slipping(road, road.steer * lateral) - curve * push * pace * pace) * h;
+  const x = road.playerX + (kicked(road, slipping(road, road.steer * lateral)) - curve * push * pace * pace) * h;
   const side = Math.sign(curve);
   const gentle = road.distance >= 220 && road.distance <= 420 && side
     && x * side > 0.88 && road.playerX * side <= 0.88;
@@ -225,11 +226,16 @@ function resolveCoin(road, item, facts) {
   facts.push({ type: 'coin' });
 }
 
+const chargesLeft = ({ cfg, tricks }) => !cfg.CHARGES || tricks < cfg.CHARGES;
+
 function resolvePad(road, item, facts) {
+  if (!chargesLeft(road)) {
+    item.z = -99;
+    return;
+  }
   if (item.done || !touches(road, item, road.cfg.PAD_HIT)) return;
   item.done = true;
-  road.boost = road.cfg.BOOST_S;
-  facts.push({ type: 'boost' });
+  payTrick(road, road.cfg.BOOST_S, facts);
 }
 
 function payTrick(road, seconds, facts) {
@@ -265,10 +271,10 @@ function resolveCar(road, item, facts) {
   if (item.done || road.calming) return;
   if (item.z < reachOf(item)) item.gap = Math.min(item.gap ?? 9, Math.abs(item.x - road.playerX));
   if (road.invulnerable <= 0 && touches(road, item, road.cfg.CAR_HIT)) {
-    facts.push({ type: 'hit', cause: 'car' });
+    hitCar(road, item, facts);
   } else if (item.z <= -reachOf(item)) {
     item.done = true;
-    if (road.offroad) return;
+    if (road.offroad || item.bumped) return;
     facts.push({ type: 'passed', count: 1 });
     rewardNearMiss(road, item, facts);
   }
@@ -279,7 +285,7 @@ const RESOLVE = {
   coin: resolveCoin,
   pad: resolvePad,
   oil: (road, item, facts) => resolveOil(road, item, facts, touches),
-  bridge: resolveBridge,
+  bridge: (road, item, facts) => resolveBridge(road, item, facts, hitWall),
 };
 
 function isFixed(item, { GROUND }) {
@@ -296,25 +302,39 @@ function moveTraffic(road, h, passed, facts) {
   for (const item of road.objects) {
     item.prevZ = item.z;
     item.z -= pace(road, item, closing) * h;
+    shoveRival(item, h);
     if (item.kind === 'car') steerRival(road, item, closing, h);
     RESOLVE[item.kind](road, item, facts);
   }
   road.objects = road.objects.filter((item) => item.z + (item.length || 0) > -6 && item.z < 180);
 }
 
+// After a contact rivals pull away, so new rows wait to keep their distance on the road.
+function rowPace(road, passed) {
+  if (!road.cfg.HIT) return 1;
+  const nominal = closingSpeed(passed, road.cfg.CLOSING);
+  return Math.max(0, Math.min(1, (road.speed - cruiseSpeed(road) + nominal) / nominal));
+}
+
 function spawnTraffic(road, h, passed, rng) {
   const { cfg } = road;
-  road.rowIn -= h;
+  road.rowIn -= h * rowPace(road, passed);
   if (road.rowIn <= 0) {
     spawnRow(road, passed, rng);
     road.rowIn += cfg.ROW_S;
   }
   driveHazard(road, h, passed, rng);
-  if (!cfg.PAD_S) return;
+  if (!cfg.PAD_S || !chargesLeft(road)) return;
   road.padIn -= h;
   if (road.padIn > 0) return;
   spawnPad(road, passed, rng);
   road.padIn += cfg.PAD_S;
+}
+
+function hitsSign(road, facts) {
+  if (road.invulnerable > 0 || Math.abs(road.playerX) < road.cfg.SIGN_X) return false;
+  hitWall(road, 'sign', -Math.sign(road.playerX), facts);
+  return true;
 }
 
 function stepOnce(road, h, input, passed, rng, facts) {
@@ -323,6 +343,7 @@ function stepOnce(road, h, input, passed, rng, facts) {
   road.prize = Math.max(0, road.prize - h);
   road.slip = Math.max(0, road.slip - h);
   road.nearShow = Math.max(0, road.nearShow - h);
+  healRoad(road, h);
   updateSteer(road, h, input);
   updateSpeed(road, h, passed);
   road.distance += (road.speed / 3.6) * h;
@@ -330,8 +351,7 @@ function stepOnce(road, h, input, passed, rng, facts) {
   movePlayer(road, h, facts);
   if (road.calming) {
     road.calm = Math.min(1, road.calm + h / 0.5);
-  } else if (road.invulnerable <= 0 && Math.abs(road.playerX) >= road.cfg.SIGN_X) {
-    facts.push({ type: 'hit', cause: 'sign' });
+  } else if (hitsSign(road, facts) && !road.cfg.HIT) {
     return;
   } else {
     spawnTraffic(road, h, passed, rng);
@@ -349,7 +369,7 @@ export function stepRoad(road, dt, input, passed, rng) {
     stepOnce(road, dt / steps, input, count, rng, facts);
     const fresh = facts.slice(seen);
     count += fresh.filter((f) => f.type === 'passed').length;
-    if (fresh.some((f) => f.type === 'hit')) break;
+    if (fresh.some((f) => f.type === 'hit' && !f.soft)) break;
   }
   return facts;
 }
@@ -374,6 +394,7 @@ export function respawnRoad(road) {
     skid: false,
     ...NO_DRIFT,
     ...NO_TRICK,
+    ...NO_HURT,
     ...NO_HAZARD,
     slips: road.slips,
     hazardIn: ROAD.QUIET_S,

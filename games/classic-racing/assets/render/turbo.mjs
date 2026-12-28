@@ -111,19 +111,47 @@ function drawPlace(ctx, view, { scene, next, z }) {
   if (next === 'tunnel') drawEntrance(ctx, projectPoint(view, z));
 }
 
-function drawTurboCar(ctx, x, y) {
-  px(ctx, x - 44, y + 18, 88, 7, 'rgba(0,0,0,0.38)');
-  for (const side of [-1, 1]) px(ctx, x + side * 34 - 10, y - 4, 20, 26, '#141418');
-  px(ctx, x - 38, y - 2, 76, 20, '#d81c28');
-  px(ctx, x - 34, y - 14, 68, 14, '#ff2c38');
-  px(ctx, x - 24, y - 28, 48, 14, '#203878');
-  px(ctx, x - 20, y - 24, 40, 8, '#68b8ff');
-  px(ctx, x - 42, y - 10, 84, 6, '#f4f4f4');
-  for (const side of [-1, 1]) {
-    px(ctx, x + side * 24 - 9, y + 2, 18, 8, '#ffe14d');
-    px(ctx, x + side * 24 - 6, y + 4, 12, 4, '#ff3020');
+const lamp = (x, y, w, h) => [-1, 1].map((side) => [side * x - w / 2, y, w, h]);
+
+// Open wheeler: fat bare tyres, a wing wider than the body and the helmet in sight. Blocks: [colour, [left, top, width, height]...].
+const RACER = [
+  ['rgba(0,0,0,0.38)', [-50, 18, 100, 7]],
+  ['#141418', ...lamp(39, -8, 22, 30)], ['#48485a', ...lamp(39, -2, 14, 3), ...lamp(39, 8, 14, 3)],
+  ['#8c8c9c', [-30, 6, 60, 5]],
+  ['#d81c28', [-20, -8, 40, 26]], ['#ff5058', [-16, -12, 32, 8]],
+  ['#f4f4f4', [-8, -26, 16, 14]], ['#203878', [-8, -20, 16, 4]],
+  ['#181820', [-12, 4, 24, 14]], ['#c8c8d4', ...lamp(6, 9, 7, 7)],
+  ['#a01018', ...lamp(26, -16, 4, 16)], ['#ffe14d', [-46, -20, 92, 8]], ['#d81c28', ...lamp(44, -22, 6, 14)],
+];
+
+// Traffic of the avenue: a square saloon, a low sports car and a delivery van.
+const SALOON = [
+  ['rgba(0,0,0,0.38)', [-40, 19, 80, 6]], ['#141418', ...lamp(30, 10, 14, 13)],
+  ['#e8b020', [-38, -6, 76, 22]], ['#c08810', [-38, 8, 76, 4]], ['#e8b020', [-29, -28, 58, 22]], ['#28344c', [-24, -24, 48, 15]],
+  ['#ff3020', ...lamp(31, -2, 10, 8)], ['#f4f4f4', [-11, 0, 22, 7]], ['#a0a0ac', [-40, 13, 80, 4]],
+];
+const SPORT = [
+  ['rgba(0,0,0,0.38)', [-46, 19, 92, 6]], ['#141418', ...lamp(35, 8, 18, 15)],
+  ['#18a0c8', [-44, 0, 88, 15]], ['#40d0f0', [-38, -5, 76, 5]], ['#0c6888', [-26, -15, 52, 10]], ['#101828', [-21, -13, 42, 7]],
+  ['#101828', [-36, 4, 72, 6]], ['#ff6030', ...lamp(28, 5, 12, 4)],
+];
+const VAN = [
+  ['rgba(0,0,0,0.38)', [-37, 19, 74, 6]], ['#141418', ...lamp(26, 10, 14, 13)],
+  ['#e8ecf0', [-35, -48, 70, 64]], ['#a8b0bc', [-1, -44, 2, 54], [-35, 9, 70, 7]], ['#28344c', ...lamp(16, -42, 24, 17)],
+  ['#30a850', [-35, -18, 70, 9]], ['#ff3020', ...lamp(30, -4, 6, 11)],
+];
+const TRAFFIC = [SALOON, SPORT, VAN];
+
+function drawBlocks(ctx, blocks, x, y, scale = 1) {
+  for (const [color, ...rects] of blocks) {
+    for (const [left, top, w, h] of rects) px(ctx, x + left * scale, y + top * scale, w * scale, h * scale, color);
   }
-  px(ctx, x - 12, y + 12, 24, 6, '#181820');
+}
+
+const drawTurboCar = (ctx, x, y) => drawBlocks(ctx, RACER, x, y);
+
+export function drawTurboRival(ctx, x, y, scale, color) {
+  drawBlocks(ctx, TRAFFIC[(color || 0) % TRAFFIC.length], x, y, scale);
 }
 
 export function drawTurboPlayer(ctx, state, x = playerScreenX(state)) {
@@ -143,7 +171,7 @@ export function drawTurbo(ctx, state, { T = {}, hidePlayer = false } = {}) {
   const place = sceneAhead(state.sim.cfg === TURBO_CFG ? state.sim : { distance: 0 });
   drawPlace(ctx, view, place);
   for (let i = 0; i < STRIPS; i++) drawStrip(ctx, view, i, ROADS[place.scene]);
-  drawTraffic(ctx, state, view);
+  drawTraffic(ctx, state, view, drawTurboRival);
   const x = playerScreenX(state, view);
   if (!hidePlayer) drawTurboPlayer(ctx, state, x);
   drawArcadeHud(ctx, state, T, HUD);

@@ -62,8 +62,8 @@ export function resolveOil(road, item, facts, touches) {
   facts.push({ type: 'slip' });
 }
 
-export function resolveBridge(road, item, facts) {
+export function resolveBridge(road, item, facts, hitWall) {
   const over = item.z < BRIDGE.NOSE && item.z + item.length > -BRIDGE.NOSE;
   if (!over || road.calming || road.invulnerable > 0 || road.playerX * item.side <= BRIDGE.HIT) return;
-  facts.push({ type: 'hit', cause: 'bridge' });
+  hitWall(road, 'bridge', -item.side, facts);
 }

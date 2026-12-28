@@ -3,7 +3,7 @@ import { HALF_M, HORIZON, anchorAt, lateralOf } from './apex-view.mjs';
 import { CROWD_INKS, MAT, cell, hash, near, roadSkin, sponsorWall, tarmac } from './apex-textures.mjs';
 import { CLEAR, material, rgb, texture } from './raster.mjs';
 import { along, createPanorama, cumulus, drawSea, headland, mix, noise } from './apex-sky.mjs';
-import { EDGE, RIDGE, gantry, palmTree, panel, portal } from './apex-world.mjs';
+import { EDGE, gantry, palmTree, panel } from './apex-world.mjs';
 import { box, drawMesh, facing } from './poly-car.mjs';
 import { carpet } from './apex-fx.mjs';
 
@@ -69,7 +69,6 @@ const PROFILES = {
     [EDGE + 0.4, 1, EDGE + 18, 5.5, INKS.grass, 16, 9, 7], [EDGE + 18, 5.5, 60, 8, INKS.grass, 16, 7],
     [-EDGE, 0, -EDGE, 0.85, MAT.guard, 16, 8], [-EDGE, 0, -(EDGE + 6), -0.8, MAT.sand, 16, 9],
   ],
-  tunnel: RIDGE.profiles.tunnel,
 };
 
 const CHEER_M = 45;
@@ -153,7 +152,7 @@ export const SPEEDWAY = {
   props: PROPS,
   fine: { stands: cheer },
   landmarks: [
-    [60, bigWheel], [232, (raster, view, z) => gantry(raster, view, z, MAT.start, 5.8)], [520, bigWheel], [900, (raster, view, z) => portal(raster, view, z, MAT.rock)],
+    [60, bigWheel], [232, (raster, view, z) => gantry(raster, view, z, MAT.start, 5.8)], [520, bigWheel],
     [1150, (raster, view, z) => gantry(raster, view, z, MAT.check, 5.8)], [1330, bigWheel],
   ],
   air: drawAirship,

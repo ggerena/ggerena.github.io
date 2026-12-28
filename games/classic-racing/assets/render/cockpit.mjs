@@ -19,7 +19,7 @@ export function cockpitMotion(state) {
     steerAngle,
     leanRad: -(sim.slide || 0) * DEG,
     bobY: Math.sin(clock * 14) * amp,
-    shakeX: down ? Math.sin(clock * 45) * 3 : 0,
+    shakeX: down || sim.hurt > 0 ? Math.sin(clock * 45) * 3 : 0,
   };
 }
 

@@ -16,7 +16,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.6';
+const APP_VERSION = '0.8.7';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -129,6 +129,7 @@ const ON_EVENT = {
   passed(ev, st) {
     if (BEEP_ERAS.has(st.era)) audio.sfx.tick(true);
   },
+  scrape: () => audio.sfx.scrape(),
   slip: () => audio.sfx.slip(),
   drift: (ev) => audio.sfx.drift(ev.chain),
   life() {
@@ -136,7 +137,8 @@ const ON_EVENT = {
     showToast(T.extraLife);
   },
   crash(ev, st) {
-    audio.sfx.crash();
+    if (ev.soft) audio.sfx.scrape();
+    else audio.sfx.crash();
     tel.track('crash', { era: st.era, score: st.score, meta: { lives: st.lives, passed: st.passed } });
   },
   gameover: () => finishRace(false),

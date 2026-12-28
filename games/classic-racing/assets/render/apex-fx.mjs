@@ -28,19 +28,7 @@ export function drawSparks(raster, anchor, x, state) {
   const beat = Math.floor(state.clock * 30);
   for (let k = 0; k < 16; k++) {
     const [a, b, c] = [hash(k, beat), hash(k + 40, beat), hash(k + 80, beat)];
-    cloud(raster, anchor, [x - state.sim.slide * (1 + a * 1.6), 0.08 + b * 0.8, -1.4 - c], 0.03 + a * 0.03, FIRE[k % 3]);
-  }
-}
-
-export function drawBlast(raster, anchor, x, state) {
-  const age = Math.max(0, 1.25 - state.crashT);
-  for (let k = 0; k < 26; k++) {
-    const grow = state.reducedMotion ? 0.6 : Math.min(1, age * 2.4 + hash(k, 3) * 0.3);
-    const spot = [x + (hash(k, 1) - 0.5) * 3 * grow, 0.4 + hash(k, 2) * 1.6 * grow, -1 - hash(k, 4) * 0.5];
-    const size = (0.12 + hash(k, 5) * 0.3) * grow;
-    const burning = age < 0.7;
-    cloud(raster, anchor, spot, size, burning ? FIRE[3 - (k % 2)] : SMOKE, burning);
-    if (burning) cloud(raster, anchor, spot, size * 0.6, FIRE[k % 3], true);
+    cloud(raster, anchor, [x - state.sim.hurtSide * (0.7 + a * 0.6), 0.08 + b * 0.8, -1.4 - c], 0.03 + a * 0.03, FIRE[k % 3]);
   }
 }
 
