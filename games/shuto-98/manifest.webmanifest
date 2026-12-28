@@ -4,7 +4,7 @@
   "description": "Arcade racing on Tokyo's C1 expressway in 1998, with PlayStation 1 style graphics.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "background_color": "#07050d",
   "theme_color": "#120c22",
   "orientation": "any",

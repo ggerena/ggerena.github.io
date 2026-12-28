@@ -229,6 +229,7 @@ function boot() {
   initFeedbackUi();
   syncMute();
   showOverlay('title');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   requestAnimationFrame(frame);
 }
 

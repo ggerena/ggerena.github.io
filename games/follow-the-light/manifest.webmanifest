@@ -6,7 +6,7 @@
   "short_name": "Follow Light",
   "description": "Laberinto de seis salas en primera persona para Game Boy.",
   "lang": "es-CL",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "any",
   "background_color": "#07080b",
   "theme_color": "#0b0c10",
