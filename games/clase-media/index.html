@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#5B3F78">
+  <meta name="description" content="Sobrevive al lunes, al Metro y al jefe: cada error le quita segundos reales a la tarde con tu gato.">
+  <title>Clase Media</title>
+  <link rel="canonical" href="https://ggerena.cl/games/clase-media/">
+  <meta property="og:url" content="https://ggerena.cl/games/clase-media/">
+  <meta property="og:title" content="Clase Media / Another Monday / またげつようび">
+  <meta property="og:description" content="¿Cuánto día te queda para tu gato?">
+  <meta property="og:image" content="https://ggerena.cl/games/clase-media/assets/og-cover.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="preload" href="./assets/dela.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="title">
+  <div id="safe" aria-hidden="true"></div>
+  <canvas id="stage" aria-label="Clase Media / Another Monday"></canvas>
+  <p id="toast" role="status" aria-live="polite"></p>
+  <button id="btn-pause" type="button">Ⅱ</button>
+  <div id="order" hidden aria-live="assertive"><span id="order-clock"></span><strong id="order-text"></strong><span id="order-line"><i id="order-hand" aria-hidden="true"></i><span id="order-how"></span></span></div>
+
+  <section id="screen-title" class="screen">
+    <header class="poster">
+      <h1 data-t="title"></h1>
+      <p class="sub" data-t="sub"></p>
+      <p class="tagline" data-t="tagline"></p>
+    </header>
+    <div class="spacer"></div>
+    <div class="board">
+      <button id="level-0" class="row" type="button"><span class="time"></span><span class="name"></span><span class="best"></span><span class="stars"></span></button>
+      <button id="level-1" class="row" type="button"><span class="time"></span><span class="name"></span><span class="best"></span><span class="stars"></span></button>
+      <button id="level-2" class="row" type="button"><span class="time"></span><span class="name"></span><span class="best"></span><span class="stars"></span></button>
+    </div>
+    <button id="btn-start" class="go" type="button" data-t="start"></button>
+    <div class="options">
+      <button id="btn-lang" type="button"></button>
+      <button id="btn-sound" type="button"></button>
+      <button id="btn-vibrate" type="button"></button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen veil" hidden>
+    <div class="card">
+      <h2 data-t="pause"></h2>
+      <button id="btn-resume" class="go" type="button" data-t="resume"></button>
+      <button id="btn-pause-retry" type="button" data-t="retry"></button>
+      <button id="btn-pause-menu" type="button" data-t="menu"></button>
+    </div>
+  </section>
+
+  <section id="screen-ring" class="screen" hidden>
+    <div class="bell"><span id="ring-clock"></span></div>
+    <strong id="ring-text"></strong>
+  </section>
+
+  <section id="screen-result" class="screen veil" hidden>
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-sub"></p>
+      <div id="result-stars" class="stars big"></div>
+      <p id="result-hearts"></p>
+      <div id="result-lost"></div>
+      <p id="result-points"></p>
+      <p id="result-end"></p>
+      <button id="btn-next" class="go" type="button" data-t="next" hidden></button>
+      <button id="btn-retry" class="go alt" type="button" data-t="retry"></button>
+      <button id="btn-menu" type="button" data-t="menu"></button>
+    </div>
+  </section>
+  <button id="btn-update" type="button" data-t="update" hidden></button>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
