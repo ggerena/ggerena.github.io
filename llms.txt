@@ -1,19 +1,15 @@
 # GG System | Gery Gerena
 
-> Software and digital toys from Santiago, Chile. Two released browser games and three prototypes by Gery Gerena (ggerena), Technical Lead.
+> Software and digital toys from Santiago, Chile. Four browser games by Gery Gerena (ggerena), Technical Lead.
 
 ## [GG System](https://ggerena.cl/)
 
-Released:
-
-- [GG-05 · Sheep's New Year](/games/shogatsu-2027/) — Japanese New Year (Shōgatsu) minigames. Also on [itch.io](https://ggerena.itch.io/shogatsu-2027) and [PLiCy](https://plicy.net/GamePlay/245465). [Trailer](https://youtu.be/omfNpFaSrj4)
-- [GG-01 · Christmas Kittens (Gatitos de Navidad)](/games/gatitos-navidad/) — 12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio. Also on [itch.io](https://ggerena.itch.io/christmas-kittens) and [PLiCy](https://plicy.net/GamePlay/245298). [Trailer](https://youtu.be/crehVI__z-Y)
-
-Prototypes:
-
+- [GG-01 · Gatitos de Navidad](/games/gatitos-navidad/) — 12 Christmas microgames in the WarioWare style, with Canvas 2D sprite stacking and synthesized audio
 - [GG-02 · Rocoto](/games/rocoto/) — mobile and web game inspired by LocoRoco: sprite stacking, 3 side-scrolling levels, tilt, and split/merge
 - [GG-03 · Classic Racing](/games/classic-racing/) — arcade racing through gaming eras: from 1980s LCD to 8-bit, 16-bit and 32-bit
 - [GG-04 · Red Dot](/games/red-dot/) — The Hunt for the Red Dot: move the red laser dot to guide a chubby cat up living room shelves without losing Human Points
+
+Trailers: [Sheep's New Year](https://youtu.be/omfNpFaSrj4) · [Gatitos de Navidad](https://youtu.be/crehVI__z-Y)
 
 ## How I build my games
 
