@@ -43,8 +43,8 @@ modules['copy'] = (() => {
 const UI = {
   title: 'Gatitos Doctores',
   play: 'Jugar',
-  dedication: 'Para Pepi y Rodrigo, con cariño 🐾',
-  dedicationCats: 'Con cariño para Mango y Canela 🐾',
+  dedication: 'Para Mango y Canela 🐾',
+  dedicationCats: 'Para Mango y Canela 🐾',
   credits: 'Para Pepi y Rodrigo, que saben que una pastilla puede volver.',
   go: '¡Ya!',
   pause: 'Pausa',
