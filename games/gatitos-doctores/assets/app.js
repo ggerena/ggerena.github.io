@@ -965,7 +965,7 @@ const { reasonFor } = modules['copy'];
 const { FINALE, ROUNDS_PER_JOURNEY, closesJourney, closesShift, createFinale, journeyOf } = modules['journey'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.3.1';
+const VERSION = '0.4.0';
 const LIVES = 3;
 const MAX_LEVEL = 3;
 const ACT_MS = [7000, 6000, 5500];
@@ -1548,27 +1548,29 @@ return { layoutFor, fieldMap };
 })();
 modules['palette'] = (() => {
 const C = {
-  ink: '#285568',
-  deep: '#173642',
-  mint: '#83C9B3',
+  ink: '#79543D',
+  deep: '#4A3226',
+  mint: '#A9C2A0',
   paper: '#FFF3DD',
   cream: '#FFF9EE',
   white: '#FFFDF7',
-  coral: '#EF8376',
-  honey: '#EAB653',
-  blue: '#6FAFC4',
-  green: '#3F9A80',
-  pink: '#C98BA4',
-  soft: '#D5E8DC',
-  lav: '#E4DCF0',
-  lavLine: '#A795C9',
+  coral: '#E88C78',
+  honey: '#E9B95F',
+  blue: '#7FA6C9',
+  green: '#6F9466',
+  pink: '#DE8E8A',
+  soft: '#DCE5D0',
+  lav: '#EBDFD6',
+  lavLine: '#B79A86',
   thread: '#5FA9C6',
-  rose: '#E6CEDA',
+  rose: '#F2D5CA',
   gold: '#D99B3C',
+  life: '#D9706B',
+  leaf: '#4F6B45',
   smudge: '#A9825F',
   nose: '#C78E88',
-  shadow: 'rgba(112,94,150,0.24)',
-  faint: 'rgba(40,85,104,0.45)',
+  shadow: 'rgba(121,84,61,0.20)',
+  faint: 'rgba(121,84,61,0.50)',
 };
 
 const LIGHTS = {
@@ -1591,10 +1593,12 @@ const LIGHTS = {
 
 const FONT = '"SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif';
 
-function font(c, size, weight = 900) {
-  c.font = `${weight} ${size}px ${FONT}`;
+const SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif';
+
+function font(c, size, weight = 900, family = FONT) {
+  c.font = `${weight} ${size}px ${family}`;
 }
-return { C, LIGHTS, FONT, font };
+return { C, LIGHTS, FONT, SERIF, font };
 })();
 modules['art'] = (() => {
 const { C, font } = modules['palette'];
@@ -1650,7 +1654,7 @@ function line(c, pts, color = C.ink, lw = 3, dash = []) {
 
 function text(c, str, x, y, size, opts = {}) {
   c.save();
-  font(c, size, opts.weight ?? 900);
+  font(c, size, opts.weight ?? 900, opts.family);
   c.textAlign = opts.align || 'center';
   c.textBaseline = opts.baseline || 'middle';
   if (opts.stroke) {
@@ -1659,7 +1663,7 @@ function text(c, str, x, y, size, opts = {}) {
     c.lineJoin = 'round';
     c.strokeText(str, x, y);
   }
-  c.fillStyle = opts.fill || C.ink;
+  c.fillStyle = opts.fill || C.deep;
   c.fillText(str, x, y);
   c.restore();
 }
@@ -1701,16 +1705,21 @@ function heartPath(c, x, y, s) {
 
 const heart = (c, x, y, s, fill = C.pink, lw = 3) => shape(c, fill, () => heartPath(c, x, y, s), lw);
 
-function star4(c, x, y, r, fill = C.honey, lw = 2.5) {
-  shape(c, fill, () => {
-    for (let i = 0; i < 8; i += 1) {
-      const k = i % 2 === 0 ? r : r * 0.38;
-      const a = (i * Math.PI) / 4 - Math.PI / 2;
-      if (i === 0) c.moveTo(x + Math.cos(a) * k, y + Math.sin(a) * k);
-      else c.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k);
-    }
-    c.closePath();
-  }, lw);
+function paintedHeart(c, x, y, s, color) {
+  const wash = c.createRadialGradient(x - s * 0.35, y - s * 0.3, s * 0.05, x, y, s * 1.15);
+  wash.addColorStop(0, '#FFE3D3');
+  wash.addColorStop(0.35, color);
+  wash.addColorStop(1, color);
+  heart(c, x, y, s, wash, Math.max(1.6, s * 0.12));
+}
+
+function petal(c, x, y, r, color, rot) {
+  c.save();
+  c.globalAlpha *= 0.8;
+  oval(c, x, y, r, r * 0.55, color, 0, C.ink, rot);
+  c.globalAlpha *= 0.5;
+  oval(c, x - r * 0.2, y, r * 0.5, r * 0.22, C.white, 0, C.ink, rot);
+  c.restore();
 }
 
 function checkMark(c, x, y, s, color = C.green, lw = 5) {
@@ -1789,7 +1798,7 @@ function crossMark(c, x, y, s, color, lw = 6) {
   line(c, [[x - s, y - s], [x + s, y + s]], color, lw);
   line(c, [[x + s, y - s], [x - s, y + s]], color, lw);
 }
-return { TAU, shape, rr, box, dot, oval, line, text, arrowGlyph, arrowBadge, heartPath, heart, star4, checkMark, targetRing, arc, capsule, pawPrint, crossMark };
+return { TAU, shape, rr, box, dot, oval, line, text, arrowGlyph, arrowBadge, heartPath, heart, paintedHeart, petal, checkMark, targetRing, arc, capsule, pawPrint, crossMark };
 })();
 modules['cat-fur'] = (() => {
 const { oval, line, shape } = modules['art'];
@@ -1952,7 +1961,7 @@ return { blinking, closedEye, drawFace };
 })();
 modules['cat'] = (() => {
 const { C } = modules['palette'];
-const { shape, rr, box, dot, oval, line } = modules['art'];
+const { shape, rr, box, oval, line } = modules['art'];
 const { bodyMarks, furMarks } = modules['cat-fur'];
 const { drawFace } = modules['cat-face'];
 
@@ -1964,19 +1973,19 @@ const breathLift = (r) => breath() * 0.012 * r;
 
 function drawBed(c) {
   oval(c, 195, 478, 178, 20, C.shadow, 0);
-  box(c, 30, 344, 330, 136, 30, '#BFDDD0', 3);
+  box(c, 30, 344, 330, 136, 30, '#C6D6BA', 3);
   box(c, 38, 350, 314, 112, 24, C.cream, 0);
   c.save();
   c.beginPath();
   rr(c, 38, 350, 314, 112, 24);
   c.clip();
   for (let i = 0; i < 12; i += 1) {
-    line(c, [[20 + i * 34, 340], [-30 + i * 34, 470]], 'rgba(131,201,179,0.20)', 9);
+    line(c, [[20 + i * 34, 340], [-30 + i * 34, 470]], 'rgba(169,194,160,0.26)', 9);
   }
   c.restore();
   c.save();
   c.setLineDash([7, 7]);
-  box(c, 44, 356, 302, 100, 20, null, 2, 'rgba(63,154,128,0.4)');
+  box(c, 44, 356, 302, 100, 20, null, 2, 'rgba(111,148,102,0.45)');
   c.restore();
 }
 
@@ -2130,26 +2139,26 @@ function catBody(c, options) {
   shape(c, null, () => bodyPath(c, o), 3);
   if (o.paws !== false) frontPaws(c, o);
 }
-
-function teamPaw(c, o) {
-  const { x, fur, sleeve, y = 462, r = 22 } = o;
-  box(c, x - r * 0.86, y + r * 0.35, r * 1.72, 92, r * 0.5, sleeve, 3);
-  line(c, [[x - r * 0.8, y + r * 0.9], [x + r * 0.8, y + r * 0.9]], 'rgba(255,253,247,0.65)', 3);
-  dot(c, x, y - r * 0.05, r, fur.body, 3);
-  oval(c, x - r * 0.3, y - r * 0.4, r * 0.4, r * 0.25, 'rgba(255,253,247,0.4)', 0);
-  [-0.32, 0.32].forEach((dx) => line(c, [[x + dx * r, y - r * 0.9], [x + dx * r * 0.9, y - r * 0.45]], C.ink, 2.2));
-}
-return { life, breathLift, drawBed, catEar, catHead, catBody, teamPaw };
+return { life, breathLift, drawBed, catEar, catHead, catBody };
 })();
 modules['sprites'] = (() => {
 const { PATIENTS } = modules['micro-core'];
-const { arc, box, oval, line } = modules['art'];
+const { arc, box, dot, oval, line } = modules['art'];
 const { breathLift, life } = modules['cat'];
 const { blinking, closedEye } = modules['cat-face'];
 const { C } = modules['palette'];
 
-const SRC = { doctors: './assets/cover-doctors-ghibli.webp', patients: './assets/patients-ghibli.webp' };
+const SRC = {
+  cover: './assets/cover-doctors-ghibli.webp',
+  patients: './assets/patients-ghibli.webp',
+  ears: './assets/ears-ghibli.webp',
+  doctors: './assets/doctors-ghibli.webp',
+  walker: './assets/walker-ghibli.webp',
+};
 const CELL = { w: 350, h: 512, x: 154, y: 138, r: 104, chin: 242, dome: 54, feet: 504 };
+const EARS = { w: 300, h: 392, x: 150, y: 300 };
+const DOCTOR = { w: 310, h: 390, x: 155, y: 114, r: 88, lids: ['#F6C98A', '#F3D2AE'] };
+const PAW = { x: 620, w: 90, h: 190, step: 195, ball: 36 };
 const SEPIA = '#5B3A29';
 const LIDS = ['#F8D9A2', '#F6D3A6', '#CFCECB'];
 const EYE = 0.41;
@@ -2225,28 +2234,12 @@ function patientHead(c, { fur, ...head }) {
   return true;
 }
 
-function longEars(c, index, head, tip) {
-  const { x, r } = head;
-  const dome = headY(head, CELL.dome);
-  slice(c, index, head, { from: CELL.dome, to: CELL.chin, top: dome, bottom: headY(head, CELL.chin) });
-  const part = (left, width, from, top, lean = 0) => {
-    c.save();
-    c.transform(1, 0, lean, 1, -lean * dome, 0);
-    c.beginPath();
-    c.rect(x + left * r, top, width * r, dome - top + 0.5);
-    c.clip();
-    slice(c, index, head, { from, to: CELL.dome, top, bottom: dome + 0.5 });
-    c.restore();
-  };
-  part(-2, 1.5, 6, tip, -0.2);
-  part(0.5, 1.5, 6, tip, 0.2);
-  part(-0.5, 1, 0, headY(head, 0));
-}
-
-function patientLongEars(c, { fur, tip, ...head }) {
-  const index = cellOf(fur);
+function patientLongEars(c, { fur, ...head }) {
+  const index = ready('ears') ? cellOf(fur) : -1;
   if (index < 0) return false;
-  longEars(c, index, head, tip);
+  const k = head.r / CELL.r;
+  const top = head.y + breathLift(head.r) - EARS.y * k;
+  c.drawImage(images.ears, index * EARS.w, 0, EARS.w, EARS.h, head.x - EARS.x * k, top, EARS.w * k, EARS.h * k);
   expression(c, head, index);
   return true;
 }
@@ -2259,19 +2252,76 @@ function tuckedBody(c, body, top) {
   const drawn = patientBody(c, body);
   c.restore();
   if (!drawn) return false;
-  box(c, 30, top, 330, 480 - top, 26, '#BFDDD0', 3);
+  box(c, 30, top, 330, 480 - top, 26, '#C6D6BA', 3);
   line(c, [[52, top + 13], [338, top + 13]], C.cream, 6);
   return true;
 }
 
 function drawDoctors(c, { x, feet, width }) {
-  if (!ready('doctors')) return;
-  const { naturalWidth, naturalHeight } = images.doctors;
+  if (!ready('cover')) return;
+  const { naturalWidth, naturalHeight } = images.cover;
   const h = ((width * naturalHeight) / naturalWidth) * (1 + Math.sin(life.clock / 620) * 0.004);
   oval(c, x, feet - 5, width * 0.36, 12, C.shadow, 0);
-  c.drawImage(images.doctors, x - width / 2, feet - h, width, h);
+  c.drawImage(images.cover, x - width / 2, feet - h, width, h);
 }
-return { preloadSprites, hasSprite, patientBody, patientHead, patientLongEars, tuckedBody, drawDoctors };
+
+function drawDoctor(c, index, { x, y, r }) {
+  if (!ready('doctors')) return;
+  const k = r / DOCTOR.r;
+  const head = { x, y: y + breathLift(r) * 1.6, r: r * 0.98, mood: 'idle' };
+  c.drawImage(images.doctors, index * DOCTOR.w, 0, DOCTOR.w, DOCTOR.h, x - DOCTOR.x * k, head.y - DOCTOR.y * k, DOCTOR.w * k, DOCTOR.h * k);
+  eyes(c, head, DOCTOR.lids[index]);
+}
+
+function drawPaw(c, index, { x, y, r }) {
+  if (!ready('doctors')) return;
+  const k = r / PAW.ball;
+  const lift = Math.sin(life.clock / 620 + index * 1.4) * 1.6;
+  c.drawImage(images.doctors, PAW.x, index * PAW.step, PAW.w, PAW.h, x - (PAW.w * k) / 2, y - r * 1.2 + lift, PAW.w * k, PAW.h * k);
+}
+
+const STEP_MS = 230;
+const WALK = { w: 215, h: 300, feet: 298, mid: 105 };
+const GEAR = {
+  morning: { from: [690, 0, 141, 130], at: [-8, 108], size: 0.62 },
+  rain: { from: [432, 0, 240, 300], at: [44, 268], size: 0.95, behind: true },
+  night: { from: [700, 140, 92, 160], at: [-8, 104], size: 0.6 },
+};
+
+function drawGear(c, { from: [sx, sy, w, h], at, size, behind }, sway) {
+  c.save();
+  c.translate(at[0], -at[1]);
+  c.rotate(sway);
+  c.drawImage(images.walker, sx, sy, w, h, (-w * size) / 2, behind ? -h * size * 0.5 : -4, w * size, h * size);
+  c.restore();
+}
+
+function lanternGlow(c, clock) {
+  const r = 120 + Math.sin(clock / 260) * 8;
+  const g = c.createRadialGradient(-8, -58, 4, -8, -58, r);
+  g.addColorStop(0, 'rgba(255,214,130,0.62)');
+  g.addColorStop(1, 'rgba(255,214,130,0)');
+  dot(c, -8, -58, r, g, 0);
+}
+
+function drawWalker(c, { x, feet, height, name, clock }) {
+  if (!ready('walker')) return;
+  const frame = Math.floor(clock / STEP_MS) % 2;
+  const beat = Math.sin((clock / STEP_MS) * Math.PI);
+  const gear = GEAR[name];
+  c.save();
+  c.translate(x, feet);
+  c.scale(height / WALK.h, height / WALK.h);
+  oval(c, 0, 0, 78, 9, C.shadow, 0);
+  c.translate(0, -Math.abs(beat) * 6);
+  c.rotate(beat * 0.012);
+  if (name === 'night') lanternGlow(c, clock);
+  if (gear.behind) drawGear(c, gear, 0.06 + beat * 0.03);
+  c.drawImage(images.walker, frame * WALK.w, 0, WALK.w - 1, WALK.h, -WALK.mid, -WALK.feet, WALK.w - 1, WALK.h);
+  if (!gear.behind) drawGear(c, gear, beat * 0.09);
+  c.restore();
+}
+return { preloadSprites, hasSprite, patientBody, patientHead, patientLongEars, tuckedBody, drawDoctors, drawDoctor, drawPaw, drawWalker };
 })();
 modules['cover'] = (() => {
 const { drawDoctors } = modules['sprites'];
@@ -2280,36 +2330,6 @@ function drawCover(c) {
   drawDoctors(c, { x: 195, feet: 500, width: 322 });
 }
 return { drawCover };
-})();
-modules['cat-atlas'] = (() => {
-const { FURS } = modules['micro-core'];
-const { breathLift, catHead } = modules['cat'];
-
-const ATLAS = { src: './assets/cat-orange-expressions.webp', cell: 384, radius: 150 };
-const FACES = { neutral: 0, nervous: 1, surprised: 2, relief: 3, joy: 4 };
-const VIEWS = { front: 0, side: 1 };
-const cache = { image: null };
-
-function loadAtlas() {
-  if (!cache.image) {
-    cache.image = new Image();
-    cache.image.src = ATLAS.src;
-  }
-  return cache.image;
-}
-
-function atlasHead(c, { face, view, ...head }) {
-  const image = head.fur === FURS[0] ? loadAtlas() : null;
-  if (!image?.naturalWidth) {
-    catHead(c, head);
-    return;
-  }
-  const { cell, radius } = ATLAS;
-  const size = (cell / radius) * head.r;
-  const y = head.y + breathLift(head.r);
-  c.drawImage(image, FACES[face] * cell, VIEWS[view] * cell, cell, cell, head.x - size / 2, y - size / 2, size, size);
-}
-return { atlasHead };
 })();
 modules['hints'] = (() => {
 const { C } = modules['palette'];
@@ -2374,89 +2394,15 @@ function hintCircle(c, cx, cy, radius, clock, o = {}) {
 }
 return { handPointer, hintOn, hintPath, hintCircle };
 })();
-modules['doctors'] = (() => {
-const { FURS } = modules['micro-core'];
-const { C } = modules['palette'];
-const { box, dot, line, shape } = modules['art'];
-const { catBody, catHead } = modules['cat'];
-
-const DOCTORS = [
-  { fur: FURS[0], coat: C.blue },
-  { fur: FURS[1], coat: C.green },
-];
-
-function coat(c, x, y, r, color) {
-  const w = r * 1.9;
-  shape(c, color, () => {
-    c.moveTo(x - w * 0.34, y);
-    c.quadraticCurveTo(x - w * 0.56, y + r * 0.5, x - w * 0.54, y + r * 2.5);
-    c.lineTo(x + w * 0.54, y + r * 2.5);
-    c.quadraticCurveTo(x + w * 0.56, y + r * 0.5, x + w * 0.34, y);
-    c.closePath();
-  }, 3);
-  shape(c, C.white, () => {
-    c.moveTo(x - r * 0.4, y);
-    c.lineTo(x, y + r * 0.75);
-    c.lineTo(x + r * 0.4, y);
-  }, 2.4);
-  box(c, x + r * 0.28, y + r * 1.15, r * 0.46, r * 0.42, 4, 'rgba(255,253,247,0.55)', 2);
-}
-
-function cap(c, x, y, r, color) {
-  shape(c, color, () => {
-    c.moveTo(x - 0.62 * r, y - 0.62 * r);
-    c.quadraticCurveTo(x - 0.66 * r, y - 1.24 * r, x, y - 1.26 * r);
-    c.quadraticCurveTo(x + 0.66 * r, y - 1.24 * r, x + 0.62 * r, y - 0.62 * r);
-    c.quadraticCurveTo(x, y - 0.86 * r, x - 0.62 * r, y - 0.62 * r);
-    c.closePath();
-  }, 2.8);
-  line(c, [[x, y - 1.14 * r], [x, y - 0.9 * r]], C.white, 0.09 * r);
-  line(c, [[x - 0.12 * r, y - 1.02 * r], [x + 0.12 * r, y - 1.02 * r]], C.white, 0.09 * r);
-}
-
-function stethoscope(c, x, y, r) {
-  shape(c, null, () => {
-    c.moveTo(x - r * 0.5, y + r * 0.15);
-    c.bezierCurveTo(x - r * 0.4, y + r * 1.2, x + r * 0.5, y + r * 1.2, x + r * 0.5, y + r * 0.15);
-    c.moveTo(x, y + r * 0.95);
-    c.lineTo(x, y + r * 1.4);
-  }, 4, C.deep);
-  dot(c, x, y + r * 1.5, r * 0.17, '#DCE6EA', 2.4);
-  dot(c, x - r * 0.05, y + r * 1.45, r * 0.05, C.white, 0);
-}
-
-function drawDoctor(c, index, { x, y, r, look, mood = 'idle' }) {
-  const { fur, coat: color } = DOCTORS[index];
-  coat(c, x, y + r * 0.7, r, color);
-  if (index === 0) stethoscope(c, x, y + r * 0.7, r);
-  catHead(c, { x, y, r, fur, mood, look, mouth: 'smile' });
-  if (index === 1) cap(c, x, y, r, color);
-}
-
-function drawSwaddled(c, { x, y, r, fur, mood }) {
-  catBody(c, { fur, x, top: y + r * 0.5, bottom: y + r * 2.3, wide: r * 2.1, tail: false, paws: false });
-  shape(c, '#F7F1E4', () => {
-    c.moveTo(x - r * 0.9, y + r * 0.86);
-    c.quadraticCurveTo(x - r * 1.35, y + r * 2, x - r * 0.8, y + r * 2.4);
-    c.lineTo(x + r * 0.8, y + r * 2.4);
-    c.quadraticCurveTo(x + r * 1.35, y + r * 2, x + r * 0.9, y + r * 0.86);
-    c.quadraticCurveTo(x, y + r * 1.36, x - r * 0.9, y + r * 0.86);
-  }, 3);
-  line(c, [[x + r * 0.86, y + r * 0.95], [x - r * 0.45, y + r * 2.35]], C.mint, 5);
-  catHead(c, { x, y, r, fur, mood, mouth: 'smile' });
-}
-return { DOCTORS, drawDoctor, drawSwaddled };
-})();
 modules['scene-kit'] = (() => {
 const { C, font } = modules['palette'];
-const { box, dot, heart, star4, text, checkMark, TAU } = modules['art'];
-const { catBody, catHead, drawBed, teamPaw } = modules['cat'];
-const { patientBody, patientHead, tuckedBody } = modules['sprites'];
-const { DOCTORS } = modules['doctors'];
+const { box, dot, heart, petal, text, checkMark, TAU } = modules['art'];
+const { catBody, catHead, drawBed } = modules['cat'];
+const { drawPaw, patientBody, patientHead, tuckedBody } = modules['sprites'];
 const { UI } = modules['copy'];
 
 const CHIP = {
-  done: { fill: C.green, ink: '#2C7863' },
+  done: { fill: C.green, ink: C.leaf },
   now: { fill: C.honey, ink: C.deep },
   next: { fill: C.white, ink: C.ink },
 };
@@ -2473,8 +2419,8 @@ function mouthOf(s) {
 }
 
 function drawTeam(c, y = 482) {
-  teamPaw(c, { x: 40, y, fur: DOCTORS[0].fur, sleeve: DOCTORS[0].coat, r: 17 });
-  teamPaw(c, { x: 350, y, fur: DOCTORS[1].fur, sleeve: DOCTORS[1].coat, r: 17 });
+  drawPaw(c, 0, { x: 40, y, r: 19 });
+  drawPaw(c, 1, { x: 350, y, r: 19 });
 }
 
 const CLOSE_UP = 100;
@@ -2502,8 +2448,8 @@ function doneMark(c, x, y, r = 15) {
 function confetti(c, now, pts) {
   pts.forEach(([x, y, color], i) => {
     const k = (now / 1100 + i * 0.29) % 1;
-    const size = Math.sin(k * Math.PI) * 11 + 2;
-    star4(c, x + Math.sin(now / 480 + i * 1.7) * 7, y - k * 24, size, color, 2);
+    const size = Math.sin(k * Math.PI) * 9 + 2;
+    petal(c, x + Math.sin(now / 480 + i * 1.7) * 12, y - 12 + k * 34, size, color, now / 600 + i);
   });
 }
 
@@ -2524,12 +2470,12 @@ function stepChip(c, item, i, order, { x, y }) {
   const look = order < 0 ? CHIP.done : order === 0 ? CHIP.now : CHIP.next;
   dot(c, x + 14, y, 13, look.fill, 3);
   if (order < 0) checkMark(c, x + 14, y, 10, C.white, 4);
-  else text(c, String(i + 1), x + 14, y + 1, 15);
-  text(c, item, x + 31, y + 1, 14, { fill: look.ink, align: 'left' });
+  else text(c, String(i + 1), x + 14, y + 1, 16);
+  text(c, item, x + 30, y + 1, 16, { fill: look.ink, align: 'left' });
 }
 
 function stepChips(c, items, active, y) {
-  const w = 78;
+  const w = 94;
   const gap = 8;
   const total = items.length * w + (items.length - 1) * gap;
   const x0 = 195 - total / 2;
@@ -2551,17 +2497,17 @@ function pulseRing(c, x, y, r, now, color = C.white) {
 
 function chip(c, x, y, label, fill = C.white) {
   c.save();
-  font(c, 14, 900);
+  font(c, 16, 900);
   const w = Math.max(46, c.measureText(label).width + 24);
   const h = 27;
   box(c, x - w / 2, y - h / 2, w, h, 14, fill, 2.8);
-  text(c, label, x, y + 0.5, 14, { fill: C.ink });
+  text(c, label, x, y + 0.5, 16, { fill: C.ink });
   c.restore();
 }
 
 function stepBadge(c, x, y, n, fill = C.white) {
   dot(c, x, y, 12, fill, 2.8);
-  text(c, String(n), x, y + 1, 13, { fill: C.ink });
+  text(c, String(n), x, y + 1, 16, { fill: C.ink });
 }
 return { moodOf, mouthOf, drawTeam, drawPatient, doneMark, confetti, winBurst, stepChips, pulseRing, chip, stepBadge };
 })();
@@ -2623,7 +2569,7 @@ function needle(c, x, y, angle) {
 function towelBase(c) {
   box(c, 54, 257, 294, 212, 26, C.shadow, 0);
   box(c, 48, 250, 294, 212, 26, '#F9F3E6', 3);
-  for (let i = 0; i < 9; i += 1) line(c, [[66 + i * 32, 262], [66 + i * 32, 450]], 'rgba(131,201,179,0.22)', 8);
+  for (let i = 0; i < 9; i += 1) line(c, [[66 + i * 32, 262], [66 + i * 32, 450]], 'rgba(169,194,160,0.28)', 8);
   [438, 448].forEach((y, i) => line(c, [[56, y], [334, y]], i ? C.honey : C.mint, i ? 2 : 6));
 }
 
@@ -2645,14 +2591,14 @@ function wave(phase) {
 
 function heartMonitor(c, spot, since) {
   const { x, y, w, h } = spot;
-  box(c, x, y, w, h, 12, '#214A5B', 3);
-  for (let i = 1; i < 5; i += 1) line(c, [[x + (w * i) / 5, y + 5], [x + (w * i) / 5, y + h - 5]], 'rgba(131,201,179,0.16)', 1.5);
+  box(c, x, y, w, h, 12, '#4F5F4A', 3);
+  for (let i = 1; i < 5; i += 1) line(c, [[x + (w * i) / 5, y + 5], [x + (w * i) / 5, y + h - 5]], 'rgba(220,229,208,0.16)', 1.5);
   const pts = [];
   for (let i = 0; i <= 44; i += 1) {
     const phase = (((since / 1000 + i / 28) % 1) + 1) % 1;
     pts.push([x + 8 + (i / 44) * (w - 16), y + h / 2 + wave(phase)]);
   }
-  line(c, pts, C.mint, 2.6);
+  line(c, pts, '#DCE5D0', 2.6);
   line(c, [[x + 8, y + 6], [x + w * 0.35, y + 6]], 'rgba(255,253,247,0.45)', 2.5);
 }
 return { thermometer, chestPiece, needle, towelBase, cotton, heartMonitor };
@@ -2660,9 +2606,8 @@ return { thermometer, chestPiece, needle, towelBase, cotton, heartMonitor };
 modules['scenes-a'] = (() => {
 const { C } = modules['palette'];
 const { box, dot, oval, line, text, heart, shape, arrowBadge, targetRing, checkMark, arc, capsule, arrowGlyph, TAU } = modules['art'];
-const { catBody, drawBed } = modules['cat'];
+const { catBody, catHead, drawBed } = modules['cat'];
 const { hasSprite, patientBody, patientHead } = modules['sprites'];
-const { atlasHead } = modules['cat-atlas'];
 const { hintOn, hintPath } = modules['hints'];
 const { moodOf, mouthOf, drawTeam, drawPatient, doneMark, pulseRing, chip, stepChips, stepBadge } = modules['scene-kit'];
 const { clamp } = modules['micro-core'];
@@ -2730,7 +2675,7 @@ function drawActiveFold(c, v, name) {
   const ox = fold.dx * (slide + bob);
   const oy = fold.dy * (slide + bob);
   box(c, flap.x + ox, flap.y + oy, flap.w, flap.h, 19, C.white, 3.5);
-  box(c, flap.x + ox + 10, flap.y + oy + 10, flap.w - 20, flap.h - 20, 12, 'rgba(131,201,179,0.26)', 0);
+  box(c, flap.x + ox + 10, flap.y + oy + 10, flap.w - 20, flap.h - 20, 12, 'rgba(169,194,160,0.32)', 0);
   targetRing(c, target.x, target.y, 28, C.ink, [6, 6], 3);
   arrowBadge(c, fold.from.x + ox, fold.from.y + oy, fold.arrow, { r: 26 });
   if (v.hint && !s.drag) hintPath(c, fold.from, target, v.clock, { ring: C.ink, dots: false });
@@ -2756,7 +2701,7 @@ function drawPurrito(c, v) {
     if (i > s.done) drawNextFold(c, name, i + 1);
   });
   const face = purritoFace(s);
-  if (!patientHead(c, { ...head, mood: PURRITO_MOOD[face] })) atlasHead(c, { ...head, face, view: 'front', mood: moodOf(s), look: { x: 0, y: 0.5 }, mouth: mouthOf(s) });
+  if (!patientHead(c, { ...head, mood: PURRITO_MOOD[face] })) catHead(c, { ...head, mood: moodOf(s), look: { x: 0, y: 0.5 }, mouth: mouthOf(s) });
   if (s.done < s.list.length) drawActiveFold(c, v, s.list[s.done]);
   if (s.list.length > 1) stepRow(c, s.list.length, s.done);
   drawTeam(c, 498);
@@ -3156,9 +3101,8 @@ function drawEarKeys(c, stain, s) {
 
 function drawEaredCat(c, s, stain) {
   const head = { ...ORE, fur: s.fur, mood: moodOf(s) };
-  if (tuckedBody(c, { fur: s.fur, head, bottom: 640 }, 435)) {
-    patientLongEars(c, { ...head, tip: 56 });
-    return;
+  if (tuckedBody(c, { fur: s.fur, head, bottom: 640 }, 418)) {
+    if (patientLongEars(c, head)) return;
   }
   catBody(c, { fur: s.fur, x: ORE.x, top: 350, bottom: 456, wide: 256 });
   bigEar(c, -1, s.fur);
@@ -3306,8 +3250,8 @@ const drawMicro = (c, v) => SCENES[v.micro.id](c, v);
 return { drawMicro };
 })();
 modules['hud'] = (() => {
-const { C, font } = modules['palette'];
-const { box, dot, heart, text, checkMark, crossMark } = modules['art'];
+const { C, SERIF, font } = modules['palette'];
+const { box, dot, paintedHeart, text, checkMark, crossMark } = modules['art'];
 const { clamp } = modules['micro-core'];
 const { LIVES, phaseMs } = modules['game'];
 const { hintMicro } = modules['microgames'];
@@ -3320,7 +3264,7 @@ const BAR_H = 14;
 
 function fitText(c, str, x, y, size, maxWidth, opts = {}) {
   c.save();
-  font(c, size, 900);
+  font(c, size, 900, opts.family);
   const wide = c.measureText(str).width;
   c.restore();
   text(c, str, x, y, wide > maxWidth ? (size * maxWidth) / wide : size, opts);
@@ -3330,14 +3274,14 @@ function drawHearts(c, g, at) {
   const lost = g.phase === 'result' && g.micro.outcome === 'lose';
   for (let i = 0; i < LIVES; i += 1) {
     const shake = lost && i === g.lives ? Math.sin(g.t / 28) * 4 : 0;
-    heart(c, at.x + i * 33 + shake, at.y, 14, i < g.lives ? C.honey : C.white, 2.6);
+    paintedHeart(c, at.x + i * 33 + shake, at.y, 14, i < g.lives ? C.life : '#E9DCC8');
   }
 }
 
 function barColor(left, clock) {
   if (left > 2000) return C.green;
   if (left > 1000) return C.honey;
-  return Math.sin(clock / 60) > 0 ? '#B4574D' : C.honey;
+  return Math.sin(clock / 60) > 0 ? '#C9584A' : C.coral;
 }
 
 function timeLeft(g) {
@@ -3350,14 +3294,14 @@ function timeLeft(g) {
 function drawBar(c, g, at, clock) {
   const { left, total } = timeLeft(g);
   const k = clamp(left / total, 0, 1);
-  box(c, at.x, at.y, at.w, BAR_H + 6, 10, C.white, 3);
+  box(c, at.x, at.y, at.w, BAR_H + 6, 10, C.white, 2);
   if (k > 0.01) box(c, at.x + 3, at.y + 3, (at.w - 6) * k, BAR_H, 7, barColor(left, clock), 0);
   text(c, `${Math.ceil(clamp(left, 0, total) / 1000)} s`, at.x + at.w + 9, at.y + 11, 17, { align: 'left' });
 }
 
-function hintText(micro, device) {
-  if (device === 'touch') return hintMicro(micro, 'touch');
-  return `${hintMicro(micro, 'mouse')} · ${hintMicro(micro, 'key')}`;
+function hintRows(micro, device, both) {
+  const shown = both && device !== 'touch' ? ['mouse', 'key'] : [device];
+  return shown.map((name) => hintMicro(micro, name));
 }
 
 function drawResult(c, g, at) {
@@ -3366,11 +3310,11 @@ function drawResult(c, g, at) {
   c.save();
   c.translate(at.x, at.y + 12);
   c.scale(grow, grow);
-  box(c, -at.w / 2, -27, at.w, 54, 18, win ? '#DDF0E4' : C.rose, 4);
+  box(c, -at.w / 2, -27, at.w, 54, 18, win ? C.soft : C.rose, 2.5);
   dot(c, -at.w / 2 + 29, 0, 17, win ? C.green : C.pink, 3);
   if (win) checkMark(c, -at.w / 2 + 29, 0, 14, C.white, 5);
   else crossMark(c, -at.w / 2 + 29, 0, 6, C.white, 5);
-  fitText(c, g.lastWhy, 21, 1, 23, at.w - 74);
+  fitText(c, g.lastWhy, 21, 1, 23, at.w - 74, { family: SERIF });
   c.restore();
 }
 
@@ -3380,11 +3324,13 @@ function drawOrder(c, g, at, device) {
     return;
   }
   const pop = g.phase === 'intro' ? 1 + 0.16 * Math.max(0, 1 - g.t / 220) : 1;
-  fitText(c, ORDERS[g.micro.id], at.x, at.y, at.size * pop, at.w);
+  fitText(c, ORDERS[g.micro.id], at.x, at.y, at.size * pop, at.w, { family: SERIF });
   const hy = at.y + at.hint;
   const pw = Math.min(at.w, 344);
-  box(c, at.x - pw / 2, hy - 16, pw, 32, 16, '#DDF0E4', 2);
-  fitText(c, hintText(g.micro, device), at.x, hy + 1, 17, pw - 22, { fill: C.deep });
+  hintRows(g.micro, device, at === WIDE.order).forEach((row, i) => {
+    box(c, at.x - pw / 2, hy - 16 + i * 36, pw, 32, 16, C.soft, 1.6);
+    fitText(c, row, at.x, hy + 1 + i * 36, 17, pw - 22);
+  });
 }
 
 function roundLabel(g) {
@@ -3395,14 +3341,14 @@ function roundLabel(g) {
 
 function drawSheet(c, { x, y, w, h }) {
   box(c, x + 3, y + 5, w, h, 18, C.shadow, 0);
-  box(c, x, y, w, h, 18, 'rgba(255,249,238,0.95)', 2, C.faint);
+  box(c, x, y, w, h, 18, 'rgba(255,249,238,0.95)', 2, C.ink);
 }
 
 function drawHud(c, g, { layout, clock, device }) {
   const at = layout.wide ? WIDE : TALL;
   drawSheet(c, at.sheet);
   drawHearts(c, g, at.hearts);
-  text(c, roundLabel(g), at.round.x, at.round.y, 15);
+  text(c, roundLabel(g), at.round.x, at.round.y, 16);
   drawBar(c, g, at.bar, clock);
   drawOrder(c, g, at.order, device);
 }
@@ -3415,8 +3361,8 @@ function drawReady(c, g, layout) {
   const { x, y } = centerOf(layout);
   c.save();
   c.translate(x, y);
-  box(c, -92, -32, 184, 64, 24, C.honey, 3);
-  text(c, UI.hintGo, 0, 1, 30);
+  box(c, -92, -32, 184, 64, 24, C.honey, 2.5);
+  text(c, UI.hintGo, 0, 1, 30, { family: SERIF });
   c.restore();
 }
 
@@ -3522,14 +3468,14 @@ function peakFace(c, x, base, s, color) {
 function ridges(c, x, base, s) {
   RIDGES.forEach(([dx, up]) => {
     [-1, 1].forEach((side) => {
-      line(c, [[x + side * (0.74 - up * 0.6) * s, base - (up - 0.34) * s], [x + side * (0.5 - dx) * s, base - (up - 0.38) * s]], 'rgba(40,85,104,0.16)', s * 0.035);
+      line(c, [[x + side * (0.74 - up * 0.6) * s, base - (up - 0.34) * s], [x + side * (0.5 - dx) * s, base - (up - 0.38) * s]], 'rgba(121,84,61,0.14)', s * 0.035);
     });
   });
 }
 
 function clinic(c, x, y, s) {
   box(c, x - 0.5 * s, y - 0.62 * s, s, 0.62 * s, 3, '#FFF3DD', 0);
-  shape(c, '#285568', () => {
+  shape(c, '#79543D', () => {
     c.moveTo(x - 0.62 * s, y - 0.58 * s);
     c.lineTo(x, y - 1.04 * s);
     c.lineTo(x + 0.62 * s, y - 0.58 * s);
@@ -3638,10 +3584,14 @@ return { paperGrain, washes };
 })();
 modules['backdrop'] = (() => {
 const { clamp } = modules['micro-core'];
+const { drawLandscape } = modules['landscape'];
 
 const ART = {
   cover: { src: './assets/bg-cover-ghibli.webp', focus: 0.12, edge: 822 / 1024 },
   clinic: { src: './assets/bg-clinic-ghibli.webp', focus: 0, edge: 801 / 1024 },
+  morning: { src: './assets/journey-morning-ghibli.webp' },
+  rain: { src: './assets/journey-rain-ghibli.webp' },
+  night: { src: './assets/journey-night-ghibli.webp' },
 };
 const PANE = [[0, 0.143], [0.135, 0.183], [0.135, 0.552], [0, 0.572]];
 const TINTS = { morning: null, rain: '#C3D3DA', night: '#A99BC6' };
@@ -3690,12 +3640,26 @@ function drawBackdrop(c, name, layout, light, counterY) {
   else tint(c, layout, TINTS[light]);
 }
 
+function drawScenery(c, name, { w, h, view = 0.8, clock }) {
+  if (!backdropReady(name)) {
+    drawLandscape(c, w, h, name, clock);
+    return { x: 0, y: 0, iw: w, ih: h };
+  }
+  const { naturalWidth, naturalHeight } = images[name];
+  const scale = Math.max(w / naturalWidth, h / naturalHeight);
+  const iw = naturalWidth * scale;
+  const ih = naturalHeight * scale;
+  const spot = { x: (w - iw) * 0.6, y: (h - ih) * view, iw, ih };
+  c.drawImage(images[name], spot.x, spot.y, iw, ih);
+  return spot;
+}
+
 function panePath(c, layout, counterY) {
   const { x, y, iw, ih } = placement('clinic', layout, counterY);
   PANE.forEach(([px, py]) => c.lineTo(x + px * iw, y + py * ih));
   c.closePath();
 }
-return { preloadBackdrops, backdropReady, drawBackdrop, panePath };
+return { preloadBackdrops, backdropReady, drawBackdrop, drawScenery, panePath };
 })();
 modules['room'] = (() => {
 const { C, LIGHTS } = modules['palette'];
@@ -3936,7 +3900,7 @@ function branch(c, x, y, side, clock) {
   c.save();
   c.translate(x, y);
   c.rotate(side * (0.06 + Math.sin(clock / 1100) * 0.03));
-  [[-16, 20, 0.5], [6, 34, 0.1], [22, 14, -0.5]].forEach(([dx, dy, rot]) => oval(c, side * dx, dy, 10, 27, 'rgba(63,125,112,0.88)', 0, C.ink, side * rot));
+  [[-16, 20, 0.5], [6, 34, 0.1], [22, 14, -0.5]].forEach(([dx, dy, rot]) => oval(c, side * dx, dy, 10, 27, 'rgba(126,152,104,0.80)', 0, C.ink, side * rot));
   c.restore();
 }
 
@@ -3965,9 +3929,11 @@ function roundedClip(c, x, y, w, h, r) {
 return { WINDOW, drawRoom, drawAmbient, roundedClip };
 })();
 modules['journey-card'] = (() => {
-const { C } = modules['palette'];
-const { box, dot, oval, line, text, heart, shape, checkMark } = modules['art'];
-const { drawLandscape, drawRain } = modules['landscape'];
+const { C, SERIF } = modules['palette'];
+const { box, dot, line, text, paintedHeart, checkMark } = modules['art'];
+const { drawRain } = modules['landscape'];
+const { drawScenery } = modules['backdrop'];
+const { drawWalker } = modules['sprites'];
 const { paperGrain } = modules['texture'];
 const { clamp } = modules['micro-core'];
 const { journeyOf, lightOf, JOURNEY_COUNT } = modules['journey'];
@@ -3976,63 +3942,13 @@ const { SKIP_AFTER_MS } = modules['game'];
 
 const WALK_MS = 3600;
 
-function umbrella(c) {
-  line(c, [[4, -14], [4, -42]], C.deep, 2);
-  shape(c, C.honey, () => {
-    c.moveTo(-18, -36);
-    c.quadraticCurveTo(4, -66, 26, -36);
-    c.quadraticCurveTo(15, -42, 4, -36);
-    c.quadraticCurveTo(-7, -42, -18, -36);
-  }, 2, C.deep);
-}
-
-function lantern(c, clock) {
-  dot(c, 21, -9, 20 + Math.sin(clock / 260) * 2, 'rgba(255,214,130,0.42)', 0);
-  line(c, [[9, -16], [21, -18]], C.deep, 2);
-  box(c, 16, -17, 10, 13, 3, '#FFE6A6', 2, C.deep);
-}
-
-function satchel(c) {
-  box(c, -16, -17, 13, 11, 3, C.cream, 2, C.deep);
-  line(c, [[-9.5, -14.5], [-9.5, -8.5]], C.green, 2);
-  line(c, [[-12.5, -11.5], [-6.5, -11.5]], C.green, 2);
-}
-
-const GEAR = { morning: satchel, rain: umbrella, night: lantern };
-
-function walker(c, x, y, scale, name, clock) {
-  const step = Math.sin(clock / 110);
-  c.save();
-  c.translate(x, y - Math.abs(step) * 2);
-  c.scale(scale, scale);
-  oval(c, 0, 2, 17, 4, C.shadow, 0);
-  [-6, 6].forEach((dx, i) => line(c, [[dx, -6], [dx + (i ? step : -step) * 4, 1]], '#F4BE80', 5));
-  shape(c, null, () => {
-    c.moveTo(-12, -10);
-    c.quadraticCurveTo(-26, -12, -23, -26 + step * 3);
-  }, 5, '#F4BE80');
-  box(c, -13, -20, 26, 16, 8, C.mint, 2, C.deep);
-  shape(c, '#F4BE80', () => {
-    c.moveTo(1, -24);
-    c.lineTo(2, -38);
-    c.lineTo(10, -32);
-    c.lineTo(17, -38);
-    c.lineTo(19, -24);
-    c.quadraticCurveTo(18, -14, 10, -14);
-    c.quadraticCurveTo(2, -14, 1, -24);
-  }, 2, C.deep);
-  [7, 14].forEach((ex) => dot(c, ex, -25, 1.5, C.deep, 0));
-  GEAR[name](c, clock);
-  c.restore();
-}
-
 function pips(c, x, y, current) {
   for (let i = 0; i < JOURNEY_COUNT; i += 1) {
     const px = x + (i - 1) * 42;
     if (i) line(c, [[px - 28, y], [px - 14, y]], C.faint, 3);
-    dot(c, px, y, 11, i < current ? C.green : i === current ? C.honey : C.cream, 2.5);
+    dot(c, px, y, 13, i < current ? C.green : i === current ? C.honey : C.cream, 2.5);
     if (i < current) checkMark(c, px, y, 9, C.white, 3);
-    else text(c, String(i + 1), px, y + 1, 12);
+    else text(c, String(i + 1), px, y + 1, 16);
   }
 }
 
@@ -4041,9 +3957,9 @@ function healBadge(c, x, y, t) {
   c.save();
   c.translate(x, y);
   c.scale(pop, pop);
-  box(c, -66, -17, 132, 34, 17, '#DDF0E4', 2.5);
-  heart(c, -45, 0, 10, C.honey, 2.2);
-  text(c, UI.healed, 13, 1, 15);
+  box(c, -66, -17, 132, 34, 17, C.soft, 2);
+  paintedHeart(c, -48, 0, 10, C.life);
+  text(c, UI.healed, 12, 1, 16);
   c.restore();
 }
 
@@ -4054,18 +3970,18 @@ function label(c, g, layout) {
   c.save();
   c.translate(layout.wide ? 306 : layout.w / 2, layout.h - 176 + slide * 60);
   box(c, -165, -96, 338, 242, 16, C.shadow, 0);
-  box(c, -169, -102, 338, 242, 16, C.cream, 3);
+  box(c, -169, -102, 338, 242, 16, C.cream, 2);
   c.save();
   c.setLineDash([5, 6]);
   box(c, -160, -93, 320, 224, 11, null, 1.6, C.faint);
   c.restore();
   const over = index < JOURNEY_COUNT ? `${UI.journeyWord} ${index + 1} · ${copy.name}` : copy.name;
-  text(c, over, 0, -66, 19, { fill: '#2C7863' });
-  text(c, copy.title, 0, -34, 27);
+  text(c, over, 0, -66, 19, { fill: C.leaf });
+  text(c, copy.title, 0, -34, 27, { family: SERIF, weight: 700 });
   copy.goal.forEach((row, i) => text(c, row, 0, 0 + i * 21, 17, { weight: 700 }));
   if (g.healed) healBadge(c, 0, 54, g.t);
   else pips(c, 0, 54, index);
-  if (g.t > SKIP_AFTER_MS) text(c, UI.skip, 0, 102, 15, { weight: 700, fill: '#2C7863' });
+  if (g.t > SKIP_AFTER_MS) text(c, UI.skip, 0, 102, 16, { weight: 700, fill: C.leaf });
   c.restore();
 }
 
@@ -4073,25 +3989,54 @@ function drawJourney(c, g, layout, clock) {
   const name = lightOf(g);
   const { w, h, wide } = layout;
   const land = wide ? h : h - 226;
-  drawLandscape(c, w, land, name, clock);
+  const scene = drawScenery(c, name, { w, h: land, clock });
   if (!wide) {
     c.fillStyle = C.paper;
     c.fillRect(0, land - 1, w, h - land + 1);
   }
   const k = clamp(g.t / WALK_MS, 0, 1);
-  const from = wide ? 0.56 : 0.12;
-  walker(c, w * (from + k * (0.7 - from)), land * (wide ? 0.8 : 0.85), wide ? 1.5 : 1.25, name, clock);
+  const from = wide ? 0.58 : 0.14;
+  const x = w * (from + k * (0.74 - from));
+  const u = (x - scene.x) / scene.iw;
+  drawWalker(c, { x, feet: scene.y + scene.ih * (0.79 + 0.12 * u), height: wide ? 190 : 138, name, clock });
   if (name === 'rain') drawRain(c, w, land, clock, 60);
   label(c, g, layout);
   paperGrain(c, w, h);
 }
 return { drawJourney };
 })();
-modules['photo'] = (() => {
+modules['doctors'] = (() => {
 const { C } = modules['palette'];
-const { box, text, star4 } = modules['art'];
-const { drawLandscape } = modules['landscape'];
-const { drawDoctor, drawSwaddled } = modules['doctors'];
+const { line, shape } = modules['art'];
+const { catBody, catHead } = modules['cat'];
+const { patientBody, patientHead } = modules['sprites'];
+
+function blanket(c, x, y, r) {
+  shape(c, '#F7F1E4', () => {
+    c.moveTo(x - r * 0.9, y + r * 0.86);
+    c.quadraticCurveTo(x - r * 1.35, y + r * 2, x - r * 0.8, y + r * 2.4);
+    c.lineTo(x + r * 0.8, y + r * 2.4);
+    c.quadraticCurveTo(x + r * 1.35, y + r * 2, x + r * 0.9, y + r * 0.86);
+    c.quadraticCurveTo(x, y + r * 1.36, x - r * 0.9, y + r * 0.86);
+  }, 2);
+  line(c, [[x + r * 0.86, y + r * 0.95], [x - r * 0.45, y + r * 2.35]], C.mint, 5);
+}
+
+function drawSwaddled(c, { x, y, r, fur, mood }) {
+  const head = { x, y, r, fur };
+  const painted = patientBody(c, { fur, head, bottom: y + r * 2.4 });
+  if (!painted) catBody(c, { fur, x, top: y + r * 0.5, bottom: y + r * 2.3, wide: r * 2.1, tail: false, paws: false });
+  blanket(c, x, y, r);
+  if (!patientHead(c, { ...head, mood })) catHead(c, { ...head, mood, mouth: 'smile' });
+}
+return { drawSwaddled };
+})();
+modules['photo'] = (() => {
+const { C, SERIF } = modules['palette'];
+const { box, text, petal } = modules['art'];
+const { drawScenery } = modules['backdrop'];
+const { drawSwaddled } = modules['doctors'];
+const { drawDoctor } = modules['sprites'];
 const { paperGrain } = modules['texture'];
 const { roundedClip } = modules['room'];
 const { clamp } = modules['micro-core'];
@@ -4104,12 +4049,12 @@ function portrait(c, fur, clock) {
   c.save();
   roundedClip(c, -W / 2 + 14, -H / 2 + 14, W - 28, 196, 6);
   c.translate(-W / 2, -H / 2);
-  drawLandscape(c, W, 224, 'night', clock, { size: 0.8, orbAt: [0.36, 0.14] });
+  drawScenery(c, 'night', { w: W, h: 224, view: 0.2, clock });
   c.fillStyle = 'rgba(255,205,130,0.20)';
   c.fillRect(0, 0, W, H);
-  drawDoctor(c, 0, { x: 76, y: 96, r: 38, look: { x: 0.7, y: 0.4 } });
-  drawDoctor(c, 1, { x: 254, y: 96, r: 38, look: { x: -0.7, y: 0.4 } });
-  drawSwaddled(c, { x: 165, y: 116, r: 42, fur, mood: 'happy' });
+  drawDoctor(c, 0, { x: 80, y: 100, r: 42 });
+  drawDoctor(c, 1, { x: 250, y: 100, r: 42 });
+  drawSwaddled(c, { x: 165, y: 138, r: 38, fur, mood: 'happy' });
   c.restore();
 }
 
@@ -4119,9 +4064,10 @@ function drawPhoto(c, { x, y, scale, fur, clock }) {
   c.rotate(-0.035);
   c.scale(scale, scale);
   box(c, -W / 2 + 6, -H / 2 + 9, W, H, 8, C.shadow, 0);
-  box(c, -W / 2, -H / 2, W, H, 8, C.cream, 2.5, C.faint);
+  box(c, -W / 2, -H / 2, W, H, 8, C.cream, 2, C.ink);
+  box(c, -W / 2 + 11, -H / 2 + 11, W - 22, 202, 7, '#EADBC0', 0);
   portrait(c, fur, clock);
-  text(c, UI.dedicationCats, 0, H / 2 - 28, 18);
+  text(c, UI.dedicationCats, 0, H / 2 - 28, 18, { family: SERIF, weight: 700 });
   c.restore();
   box(c, x - 34, y - (H / 2) * scale - 14, 68, 24, 3, 'rgba(234,182,83,0.72)', 0);
 }
@@ -4130,13 +4076,13 @@ const SPARKS = [[42, 96, 9], [350, 90, 8], [30, 300, 7], [362, 306, 9]];
 
 function drawMemory(c, layout, fur, clock) {
   const { w, h, wide } = layout;
-  drawLandscape(c, w, h, 'night', clock, { size: 0.55 });
-  c.fillStyle = 'rgba(31,63,94,0.22)';
+  drawScenery(c, 'night', { w, h, clock });
+  c.fillStyle = 'rgba(255,196,120,0.10)';
   c.fillRect(0, 0, w, h);
   if (wide) drawPhoto(c, { x: 224, y: 300, scale: 1.18, fur, clock });
   else {
     drawPhoto(c, { x: w / 2, y: 158 + (h - 660) * 0.3, scale: 1, fur, clock });
-    SPARKS.forEach(([sx, sy, r], i) => star4(c, sx, sy, r * (0.8 + 0.2 * Math.sin(clock / 300 + i)), C.honey, 2));
+    SPARKS.forEach(([sx, sy, r], i) => petal(c, sx + Math.sin(clock / 700 + i) * 8, sy, r, C.honey, clock / 900 + i));
   }
   paperGrain(c, w, h);
 }
@@ -4150,7 +4096,7 @@ function stamp(c, layout, t) {
   c.rotate(-0.08);
   c.scale(1.5 - 0.5 * k, 1.5 - 0.5 * k);
   box(c, -150, -38, 300, 76, 16, C.cream, 5, C.green);
-  text(c, UI.discharged, 0, 1, 34, { fill: '#2C7863' });
+  text(c, UI.discharged, 0, 1, 34, { fill: C.leaf, family: SERIF, weight: 700 });
   c.restore();
 }
 
@@ -4176,7 +4122,7 @@ const { drawHud, drawOverlay } = modules['hud'];
 const { drawAmbient, drawRoom } = modules['room'];
 const { drawJourney } = modules['journey-card'];
 const { drawDischarge, drawMemory } = modules['photo'];
-const { drawDoctor } = modules['doctors'];
+const { drawDoctor } = modules['sprites'];
 const { lightOf } = modules['journey'];
 
 function inField(c, layout, draw) {
@@ -4204,7 +4150,7 @@ function paintRound(c, canvas, g, view) {
     if (g.phase === 'result' && g.micro.outcome === 'win') winBurst(c, clock);
   });
   drawAmbient(c, layout, light, clock);
-  if (layout.wide) drawDoctor(c, 0, { x: 206, y: 446, r: 62, look: { x: 0.9, y: 0.2 } });
+  if (layout.wide) drawDoctor(c, 0, { x: 206, y: 440, r: 64 });
   drawHud(c, g, view);
   drawOverlay(c, g, layout);
 }
