@@ -1,0 +1,46 @@
+:root { --shell: #c9c6bd; --shell-dark: #a7a398; --ink: #2b2d3a; --bezel: #4b4d5c; --a: #8d2350; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--shell); color: var(--ink); overscroll-behavior: none; }
+body { font: 700 13px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#console {
+  display: grid; grid-template-rows: 48px minmax(0, 1fr) auto; height: 100dvh;
+  padding: calc(env(safe-area-inset-top, 0px) + 2px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+#top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 10px; }
+#top button { min-width: 64px; height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: var(--shell-dark); color: #15161d; }
+#slot { display: grid; place-items: center; min-height: 0; margin: 4px 6px; }
+#stage { display: block; image-rendering: pixelated; background: #8bac0f; box-shadow: 0 0 0 6px var(--bezel); border-radius: 1px; touch-action: none; }
+#controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px max(34px, 9dvh); touch-action: none; }
+#pad { position: relative; width: 160px; height: 132px; touch-action: none; }
+#pad i { position: absolute; display: grid; place-items: center; background: var(--ink); color: #8f92a3; font-style: normal; font-size: 24px; }
+#pad .l { left: 0; top: 30px; width: 80px; height: 72px; border-radius: 14px 0 0 14px; }
+#pad .r { right: 0; top: 30px; width: 80px; height: 72px; border-radius: 0 14px 14px 0; }
+#pad .d { left: 50px; top: 96px; width: 60px; height: 36px; border-radius: 0 0 14px 14px; font-size: 16px; }
+#pad .u { left: 50px; top: 0; width: 60px; height: 34px; border-radius: 14px 14px 0 0; }
+#pad.left .l, #pad.right .r, #pad.down .d { background: #474a5e; color: #fff; }
+#buttons { position: relative; width: 176px; height: 150px; touch-action: none; }
+#buttons b { position: absolute; display: grid; place-content: center; justify-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--a); color: #fff; font-size: 30px; line-height: 1; box-shadow: 0 6px 0 #5b1231; }
+#buttons small { margin-top: 5px; font-size: 11px; }
+#btn-b { left: 0; bottom: 6px; }
+#btn-a { right: 0; top: 0; }
+#buttons.a #btn-a, #buttons.b #btn-b { transform: translateY(5px); box-shadow: 0 1px 0 #5b1231; }
+#keys { display: none; margin: 0; padding: 8px 0 14px; text-align: center; }
+#keys kbd { display: inline-block; padding: 3px 8px; border-radius: 5px; background: var(--ink); color: #fff; font: inherit; }
+#live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#btn-update { position: fixed; z-index: 20; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); translate: -50% 0; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--ink); color: #fff; }
+#btn-update[hidden], body[data-mode='play'] #btn-update { display: none; }
+#gg-fb-pill { min-height: 44px !important; opacity: 1 !important; }
+@media (max-width: 359px) { .gg-fb-word { display: none; } #controls { padding-inline: 8px; } #pad { width: 136px; } #pad .l, #pad .r { width: 68px; } #pad .d, #pad .u { left: 38px; } #buttons { width: 156px; height: 136px; } #buttons b { width: 78px; height: 78px; } }
+@media (hover: hover) and (pointer: fine) {
+  #controls { display: none; }
+  #keys { display: block; }
+}
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  #console { grid-template: 48px minmax(0, 1fr) / 1fr; }
+  #controls { position: fixed; inset: auto 0 0; padding: 0 calc(env(safe-area-inset-right, 0px) + 14px) 18px calc(env(safe-area-inset-left, 0px) + 10px); pointer-events: none; }
+  #controls > * { pointer-events: auto; }
+  #slot { margin-inline: 180px 196px; }
+}

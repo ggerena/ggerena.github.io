@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#c9c6bd">
+  <meta name="description" content="Un pingüino, un paraguas y mucho viento. Plataformas cortas con sabor a consola portátil de 1992.">
+  <title>ピングランド２ · Pingu Land 2</title>
+  <link rel="canonical" href="https://ggerena.cl/games/pinguino-paraguas/">
+  <meta property="og:url" content="https://ggerena.cl/games/pinguino-paraguas/">
+  <meta property="og:title" content="ピングランド２ · Pingu Land 2">
+  <meta property="og:description" content="Salta, abre el paraguas y deja que el viento te suba.">
+  <meta property="og:image" content="https://ggerena.cl/games/pinguino-paraguas/assets/og-cover.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="title">
+  <main id="console">
+    <div id="top">
+      <button id="btn-sound" type="button" aria-label="Sonido"></button>
+      <button id="btn-start" type="button" aria-label="Start: comenzar o pausar">START</button>
+    </div>
+    <div id="slot"><canvas id="stage" width="160" height="144" role="img" aria-label="ピングランド２, Pingu Land 2"></canvas></div>
+    <div id="controls">
+      <div id="pad" role="group" aria-label="Dirección"><i class="u"></i><i class="l">◀</i><i class="r">▶</i><i class="d">▼</i></div>
+      <div id="buttons" role="group" aria-label="Botones B y A"><b id="btn-b">B<small>CORRE</small></b><b id="btn-a">A<small>SALTA</small></b></div>
+    </div>
+    <p id="keys"><kbd>←</kbd> <kbd>→</kbd> caminar · <kbd>Z</kbd> o <kbd>Espacio</kbd> A: saltar y paraguas · <kbd>X</kbd> o <kbd>Shift</kbd> B: correr y picada · <kbd>Esc</kbd> pausa</p>
+  </main>
+  <p id="live" role="status" aria-live="polite"></p>
+  <button id="btn-update" type="button" hidden>Nueva versión · Actualizar</button>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
