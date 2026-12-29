@@ -1,6 +1,7 @@
 import { LIVES, phaseMs } from './game.mjs';
 import { INK, RED, WASHI, GOLD, shape, curve, at, label, bigLabel, pillLabel, sheep, oniBust, mikan } from './art.mjs';
 import { BOSS_ID } from './microgames.mjs';
+import { drawBellMiss, isBellMiss } from './microart-bell.mjs';
 import { drawGesture } from './gesture.mjs';
 import { rays } from './scenery.mjs';
 import { t } from './i18n.mjs';
@@ -53,6 +54,12 @@ function drawMascots(c, { game, now }) {
   at(c, { x: 112, y: 122 - Math.abs(Math.sin(now / 55)) * 14, s: 1.05 }, () => oniBust(c, { laughing: true }));
 }
 
+function drawLoss(c, view) {
+  const { micro } = view.game;
+  if (isBellMiss(micro)) drawBellMiss(c, micro);
+  else drawMascots(c, view);
+}
+
 const MARK_SPOTS = {
   fukuwarai: { x: -132, y: -128, size: 0.6 },
   koma: { x: -120, y: -60, size: 0.6 },
@@ -93,7 +100,7 @@ export const OVERLAYS = {
   result(c, view) {
     const { game, lang, age } = view;
     const win = game.micro.outcome === 'win';
-    if (!win) drawMascots(c, view);
+    if (!win) drawLoss(c, view);
     const { size, ...spot } = MARK_SPOTS[game.micro.id] || MARK_SPOT;
     if (!win || game.micro.id !== BOSS_ID) at(c, { ...spot, s: size * Math.min(1, 0.6 + age / 200) }, () => resultMark(c, win));
     at(c, { y: 36 }, () => band(c, 58, 'rgba(43, 35, 32, 0.82)'));

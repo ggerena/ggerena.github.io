@@ -684,7 +684,7 @@ const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.14';
+const VERSION = '0.4.15';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -1196,6 +1196,114 @@ function kagami(c, { fruit = true, sway = 0 } = {}) {
 }
 return { INK, RED, WASHI, GOLD, LIGHT, FONT, shape, ball, curve, at, label, bigLabel, pillLabel, starPath, bow, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami };
 })();
+modules['gesture-kit'] = (() => {
+const { INK, RED, LIGHT, shape, curve, at } = modules['art'];
+const { mix } = modules['micro-core'];
+
+const FULL = Math.PI * 2;
+
+function hand(c) {
+  shape(c, '#FFFDF6', () => {
+    c.moveTo(-9, 0);
+    c.quadraticCurveTo(0, -12, 9, 0);
+    c.lineTo(9, 26);
+    c.lineTo(30, 32);
+    c.quadraticCurveTo(38, 40, 32, 66);
+    c.lineTo(-10, 66);
+    c.quadraticCurveTo(-28, 48, -24, 34);
+    c.lineTo(-9, 40);
+    c.closePath();
+  }, 5);
+}
+
+function outlined(c, color, width, path) {
+  curve(c, INK, width + 6, path);
+  curve(c, color, width, path);
+}
+
+function finger(c, { x, y, s = 0.9 }, down) {
+  at(c, { x, y, s }, () => {
+    if (down) outlined(c, LIGHT, 6, () => c.arc(0, 0, 24, 0, FULL));
+    at(c, { y: down ? 2 : 26 }, () => hand(c));
+  });
+}
+
+function burst(c, { x, y }) {
+  outlined(c, LIGHT, 5, () => [-2.4, -1.57, -0.74].forEach((angle) => {
+    c.moveTo(x + Math.cos(angle) * 24, y + Math.sin(angle) * 24);
+    c.lineTo(x + Math.cos(angle) * 38, y + Math.sin(angle) * 38);
+  }));
+}
+
+function route(c, from, to) {
+  c.setLineDash([7, 15]);
+  outlined(c, '#FFFFFF', 5, () => {
+    c.moveTo(from.x, from.y);
+    c.lineTo(to.x, to.y);
+  });
+  c.setLineDash([]);
+}
+
+function ghost(c, place, paint) {
+  at(c, place, () => {
+    c.globalAlpha *= 0.65;
+    paint();
+  });
+}
+
+function carry(c, { from, to, k, paint }) {
+  const spot = mix(from, to, k);
+  route(c, from, to);
+  ghost(c, spot, () => paint(c));
+  finger(c, { x: spot.x, y: spot.y + 8 }, true);
+}
+
+function arrow(c, { x, y }, side) {
+  outlined(c, '#FFFFFF', 6, () => {
+    c.moveTo(x, y + side * 18);
+    c.lineTo(x, y - side * 18);
+    c.moveTo(x - 11, y - side * 6);
+    c.lineTo(x, y - side * 18);
+    c.lineTo(x + 11, y - side * 6);
+  });
+}
+
+const TICK = [[-13, 0], [-3, 12], [16, -14]];
+const CROSS = [[-13, -12], [13, 12], [0, 0], [13, -12], [-13, 12]];
+
+function verdict(c, good) {
+  outlined(c, good ? LIGHT : RED, 7, () => (good ? TICK : CROSS).forEach(([x, y]) => c.lineTo(x, y)));
+}
+return { FULL, outlined, finger, burst, route, ghost, carry, arrow, verdict };
+})();
+modules['cover'] = (() => {
+const { at, kagami, mikan } = modules['art'];
+const { burst, carry } = modules['gesture-kit'];
+
+const LOOP_MS = 3200;
+const CARRY_MS = 1000;
+const LAND_MS = 260;
+const TOP = { x: 0, y: -102 };
+const HOME = { x: 128, y: -8 };
+
+const ease = (k) => k * k * (3 - 2 * k);
+
+function landed(c, age) {
+  const squash = 0.28 * Math.max(0, 1 - age / LAND_MS);
+  at(c, { x: TOP.x, y: TOP.y + 19 * squash, sx: 1 + squash, sy: 1 - squash }, () => mikan(c));
+  if (age < LAND_MS) burst(c, { x: TOP.x, y: TOP.y - 4 });
+}
+
+function drawCover(c, { layout, now, still }) {
+  const t = still ? LOOP_MS : now % LOOP_MS;
+  at(c, layout.menuPile, () => {
+    kagami(c, { fruit: false });
+    if (t < CARRY_MS) carry(c, { from: HOME, to: TOP, k: ease(t / CARRY_MS), paint: mikan });
+    else landed(c, t - CARRY_MS);
+  });
+}
+return { drawCover };
+})();
 modules['props'] = (() => {
 const { INK, RED, WASHI, GOLD, shape, ball, curve, at, oniBust } = modules['art'];
 
@@ -1441,6 +1549,85 @@ function drawBoss(c, s, view) {
 const EXTRA_SCENES = { kite: drawKite, otoshidama: drawOtoshidama, soba: drawSoba, hanetsuki: drawHanetsuki, boss: drawBoss };
 return { moodOf, progressRing, EXTRA_SCENES };
 })();
+modules['microart-bell'] = (() => {
+const { INK, WASHI, GOLD, LIGHT, shape, ball, curve, at, sheep } = modules['art'];
+const { outlined } = modules['gesture-kit'];
+const { moodOf } = modules['microart-extra'];
+const { bellPower, bellZone } = modules['microgames'];
+
+function bigBell(c, swing) {
+  at(c, { x: 88, y: -128, r: swing }, () => {
+    curve(c, INK, 9, () => {
+      c.moveTo(0, -34);
+      c.lineTo(0, 8);
+    });
+    shape(c, '#5E8C6A', () => {
+      c.moveTo(-40, 40);
+      c.quadraticCurveTo(-36, 0, 0, 0);
+      c.quadraticCurveTo(36, 0, 40, 40);
+      c.lineTo(50, 178);
+      c.lineTo(-50, 178);
+      c.closePath();
+    }, 5);
+    shape(c, GOLD, () => c.rect(-46, 104, 92, 12), 3);
+    ball(c, [0, 142, 16], GOLD, 3);
+    [-20, 0, 20].forEach((x) => ball(c, [x, 52, 5], GOLD, 2));
+  });
+}
+
+function log(c, head) {
+  curve(c, '#99602E', 4, () => {
+    [-100, -30].forEach((x) => {
+      c.moveTo(head + x, 12);
+      c.lineTo(-20 + x, -170);
+    });
+  });
+  shape(c, '#D79A5B', () => c.roundRect(head - 130, -4, 130, 34, 10), 5);
+  ball(c, [head - 6, 13, 8, 15], '#F3D9AE', 3);
+}
+
+const gaugeX = (k) => -140 + 280 * k;
+
+function gauge(c, power, zone, marker = WASHI) {
+  shape(c, WASHI, () => c.roundRect(-144, 134, 288, 30, 12), 5);
+  shape(c, LIGHT, () => c.rect(gaugeX(zone.from), 137, 280 * (zone.to - zone.from), 24), 3);
+  shape(c, marker, () => c.roundRect(gaugeX(power) - 6, 124, 12, 50, 5), 4);
+}
+
+const MISS_COLORS = { weak: '#5BB4E5', strong: '#FF5A4A' };
+
+const isBellMiss = (s) => s.id === 'bell' && s.why in MISS_COLORS;
+
+function drawBellMiss(c, s) {
+  const color = MISS_COLORS[s.why];
+  const power = bellPower(s);
+  const zone = bellZone(s);
+  const from = gaugeX(power);
+  const to = gaugeX((zone.from + zone.to) / 2);
+  const back = Math.sign(from - to) * 14;
+  gauge(c, power, zone, color);
+  outlined(c, color, 8, () => {
+    c.moveTo(from, 118);
+    c.lineTo(from, 98);
+    c.lineTo(to, 98);
+    c.moveTo(to + back, 84);
+    c.lineTo(to, 98);
+    c.lineTo(to + back, 112);
+  });
+}
+
+function drawBell(c, s, { now, age }) {
+  const power = bellPower(s);
+  const won = s.outcome === 'win';
+  const strike = won ? Math.min(1, age / 60) : 0;
+  const head = 26 - power * 70 * (1 - strike) + strike * 16;
+  bigBell(c, won ? Math.sin(age / 50) * 0.07 : 0);
+  log(c, head);
+  sheep(c, { x: head - 118, y: 82, s: 0.72, mood: moodOf(s), bob: Math.sin(now / 200) * 2, r: -power * 0.2 });
+  gauge(c, power, bellZone(s));
+}
+return { gaugeX, isBellMiss, drawBellMiss, drawBell };
+})();
 modules['props-final'] = (() => {
 const { INK, RED, WASHI, GOLD, shape, ball, curve, at } = modules['art'];
 
@@ -1640,9 +1827,10 @@ return { inkStroke, FINAL_SCENES };
 })();
 modules['microart'] = (() => {
 const { INK, RED, WASHI, GOLD, LIGHT, shape, ball, curve, at, starPath, sheep, arm, mortar, mochi, mallet, oniBust, mikan, kagami } = modules['art'];
+const { drawBell } = modules['microart-bell'];
 const { EXTRA_SCENES, moodOf } = modules['microart-extra'];
 const { FINAL_SCENES } = modules['microart-final'];
-const { SNOW_ONIS, SNOW_TELL, SNOW_Y, MIKAN_TOP, ballAt, bellPower, bellZone, flockAt, mikanAt, mikanTop, mochiAt } = modules['microgames'];
+const { SNOW_ONIS, SNOW_TELL, SNOW_Y, MIKAN_TOP, ballAt, flockAt, mikanAt, mikanTop, mochiAt } = modules['microgames'];
 
 const KAGAMI_S = 0.9;
 
@@ -1732,56 +1920,6 @@ function drawSnow(c, s, { now }) {
   s.balls.forEach((one) => drawBall(c, one));
 }
 
-function bigBell(c, swing) {
-  at(c, { x: 88, y: -128, r: swing }, () => {
-    curve(c, INK, 9, () => {
-      c.moveTo(0, -34);
-      c.lineTo(0, 8);
-    });
-    shape(c, '#5E8C6A', () => {
-      c.moveTo(-40, 40);
-      c.quadraticCurveTo(-36, 0, 0, 0);
-      c.quadraticCurveTo(36, 0, 40, 40);
-      c.lineTo(50, 178);
-      c.lineTo(-50, 178);
-      c.closePath();
-    }, 5);
-    shape(c, GOLD, () => c.rect(-46, 104, 92, 12), 3);
-    ball(c, [0, 142, 16], GOLD, 3);
-    [-20, 0, 20].forEach((x) => ball(c, [x, 52, 5], GOLD, 2));
-  });
-}
-
-function log(c, head) {
-  curve(c, '#99602E', 4, () => {
-    [-100, -30].forEach((x) => {
-      c.moveTo(head + x, 12);
-      c.lineTo(-20 + x, -170);
-    });
-  });
-  shape(c, '#D79A5B', () => c.roundRect(head - 130, -4, 130, 34, 10), 5);
-  ball(c, [head - 6, 13, 8, 15], '#F3D9AE', 3);
-}
-
-const gaugeX = (k) => -140 + 280 * k;
-
-function gauge(c, power, zone) {
-  shape(c, WASHI, () => c.roundRect(-144, 134, 288, 30, 12), 5);
-  shape(c, LIGHT, () => c.rect(gaugeX(zone.from), 137, 280 * (zone.to - zone.from), 24), 3);
-  shape(c, WASHI, () => c.roundRect(gaugeX(power) - 6, 124, 12, 50, 5), 4);
-}
-
-function drawBell(c, s, { now, age }) {
-  const power = bellPower(s);
-  const won = s.outcome === 'win';
-  const strike = won ? Math.min(1, age / 60) : 0;
-  const head = 26 - power * 70 * (1 - strike) + strike * 16;
-  bigBell(c, won ? Math.sin(age / 50) * 0.07 : 0);
-  log(c, head);
-  sheep(c, { x: head - 118, y: 82, s: 0.72, mood: moodOf(s), bob: Math.sin(now / 200) * 2, r: -power * 0.2 });
-  gauge(c, power, bellZone(s));
-}
-
 function gusts(c, side, now) {
   [0, 1, 2].forEach((i) => {
     const k = (now / 600 + i / 3) % 1;
@@ -1820,7 +1958,7 @@ function drawFlock(c, s, { now }) {
 const SCENES = { mochi: drawMochi, snow: drawSnow, bell: drawBell, mikan: drawMikan, sheep: drawFlock, ...EXTRA_SCENES, ...FINAL_SCENES };
 
 const drawMicro = (c, s, view) => SCENES[s.id](c, s, view);
-return { gaugeX, drawMicro };
+return { drawMicro };
 })();
 modules['demo'] = (() => {
 const { SNOW_TELL, BELL, bellZone } = modules['microgames'];
@@ -1885,86 +2023,6 @@ const DEMOS = {
 const demoOf = (s, t) => ({ ...s, age: 0, ...DEMOS[s.id]?.(s, t) });
 return { demoOf };
 })();
-modules['gesture-kit'] = (() => {
-const { INK, RED, LIGHT, shape, curve, at } = modules['art'];
-const { mix } = modules['micro-core'];
-
-const FULL = Math.PI * 2;
-
-function hand(c) {
-  shape(c, '#FFFDF6', () => {
-    c.moveTo(-9, 0);
-    c.quadraticCurveTo(0, -12, 9, 0);
-    c.lineTo(9, 26);
-    c.lineTo(30, 32);
-    c.quadraticCurveTo(38, 40, 32, 66);
-    c.lineTo(-10, 66);
-    c.quadraticCurveTo(-28, 48, -24, 34);
-    c.lineTo(-9, 40);
-    c.closePath();
-  }, 5);
-}
-
-function outlined(c, color, width, path) {
-  curve(c, INK, width + 6, path);
-  curve(c, color, width, path);
-}
-
-function finger(c, { x, y, s = 0.9 }, down) {
-  at(c, { x, y, s }, () => {
-    if (down) outlined(c, LIGHT, 6, () => c.arc(0, 0, 24, 0, FULL));
-    at(c, { y: down ? 2 : 26 }, () => hand(c));
-  });
-}
-
-function burst(c, { x, y }) {
-  outlined(c, LIGHT, 5, () => [-2.4, -1.57, -0.74].forEach((angle) => {
-    c.moveTo(x + Math.cos(angle) * 24, y + Math.sin(angle) * 24);
-    c.lineTo(x + Math.cos(angle) * 38, y + Math.sin(angle) * 38);
-  }));
-}
-
-function route(c, from, to) {
-  c.setLineDash([7, 15]);
-  outlined(c, '#FFFFFF', 5, () => {
-    c.moveTo(from.x, from.y);
-    c.lineTo(to.x, to.y);
-  });
-  c.setLineDash([]);
-}
-
-function ghost(c, place, paint) {
-  at(c, place, () => {
-    c.globalAlpha *= 0.65;
-    paint();
-  });
-}
-
-function carry(c, { from, to, k, paint }) {
-  const spot = mix(from, to, k);
-  route(c, from, to);
-  ghost(c, spot, () => paint(c));
-  finger(c, { x: spot.x, y: spot.y + 8 }, true);
-}
-
-function arrow(c, { x, y }, side) {
-  outlined(c, '#FFFFFF', 6, () => {
-    c.moveTo(x, y + side * 18);
-    c.lineTo(x, y - side * 18);
-    c.moveTo(x - 11, y - side * 6);
-    c.lineTo(x, y - side * 18);
-    c.lineTo(x + 11, y - side * 6);
-  });
-}
-
-const TICK = [[-13, 0], [-3, 12], [16, -14]];
-const CROSS = [[-13, -12], [13, 12], [0, 0], [13, -12], [-13, 12]];
-
-function verdict(c, good) {
-  outlined(c, good ? LIGHT : RED, 7, () => (good ? TICK : CROSS).forEach(([x, y]) => c.lineTo(x, y)));
-}
-return { FULL, outlined, finger, burst, route, ghost, carry, arrow, verdict };
-})();
 modules['gesture'] = (() => {
 const { RED, WASHI, LIGHT, shape, at, bow, mikan, sheep } = modules['art'];
 const { FULL, arrow, burst, carry, finger, ghost, outlined, route, verdict } = modules['gesture-kit'];
@@ -1973,7 +2031,7 @@ const { SNOW_Y, bellPower, bellZone, mikanTop, mochiAt } = modules['microgames']
 const { SOBA_GOAL, sobaProgress } = modules['microgames-extra'];
 const { EYE, SLOTS } = modules['microgames-final'];
 const { inkStroke } = modules['microart-final'];
-const { gaugeX } = modules['microart'];
+const { gaugeX } = modules['microart-bell'];
 const { envelope } = modules['props'];
 const { PIECE_SIZE, feature } = modules['props-final'];
 const { PADDLE, canHit } = modules['volley'];
@@ -2692,6 +2750,7 @@ modules['hud'] = (() => {
 const { LIVES, phaseMs } = modules['game'];
 const { INK, RED, WASHI, GOLD, shape, curve, at, label, bigLabel, pillLabel, sheep, oniBust, mikan } = modules['art'];
 const { BOSS_ID } = modules['microgames'];
+const { drawBellMiss, isBellMiss } = modules['microart-bell'];
 const { drawGesture } = modules['gesture'];
 const { rays } = modules['scenery'];
 const { t } = modules['i18n'];
@@ -2744,6 +2803,12 @@ function drawMascots(c, { game, now }) {
   at(c, { x: 112, y: 122 - Math.abs(Math.sin(now / 55)) * 14, s: 1.05 }, () => oniBust(c, { laughing: true }));
 }
 
+function drawLoss(c, view) {
+  const { micro } = view.game;
+  if (isBellMiss(micro)) drawBellMiss(c, micro);
+  else drawMascots(c, view);
+}
+
 const MARK_SPOTS = {
   fukuwarai: { x: -132, y: -128, size: 0.6 },
   koma: { x: -120, y: -60, size: 0.6 },
@@ -2784,7 +2849,7 @@ const OVERLAYS = {
   result(c, view) {
     const { game, lang, age } = view;
     const win = game.micro.outcome === 'win';
-    if (!win) drawMascots(c, view);
+    if (!win) drawLoss(c, view);
     const { size, ...spot } = MARK_SPOTS[game.micro.id] || MARK_SPOT;
     if (!win || game.micro.id !== BOSS_ID) at(c, { ...spot, s: size * Math.min(1, 0.6 + age / 200) }, () => resultMark(c, win));
     at(c, { y: 36 }, () => band(c, 58, 'rgba(43, 35, 32, 0.82)'));
@@ -2882,6 +2947,7 @@ return { createFx, sparkle, goldRain, celebrate, hurt, drizzle, stepFx, shakeAt 
 modules['draw'] = (() => {
 const { LIVES } = modules['game'];
 const { GOLD, shape, ball, at, starPath, sheep, kagami } = modules['art'];
+const { drawCover } = modules['cover'];
 const { drawMicro } = modules['microart'];
 const { demoOf } = modules['demo'];
 const { OVERLAYS, drawHud, drawOrder, drawTime } = modules['hud'];
@@ -2898,7 +2964,8 @@ const LAYOUTS = {
     kadomatsu: [[75, 530, 1.15], [835, 530, 1.15]],
     scene: { x: 455, y: 302, s: 1.12 },
     finale: { x: 250, y: 400, s: 1.1 },
-    menuSheep: { x: 200, y: 360, s: 1.7 },
+    menuSheep: { x: 122, y: 380, s: 1.2 },
+    menuPile: { x: 278, y: 396, s: 1 },
     orderY: 84,
     intro: { y: -176, band: 66, order: [-185, 0, 44], hint: [185, 0] },
     time: [165, 518, 580],
@@ -2912,7 +2979,8 @@ const LAYOUTS = {
     kadomatsu: [[36, 612, 0.72], [354, 612, 0.72]],
     scene: { x: 195, y: 362, s: 1 },
     finale: { x: 195, y: 605, s: 0.62 },
-    menuSheep: { x: 195, y: 620, s: 0.95 },
+    menuSheep: { x: 88, y: 240, s: 0.62 },
+    menuPile: { x: 195, y: 243, s: 0.55 },
     orderY: 116,
     intro: { y: -204, band: 116, order: [0, -20, 54], hint: [0, 33] },
     time: [16, 632, 358],
@@ -2980,8 +3048,10 @@ function drawFinale(c, view) {
 }
 
 const SCREENS = {
-  menu(c, { layout, now }) {
+  menu(c, view) {
+    const { layout, now } = view;
     sheep(c, { ...layout.menuSheep, mood: 'joy', bob: Math.sin(now / 300) * 5 });
+    drawCover(c, view);
   },
   play: drawPlay,
   paused: drawPlay,

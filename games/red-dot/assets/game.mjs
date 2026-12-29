@@ -20,10 +20,11 @@ import {earnPaws,pawBadge,pawRow,pawCount} from './medals.mjs';
 import {finished,chapterFull,chapterLine,totalsLine,pawsIn,progressRow,progressLabel,playLabel} from './progress.mjs';
 import {endTime,staying,skipEnding} from './celebrate.mjs';
 import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
+import {HopCue,MissTrace} from './hop-cue.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.20.3',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const APP_VERSION='0.20.4',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -37,7 +38,7 @@ const TOUCH_LIFT=92;
 const playContext=()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null});
 const tel=createTracker(GAME,{version:APP_VERSION,context:playContext});
 const S={screen:'menu',press:null,tapped:-1,hold:0,jumped:false,level:0,dream:null,bonus:null,perks:[],paws:0,chapter:0,world:null,t:0,since:0,loudAt:-9,via:'play',mode:(coarse.matches||'ontouchstart' in window||navigator.maxTouchPoints>0)?'touch':'mouse',
-  fails:{},demoLeft:0,demoPath:null,
+  fails:{},trace:new MissTrace(),demoLeft:0,demoPath:null,
   pointer:{on:false,id:null,x:0,y:0,fingerX:0,fingerY:0,cut:false},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{actions.pause();tel.track('feedback_open',{meta:{via}});},
   onVersionSecret:DEV?()=>{openDev();return true;}:undefined,
@@ -256,7 +257,7 @@ function menuChapter(){
 function showMenu(){
   S.chapter=menuChapter();
   S.dream=null;
-  S.world=new World(0,{demo:true});S.bonus=null;
+  S.world=new World(0,{demo:true});S.bonus=null;scene.hop=new HopCue();
   scene.fishOwned=!!save.fish[S.world.level.code];
   S.demoNext=0;
   resetSceneFX();
@@ -293,6 +294,7 @@ function begin(world,skipCard){
   S.world=world;S.bonus=null;S.ended=false;S.kl.on=false;S.pointer.cut=false;
   S.demoPath=null;S.demoLeft=chapterAt(S.level)===3&&S.fails[world.level.code]>=DEMO.fails?DEMO.time:0;
   S.jumped=false;
+  scene.hop=new HopCue(skipCard?S.trace.last:null);S.trace=new MissTrace();
   scene.fishOwned=!!save.fish[world.level.code];
   resetSceneFX();
   if(skipCard)enterPlay();
@@ -704,8 +706,8 @@ function loud(e,w){
 }
 const REACTORS={
   amague:e=>{sfx.amague();scene.spark(e.x,e.y+8,['#ffc63f','#fff09a'],5,.4);},
-  jump:e=>{if(!e.pounce)S.jumped=true;(e.pounce?sfx.pounce:e.amague?sfx.amagueJump():e.boing?sfx.boing:sfx.jump)();},
-  land:()=>sfx.land(),
+  jump:(e,w)=>{S.trace.jump(w);if(!e.pounce)S.jumped=true;(e.pounce?sfx.pounce:e.amague?sfx.amagueJump():e.boing?sfx.boing:sfx.jump)();},
+  land:(_e,w)=>{S.trace.land(w);sfx.land();},
   tip:()=>sfx.tip(),
   creak:()=>sfx.creak(),
   collapse:e=>{sfx.collapse();scene.spark(e.x,e.y+6,e.kind==='box'?['#d9a560','#a8743a','#f3e3b8']:['#f2c48a','#c98b4f','#8f5a32'],8,.7);},

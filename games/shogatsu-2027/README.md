@@ -1,4 +1,4 @@
-# ひつじの おしょうがつ！ (`v0.4.14`)
+# ひつじの おしょうがつ！ (`v0.4.15`)
 
 *El Año Nuevo de la Oveja* / *Sheep's New Year*. Microjuegos rápidos de Año Nuevo (Año de la Oveja 未) con 3 mandarinas como vidas, en japonés, español, inglés, portugués, coreano y chino.
 
@@ -30,6 +30,7 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app-<
 - Tocar durante la orden adelanta la acción y nunca cuesta una vida.
 - La orden tiene 3 palabras como máximo en los 6 idiomas; la pista va en una píldora oscura.
 - Durante la orden, `demo.mjs` muestra el gesto sobre el objeto real antes de 0,5 s, sin tocar el estado de la ronda. En `bell` y `soba` usa la duración y el recorrido reales del nivel: imitarla gana.
+- Si en `bell` se suelta fuera del dorado, durante el resultado (0,55 s) el marcador queda donde se soltó y una flecha apunta a la franja: celeste hacia la derecha si faltó, roja hacia la izquierda si se pasó. Ahí no salen las mascotas, que taparían el medidor.
 - Código visual: dorado = zona o momento de acierto, rojo = peligro, línea punteada = recorrido.
 - La guía animada sigue en la acción hasta que `learned.mjs` reconoce el gesto correcto; un toque accidental no la oculta. En `mochi`, `bell` y `sheep` el gesto correcto ya gana la ronda.
 - Cada ronda ganada suma 100 × nivel; el jefe da 300 puntos y 1 mandarina (máximo 3). El nivel máximo es 3; desde ahí SPEED UP no sale más, porque ya nada se acelera.
@@ -78,6 +79,7 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app-<
 
 ## Interfaz
 
+- La portada muestra el gesto de `mikan` sobre la pila, en bucle de 3,2 s (`cover.mjs`); con `prefers-reduced-motion` la mandarina ya está puesta. En vertical la pila va apoyada en «Jugar», así que `menuPile` depende del alto fijo del título en `style.css`.
 - El menú de idiomas es una lista propia, no un `<select>` nativo, que abriría el menú del sistema y sacaría del juego.
 - Compartir en el resultado usa la hoja del sistema; si falla, copia el texto con rango y puntaje; si tampoco se puede, lo muestra seleccionado.
 - El menú tiene un botón discreto para compartir el juego: usa la hoja del sistema y, si no está, copia `https://ggerena.cl/games/shogatsu-2027/` (o lo muestra seleccionado si el portapapeles falla).
@@ -93,5 +95,5 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app-<
 - `game.mjs` tiene el loop y `microgames.mjs` las reglas de cada microjuego: puros, sin DOM ni reloj propio.
 - `microgames-extra.mjs` suma los 4 microjuegos nuevos y el jefe; `volley.mjs`, la paleta que comparten `hanetsuki` y `boss`; `micro-core.mjs`, lo común.
 - `microgames-final.mjs`, `microart-final.mjs` y `props-final.mjs` tienen `fukuwarai`, `koma` y `daruma`; `unlock.mjs`, las fechas y `?dev=1`.
-- `draw.mjs`, `hud.mjs`, `microart.mjs`, `microart-extra.mjs`, `gesture.mjs`, `gesture-kit.mjs`, `demo.mjs`, `props.mjs`, `icons.mjs`, `art.mjs` y `scenery.mjs` dibujan; `fx.mjs` maneja partículas y movimiento; `ui.mjs`, los menús; `input.mjs`, teclado y punteros; `langmenu.mjs`, `share.mjs` e `install.mjs`, lo que dice su nombre.
+- `draw.mjs`, `hud.mjs`, `microart.mjs`, `microart-extra.mjs`, `microart-bell.mjs`, `gesture.mjs`, `gesture-kit.mjs`, `cover.mjs`, `demo.mjs`, `props.mjs`, `icons.mjs`, `art.mjs` y `scenery.mjs` dibujan; `fx.mjs` maneja partículas y movimiento; `ui.mjs`, los menús; `input.mjs`, teclado y punteros; `langmenu.mjs`, `share.mjs` e `install.mjs`, lo que dice su nombre.
 - Los textos están en `copy.mjs` (ja, es, en) y `copy-more.mjs` (pt, ko, zh).

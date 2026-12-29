@@ -25,6 +25,8 @@ Abrir <http://localhost:8080/>. Todas las rutas son relativas: sirve publicar la
 - **Puntos Humanos (0–100, parte en 80):** bajan si el láser está fuera del alcance del gato (`?` y luego `💢`), si queda quieto más de 2,5 s o apagado más de 1 s (`💤` y luego `💢`). En 0 se acaba la partida. En el nivel 1 el aburrimiento empieza a contar recién cuando el jugador mueve el láser por primera vez (5 px); antes no se gana ni se pierde nada.
 - **Alcance:** el gato solo sube una repisa por salto (hasta 44 px de alto y 44 px de distancia; 64 px de alto si salta desde un cojín). Apuntar hasta 10 px bajo el borde de una repisa cuenta como apuntarle. Las repisas a las que puede saltar tienen un punteado tenue; la que apunta el láser se destaca con línea clara y patitas si el gato alcanza, o con un borde rojo punteado si no.
 - **El amague:** si dejas el láser quieto ~0,45 s sobre una repisa que el gato no alcanza desde donde está pero sí con impulso (hasta 24 px más lejos, misma altura), el gato se agacha, mueve el trasero para tomar impulso, avisa con un borde ámbar punteado y un sonido sutil, y lanza un salto más largo. Esperar quieto durante la carga no gasta Puntos Humanos; si mueves o apagas el láser, cancela sin saltar. Constante `AMAGUE` en `assets/rules.mjs`.
+- **Señal de salto:** en el nivel 1, hasta pisar la primera repisa, mover el láser ilumina cerca de 1 s un lugar alcanzable y las orejas del gato apuntan ahí. En los niveles de espejo y persiana la misma señal sale en el reflejo o junto al ojo, y se apaga con la memoria de 1,8 s.
+- **Huella del reintento:** al reintentar tras perder, una patita lila marca el destino del último salto fallido hasta el primer salto (o 2,5 s de láser).
 - **Cajas de cartón:** al pisarlas tiemblan 1,8 s y se caen; vuelven 2,5 s después. Si el gato seguía encima, cae a la repisa de abajo.
 - **Puntaje y combos:** cazar el punto, pisar una repisa nueva, botar adornos (taza, maceta, libros, florero, despertador, ovillo, portarretrato y botellita) y comer galletas suman puntaje con combo `x2`…`x5` y recuperan Puntos Humanos.
 - **¡Caos total!:** botar todos los adornos de un nivel (si tiene 3 o más) da `+400`.
@@ -160,6 +162,7 @@ Solo funciona en local (`localhost`, `127.0.0.1` o `file:`) y nunca en el paquet
 | `assets/fish.mjs`, `assets/rewards.mjs`, `assets/dream-levels.mjs` | Pescaditos, premios por capítulo y niveles secretos (sin DOM) |
 | `assets/fish-art.mjs`, `assets/laser-art.mjs`, `assets/outfit.mjs`, `assets/dream-art.mjs`, `assets/extras.mjs` | Dibujo del pescadito, láser mágico, trajes, sueños, y fila de premios y armario del menú |
 | `assets/living-world.mjs` | Detalles vivos del decorado (cuadro, utensilios, cortinas, plantas y tubo de papel): solo dibujo y sonido, sin tocar reglas ni medidor de ruido |
+| `assets/hop-cue.mjs`, `assets/hop-art.mjs` | Señal de salto y huella del reintento: lógica (sin DOM) y dibujo |
 | `assets/scene.mjs`, `assets/pixel.mjs` | Dibujo pixel-art del living, gato, láser e interfaz |
 | `assets/share-card.mjs` | Logo e imagen para compartir |
 | `assets/intro.mjs` | Historieta 4-koma sin texto |

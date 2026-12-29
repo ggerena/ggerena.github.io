@@ -5,7 +5,7 @@ import { SNOW_Y, bellPower, bellZone, mikanTop, mochiAt } from './microgames.mjs
 import { SOBA_GOAL, sobaProgress } from './microgames-extra.mjs';
 import { EYE, SLOTS } from './microgames-final.mjs';
 import { inkStroke } from './microart-final.mjs';
-import { gaugeX } from './microart.mjs';
+import { gaugeX } from './microart-bell.mjs';
 import { envelope } from './props.mjs';
 import { PIECE_SIZE, feature } from './props-final.mjs';
 import { PADDLE, canHit } from './volley.mjs';

@@ -125,9 +125,9 @@ h1, h2, p { margin: 0; }
   font-size: 14px;
   font-weight: 900;
 }
+.menu-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 .install {
   min-height: 44px;
-  margin-top: 10px;
   padding: 0 20px;
   border: 3px solid var(--ink);
   border-radius: 999px;
@@ -137,7 +137,6 @@ h1, h2, p { margin: 0; }
 }
 .share-menu {
   min-height: 44px;
-  margin-top: 8px;
   padding: 0 18px;
   border: 3px solid var(--ink);
   border-radius: 999px;
@@ -153,9 +152,9 @@ h1, h2, p { margin: 0; }
 [data-layout="wide"] .play { margin-top: 28px; }
 [data-layout="wide"] .catalog { margin-top: 18px; }
 
-[data-layout="tall"] .menu header { margin-top: 74px; padding: 0 12px; }
+[data-layout="tall"] .menu header { height: 98px; margin-top: 74px; padding: 0 12px; }
 [data-layout="tall"] .menu h1 { font-size: 31px; }
-[data-layout="tall"] .play { margin-top: 26px; }
+[data-layout="tall"] .play { margin-top: 112px; }
 [data-layout="tall"] .catalog { margin-top: 14px; }
 
 .paused { justify-content: center; background: rgba(43, 35, 32, 0.45); }

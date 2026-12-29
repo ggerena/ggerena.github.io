@@ -1,5 +1,6 @@
 import { LIVES } from './game.mjs';
 import { GOLD, shape, ball, at, starPath, sheep, kagami } from './art.mjs';
+import { drawCover } from './cover.mjs';
 import { drawMicro } from './microart.mjs';
 import { demoOf } from './demo.mjs';
 import { OVERLAYS, drawHud, drawOrder, drawTime } from './hud.mjs';
@@ -16,7 +17,8 @@ export const LAYOUTS = {
     kadomatsu: [[75, 530, 1.15], [835, 530, 1.15]],
     scene: { x: 455, y: 302, s: 1.12 },
     finale: { x: 250, y: 400, s: 1.1 },
-    menuSheep: { x: 200, y: 360, s: 1.7 },
+    menuSheep: { x: 122, y: 380, s: 1.2 },
+    menuPile: { x: 278, y: 396, s: 1 },
     orderY: 84,
     intro: { y: -176, band: 66, order: [-185, 0, 44], hint: [185, 0] },
     time: [165, 518, 580],
@@ -30,7 +32,8 @@ export const LAYOUTS = {
     kadomatsu: [[36, 612, 0.72], [354, 612, 0.72]],
     scene: { x: 195, y: 362, s: 1 },
     finale: { x: 195, y: 605, s: 0.62 },
-    menuSheep: { x: 195, y: 620, s: 0.95 },
+    menuSheep: { x: 88, y: 240, s: 0.62 },
+    menuPile: { x: 195, y: 243, s: 0.55 },
     orderY: 116,
     intro: { y: -204, band: 116, order: [0, -20, 54], hint: [0, 33] },
     time: [16, 632, 358],
@@ -98,8 +101,10 @@ function drawFinale(c, view) {
 }
 
 const SCREENS = {
-  menu(c, { layout, now }) {
+  menu(c, view) {
+    const { layout, now } = view;
     sheep(c, { ...layout.menuSheep, mood: 'joy', bob: Math.sin(now / 300) * 5 });
+    drawCover(c, view);
   },
   play: drawPlay,
   paused: drawPlay,

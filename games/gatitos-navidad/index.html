@@ -73,7 +73,10 @@ button{font:inherit;font-size:1.55rem;line-height:1;min-height:52px;padding:6px 
 #opinaOver,#opinaPause,#rateItch{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:1.3rem;background:var(--creamD);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -4px 0 #d3a86a}
 #practiceLast{flex:1 1 auto;min-width:0;padding-left:4px;padding-right:4px;font-size:1.35rem}
 #over #wins{font-size:.95rem;line-height:1.15;color:var(--pine);margin:4px 0 0;overflow-wrap:anywhere}
-#play{width:82%;min-height:64px;font-size:2.3rem}
+#play{flex:1 1 0;min-width:0;min-height:64px;font-size:2.3rem}
+#poseCat{flex:none;width:68px;padding:0 0 4px;background:var(--creamD);box-shadow:var(--frame),inset 0 4px 0 #fff,inset 0 -6px 0 #d3a86a}
+#poseCat canvas{display:block;height:52px;margin:0 auto;pointer-events:none}
+#practice{display:block;width:calc(100% - 8px);min-height:48px;margin:14px 4px 0}
 #play:enabled,#again{background:var(--gold);color:var(--ink);box-shadow:var(--frame),inset 0 4px 0 var(--goldL),inset 0 -6px 0 var(--goldD)}
 button:disabled{cursor:default}
 #hud button.lang{pointer-events:auto;position:absolute;right:calc(var(--u)*30);top:calc(var(--u)*4);width:calc(var(--u)*30);min-height:0;height:calc(var(--u)*18);display:flex;align-items:center;justify-content:center;padding:0;white-space:nowrap;font:1.3rem/1 "Jersey 10",system-ui,sans-serif;color:var(--cream);background:var(--pineD);box-shadow:var(--frameU),inset 0 calc(var(--u)*1.5) 0 var(--pine)}
@@ -251,7 +254,15 @@ html:lang(ja) .stack .main{font-size:.9rem}
 html:lang(ja) #games button{font-size:.85rem}
 @media(max-height:540px) and (min-width:500px){
 #over #opinaOver,#over #rateItch{min-height:32px;font-size:1.1rem;padding-top:0;padding-bottom:5px}
-#surpriseOpen{min-height:32px;margin-top:6px;padding-top:0;padding-bottom:0;font-size:1.2rem}
+.extra{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px}
+#surpriseOpen{min-width:0;min-height:44px;margin:0;padding:0 6px;font-size:1.1rem}
+#practice{flex:none;width:auto;min-height:44px;margin:0;padding:0 10px 4px;font-size:1.2rem}
+#start .inner .dedic-cats{margin-top:4px}
+#play{min-height:56px}
+html:lang(ja) #start #surpriseOpen,html:lang(zh-Hans) #start #surpriseOpen,html:lang(ko) #start #surpriseOpen{font-size:.9rem}
+html:lang(ko) #start h1,html:lang(zh-Hans) #start h1{font-size:1.8rem}
+html:lang(ja) #start h1{font-size:1.8rem;margin-bottom:2px}
+html:lang(ja) #practice,html:lang(zh-Hans) #practice,html:lang(ko) #practice{font-size:.95rem}
 .card .inner{width:min(100%,680px)}
 #days{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stack{flex-direction:row}
@@ -301,8 +312,9 @@ html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
 <div class="panel"><div class="inner">
 <h1><b data-i18n="titleA">Gatitos </b><span data-i18n="titleB">de Navidad</span></h1>
 <p id="tagline">12 minijuegos · 3 vidas</p>
-<div class="btns"><button id="play" type="button" disabled>Cargando…</button></div>
-<button id="surpriseOpen" type="button" data-i18n="dayLink" disabled>🎁 Niveles del día</button>
+<div class="btns"><button id="poseCat" type="button" disabled><canvas width="80" height="86" aria-hidden="true"></canvas></button><button id="play" type="button" disabled>Cargando…</button></div>
+<div class="extra"><button id="practice" type="button" data-i18n="practice" disabled>Practicar</button>
+<button id="surpriseOpen" type="button" data-i18n="dayLink" disabled>🎁 Niveles del día</button></div>
 <p class="dedic-cats" data-i18n="dedication">Para Mango y Canela 🐾</p>
 </div></div>
 <div class="corner">
@@ -318,7 +330,7 @@ html:lang(ja) #surpriseTitle{font-size:clamp(1.25rem,6vw,1.75rem)}
 <p id="bestLine"><span data-i18n="bestLabel">Récord: </span><span id="best">0</span></p>
 <p id="newRec" data-i18n="newRec" hidden>¡Nuevo récord!</p>
 <p id="wins" hidden></p>
-<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button" data-i18n="pickTitle">Práctica</button><button id="share" type="button" data-i18n="share">Compartir</button><a id="shareX" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer" data-i18n="shareX">Compartir en X</a><button id="opinaOver" type="button" data-i18n="opina">Opina</button><button id="rateItch" type="button" data-i18n="rateItch" hidden>Calificar en itch.io</button></div>
+<div class="btns"><button id="again" type="button" data-i18n="again">Jugar otra vez</button><button id="practiceLast" type="button">Práctica</button><button id="share" type="button" data-i18n="share">Compartir</button><a id="shareX" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer" data-i18n="shareX">Compartir en X</a><button id="opinaOver" type="button" data-i18n="opina">Opina</button><button id="rateItch" type="button" data-i18n="rateItch" hidden>Calificar en itch.io</button></div>
 <p class="sig" data-i18n="greet">¡Feliz Navidad!</p>
 </div></div>
 </section>
@@ -390,18 +402,18 @@ window.addEventListener('appinstalled',function(){window.__install=null;window._
 </script>
 <script type="module">
 import {loadSprites,voxels} from './assets/stack.mjs?v=8';
-import {STR} from './assets/i18n.mjs?v=35';
+import {STR} from './assets/i18n.mjs?v=36';
 import {ART,VOXELS,C,SKIN,mkCanvas,tint,box,blit,label,measure,wrap,hand,trail,inputIcon,keycaps,keysWidth,fuse,fuseTip,meterBar,greetingCard,setFontLang} from './assets/pixel.mjs?v=12';
 import {createSensors} from './assets/sensors.mjs?v=5';
 import {storyFile} from './assets/story.mjs?v=13';
 import {createTracker} from './assets/telemetry.mjs?v=3';
 import {mountFeedback} from './assets/feedback.mjs?v=15';
-import {createMicrogames} from './assets/microgames.mjs?v=12';
+import {createMicrogames} from './assets/microgames.mjs?v=13';
 import {makeBossPhoto} from './assets/boss-photo.mjs?v=3';
 import {rnd,clamp,TAU,shuffle} from './assets/microgames-kit.mjs?v=1';
 import {langMenu} from './assets/lang-menu.mjs?v=2';
 import {mountSurprise} from './assets/surprise.mjs?v=9';
-const APP_VERSION='0.5.37';
+const APP_VERSION='0.5.38';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal';
 const playContext=()=>({phase:S.phase,micro:S.mg?.order||null,lv:level(),score:S.score});
 const tel=createTracker('gatitos-navidad',{version:APP_VERSION,context:playContext});
@@ -418,7 +430,7 @@ const reduced=()=>motion.matches;
 
 const $=id=>document.getElementById(id);
 const canvas=$('gl'),app=$('app');
-const el={motion:$('motion'),mic:$('mic'),sens:$('sens'),hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),mute:$('mute'),install:$('install'),invite:$('invite'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec'),wins:$('wins'),practiceLast:$('practiceLast'),picker:$('picker'),games:$('games'),lvls:$('lvls'),pickClose:$('pickClose')};
+const el={motion:$('motion'),mic:$('mic'),sens:$('sens'),hud:$('hud'),hearts:$('hearts'),score:$('score'),fuse:$('fuse'),order:$('order'),fb:$('fb'),start:$('start'),over:$('over'),play:$('play'),again:$('again'),share:$('share'),mute:$('mute'),install:$('install'),invite:$('invite'),msg:$('msg'),nick:$('nick'),finalScore:$('finalScore'),best:$('best'),newRec:$('newRec'),wins:$('wins'),practiceLast:$('practiceLast'),poseCat:$('poseCat'),practice:$('practice'),picker:$('picker'),games:$('games'),lvls:$('lvls'),pickClose:$('pickClose')};
 
 const ctx=canvas.getContext('2d');
 const art={};
@@ -768,6 +780,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(S.practice)audioInit();
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}
   input.held=true;input.downId++;input.id=e.pointerId;setPos(e);
+  if(onMenuCat(e))pokeCat();
   const m=playing();
   if(m){S.cue=false;m.press?.(input.x,input.y,e.pointerId);}
 });
@@ -886,7 +899,7 @@ function paintMute(){sense.quiet=muted;el.mute.setAttribute('aria-pressed',muted
 el.mute.addEventListener('click',e=>{if(e.detail)el.mute.blur();muted=!muted;try{localStorage.setItem('gatitosMute',muted?'1':'0');}catch(_){}audioInit();paintMute();if(!muted)sfx.tap();});
 paintMute();
 
-const S={says:[],order:null,fb:null,cue:false,jolt:0,left:0,seen:new Set(),won:new Set(),phase:'menu',lives:3,score:0,bag:[],last:-1,mg:null,t:0,dur:5.5,res:0,clock:0,lvShown:0,conf:0,confT:0,lastTick:-1,best:0,practice:null,wins:[],lastFail:null};
+const S={pose:0,says:[],order:null,fb:null,cue:false,jolt:0,left:0,seen:new Set(),won:new Set(),phase:'menu',lives:3,score:0,bag:[],last:-1,mg:null,t:0,dur:5.5,res:0,clock:0,lvShown:0,conf:0,confT:0,lastTick:-1,best:0,practice:null,wins:[],lastFail:null};
 try{S.best=parseInt(localStorage.getItem('gatitosRecord')||'0',10)||0;}catch(_){}
 const level=()=>S.practice?S.practice.lv:Math.floor(S.score/3);
 const speedMul=lv=>Math.min(2.1,1+0.14*lv);
@@ -923,6 +936,26 @@ const mground=decoration('ground',9.5,0,-3.33,1);
 mground.scale.y=.78;
 mg1.turn=-.39;
 mg2.turn=.48;
+const MENU_POSES=[{key:'catHatHappy',drop:0},{key:'catUp',drop:.48},{key:'catSleep',drop:1.2},{key:'catHappy',drop:.48}];
+function paintPose(){
+  const pose=MENU_POSES[S.pose],small=el.poseCat.firstElementChild,g=small.getContext('2d'),frame=stacks.get(pose.key)(0);
+  g.clearRect(0,0,small.width,small.height);
+  g.drawImage(frame,Math.round((small.width-frame.width)/2),small.height-frame.height);
+  swap(menuCat,pose.key);
+  menuCat.position.y=.02-pose.drop;
+}
+function pokeCat(){
+  audioInit();
+  S.pose=(S.pose+1)%MENU_POSES.length;
+  paintPose();
+  squash(menuCat,.16,.28);
+  sfx.meow();
+}
+function onMenuCat({clientX,clientY}){
+  if(S.phase!=='menu'||load!=='ready')return false;
+  const unit=view.unit/view.ratio*menu.zoom,{x,y}=menu.position,scale=view.unit/view.ratio;
+  return Math.hypot(clientX-app.clientWidth/2-x*scale+.45*unit,clientY-app.clientHeight/2+y*scale)<2.9*unit;
+}
 const wide=window.matchMedia('(min-aspect-ratio: 6/5) and (min-width: 760px), (max-height: 540px) and (min-width: 500px)');
 function layoutMenu(){
   const title=el.over.hidden,panel=(title?el.start:el.over).firstElementChild;
@@ -1075,13 +1108,22 @@ function gameOver(){
   const uniq=Array.from(new Set(S.wins));
   el.wins.hidden=!uniq.length;
   el.wins.textContent=uniq.length?T.winsLabel+' '+uniq.slice(0,6).map(i=>T[SLUGS[i]].order).join(' · ')+(uniq.length>6?' +'+(uniq.length-6):''):'';
-  el.practiceLast.hidden=false;
+  paintRehearse();
   S.rec=rec;
   S.conf=rec?4:0;S.confT=0;
   el.hud.classList.add('idle');el.over.hidden=false;menu.visible=true;resize();
   swap(menuCat,S.score>3?'catHatHappy':'catHat');
   layoutMenu();
   if(!touch.matches)el.again.focus();
+}
+const canRehearse=()=>S.lastFail?.idx!=null;
+function paintRehearse(){
+  el.practiceLast.textContent=canRehearse()?T.practiceLast(T[SLUGS[S.lastFail.idx]].order):T.practice;
+}
+function rehearse(){
+  audioInit();
+  if(canRehearse())startPractice(S.lastFail.idx,S.lastFail.lv,'over');
+  else openPicker();
 }
 let pickLv=0,pickLast=0;
 function paintLevels(){
@@ -1128,7 +1170,7 @@ function returnToOver(){
   if(!touch.matches)el.again.focus();
 }
 function playSurprise(slug,results){
-  startPractice(SLUGS.indexOf(slug),0);
+  startPractice(SLUGS.indexOf(slug),0,'tour');
   S.practice.tour=true;
   S.score=results.filter(r=>r==='win').length;
   S.lives=3-results.length+S.score;
@@ -1141,11 +1183,12 @@ function afterResult(){
   else if(S.lives<=0)gameOver();
   else startRound();
 }
-function startPractice(idx,lv,fromOver=false){
+function startPractice(idx,lv,via){
   el.picker.hidden=true;app.inert=false;
   clearParts();removeMg();hideFb();hideOrder();releaseControls();
   pickLast=idx;pickLv=lv;
-  const savedScore=fromOver?S.score:null;
+  const fromOver=via==='over',savedScore=fromOver?S.score:null;
+  tel.track('practice_start',{level:SLUGS[idx],meta:{idx,lv,via}});
   S.practice={idx,lv,fromOver,savedScore};
   Object.assign(S,{lives:3,score:0,lastMicro:''});
   hideNotice();
@@ -1160,7 +1203,7 @@ SLUGS.forEach((slug,i)=>{
   const b=document.createElement('button');
   b.type='button';b.dataset.g=slug;
   if(i>=BASE)b.dataset.exp='1';
-  b.addEventListener('click',()=>{audioInit();startPractice(i,pickLv);});
+  b.addEventListener('click',()=>{audioInit();startPractice(i,pickLv,'picker');});
   el.games.append(b);
 });
 el.lvls.addEventListener('click',e=>{
@@ -1179,7 +1222,7 @@ function openFromUrl(){
     return;
   }
   const idx=/^(?:0|[1-9]\d*)$/.test(g)&&Number(g)<SLUGS.length?Number(g):SLUGS.indexOf(g);
-  if(idx>=0)startPractice(idx,/^[0-4]$/.test(lv)?Number(lv):0);
+  if(idx>=0)startPractice(idx,/^[0-4]$/.test(lv)?Number(lv):0,'url');
 }
 let noticeTimer,shareBusy=false;
 function hideNotice(){clearTimeout(noticeTimer);el.msg.hidden=true;}
@@ -1304,9 +1347,10 @@ function menuAnim(dt){
     mg2.turn=.48+.26*Math.sin(t*1.09);
     myarn.turn=t*.66;
     if(S.phase==='menu'){
-      menuCat.position.y=.02+.065*Math.sin(2*t);
+      const pose=MENU_POSES[S.pose];
+      menuCat.position.y=.02-pose.drop+.065*Math.sin(2*t);
       menuCat.turn=.38*Math.sin(t*1.16);
-      swap(menuCat,Math.sin(t*1.16)>.48?'catHat':'catHatHappy');
+      swap(menuCat,!S.pose&&Math.sin(t*1.16)>.48?'catHat':pose.key);
       const cycle=t%3.2,shake=cycle<0.65;
       mg1.position.x=-3.41+(shake?Math.sin(t*42)*.12:0);
       mg1.turn=-.46+.24*Math.sin(t*.92)+(shake?Math.sin(t*30)*.14:0);
@@ -1386,6 +1430,8 @@ function paintLang(){
   $('lang').setAttribute('aria-label',T.langGroup);
   SLUGS.forEach((slug,i)=>{el.games.children[i].textContent=T[slug].order;});
   el.lvls.setAttribute('aria-label',T.pickLevel);
+  el.poseCat.setAttribute('aria-label',T.poseCat);
+  paintRehearse();
   $('lang').value=lang;
   pauseButton.setAttribute('aria-label',T.pause);
   el.fuse.setAttribute('aria-label',T.timeLeft);
@@ -1411,7 +1457,9 @@ paintLang();
 
 el.play.addEventListener('click',startGame);
 el.again.addEventListener('click',startGame);
-el.practiceLast.addEventListener('click',()=>{audioInit();openPicker(false);});
+el.practiceLast.addEventListener('click',rehearse);
+el.practice.addEventListener('click',()=>{audioInit();openPicker();});
+el.poseCat.addEventListener('click',pokeCat);
 el.share.addEventListener('click',()=>shareCard(false));
 el.invite.addEventListener('click',()=>shareCard(true));
 $('shareX').addEventListener('click',e=>{
@@ -1433,7 +1481,8 @@ async function boot(){
   art.pattern=ctx.createPattern(art.bg,'repeat');
   render();
   canvas.style.visibility='visible';el.mute.hidden=false;
-  el.play.disabled=$('surpriseOpen').disabled=false;load='ready';el.play.textContent=T.play;el.msg.hidden=true;
+  paintPose();
+  el.play.disabled=el.practice.disabled=el.poseCat.disabled=$('surpriseOpen').disabled=false;load='ready';el.play.textContent=T.play;el.msg.hidden=true;
   window.__ready=true;
   if(!touch.matches)el.play.focus();
 }

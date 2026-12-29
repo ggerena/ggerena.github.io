@@ -21,6 +21,8 @@ import {drawSecretHint} from './bonus-scene.mjs';
 import {AirFX} from './air-fx.mjs';
 import {LivingWorld,tubePose} from './living-world.mjs';
 import {drawDark} from './dark-art.mjs';
+import {HopCue} from './hop-cue.mjs';
+import {drawHopCue,drawEcho} from './hop-art.mjs';
 import {drawRoofSky,drawPawStars} from './roof-art.mjs';
 import {endTime,staying} from './celebrate.mjs';
 
@@ -87,8 +89,8 @@ function tailAim(P,phase){
   return Array.from({length:6},(_,i)=>P.ta+P.tc*i+P.tamp*Math.sin(phase-i*.8)*(.4+.12*i));
 }
 
-function catEars(add,hx,hy,ear){
-  const tip=(x,y,fx,fy)=>[lerp(x,fx,ear),lerp(y,fy,ear)];
+function catEars(add,hx,hy,ear,turn){
+  const tip=(x,y,fx,fy)=>[lerp(x,fx,ear)+turn*2.6,lerp(y,fy,ear)];
   const pairs=[
     [hx-6.4,hy-.8,hx-1.2,hy-5.2,tip(hx-5.8,hy-9.6,hx-9,hy-4.4)],
     [hx+1.6,hy-5.3,hx+6.6,hy-1,tip(hx+5.4,hy-10,hx+9.4,hy-4.2)],
@@ -101,8 +103,8 @@ function catEars(add,hx,hy,ear){
   }
 }
 
-function head(add,det,hx,hy,{eyes='open',lx=0,ly=0,ear=0}={}){
-  catEars(add,hx,hy,ear);
+function head(add,det,hx,hy,{eyes='open',lx=0,ly=0,ear=0,turn=0}={}){
+  catEars(add,hx,hy,ear,turn);
   add(['o',hx,hy,7,5.9,'dark']);
   add(['o',hx-4.6,hy+2.6,2.6,2.3,'dark']);
   add(['o',hx+4.9,hy+2.6,2.6,2.3,'fur']);
@@ -160,7 +162,7 @@ function catShapes(P,{eyes,lx=0,ly=0,blink=false,angles,claw=false,wear=null}){
   leg(2,'fur','white');leg(3,'fur','white');
   if(!wearNeck(add,det,P,wear))collar(add,P);
   const shut=blink&&(eyes==='open'||eyes==='wide'),hx=P.hx+lx*.6,hy=P.hy+ly*.7;
-  head(add,det,hx,hy,{eyes:shut?'closed':eyes,lx,ly,ear:P.ear});
+  head(add,det,hx,hy,{eyes:shut?'closed':eyes,lx,ly,ear:P.ear,turn:P.turn});
   wearTop(add,det,hx,hy,wear);
   const bx2=P.hx+1,by2=P.hy+7.1;
   det.push(['o',bx2,by2,1.4,1.4,'o'],['o',bx2,by2,1,1,'bell'],['r',bx2-.6,by2+.3,1.2,.5,'bellD'],['r',bx2-.6,by2-.7,.5,.5,'shine']);
@@ -201,7 +203,7 @@ export class Scene{
     this.s=1;this.vw=W;this.vh=200;this.camX=0;this.camY=-200;
     this.bg=null;this.bgKey='';this.trail=[];this.bits=[];this.pops=[];this.puffs=[];
     this.calm=false;this.mood='';this.rig=null;this.pool=[];this.at=0;this.air=new AirFX();this.living=new LivingWorld();
-    this.catBuf=surface(SW*R,SH*R);
+    this.catBuf=surface(SW*R,SH*R);this.hop=new HopCue();
     this.shakeT=0;this.shakeF=0;
     this.look={cat:'',laser:''};this.hearts=[];this.waves=[];this.fishOwned=false;this.shooting=false;this.bitPool=[];this.prev={x:0,y:0,camX:0,camY:0};this.catPos=[0,0];
   }
@@ -297,6 +299,7 @@ export class Scene{
     this.animate(dt,world);
     this.air.update(dt,world,this.calm);
     this.living.step(dt,world);
+    this.hop.step(dt,world);
   }
   stepBird(dt,world){
     const bird=world.goal;
@@ -477,7 +480,8 @@ export class Scene{
     g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
     g.clearRect(0,0,this.catBuf.width,this.catBuf.height);
     g.translate(OX*R,OY*R);
-    const P=world.tempt?{...r.P,ear:Math.min(r.P.ear,-.4)}:r.P;
+    const heed=this.hop.ears(c),perk=world.tempt?.4:(heed?.perk??0)*.3;
+    const P=perk?{...r.P,ear:Math.min(r.P.ear,-perk),turn:heed?.turn??0}:r.P;
     paint(g,catShapes(P,{eyes,lx:r.lx,ly:r.ly,blink:!this.calm&&r.clock%3.6<.11,angles:r.ang,claw:r.w.swipe>.5,wear:this.wearOf(r,c)}),R);
     const [px,py]=this.catPos,[dx,dy]=this.endShift(world,c,px);
     const into=c.air?0:c.plat?.openK??0;
@@ -648,6 +652,10 @@ export class Scene{
       this.stamp(ctx,g=>itemArt(g,world.goal,ft,itemScale(world.goal)),world.goal.x,world.goal.y+itemBob(world.goal,ft),{w:36,h:36,ox:18,oy:28,k:itemScale(world.goal),pivot:-5});
     drawDark(ctx,world,this);
     drawPawStars(ctx,world,calm);
+    if(hints&&world.status==='play'){
+      drawEcho(ctx,this.hop,world,this);
+      drawHopCue(ctx,this.hop,ft);
+    }
     drawWaves(ctx,this.waves,calm);
     this.drawEmote(ctx,cat,t,calm);
     for(const h of this.hearts){ctx.globalAlpha=Math.min(1,h.life*2);drawHeart(ctx,h.x,h.y);}
