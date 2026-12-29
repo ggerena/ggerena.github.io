@@ -964,7 +964,7 @@ const { reasonFor } = modules['copy'];
 const { FINALE, ROUNDS_PER_JOURNEY, closesJourney, closesShift, createFinale, journeyOf } = modules['journey'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const LIVES = 3;
 const MAX_LEVEL = 3;
 const ACT_MS = [7000, 6000, 5500];

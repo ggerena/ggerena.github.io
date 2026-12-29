@@ -1,5 +1,5 @@
 const PREFIX = 'gatitos-doctores-';
-const CACHE = `${PREFIX}v0.2.1`;
+const CACHE = `${PREFIX}v0.2.2`;
 const FILES = [
   './',
   './index.html',
