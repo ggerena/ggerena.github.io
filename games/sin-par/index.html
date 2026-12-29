@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#20243d">
+  <meta name="description" content="Un calcetín suelto abre cajones y trepa una cómoda gigante hasta encontrar a su par.">
+  <title>Sin Par</title>
+  <link rel="canonical" href="https://ggerena.cl/games/sin-par/">
+  <meta property="og:url" content="https://ggerena.cl/games/sin-par/">
+  <meta property="og:title" content="Sin Par / Odd Sock / かたっぽ">
+  <meta property="og:description" content="Abre cajones, haz escalones y junta el par.">
+  <meta property="og:image" content="https://ggerena.cl/games/sin-par/assets/og-cover.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="title">
+  <div id="safe" aria-hidden="true"></div>
+  <canvas id="stage" role="img" aria-label="Sin Par"></canvas>
+  <div id="hud"><span id="hud-level"></span><span class="moves"><i class="drawer"></i><b id="hud-moves">0</b></span><i id="hud-button" class="sewbutton"></i></div>
+  <button id="btn-pause" class="round" type="button" data-label="pause">Ⅱ</button>
+  <div id="tools">
+    <button id="btn-undo" type="button"><span aria-hidden="true">↶</span> <span data-t="undo"></span></button>
+    <button id="btn-reset" type="button"><span aria-hidden="true">⟲</span> <span data-t="reset"></span></button>
+  </div>
+  <p id="toast" role="status" aria-live="polite"></p>
+  <div id="hand" aria-hidden="true" hidden><svg viewBox="0 0 24 28" width="42"><path d="M8 13V4a2.6 2.6 0 0 1 5.200 0v7l6 1.300c2 .5 2.800 1.700 2.600 3.600l-.8 6.100c-.3 2.600-1.900 4-4.500 4h-4.200c-1.700 0-3-.6-4.100-1.900L2.900 18c-1.500-2 .7-4 2.600-2.600z" fill="#fff" stroke="#392c42" stroke-width="1.800" stroke-linejoin="round"/></svg></div>
+
+  <section id="screen-title" class="screen">
+    <header><h1 data-t="title"></h1><p data-t="sub"></p></header>
+    <div class="spacer"></div>
+    <div class="card">
+      <button id="btn-start" class="go" type="button" aria-label="Jugar / Play / あそぶ">▶</button>
+      <div class="levels">
+        <button id="level-0" class="level" type="button"><b>1</b><span class="name"></span><span class="record"></span></button>
+        <button id="level-1" class="level" type="button"><b>2</b><span class="name"></span><span class="record"></span></button>
+        <button id="level-2" class="level" type="button"><b>3</b><span class="name"></span><span class="record"></span></button>
+      </div>
+      <div class="options"><button id="btn-lang" type="button"></button><button id="btn-sound" type="button"></button></div>
+      <small class="keys" data-t="keys"></small>
+      <small data-t="credit"></small>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen veil" hidden>
+    <div class="card">
+      <h2 data-t="pause"></h2>
+      <button id="btn-resume" class="go" type="button" data-t="resume"></button>
+      <button id="btn-pause-menu" type="button" data-t="menu"></button>
+    </div>
+  </section>
+
+  <section id="screen-result" class="screen low" hidden>
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <div class="data">
+        <div><span data-t="moved"></span><strong id="result-moved"></strong></div>
+        <div><span data-t="best"></span><strong id="result-best"></strong></div>
+        <div><span data-t="button"></span><i id="result-button" class="sewbutton big"></i></div>
+      </div>
+      <p id="result-perfect" data-t="perfect" hidden></p>
+      <button id="btn-next" class="go" type="button" data-t="next"></button>
+      <div class="options"><button id="btn-retry" type="button" data-t="retry"></button><button id="btn-menu" type="button" data-t="menu"></button></div>
+    </div>
+  </section>
+  <button id="btn-update" type="button" data-t="update" hidden></button>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
