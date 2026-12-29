@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#2c1a3f">
+  <meta name="description" content="Ganaste la guerra. Mueve la estatua, despeja las puertas y deja entrar a tu ejército antes de que destruya la ciudad.">
+  <title>Open the Castle</title>
+  <link rel="canonical" href="https://ggerena.cl/games/open-the-castle/">
+  <meta property="og:url" content="https://ggerena.cl/games/open-the-castle/">
+  <meta property="og:title" content="Open the Castle / おしろをあけて！">
+  <meta property="og:description" content="Ganamos la guerra. Ahora sobrevive al desfile.">
+  <meta property="og:image" content="https://ggerena.cl/games/open-the-castle/assets/og-cover.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="title">
+  <div id="safe" aria-hidden="true"></div>
+  <canvas id="stage" aria-label="Open the Castle"></canvas>
+  <p id="toast" role="status" aria-live="polite"></p>
+  <p id="hint" hidden></p>
+  <button id="btn-pause" type="button">Ⅱ</button>
+
+  <section id="screen-title" class="screen">
+    <header class="plaque">
+      <h1 data-t="title"></h1>
+      <p data-t="sub"></p>
+    </header>
+    <div class="spacer"></div>
+    <div class="board">
+      <button id="level-0" class="row" type="button"><b>I</b><span class="name"></span><span class="best"></span><span class="stars"></span></button>
+      <button id="level-1" class="row" type="button"><b>II</b><span class="name"></span><span class="best"></span><span class="stars"></span></button>
+      <button id="level-2" class="row" type="button"><b>III</b><span class="name"></span><span class="best"></span><span class="stars"></span></button>
+    </div>
+    <button id="btn-start" class="go" type="button" data-t="start"></button>
+    <div class="options">
+      <button id="btn-lang" type="button"></button>
+      <button id="btn-sound" type="button"></button>
+      <button id="btn-vibrate" type="button"></button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen veil" hidden>
+    <div class="slab">
+      <h2 data-t="pause"></h2>
+      <button id="btn-resume" class="go" type="button" data-t="resume"></button>
+      <button id="btn-pause-retry" type="button" data-t="retry"></button>
+      <button id="btn-pause-menu" type="button" data-t="menu"></button>
+    </div>
+  </section>
+
+  <section id="screen-result" class="screen veil" hidden>
+    <div class="slab">
+      <h2 id="result-title"></h2>
+      <canvas id="mosaic" width="310" height="250" aria-hidden="true"></canvas>
+      <p id="result-reason"></p>
+      <div id="result-stars" class="stars big"></div>
+      <div id="result-data"></div>
+      <p id="result-record"></p>
+      <button id="btn-next" class="go" type="button" data-t="next" hidden></button>
+      <div class="pair">
+        <button id="btn-retry" class="alt" type="button" data-t="retry"></button>
+        <button id="btn-menu" type="button" data-t="menu"></button>
+      </div>
+    </div>
+  </section>
+  <button id="btn-update" type="button" data-t="update" hidden></button>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
