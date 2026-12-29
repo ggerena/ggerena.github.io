@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#1f7fc4">
+  <meta name="description" content="Infla bombas para abrirte camino o úsalas como trampolín antes de que exploten. Homenaje a los juegos de bombas en 3D de fines de los 90.">
+  <title>Globomba</title>
+  <link rel="canonical" href="https://ggerena.cl/games/globomba/">
+  <meta property="og:url" content="https://ggerena.cl/games/globomba/">
+  <meta property="og:title" content="Globomba / グロボンバ">
+  <meta property="og:description" content="¡Infla, patea y rebota! Tres niveles en 3D con sabor a 1997.">
+  <meta property="og:image" content="https://ggerena.cl/games/globomba/assets/og-cover.jpg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="title">
+  <canvas id="stage" aria-label="Globomba"></canvas>
+  <div id="hud" aria-hidden="true">
+    <div class="left"><span id="hearts"></span><span id="stock"></span></div>
+    <div id="clock"></div>
+    <div id="tokens"></div>
+  </div>
+  <p id="toast" role="status" aria-live="polite"></p>
+  <p id="hint" hidden></p>
+  <div id="stick" hidden aria-hidden="true"><i></i></div>
+  <button id="btn-pause" type="button">Ⅱ</button>
+  <button id="btn-a" class="pad" type="button" tabindex="-1"><span></span><kbd>Espacio</kbd></button>
+  <button id="btn-b" class="pad" type="button" tabindex="-1"><span></span><kbd>Shift</kbd></button>
+
+  <section id="screen-title" class="screen">
+    <header class="logo"><h1 data-t="title"></h1><p data-t="sub"></p></header>
+    <div class="spacer"></div>
+    <div class="board">
+      <button id="level-0" class="row" type="button"><span class="num">1</span><span class="name"></span><span class="stars"></span></button>
+      <button id="level-1" class="row" type="button"><span class="num">2</span><span class="name"></span><span class="stars"></span></button>
+      <button id="level-2" class="row" type="button"><span class="num">3</span><span class="name"></span><span class="stars"></span></button>
+    </div>
+    <button id="btn-start" class="go" type="button" data-t="start"></button>
+    <div class="options">
+      <button id="btn-lang" type="button"></button>
+      <button id="btn-sound" type="button"></button>
+      <button id="btn-vibrate" type="button"></button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen veil" hidden>
+    <div class="card">
+      <h2 data-t="pause"></h2>
+      <button id="btn-resume" class="go" type="button" data-t="resume"></button>
+      <button id="btn-pause-retry" type="button" data-t="retry"></button>
+      <button id="btn-pause-menu" type="button" data-t="menu"></button>
+    </div>
+  </section>
+
+  <section id="screen-result" class="screen veil" hidden>
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <div id="result-stars" class="stars big"></div>
+      <ul id="result-goals"></ul>
+      <div id="result-data"></div>
+      <button id="btn-next" class="go" type="button" data-t="next" hidden></button>
+      <button id="btn-retry" class="go alt" type="button" data-t="retry"></button>
+      <button id="btn-menu" type="button" data-t="menu"></button>
+    </div>
+  </section>
+  <button id="btn-update" type="button" data-t="update" hidden></button>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
