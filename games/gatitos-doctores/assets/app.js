@@ -20,7 +20,8 @@ const between = (rng, min, max) => min + rng() * (max - min);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const inside = (point, center, radius) => dist(point, center) <= radius;
 const pick = (list, rng) => list[Math.min(list.length - 1, Math.floor(rng() * list.length))];
-const furFor = (rng) => pick(FURS, rng);
+const PATIENTS = FURS.slice(0, 3);
+const furFor = (rng) => pick(PATIENTS, rng);
 
 const mirrored = (rng, round = 1) => round > 21 && rng() < 0.5;
 
@@ -37,7 +38,7 @@ function finish(s, win, why) {
   s.outcome = win ? 'win' : 'lose';
   s.why = why;
 }
-return { FIELD_W, FIELD_H, FURS, clamp, lerp, between, dist, inside, pick, furFor, mirrored, shuffle, finish };
+return { FIELD_W, FIELD_H, FURS, clamp, lerp, between, dist, inside, pick, PATIENTS, furFor, mirrored, shuffle, finish };
 })();
 modules['copy'] = (() => {
 const UI = {
@@ -930,7 +931,7 @@ function hintMicro(s, device) {
 return { MICRO_IDS, createMicro, stepMicro, sendMicro, timeUp, cancelMicro, stepsOf, gestureOf, hintMicro };
 })();
 modules['journey'] = (() => {
-const { FURS, pick } = modules['micro-core'];
+const { furFor } = modules['micro-core'];
 
 const ROUNDS_PER_JOURNEY = 7;
 const JOURNEY_COUNT = 3;
@@ -942,7 +943,7 @@ const LIGHT_NAMES = ['morning', 'rain', 'night', 'night'];
 const journeyAt = (round) => Math.floor((round - 1) / ROUNDS_PER_JOURNEY) % JOURNEY_COUNT;
 const closesJourney = (played) => played % ROUNDS_PER_JOURNEY === 0;
 const closesShift = (played) => played >= ROUNDS_PER_JOURNEY * JOURNEY_COUNT;
-const createFinale = (rng) => ({ done: 0, fur: pick(FURS, rng) });
+const createFinale = (rng) => ({ done: 0, fur: furFor(rng) });
 
 function journeyOf(g) {
   if (g.finale) return FINALE_INDEX;
@@ -964,7 +965,7 @@ const { reasonFor } = modules['copy'];
 const { FINALE, ROUNDS_PER_JOURNEY, closesJourney, closesShift, createFinale, journeyOf } = modules['journey'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.2.2';
+const VERSION = '0.3.1';
 const LIVES = 3;
 const MAX_LEVEL = 3;
 const ACT_MS = [7000, 6000, 5500];
@@ -1860,9 +1861,9 @@ const { shape, dot, oval, line, arc, TAU } = modules['art'];
 
 const blinking = (clock) => clock % 3900 < 130 || (clock % 3900 > 260 && clock % 3900 < 360 && clock % 11700 < 3900);
 
-function closedEye(c, x, y, r, up) {
+function closedEye(c, x, y, r, up, color = C.deep) {
   const a = up ? [Math.PI + 0.4, TAU - 0.4] : [0.4, Math.PI - 0.4];
-  arc(c, x, y + (up ? 0.07 : -0.06) * r, 0.16 * r, a[0], a[1], C.deep, Math.max(3, r * 0.06));
+  arc(c, x, y + (up ? 0.07 : -0.06) * r, 0.16 * r, a[0], a[1], color, Math.max(3, r * 0.06));
 }
 
 function pupilWidth(mood, clock) {
@@ -1947,7 +1948,7 @@ function drawFace(c, o) {
   drawMouth(c, o);
   drawWhiskers(c, o);
 }
-return { drawFace };
+return { blinking, closedEye, drawFace };
 })();
 modules['cat'] = (() => {
 const { C } = modules['palette'];
@@ -2140,6 +2141,146 @@ function teamPaw(c, o) {
 }
 return { life, breathLift, drawBed, catEar, catHead, catBody, teamPaw };
 })();
+modules['sprites'] = (() => {
+const { PATIENTS } = modules['micro-core'];
+const { arc, box, oval, line } = modules['art'];
+const { breathLift, life } = modules['cat'];
+const { blinking, closedEye } = modules['cat-face'];
+const { C } = modules['palette'];
+
+const SRC = { doctors: './assets/cover-doctors-ghibli.webp', patients: './assets/patients-ghibli.webp' };
+const CELL = { w: 350, h: 512, x: 154, y: 138, r: 104, chin: 242, dome: 54, feet: 504 };
+const SEPIA = '#5B3A29';
+const LIDS = ['#F8D9A2', '#F6D3A6', '#CFCECB'];
+const EYE = 0.41;
+const images = {};
+
+function preloadSprites() {
+  Object.entries(SRC).forEach(([name, src]) => {
+    images[name] = new Image();
+    images[name].src = src;
+  });
+}
+
+const ready = (name) => Boolean(images[name]?.naturalWidth);
+const cellOf = (fur) => (ready('patients') ? PATIENTS.indexOf(fur) : -1);
+const hasSprite = (fur) => cellOf(fur) >= 0;
+
+function slice(c, index, head, { from, to, top, bottom }) {
+  const k = head.r / CELL.r;
+  c.drawImage(images.patients, index * CELL.w, from, CELL.w, to - from, head.x - CELL.x * k, top, CELL.w * k, bottom - top);
+}
+
+const headY = ({ y, r }, row) => y + breathLift(r) + ((row - CELL.y) * r) / CELL.r;
+
+function patientBody(c, { fur, head, bottom }) {
+  const index = cellOf(fur);
+  if (index < 0) return false;
+  oval(c, head.x, bottom - 2, head.r * 1.5, 11, C.shadow, 0);
+  slice(c, index, head, { from: CELL.chin - 2, to: CELL.feet, top: headY(head, CELL.chin - 2), bottom });
+  return true;
+}
+
+function lid(c, x, y, r, color) {
+  const g = c.createRadialGradient(x, y, 0.2 * r, x, y, 0.27 * r);
+  g.addColorStop(0, color);
+  g.addColorStop(1, `${color}00`);
+  oval(c, x, y, 0.27 * r, 0.27 * r, g, 0);
+}
+
+function eyes(c, { x, y, r, mood }, color) {
+  const happy = mood === 'happy';
+  if (!happy && mood !== 'sleep' && !blinking(life.clock)) return;
+  [-1, 1].forEach((side) => {
+    lid(c, x + side * EYE * r, y, r, color);
+    closedEye(c, x + side * EYE * r, y, r, happy, SEPIA);
+  });
+}
+
+function brows(c, { x, y, r, mood }) {
+  if (mood !== 'worry') return;
+  [-1, 1].forEach((side) => {
+    line(c, [[x + side * 0.52 * r, y - 0.28 * r], [x + side * 0.28 * r, y - 0.38 * r]], SEPIA, Math.max(3, r * 0.05));
+  });
+}
+
+function smile(c, { x, y, r, mood }) {
+  if (mood !== 'happy') return;
+  oval(c, x, y + 0.54 * r, 0.22 * r, 0.09 * r, '#FFF6E6', 0);
+  [-1, 1].forEach((side) => arc(c, x + side * 0.1 * r, y + 0.47 * r, 0.1 * r, 0.1, Math.PI - 0.1, SEPIA, Math.max(2, r * 0.035)));
+}
+
+function expression(c, head, index) {
+  const o = { ...head, y: head.y + breathLift(head.r) };
+  eyes(c, o, LIDS[index]);
+  brows(c, o);
+  smile(c, o);
+}
+
+function patientHead(c, { fur, ...head }) {
+  const index = cellOf(fur);
+  if (index < 0) return false;
+  slice(c, index, head, { from: 0, to: CELL.chin, top: headY(head, 0), bottom: headY(head, CELL.chin) });
+  expression(c, head, index);
+  return true;
+}
+
+function longEars(c, index, head, tip) {
+  const { x, r } = head;
+  const dome = headY(head, CELL.dome);
+  slice(c, index, head, { from: CELL.dome, to: CELL.chin, top: dome, bottom: headY(head, CELL.chin) });
+  const part = (left, width, from, top, lean = 0) => {
+    c.save();
+    c.transform(1, 0, lean, 1, -lean * dome, 0);
+    c.beginPath();
+    c.rect(x + left * r, top, width * r, dome - top + 0.5);
+    c.clip();
+    slice(c, index, head, { from, to: CELL.dome, top, bottom: dome + 0.5 });
+    c.restore();
+  };
+  part(-2, 1.5, 6, tip, -0.2);
+  part(0.5, 1.5, 6, tip, 0.2);
+  part(-0.5, 1, 0, headY(head, 0));
+}
+
+function patientLongEars(c, { fur, tip, ...head }) {
+  const index = cellOf(fur);
+  if (index < 0) return false;
+  longEars(c, index, head, tip);
+  expression(c, head, index);
+  return true;
+}
+
+function tuckedBody(c, body, top) {
+  c.save();
+  c.beginPath();
+  c.rect(44, 0, 302, top + 10);
+  c.clip();
+  const drawn = patientBody(c, body);
+  c.restore();
+  if (!drawn) return false;
+  box(c, 30, top, 330, 480 - top, 26, '#BFDDD0', 3);
+  line(c, [[52, top + 13], [338, top + 13]], C.cream, 6);
+  return true;
+}
+
+function drawDoctors(c, { x, feet, width }) {
+  if (!ready('doctors')) return;
+  const { naturalWidth, naturalHeight } = images.doctors;
+  const h = ((width * naturalHeight) / naturalWidth) * (1 + Math.sin(life.clock / 620) * 0.004);
+  oval(c, x, feet - 5, width * 0.36, 12, C.shadow, 0);
+  c.drawImage(images.doctors, x - width / 2, feet - h, width, h);
+}
+return { preloadSprites, hasSprite, patientBody, patientHead, patientLongEars, tuckedBody, drawDoctors };
+})();
+modules['cover'] = (() => {
+const { drawDoctors } = modules['sprites'];
+
+function drawCover(c) {
+  drawDoctors(c, { x: 195, feet: 500, width: 322 });
+}
+return { drawCover };
+})();
 modules['cat-atlas'] = (() => {
 const { FURS } = modules['micro-core'];
 const { breathLift, catHead } = modules['cat'];
@@ -2169,125 +2310,6 @@ function atlasHead(c, { face, view, ...head }) {
   c.drawImage(image, FACES[face] * cell, VIEWS[view] * cell, cell, cell, head.x - size / 2, y - size / 2, size, size);
 }
 return { atlasHead };
-})();
-modules['doctors'] = (() => {
-const { FURS } = modules['micro-core'];
-const { C } = modules['palette'];
-const { box, dot, line, shape } = modules['art'];
-const { catBody, catHead } = modules['cat'];
-
-const DOCTORS = [
-  { fur: FURS[2], coat: C.blue },
-  { fur: FURS[4], coat: C.green },
-];
-
-function coat(c, x, y, r, color) {
-  const w = r * 1.9;
-  shape(c, color, () => {
-    c.moveTo(x - w * 0.34, y);
-    c.quadraticCurveTo(x - w * 0.56, y + r * 0.5, x - w * 0.54, y + r * 2.5);
-    c.lineTo(x + w * 0.54, y + r * 2.5);
-    c.quadraticCurveTo(x + w * 0.56, y + r * 0.5, x + w * 0.34, y);
-    c.closePath();
-  }, 3);
-  shape(c, C.white, () => {
-    c.moveTo(x - r * 0.4, y);
-    c.lineTo(x, y + r * 0.75);
-    c.lineTo(x + r * 0.4, y);
-  }, 2.4);
-  box(c, x + r * 0.28, y + r * 1.15, r * 0.46, r * 0.42, 4, 'rgba(255,253,247,0.55)', 2);
-}
-
-function cap(c, x, y, r, color) {
-  shape(c, color, () => {
-    c.moveTo(x - 0.62 * r, y - 0.62 * r);
-    c.quadraticCurveTo(x - 0.66 * r, y - 1.24 * r, x, y - 1.26 * r);
-    c.quadraticCurveTo(x + 0.66 * r, y - 1.24 * r, x + 0.62 * r, y - 0.62 * r);
-    c.quadraticCurveTo(x, y - 0.86 * r, x - 0.62 * r, y - 0.62 * r);
-    c.closePath();
-  }, 2.8);
-  line(c, [[x, y - 1.14 * r], [x, y - 0.9 * r]], C.white, 0.09 * r);
-  line(c, [[x - 0.12 * r, y - 1.02 * r], [x + 0.12 * r, y - 1.02 * r]], C.white, 0.09 * r);
-}
-
-function stethoscope(c, x, y, r) {
-  shape(c, null, () => {
-    c.moveTo(x - r * 0.5, y + r * 0.15);
-    c.bezierCurveTo(x - r * 0.4, y + r * 1.2, x + r * 0.5, y + r * 1.2, x + r * 0.5, y + r * 0.15);
-    c.moveTo(x, y + r * 0.95);
-    c.lineTo(x, y + r * 1.4);
-  }, 4, C.deep);
-  dot(c, x, y + r * 1.5, r * 0.17, '#DCE6EA', 2.4);
-  dot(c, x - r * 0.05, y + r * 1.45, r * 0.05, C.white, 0);
-}
-
-function drawDoctor(c, index, { x, y, r, look, mood = 'idle' }) {
-  const { fur, coat: color } = DOCTORS[index];
-  coat(c, x, y + r * 0.7, r, color);
-  if (index === 0) stethoscope(c, x, y + r * 0.7, r);
-  catHead(c, { x, y, r, fur, mood, look, mouth: 'smile' });
-  if (index === 1) cap(c, x, y, r, color);
-}
-
-function drawSwaddled(c, { x, y, r, fur, mood }) {
-  catBody(c, { fur, x, top: y + r * 0.5, bottom: y + r * 2.3, wide: r * 2.1, tail: false, paws: false });
-  shape(c, '#F7F1E4', () => {
-    c.moveTo(x - r * 0.9, y + r * 0.86);
-    c.quadraticCurveTo(x - r * 1.35, y + r * 2, x - r * 0.8, y + r * 2.4);
-    c.lineTo(x + r * 0.8, y + r * 2.4);
-    c.quadraticCurveTo(x + r * 1.35, y + r * 2, x + r * 0.9, y + r * 0.86);
-    c.quadraticCurveTo(x, y + r * 1.36, x - r * 0.9, y + r * 0.86);
-  }, 3);
-  line(c, [[x + r * 0.86, y + r * 0.95], [x - r * 0.45, y + r * 2.35]], C.mint, 5);
-  catHead(c, { x, y, r, fur, mood, mouth: 'smile' });
-}
-return { DOCTORS, drawDoctor, drawSwaddled };
-})();
-modules['cover'] = (() => {
-const { FURS } = modules['micro-core'];
-const { C } = modules['palette'];
-const { box, dot, line, capsule, heart, oval } = modules['art'];
-const { catBody, drawBed } = modules['cat'];
-const { atlasHead } = modules['cat-atlas'];
-const { drawDoctor } = modules['doctors'];
-
-const FACE_MS = 4000;
-
-function chart(c) {
-  c.save();
-  c.translate(112, 426);
-  c.rotate(-0.09);
-  box(c, -56, -30, 118, 76, 8, C.shadow, 0);
-  box(c, -60, -36, 118, 76, 8, '#C99B68', 2.5);
-  box(c, -53, -27, 104, 62, 4, C.cream, 0);
-  box(c, -16, -42, 30, 12, 5, '#C5D3D8', 2);
-  [-12, 2, 16].forEach((y, i) => line(c, [[-42, y], [10 - i * 8, y]], C.soft, 5));
-  heart(c, 32, -6, 9, C.pink, 2);
-  c.restore();
-}
-
-function vial(c) {
-  oval(c, 296, 458, 27, 6, C.shadow, 0);
-  box(c, 276, 404, 40, 54, 10, 'rgba(234,182,83,0.62)', 2.5);
-  box(c, 273, 394, 46, 15, 5, C.cream, 2.5);
-  box(c, 280, 424, 32, 20, 3, C.cream, 0);
-  line(c, [[283, 414], [283, 452]], 'rgba(255,253,247,0.8)', 4);
-  capsule(c, 342, 448, 32, 16, -0.35, C.pink, C.white, 2.4);
-}
-
-function drawCover(c, clock = 0) {
-  const glance = Math.sin(clock / 1900);
-  drawDoctor(c, 0, { x: 80, y: 216, r: 47, look: { x: 0.8, y: 0.5 } });
-  drawDoctor(c, 1, { x: 310, y: 216, r: 47, look: { x: -0.8, y: 0.5 } });
-  drawBed(c);
-  catBody(c, { fur: FURS[0], x: 195, top: 316, bottom: 456, wide: 118 });
-  const face = Math.floor(clock / FACE_MS) % 2 ? 'relief' : 'neutral';
-  atlasHead(c, { face, view: 'side', x: 195, y: 284, r: 58, fur: FURS[0], look: { x: glance, y: 0.1 } });
-  dot(c, 195, 352, 9, C.honey, 2.5);
-  chart(c);
-  vial(c);
-}
-return { drawCover };
 })();
 modules['hints'] = (() => {
 const { C } = modules['palette'];
@@ -2352,10 +2374,84 @@ function hintCircle(c, cx, cy, radius, clock, o = {}) {
 }
 return { handPointer, hintOn, hintPath, hintCircle };
 })();
+modules['doctors'] = (() => {
+const { FURS } = modules['micro-core'];
+const { C } = modules['palette'];
+const { box, dot, line, shape } = modules['art'];
+const { catBody, catHead } = modules['cat'];
+
+const DOCTORS = [
+  { fur: FURS[0], coat: C.blue },
+  { fur: FURS[1], coat: C.green },
+];
+
+function coat(c, x, y, r, color) {
+  const w = r * 1.9;
+  shape(c, color, () => {
+    c.moveTo(x - w * 0.34, y);
+    c.quadraticCurveTo(x - w * 0.56, y + r * 0.5, x - w * 0.54, y + r * 2.5);
+    c.lineTo(x + w * 0.54, y + r * 2.5);
+    c.quadraticCurveTo(x + w * 0.56, y + r * 0.5, x + w * 0.34, y);
+    c.closePath();
+  }, 3);
+  shape(c, C.white, () => {
+    c.moveTo(x - r * 0.4, y);
+    c.lineTo(x, y + r * 0.75);
+    c.lineTo(x + r * 0.4, y);
+  }, 2.4);
+  box(c, x + r * 0.28, y + r * 1.15, r * 0.46, r * 0.42, 4, 'rgba(255,253,247,0.55)', 2);
+}
+
+function cap(c, x, y, r, color) {
+  shape(c, color, () => {
+    c.moveTo(x - 0.62 * r, y - 0.62 * r);
+    c.quadraticCurveTo(x - 0.66 * r, y - 1.24 * r, x, y - 1.26 * r);
+    c.quadraticCurveTo(x + 0.66 * r, y - 1.24 * r, x + 0.62 * r, y - 0.62 * r);
+    c.quadraticCurveTo(x, y - 0.86 * r, x - 0.62 * r, y - 0.62 * r);
+    c.closePath();
+  }, 2.8);
+  line(c, [[x, y - 1.14 * r], [x, y - 0.9 * r]], C.white, 0.09 * r);
+  line(c, [[x - 0.12 * r, y - 1.02 * r], [x + 0.12 * r, y - 1.02 * r]], C.white, 0.09 * r);
+}
+
+function stethoscope(c, x, y, r) {
+  shape(c, null, () => {
+    c.moveTo(x - r * 0.5, y + r * 0.15);
+    c.bezierCurveTo(x - r * 0.4, y + r * 1.2, x + r * 0.5, y + r * 1.2, x + r * 0.5, y + r * 0.15);
+    c.moveTo(x, y + r * 0.95);
+    c.lineTo(x, y + r * 1.4);
+  }, 4, C.deep);
+  dot(c, x, y + r * 1.5, r * 0.17, '#DCE6EA', 2.4);
+  dot(c, x - r * 0.05, y + r * 1.45, r * 0.05, C.white, 0);
+}
+
+function drawDoctor(c, index, { x, y, r, look, mood = 'idle' }) {
+  const { fur, coat: color } = DOCTORS[index];
+  coat(c, x, y + r * 0.7, r, color);
+  if (index === 0) stethoscope(c, x, y + r * 0.7, r);
+  catHead(c, { x, y, r, fur, mood, look, mouth: 'smile' });
+  if (index === 1) cap(c, x, y, r, color);
+}
+
+function drawSwaddled(c, { x, y, r, fur, mood }) {
+  catBody(c, { fur, x, top: y + r * 0.5, bottom: y + r * 2.3, wide: r * 2.1, tail: false, paws: false });
+  shape(c, '#F7F1E4', () => {
+    c.moveTo(x - r * 0.9, y + r * 0.86);
+    c.quadraticCurveTo(x - r * 1.35, y + r * 2, x - r * 0.8, y + r * 2.4);
+    c.lineTo(x + r * 0.8, y + r * 2.4);
+    c.quadraticCurveTo(x + r * 1.35, y + r * 2, x + r * 0.9, y + r * 0.86);
+    c.quadraticCurveTo(x, y + r * 1.36, x - r * 0.9, y + r * 0.86);
+  }, 3);
+  line(c, [[x + r * 0.86, y + r * 0.95], [x - r * 0.45, y + r * 2.35]], C.mint, 5);
+  catHead(c, { x, y, r, fur, mood, mouth: 'smile' });
+}
+return { DOCTORS, drawDoctor, drawSwaddled };
+})();
 modules['scene-kit'] = (() => {
 const { C, font } = modules['palette'];
 const { box, dot, heart, star4, text, checkMark, TAU } = modules['art'];
 const { catBody, catHead, drawBed, teamPaw } = modules['cat'];
+const { patientBody, patientHead, tuckedBody } = modules['sprites'];
 const { DOCTORS } = modules['doctors'];
 const { UI } = modules['copy'];
 
@@ -2381,8 +2477,19 @@ function drawTeam(c, y = 482) {
   teamPaw(c, { x: 350, y, fur: DOCTORS[1].fur, sleeve: DOCTORS[1].coat, r: 17 });
 }
 
+const CLOSE_UP = 100;
+
+function drawSprite(c, s, { body, head }) {
+  const close = head.r > CLOSE_UP;
+  const spot = { x: 195, y: head.y, r: close ? head.r : head.r * 1.12 };
+  const torso = { fur: s.fur, head: spot, bottom: close ? 640 : body.bottom + 8 };
+  if (!(close ? tuckedBody(c, torso, 410) : patientBody(c, torso))) return false;
+  return patientHead(c, { ...spot, fur: s.fur, mood: head.mood || moodOf(s) });
+}
+
 function drawPatient(c, s, { body, head }) {
   drawBed(c);
+  if (drawSprite(c, s, { body, head })) return;
   catBody(c, { fur: s.fur, x: 195, ...body, top: Math.min(body.top, head.y + head.r * 0.62) });
   catHead(c, { x: 195, fur: s.fur, mood: moodOf(s), mouth: mouthOf(s), ...head });
 }
@@ -2554,6 +2661,7 @@ modules['scenes-a'] = (() => {
 const { C } = modules['palette'];
 const { box, dot, oval, line, text, heart, shape, arrowBadge, targetRing, checkMark, arc, capsule, arrowGlyph, TAU } = modules['art'];
 const { catBody, drawBed } = modules['cat'];
+const { hasSprite, patientBody, patientHead } = modules['sprites'];
 const { atlasHead } = modules['cat-atlas'];
 const { hintOn, hintPath } = modules['hints'];
 const { moodOf, mouthOf, drawTeam, drawPatient, doneMark, pulseRing, chip, stepChips, stepBadge } = modules['scene-kit'];
@@ -2634,17 +2742,21 @@ function purritoFace(s) {
   return s.done ? 'relief' : 'nervous';
 }
 
+const PURRITO_MOOD = { joy: 'happy', nervous: 'worry', relief: 'sleep', surprised: 'idle' };
+
 function drawPurrito(c, v) {
   const s = v.micro;
   drawBed(c);
   towelBase(c);
-  catBody(c, { fur: s.fur, x: 195, top: 206, bottom: 446, wide: 156, tail: false });
+  const head = { x: 195, y: 162, r: 78, fur: s.fur };
+  if (!patientBody(c, { fur: s.fur, head, bottom: 456 })) catBody(c, { fur: s.fur, x: 195, top: 206, bottom: 446, wide: 156, tail: false });
   const folded = s.outcome === 'win' ? ['up', 'right', 'left'] : s.list.slice(0, s.done);
   folded.forEach((name) => drawFolded(c, name));
   s.list.forEach((name, i) => {
     if (i > s.done) drawNextFold(c, name, i + 1);
   });
-  atlasHead(c, { face: purritoFace(s), view: 'front', x: 195, y: 162, r: 78, fur: s.fur, mood: moodOf(s), look: { x: 0, y: 0.5 }, mouth: mouthOf(s) });
+  const face = purritoFace(s);
+  if (!patientHead(c, { ...head, mood: PURRITO_MOOD[face] })) atlasHead(c, { ...head, face, view: 'front', mood: moodOf(s), look: { x: 0, y: 0.5 }, mouth: mouthOf(s) });
   if (s.done < s.list.length) drawActiveFold(c, v, s.list[s.done]);
   if (s.list.length > 1) stepRow(c, s.list.length, s.done);
   drawTeam(c, 498);
@@ -2754,7 +2866,7 @@ function drawMouthZone(c, v) {
     return;
   }
   if (s.state === 'mouth' && !s.outcome) targetRing(c, x, y, 56, FAINT, [9, 8], 4);
-  line(c, [[x - 20, y], [x - 8, y + 7], [x, y], [x + 8, y + 7], [x + 20, y]], C.ink, 4);
+  if (!hasSprite(s.fur)) line(c, [[x - 20, y], [x - 8, y + 7], [x, y], [x + 8, y + 7], [x + 20, y]], C.ink, 4);
 }
 
 function drawCheek(c, v) {
@@ -2879,6 +2991,7 @@ modules['scenes-b'] = (() => {
 const { C } = modules['palette'];
 const { box, dot, oval, line, text, heart, shape, arrowGlyph, targetRing, checkMark, arc, crossMark, TAU } = modules['art'];
 const { catBody, catEar, catHead, drawBed } = modules['cat'];
+const { patientBody, patientHead, patientLongEars, tuckedBody } = modules['sprites'];
 const { hintOn, hintPath, hintCircle } = modules['hints'];
 const { moodOf, mouthOf, doneMark, drawTeam, drawPatient, pulseRing, chip, stepBadge } = modules['scene-kit'];
 const { clamp } = modules['micro-core'];
@@ -2953,12 +3066,13 @@ function cloth(c) {
 function drawSutura(c, v) {
   const s = v.micro;
   drawBed(c);
-  catBody(c, { fur: s.fur, x: 195, top: 140, bottom: 452, wide: 236 });
+  const head = { x: 195, y: 104, r: 62, fur: s.fur, mood: moodOf(s) };
+  if (!patientBody(c, { fur: s.fur, head, bottom: 460 })) catBody(c, { fur: s.fur, x: 195, top: 140, bottom: 452, wide: 236 });
   box(c, 40, 178, 322, 250, 34, C.shadow, 0);
   box(c, 34, 170, 322, 250, 34, C.lav, 3);
   box(c, 116, 184, 158, 222, 40, s.fur.body, 2.5, C.faint);
   cloth(c);
-  catHead(c, { x: 195, y: 104, r: 62, fur: s.fur, mood: moodOf(s), look: { x: 0, y: 0.7 }, mouth: mouthOf(s) });
+  if (!patientHead(c, head)) catHead(c, { ...head, look: { x: 0, y: 0.7 }, mouth: mouthOf(s) });
   s.pairs.forEach((pair, i) => {
     if (i < s.done) drawPairClosed(c, pair);
     else if (i === s.done) drawPairActive(c, v, pair);
@@ -3040,23 +3154,28 @@ function drawEarKeys(c, stain, s) {
   });
 }
 
-function drawOrejas(c, v) {
-  const s = v.micro;
-  const stain = currentStain(s);
-  drawBed(c);
+function drawEaredCat(c, s, stain) {
+  const head = { ...ORE, fur: s.fur, mood: moodOf(s) };
+  if (tuckedBody(c, { fur: s.fur, head, bottom: 640 }, 435)) {
+    patientLongEars(c, { ...head, tip: 56 });
+    return;
+  }
   catBody(c, { fur: s.fur, x: ORE.x, top: 350, bottom: 456, wide: 256 });
   bigEar(c, -1, s.fur);
   bigEar(c, 1, s.fur);
   catHead(c, {
-    x: ORE.x,
-    y: ORE.y,
-    r: ORE.r,
-    fur: s.fur,
+    ...head,
     ears: 'none',
-    mood: moodOf(s),
     mouth: mouthOf(s),
     look: { x: clamp((stain.x - ORE.x) / 150, -1, 1), y: clamp((stain.y - ORE.y) / 140, -1, 1) },
   });
+}
+
+function drawOrejas(c, v) {
+  const s = v.micro;
+  const stain = currentStain(s);
+  drawBed(c);
+  drawEaredCat(c, s, stain);
   s.stains.forEach((spot, i) => {
     if (i < s.index) drawStainDone(c, v, spot, i);
     else if (i === s.index) drawStainActive(c, v, spot);
@@ -3517,11 +3636,73 @@ function washes(c, w, h, color) {
 }
 return { paperGrain, washes };
 })();
+modules['backdrop'] = (() => {
+const { clamp } = modules['micro-core'];
+
+const ART = {
+  cover: { src: './assets/bg-cover-ghibli.webp', focus: 0.12, edge: 822 / 1024 },
+  clinic: { src: './assets/bg-clinic-ghibli.webp', focus: 0, edge: 801 / 1024 },
+};
+const PANE = [[0, 0.143], [0.135, 0.183], [0.135, 0.552], [0, 0.572]];
+const TINTS = { morning: null, rain: '#C3D3DA', night: '#A99BC6' };
+const images = {};
+
+function preloadBackdrops() {
+  Object.entries(ART).forEach(([name, { src }]) => {
+    images[name] = new Image();
+    images[name].src = src;
+  });
+}
+
+const backdropReady = (name) => Boolean(images[name]?.naturalWidth);
+
+function placement(name, { w, h, field }, counterY) {
+  const { naturalWidth, naturalHeight } = images[name];
+  const { focus, edge } = ART[name];
+  const scale = Math.max(w / naturalWidth, h / naturalHeight);
+  const iw = naturalWidth * scale;
+  const ih = naturalHeight * scale;
+  return { x: (w - iw) * focus, y: clamp(field.oy + counterY * field.k - edge * ih, h - ih, 0), iw, ih };
+}
+
+function titleVeil(c, { w, h, wide }) {
+  const g = wide ? c.createLinearGradient(w, 0, w * 0.45, 0) : c.createLinearGradient(0, 0, 0, h * 0.4);
+  g.addColorStop(0, 'rgba(255,249,238,0.86)');
+  g.addColorStop(0.6, 'rgba(255,249,238,0.62)');
+  g.addColorStop(1, 'rgba(255,249,238,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+}
+
+function tint(c, { w, h }, color) {
+  if (!color) return;
+  c.save();
+  c.globalCompositeOperation = 'multiply';
+  c.fillStyle = color;
+  c.fillRect(0, 0, w, h);
+  c.restore();
+}
+
+function drawBackdrop(c, name, layout, light, counterY) {
+  const { x, y, iw, ih } = placement(name, layout, counterY);
+  c.drawImage(images[name], x, y, iw, ih);
+  if (name === 'cover') titleVeil(c, layout);
+  else tint(c, layout, TINTS[light]);
+}
+
+function panePath(c, layout, counterY) {
+  const { x, y, iw, ih } = placement('clinic', layout, counterY);
+  PANE.forEach(([px, py]) => c.lineTo(x + px * iw, y + py * ih));
+  c.closePath();
+}
+return { preloadBackdrops, backdropReady, drawBackdrop, panePath };
+})();
 modules['room'] = (() => {
 const { C, LIGHTS } = modules['palette'];
 const { box, dot, oval, line, shape, rr, heart } = modules['art'];
 const { drawLandscape, drawRain } = modules['landscape'];
 const { paperGrain, washes } = modules['texture'];
+const { backdropReady, drawBackdrop, panePath } = modules['backdrop'];
 
 const WINDOW = { x: 14, y: 14, w: 218, h: 236 };
 const COUNTER_Y = 398;
@@ -3653,13 +3834,8 @@ function props(c, name) {
   lamp(c, name === 'night');
 }
 
-function buildLayer(canvas, layout, name) {
-  const layer = document.createElement('canvas');
-  layer.width = canvas.width;
-  layer.height = canvas.height;
-  const c = layer.getContext('2d');
+function drawnRoom(c, layout, name) {
   const { ox, oy, k } = layout.field;
-  c.scale(canvas.width / layout.w, canvas.height / layout.h);
   c.save();
   c.translate(ox, oy);
   c.scale(k, k);
@@ -3669,6 +3845,16 @@ function buildLayer(canvas, layout, name) {
   counter(c, LIGHTS[name]);
   c.restore();
   washes(c, layout.w, layout.h, 'rgba(255,253,247,0.16)');
+}
+
+function buildLayer(canvas, layout, name, art) {
+  const layer = document.createElement('canvas');
+  layer.width = canvas.width;
+  layer.height = canvas.height;
+  const c = layer.getContext('2d');
+  c.scale(canvas.width / layout.w, canvas.height / layout.h);
+  if (art) drawBackdrop(c, art, layout, name, COUNTER_Y);
+  else drawnRoom(c, layout, name);
   return layer;
 }
 
@@ -3699,16 +3885,30 @@ function lampGlow(c, clock) {
   c.fillRect(368 - r, 206 - r, r * 2, r * 2);
 }
 
+function paneRain(c, layout, clock) {
+  c.save();
+  c.beginPath();
+  panePath(c, layout, COUNTER_Y);
+  c.clip();
+  drawRain(c, layout.w, layout.h, clock, 90);
+  c.restore();
+}
+
 const LIVE = {
   morning: (c, clock) => motes(c, clock, 'rgba(255,253,240,0.75)'),
   rain: windowRain,
   night: lampGlow,
 };
 
-function drawRoom(c, canvas, layout, name, clock) {
-  const key = `${canvas.width}x${canvas.height}-${layout.field.ox},${layout.field.oy}-${name}`;
-  if (cache.key !== key) Object.assign(cache, { key, layer: buildLayer(canvas, layout, name) });
+function drawRoom(c, canvas, layout, name, clock, backdrop = 'clinic') {
+  const art = backdropReady(backdrop) ? backdrop : '';
+  const key = `${canvas.width}x${canvas.height}-${layout.field.ox},${layout.field.oy}-${name}-${art}`;
+  if (cache.key !== key) Object.assign(cache, { key, layer: buildLayer(canvas, layout, name, art) });
   c.drawImage(cache.layer, 0, 0, layout.w, layout.h);
+  if (art && name === 'rain') {
+    paneRain(c, layout, clock);
+    return;
+  }
   const { ox, oy, k } = layout.field;
   c.save();
   c.translate(ox, oy);
@@ -3746,7 +3946,7 @@ function drawAmbient(c, layout, name, clock) {
   const L = LIGHTS[name];
   c.save();
   c.globalAlpha = 0.45;
-  if (name !== 'night') sunbeam(c, layout, L);
+  if (name !== 'night' && !backdropReady('clinic')) sunbeam(c, layout, L);
   c.restore();
   branch(c, ox + 384 * k, oy - 8, -1, clock);
   const g = c.createRadialGradient(w / 2, h * 0.58, Math.min(w, h) * 0.36, w / 2, h * 0.58, Math.max(w, h) * 0.66);
@@ -3990,8 +4190,8 @@ function inField(c, layout, draw) {
 
 function paintCover(c, canvas, { layout, clock }) {
   const shown = layout.wide ? { ...layout, field: { ox: 24, oy: 40, k: 1.12 } } : { ...layout, field: { ...layout.field, oy: layout.field.oy - 78 } };
-  drawRoom(c, canvas, shown, 'morning', clock);
-  inField(c, shown, () => drawCover(c, clock));
+  drawRoom(c, canvas, shown, 'morning', clock, 'cover');
+  inField(c, shown, () => drawCover(c));
   drawAmbient(c, shown, 'morning', clock);
 }
 
@@ -4083,6 +4283,8 @@ const { createAudio } = modules['audio'];
 const { createTracker } = modules['telemetry'];
 const { fieldMap, layoutFor } = modules['layout'];
 const { paint } = modules['view'];
+const { preloadBackdrops } = modules['backdrop'];
+const { preloadSprites } = modules['sprites'];
 const { registerWorker } = modules['install'];
 const { JOURNEYS, UI } = modules['copy'];
 const { journeyOf } = modules['journey'];
@@ -4397,6 +4599,8 @@ window.addEventListener('resize', onResize);
 paintSound();
 paintEndless();
 resize();
+preloadBackdrops();
+preloadSprites();
 registerWorker();
 requestAnimationFrame(frame);
 return {  };

@@ -102,7 +102,7 @@ h1, h2, p { margin: 0; }
   transform: rotate(-1.2deg);
 }
 .endless { min-width: 200px; min-height: 60px; margin-top: 10px; border: 3px solid var(--ink); border-radius: 18px; background: var(--mint); color: var(--deep); font-size: 18px; font-weight: 900; }
-.foot { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 8px; }
+.foot { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: auto; }
 .dedic { padding: 6px 12px; border-radius: 10px; background: rgba(255, 249, 238, 0.9); font-size: 13px; font-weight: 800; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ver-play {

@@ -1,5 +1,5 @@
 const PREFIX = 'gatitos-doctores-';
-const CACHE = `${PREFIX}v0.2.2`;
+const CACHE = `${PREFIX}v0.3.1`;
 const FILES = [
   './',
   './index.html',
@@ -8,6 +8,10 @@ const FILES = [
   './assets/feedback.js',
   './assets/style.css',
   './assets/cat-orange-expressions.webp',
+  './assets/bg-cover-ghibli.webp',
+  './assets/bg-clinic-ghibli.webp',
+  './assets/cover-doctors-ghibli.webp',
+  './assets/patients-ghibli.webp',
   './assets/icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
