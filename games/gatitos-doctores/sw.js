@@ -1,5 +1,5 @@
 const PREFIX = 'gatitos-doctores-';
-const CACHE = `${PREFIX}v0.2.0`;
+const CACHE = `${PREFIX}v0.2.1`;
 const FILES = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const FILES = [
   './assets/app.js',
   './assets/feedback.js',
   './assets/style.css',
+  './assets/cat-orange-expressions.webp',
   './assets/icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',

@@ -964,7 +964,7 @@ const { reasonFor } = modules['copy'];
 const { FINALE, ROUNDS_PER_JOURNEY, closesJourney, closesShift, createFinale, journeyOf } = modules['journey'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const LIVES = 3;
 const MAX_LEVEL = 3;
 const ACT_MS = [7000, 6000, 5500];
@@ -1959,6 +1959,8 @@ const life = { clock: 0 };
 
 const breath = () => Math.sin(life.clock / 620);
 
+const breathLift = (r) => breath() * 0.012 * r;
+
 function drawBed(c) {
   oval(c, 195, 478, 178, 20, C.shadow, 0);
   box(c, 30, 344, 330, 136, 30, '#BFDDD0', 3);
@@ -2036,7 +2038,7 @@ function lookOf(look) {
 
 function catHead(c, options) {
   const { x, r, fur } = options;
-  const y = options.y + (options.still ? 0 : breath() * 0.012 * r);
+  const y = options.y + (options.still ? 0 : breathLift(r));
   const o = { ...options, y, mood: options.mood || 'idle', mouth: options.mouth || 'closed', look: lookOf(options.look), clock: life.clock };
   if (options.ears !== 'none') {
     [-1, 1].forEach((side) => catEar(c, { x: x + side * 0.58 * r, y: y - 0.62 * r, r, side, fur, rot: side * 0.3 + earTwitch(side) }));
@@ -2136,7 +2138,37 @@ function teamPaw(c, o) {
   oval(c, x - r * 0.3, y - r * 0.4, r * 0.4, r * 0.25, 'rgba(255,253,247,0.4)', 0);
   [-0.32, 0.32].forEach((dx) => line(c, [[x + dx * r, y - r * 0.9], [x + dx * r * 0.9, y - r * 0.45]], C.ink, 2.2));
 }
-return { life, drawBed, catEar, catHead, catBody, teamPaw };
+return { life, breathLift, drawBed, catEar, catHead, catBody, teamPaw };
+})();
+modules['cat-atlas'] = (() => {
+const { FURS } = modules['micro-core'];
+const { breathLift, catHead } = modules['cat'];
+
+const ATLAS = { src: './assets/cat-orange-expressions.webp', cell: 384, radius: 150 };
+const FACES = { neutral: 0, nervous: 1, surprised: 2, relief: 3, joy: 4 };
+const VIEWS = { front: 0, side: 1 };
+const cache = { image: null };
+
+function loadAtlas() {
+  if (!cache.image) {
+    cache.image = new Image();
+    cache.image.src = ATLAS.src;
+  }
+  return cache.image;
+}
+
+function atlasHead(c, { face, view, ...head }) {
+  const image = head.fur === FURS[0] ? loadAtlas() : null;
+  if (!image?.naturalWidth) {
+    catHead(c, head);
+    return;
+  }
+  const { cell, radius } = ATLAS;
+  const size = (cell / radius) * head.r;
+  const y = head.y + breathLift(head.r);
+  c.drawImage(image, FACES[face] * cell, VIEWS[view] * cell, cell, cell, head.x - size / 2, y - size / 2, size, size);
+}
+return { atlasHead };
 })();
 modules['doctors'] = (() => {
 const { FURS } = modules['micro-core'];
@@ -2215,8 +2247,11 @@ modules['cover'] = (() => {
 const { FURS } = modules['micro-core'];
 const { C } = modules['palette'];
 const { box, dot, line, capsule, heart, oval } = modules['art'];
-const { catBody, catHead, drawBed } = modules['cat'];
+const { catBody, drawBed } = modules['cat'];
+const { atlasHead } = modules['cat-atlas'];
 const { drawDoctor } = modules['doctors'];
+
+const FACE_MS = 4000;
 
 function chart(c) {
   c.save();
@@ -2246,7 +2281,8 @@ function drawCover(c, clock = 0) {
   drawDoctor(c, 1, { x: 310, y: 216, r: 47, look: { x: -0.8, y: 0.5 } });
   drawBed(c);
   catBody(c, { fur: FURS[0], x: 195, top: 316, bottom: 456, wide: 118 });
-  catHead(c, { x: 195, y: 284, r: 58, fur: FURS[0], look: { x: glance, y: 0.1 } });
+  const face = Math.floor(clock / FACE_MS) % 2 ? 'relief' : 'neutral';
+  atlasHead(c, { face, view: 'side', x: 195, y: 284, r: 58, fur: FURS[0], look: { x: glance, y: 0.1 } });
   dot(c, 195, 352, 9, C.honey, 2.5);
   chart(c);
   vial(c);
@@ -2517,7 +2553,8 @@ return { thermometer, chestPiece, needle, towelBase, cotton, heartMonitor };
 modules['scenes-a'] = (() => {
 const { C } = modules['palette'];
 const { box, dot, oval, line, text, heart, shape, arrowBadge, targetRing, checkMark, arc, capsule, arrowGlyph, TAU } = modules['art'];
-const { catBody, catHead, drawBed } = modules['cat'];
+const { catBody, drawBed } = modules['cat'];
+const { atlasHead } = modules['cat-atlas'];
 const { hintOn, hintPath } = modules['hints'];
 const { moodOf, mouthOf, drawTeam, drawPatient, doneMark, pulseRing, chip, stepChips, stepBadge } = modules['scene-kit'];
 const { clamp } = modules['micro-core'];
@@ -2591,6 +2628,12 @@ function drawActiveFold(c, v, name) {
   if (v.hint && !s.drag) hintPath(c, fold.from, target, v.clock, { ring: C.ink, dots: false });
 }
 
+function purritoFace(s) {
+  if (s.outcome) return s.outcome === 'win' ? 'joy' : 'nervous';
+  if (s.drag) return 'surprised';
+  return s.done ? 'relief' : 'nervous';
+}
+
 function drawPurrito(c, v) {
   const s = v.micro;
   drawBed(c);
@@ -2601,7 +2644,7 @@ function drawPurrito(c, v) {
   s.list.forEach((name, i) => {
     if (i > s.done) drawNextFold(c, name, i + 1);
   });
-  catHead(c, { x: 195, y: 162, r: 78, fur: s.fur, mood: moodOf(s), look: { x: 0, y: 0.5 }, mouth: mouthOf(s) });
+  atlasHead(c, { face: purritoFace(s), view: 'front', x: 195, y: 162, r: 78, fur: s.fur, mood: moodOf(s), look: { x: 0, y: 0.5 }, mouth: mouthOf(s) });
   if (s.done < s.list.length) drawActiveFold(c, v, s.list[s.done]);
   if (s.list.length > 1) stepRow(c, s.list.length, s.done);
   drawTeam(c, 498);
@@ -2830,7 +2873,7 @@ function drawAusc(c, v) {
   if (v.device === 'key' && s.silenced) drawAuscKeys(c, s, target);
   if (v.hint) drawAuscHint(c, v, target);
 }
-return { drawPurrito, drawTemp, drawPill, drawAusc };
+return { purritoFace, drawPurrito, drawTemp, drawPill, drawAusc };
 })();
 modules['scenes-b'] = (() => {
 const { C } = modules['palette'];
