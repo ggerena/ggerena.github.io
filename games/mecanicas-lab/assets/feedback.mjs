@@ -467,7 +467,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   return { open: (via, shot) => openModal(ctx, via, shot), sync: () => syncCopy(ctx) };
 }
 
-export const APP_VERSION = '0.1.3';
+export const APP_VERSION = '0.1.4';
 export function initFeedback(opts = {}) {
   return mountFeedback({ game: 'mecanicas-lab', version: APP_VERSION, ...opts });
 }

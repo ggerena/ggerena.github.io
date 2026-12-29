@@ -23,7 +23,14 @@ button:hover,button:active{background:#fff;color:#000}
 @keyframes hint{0%,45%{background:#fff;color:#000}100%{background:#000;color:#fff}}
 body:not([data-mode=play]) #controls{display:none}
 body:not([data-mode=play]) #hud{visibility:hidden}
-body[data-mode=play] #gg-fb-pill{display:none}
+body[data-mode=play] #hud{padding-left:94px;gap:10px}
+body[data-mode=play] #gg-fb-pill{top:calc(env(safe-area-inset-top,0px) + 14px);min-height:36px}
+body[data-mode=play] #gg-fb-pill .gg-fb-word{display:none}
+@media (max-width:389px){
+  body[data-mode=play] #hud{padding-left:74px;gap:6px;font-size:17px}
+  body[data-mode=play] #hud-lives{letter-spacing:1px}
+  body[data-mode=play] #gg-fb-pill>span:first-child{display:none}
+}
 .screen{grid-row:3;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:440px;margin:0 auto;padding:4px 20px 24px;text-align:center}
 .screen>button,.track{width:100%}
 h1{margin:0;font-size:clamp(38px,11vw,56px);line-height:1;letter-spacing:-.02em;font-weight:700}
@@ -41,6 +48,7 @@ p{margin:0}
 body[data-mode=play] #btn-update{display:none}
 @media (max-height:520px) and (orientation:landscape){
   #hud{min-height:44px;padding:2px 12px}
+  body[data-mode=play] #gg-fb-pill{top:calc(env(safe-area-inset-top,0px) + 8px)}
   body:not([data-mode=play]) #hud{min-height:0;height:0;padding:0;overflow:hidden}
   #controls{height:96px}
   #tracks{grid-template-columns:repeat(3,1fr)}

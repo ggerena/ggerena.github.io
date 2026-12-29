@@ -34,6 +34,7 @@ let hintKey = null;
 let bannerTimer = 0;
 let last = performance.now();
 let filterKey = '';
+let feedbackOpen = false;
 
 function showHint(key) {
   if (key === hintKey) return;
@@ -88,7 +89,7 @@ function applyFilter() {
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
-  updateGame(game, input, dt);
+  if (!feedbackOpen) updateGame(game, input, dt);
   renderer.draw(game, input.drag);
   applyFilter();
   requestAnimationFrame(frame);
@@ -118,7 +119,7 @@ function bindUi() {
     if (document.hidden) {
       input.reset();
       audio.suspend();
-    } else audio.resume();
+    } else if (!feedbackOpen) audio.resume();
     last = performance.now();
   });
   window.addEventListener('resize', renderer.resize);
@@ -157,6 +158,17 @@ function setupPwa() {
 bindUi();
 setupPwa();
 syncMute();
-initFeedback({ onOpen: () => tel.track('feedback_open') });
+initFeedback({
+  onOpen: () => {
+    feedbackOpen = true;
+    input.reset();
+    audio.suspend();
+    tel.track('feedback_open');
+  },
+  onClose: () => {
+    feedbackOpen = false;
+    audio.resume();
+  },
+});
 renderer.resize();
 requestAnimationFrame(frame);

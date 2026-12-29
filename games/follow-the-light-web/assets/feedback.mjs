@@ -467,7 +467,7 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   return { open: (via, shot) => openModal(ctx, via, shot), sync: () => syncCopy(ctx) };
 }
 
-export const APP_VERSION = '0.2.2';
+export const APP_VERSION = '0.2.3';
 export function initFeedback(opts = {}) {
   return mountFeedback({ game: 'follow-the-light-web', version: APP_VERSION, ...opts });
 }

@@ -45,6 +45,7 @@ const mechs = new Map();
 let current = null;
 let catIndex = -1;
 let raf = 0;
+let feedbackOpen = false;
 let last = 0;
 let clock = 0;
 let lastStat = null;
@@ -208,6 +209,7 @@ const onVisibility = () => {
     audio.pause();
     return;
   }
+  if (feedbackOpen) return;
   audio.resume();
   startLoop();
 };
@@ -251,7 +253,19 @@ const start = () => {
   bindUi();
   select(...savedPick(saved));
   createTracker('mecanicas-lab', { version: APP_VERSION });
-  initFeedback();
+  initFeedback({
+    onOpen: () => {
+      feedbackOpen = true;
+      input.cancel();
+      stopLoop();
+      audio.pause();
+    },
+    onClose: () => {
+      feedbackOpen = false;
+      audio.resume();
+      startLoop();
+    },
+  });
   startLoop();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 };

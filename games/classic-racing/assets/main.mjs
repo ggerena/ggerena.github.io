@@ -16,7 +16,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.10';
+const APP_VERSION = '0.8.11';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -251,7 +251,8 @@ function paintUi() {
   document.documentElement.lang = T.htmlLang;
   document.title = T.title;
   $('subtitle').textContent = T.subtitle;
-  $('appVersion').textContent = 'v' + APP_VERSION;
+  $('appVersion').textContent = '💬 v' + APP_VERSION;
+  $('appVersion').setAttribute('aria-label', `${T.opina} (v${APP_VERSION})`);
 
   const racing = st.phase === 'play' || st.phase === 'crash';
   const hasCam = supportsCockpit(st.era);
