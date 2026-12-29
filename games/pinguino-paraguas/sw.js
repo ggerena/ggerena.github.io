@@ -1,4 +1,4 @@
-const CACHE = 'pinguino-paraguas-v0.1.2';
+const CACHE = 'pinguino-paraguas-v0.1.3';
 const FILES = [
   './',
   './index.html',
