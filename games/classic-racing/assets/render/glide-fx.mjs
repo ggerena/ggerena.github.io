@@ -10,7 +10,9 @@ const AMBER = softLight('255, 184, 104');
 const WHITE = softLight('255, 246, 224');
 const SMOKE = softLight('226, 230, 238');
 const FIRE = softLight('255, 142, 40');
-const LAMPS = 0.72;
+const LAMP_Y = 0.69;
+const TAIL_ARM = 1.6;
+const MIST = softLight('176, 200, 232');
 
 function light(ctx, sprite, x, y, w, h = w) {
   blit(ctx, sprite, x - w / 2, y - h / 2, w, h);
@@ -72,22 +74,30 @@ export function streak(ctx, spot, height) {
   additive(ctx, 0.5, () => light(ctx, AMBER, spot.x, spot.y + height * 0.32, height * 0.22, height * 0.9));
 }
 
-export function tailLights(ctx, spot, { trail = 0, lean = 0, alpha = 0.8 } = {}) {
-  const lift = spot.y - 0.72 * spot.m;
+export function tailLights(ctx, spot, lamps, { alpha = 0.8, yaw = 0 } = {}) {
   additive(ctx, alpha, () => {
-    for (const side of [-LAMPS, LAMPS]) {
-      const x = spot.x + side * spot.m;
-      light(ctx, RED, x, lift, spot.m * 0.95);
-      if (!trail) continue;
-      const paint = fade(ctx, [0, lift, 0, lift + trail], [[0, 'rgba(255, 60, 60, 0.7)'], [1, 'rgba(255, 30, 60, 0)']]);
-      const [half, wide] = [spot.m * 0.1, spot.m * 0.2];
-      quad(ctx, [x - half, lift, x + half, lift, x + side * trail * 0.35 + lean + wide, lift + trail, x + side * trail * 0.35 + lean - wide, lift + trail], paint);
+    for (const lamp of lamps) light(ctx, RED, spot.x + (lamp - TAIL_ARM * Math.sin(yaw)) * spot.m, spot.y - LAMP_Y * spot.m, spot.m * (lamps.length > 2 ? 0.62 : 0.95));
+  });
+}
+
+const TRAIL_PARTS = 6;
+
+// Long exposure ribbon of one lamp. at(t) gives the spot of the road where the lamp was; t goes from 0 (now) to 1.
+export function lampTrail(ctx, at, alpha) {
+  const spots = Array.from({ length: TRAIL_PARTS + 1 }, (_, k) => at(k / TRAIL_PARTS));
+  additive(ctx, alpha, () => {
+    for (let k = 0; k < TRAIL_PARTS; k++) {
+      const [a, b] = [spots[k], spots[k + 1]];
+      const left = 1 - k / TRAIL_PARTS;
+      const strip = (width, ink) => quad(ctx, [a.x - width * a.m, a.y - LAMP_Y * a.m, a.x + width * a.m, a.y - LAMP_Y * a.m, b.x + width * b.m, b.y - LAMP_Y * b.m, b.x - width * b.m, b.y - LAMP_Y * b.m], ink);
+      strip(0.085, `rgba(255, 30, 50, ${0.62 * left})`);
+      strip(0.03, `rgba(255, 150, 130, ${0.7 * left})`);
     }
   });
 }
 
-export function headLights(ctx, spot) {
-  additive(ctx, 0.3, () => light(ctx, WHITE, spot.x, spot.y - spot.m * 1.7, spot.m * 6, spot.m * 2.2));
+export function headLights(ctx, spot, power = 0.3) {
+  additive(ctx, power, () => light(ctx, WHITE, spot.x, spot.y - spot.m * 1.7, spot.m * 6, spot.m * 2.2));
 }
 
 // Neon tubes under the floor: the light on the road is as wide as a near miss.
@@ -109,12 +119,46 @@ export function boostFlames(ctx, spot, clock, sprite = FIRE) {
   });
 }
 
-export function tyreSmoke(ctx, spot, { clock, reducedMotion, sim }) {
+// Water thrown up by the tyres on a soaked road.
+export function spray(ctx, spot, { clock, reducedMotion, sim }) {
+  if (reducedMotion) return;
+  const force = Math.min(1, sim.speed / 320);
+  ctx.save();
+  for (let k = 0; k < 12; k++) {
+    const age = (clock * 2.6 + k / 6) % 1;
+    const side = k % 2 ? 0.95 : -0.95;
+    ctx.globalAlpha = (1 - age) * 0.16 * force;
+    light(ctx, MIST, spot.x + (side * (1 + age * 0.7) - (sim.vx || 0) * age) * spot.m, spot.y + (0.05 + age * 0.1) * spot.m, (0.6 + age * 1.5) * spot.m, (0.4 + age * 0.9) * spot.m);
+  }
+  ctx.restore();
+}
+
+// Metal against the barrier: short hot lines from the side that touches.
+export function wallSparks(ctx, spot, { clock, reducedMotion, sim }) {
+  if (reducedMotion) return;
+  const beat = Math.floor(clock * 30);
+  const side = -sim.hurtSide;
+  additive(ctx, 0.95, () => {
+    light(ctx, FIRE, spot.x + side * spot.m, spot.y - 0.35 * spot.m, spot.m * 1.1, spot.m * 0.8);
+    ctx.lineWidth = Math.max(1.2, spot.m * 0.03);
+    for (let k = 0; k < 18; k++) {
+      const [a, b, c] = [hash(k, beat), hash(k + 40, beat), hash(k + 80, beat)];
+      const [x, y] = [spot.x + side * (0.95 + a * 0.35) * spot.m, spot.y - (0.1 + b * 0.75) * spot.m];
+      ctx.strokeStyle = k % 3 ? '#ffb040' : '#fff4c8';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + side * (a - 0.3) * spot.m * 0.5, y + (0.12 + c * 0.45) * spot.m);
+      ctx.stroke();
+    }
+  });
+}
+
+export function tyreSmoke(ctx, spot, { clock, reducedMotion, sim }, left = 1) {
   ctx.save();
   for (let k = 0; k < 14; k++) {
     const age = reducedMotion ? 0.3 : (clock * 1.8 + k / 7) % 1;
     const side = k % 2 ? 0.85 : -0.85;
-    ctx.globalAlpha = (1 - age) * 0.55;
+    ctx.globalAlpha = (1 - age) * 0.55 * left;
     light(ctx, SMOKE, spot.x + (side - sim.slide * age * 1.6) * spot.m, spot.y - age * 0.5 * spot.m, (0.8 + age * 2) * spot.m);
   }
   ctx.restore();
@@ -131,12 +175,12 @@ export function blast(ctx, spot, { crashT, reducedMotion }) {
   ctx.restore();
 }
 
-export function drawRain(ctx, { clock, reducedMotion }) {
+export function drawRain(ctx, { clock, reducedMotion }, drops = 46) {
   if (reducedMotion) return;
   ctx.strokeStyle = 'rgba(190, 214, 255, 0.24)';
   ctx.lineWidth = 0.9;
   ctx.beginPath();
-  for (let k = 0; k < 46; k++) {
+  for (let k = 0; k < drops; k++) {
     const y = ((hash(k, 1) + clock * (1.5 + hash(k, 2))) % 1) * (H + 40) - 20;
     const x = hash(k, Math.floor(clock * 1.5 + hash(k, 2))) * W;
     ctx.moveTo(x, y);

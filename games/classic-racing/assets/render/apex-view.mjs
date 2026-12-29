@@ -2,6 +2,7 @@
 import { SCREEN_W as W } from '../transition.mjs';
 import { supportsCockpit } from '../eras.mjs';
 import { APEX_CFG, curveNow } from '../road-sim.mjs';
+import { eyeOf } from '../road-body.mjs';
 
 export const HALF_M = 5.4;
 export const HORIZON = 172;
@@ -56,7 +57,7 @@ export function createApexView(state, cfg = APEX_CFG, { camera } = {}) {
     cockpit,
     camBack: cockpit ? COCKPIT_BACK : CAM_BACK,
     camH: cockpit ? COCKPIT_H : CAM_H,
-    camX: lateralOf(road) * (cockpit ? COCKPIT_FOLLOW : FOLLOW),
+    camX: cockpit ? lateralOf(road) * COCKPIT_FOLLOW : lateralOf(road, state.reducedMotion ? road.playerX : eyeOf(road)) * FOLLOW,
     scroll: road.scrollBase * 0.2 + road.distance,
     distance: road.cfg === cfg ? road.distance : 0,
     shift: road.heading * (state.reducedMotion ? 0.4 : 1.2),

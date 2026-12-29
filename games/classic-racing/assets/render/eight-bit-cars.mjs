@@ -65,7 +65,8 @@ const BASE = {
   k: '#000000', w: '#f0f0f0', h: '#6a6a6a', o: '#ff8c00', y: '#fff000', r: '#ff1010', d: '#980000',
   b: '#0818ff', p: '#7010a0', t: '#009090', c: '#00c8d8', s: '#a8a8a8',
 };
-const PLAYER = { ...BASE, r: '#e63946', d: '#b32330' };
+const PLAYER = { ...BASE, o: '#f6ead0', r: '#e63946', d: '#b32330', p: '#e63946', t: '#b32330' };
+const LAMPS = [-25, -15, 9, 19];
 const RIVALS = [
   { ...BASE, o: '#ffd23f', r: '#ff8c00', d: '#b04800' },
   { ...BASE, o: '#2870f0', y: '#ffffff', r: '#ffd23f', d: '#a07800', b: '#e01818' },
@@ -98,6 +99,8 @@ export function drawPixelRival(ctx, x, y, scale, color, pose = 0) {
 
 export function drawPixelPlayer(ctx, x, y, pose = 0) {
   drawCar(ctx, x, y, 1, pose, PLAYER);
+  px(ctx, x - 28, y + 3, 56, 10, '#101014');
+  for (const lamp of LAMPS) px(ctx, x + lamp, y + 5, 6, 6, '#ff6a50');
 }
 
 export function drawSmoke(ctx, x, y, clock) {

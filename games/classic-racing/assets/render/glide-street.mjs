@@ -119,10 +119,12 @@ export const STREET_THEME = {
   texture: speckle(128, ['52, 62, 70', '10, 14, 20'], 130, 10),
   mirror: 0.5,
   wet: true,
-  dry: true,
   night: true,
   bloom: 0.7,
   flame: softLight('90, 170, 255'),
+  soft: [0.06, 0.05],
+  shade: [0.55, 0],
+  beam: 0.34,
   halo: { hero: MAGENTA, rivals: REST },
   sky: sky(1.5, drawNight),
   scenes: {

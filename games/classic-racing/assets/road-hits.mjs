@@ -1,4 +1,6 @@
 // Contact rules of the levels where a touch does not stop the race: each generation loses speed, wobbles and recovers its own way.
+import { SPARK_S, jolt } from './road-body.mjs';
+
 const DEG = Math.PI / 180;
 const SAFE = { free: 0.6, life: 1.5 };
 const SHOVE = { time: 0.5, speed: 16 };
@@ -25,6 +27,7 @@ function takeHit(road, facts, { kind, cause, side }) {
     hurt: rule.time, hurtTime: rule.time, hurtAngle: rule.angle, hurtSide: side,
     kick: side * (KICK[kind] || 0), dent: Math.max(road.dent, rule.dent), boost: 0, drift: 0, driftHold: 0,
     speed: road.speed * rule.keep,
+    diveV: jolt(road, rule.keep),
     invulnerable: rule.lives ? SAFE.life : SAFE.free,
     respawned: rule.lives > 0,
   });
@@ -43,6 +46,7 @@ export function hitCar(road, item, facts) {
 
 // side: where the open road is.
 export function hitWall(road, cause, side, facts) {
+  Object.assign(road, { sparks: SPARK_S, hurtSide: side });
   if (road.cfg.HIT) takeHit(road, facts, { kind: 'wall', cause, side });
   else facts.push({ type: 'hit', cause });
 }

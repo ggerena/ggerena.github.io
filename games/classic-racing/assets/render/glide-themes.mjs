@@ -20,8 +20,10 @@ export const MEADOW_THEME = {
   era: 'sixty-four-bit',
   cfg: MEADOW_CFG,
   cars: MEADOW_CARS,
-  fog: [196, 222, 236],
-  haze: 92,
+  fog: [206, 230, 238],
+  haze: 78,
+  soft: [0.11, 0.06],
+  shade: [0.3, 0.12],
   ground: [92, 168, 72],
   verge: [116, 178, 84],
   road: [124, 128, 138],
@@ -54,24 +56,28 @@ export const NEON_THEME = {
   era: 'one-twenty-eight-bit',
   cfg: NEON_CFG,
   cars: NEON_CARS,
-  fog: [92, 66, 104],
-  haze: 120,
-  ground: [22, 24, 46],
-  verge: [34, 38, 66],
-  road: [30, 34, 56],
+  fog: [72, 84, 112],
+  haze: 84,
+  soft: [0.085, 0.06],
+  shade: [0.3, 0],
+  beam: 0.46,
+  rain: 110,
+  ground: [20, 26, 42],
+  verge: [34, 42, 62],
+  road: [30, 37, 54],
   line: [176, 196, 236],
   rail: [[58, 66, 108], [150, 176, 232]],
   texture: speckle(128, ['58, 66, 104', '14, 16, 32'], 120, 11),
-  mirror: 0.62,
+  mirror: 0.72,
   wet: true,
   night: true,
   bloom: 0.62,
   sky: sky(1.5, (g) => {
-    backdrop(g, [[0, '#0a1036'], [0.42, '#26266a'], [0.72, '#8a4a78'], [0.9, '#f08a52'], [1, '#ffb468']]);
-    for (let k = 0; k < 8; k++) cloud(g, k * 130 + 40, 70 + hash(k, 6) * 56, 30, k % 2 ? '255, 136, 92' : '70, 52, 120', k * 5);
+    backdrop(g, [[0, '#0a1222'], [0.45, '#1e2c48'], [0.8, '#46587a'], [1, '#8a94a8']]);
+    for (let k = 0; k < 8; k++) cloud(g, k * 130 + 40, 70 + hash(k, 6) * 56, 30, k % 2 ? '96, 112, 140' : '26, 34, 54', k * 5);
     for (let k = 0; k < 74; k++) {
       const [x, w, h] = [k * 14 + hash(k, 2) * 6, 9 + hash(k, 3) * 9, 14 + hash(k, 4) ** 2 * 62];
-      g.fillStyle = fade(g, [0, HORIZON - h, 0, SKY_H], [[0, '#1a1c44'], [1, '#4c3458']]);
+      g.fillStyle = fade(g, [0, HORIZON - h, 0, SKY_H], [[0, '#141c34'], [1, '#34425e']]);
       g.fillRect(x, HORIZON - h, w, h + 6);
       g.fillStyle = 'rgba(255, 208, 130, 0.85)';
       for (let n = 0; n < h / 5; n++) if (hash(k, n + 9) > 0.45) g.fillRect(x + 2 + hash(n, k) * (w - 5), HORIZON - h + 3 + n * 5, 1.6, 1.6);
@@ -97,6 +103,7 @@ export const GOLDEN_THEME = {
   era: 'modern-hd',
   cfg: GOLDEN_CFG,
   cars: GOLDEN_CARS,
+  soft: [0.06, 0.05],
   fog: [250, 214, 168],
   haze: 150,
   ground: [152, 140, 66],

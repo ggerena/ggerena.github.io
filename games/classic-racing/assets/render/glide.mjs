@@ -6,18 +6,23 @@ import { FAR, anchorAt, createApexView, isCockpitView, lateralOf } from './apex-
 import { drawCockpit } from './cockpit.mjs';
 import { bake, blit, fade } from './bakery.mjs';
 import { drawCar } from './glide-cars.mjs';
+import { LAMP_SPOTS } from './hero-car.mjs';
+import { puffOf, swayOf } from './car-weight.mjs';
 import { MEADOW_THEME, NEON_THEME, GOLDEN_THEME } from './glide-themes.mjs';
 import { STREET_THEME } from './glide-street.mjs';
 import { SUMMIT_THEME } from './glide-summit.mjs';
 import { drawLine, drawPad, drawRoad, fogAt, inkAt, quad, sceneAt, slabsOf, sliceAt, wall, EDGE } from './glide-road.mjs';
 import {
-  blast, bloom, boostFlames, drawRain, drawSky, flare, glitter, headLights, lensFlare, mirrorSky, speedLines, streak, tailLights, tyreSmoke, underglow,
+  blast, bloom, boostFlames, drawRain, drawSky, flare, glitter, headLights, lensFlare, lampTrail, mirrorSky, speedLines, spray, streak, tailLights, tyreSmoke, underglow, wallSparks,
 } from './glide-fx.mjs';
 import { drawAnalogHud, drawArcHud, drawFloatingHud, drawStreetHud, drawSummitHud, readout } from './glide-hud.mjs';
 
 const SPOT = 12;
 const CAM_BACK = 7;
 const FLASH_M = 34;
+const RIVAL_LAMPS = [-0.72, 0.72];
+const TAIL_Z = -1.6;
+const TRAIL = { hero: 2.6, rival: 9, drag: 0.22 };
 
 const COIN = bake(64, 64, (g, w) => {
   for (const [radius, color] of [[0.48, '#b86a08'], [0.44, '#ffd23f'], [0.3, '#f0a818'], [0.26, '#ffe88a']]) {
@@ -84,15 +89,21 @@ function spotAt(view, z, x) {
 
 const facing = (view, z, x) => anchorAt(view, z).turn - Math.atan((x - view.camX) / Math.max(3, z + (view.camBack ?? CAM_BACK)));
 
-function drawShadow(ctx, spot) {
+// shade: [darkness, how far the sun throws it aside].
+function drawShadow(ctx, spot, [dark, aside] = [0.42, 0]) {
   ctx.save();
-  ctx.translate(spot.x, spot.y + spot.m * 0.2);
+  ctx.translate(spot.x + aside * spot.m, spot.y + spot.m * 0.2);
   ctx.scale(1, 0.34);
-  ctx.fillStyle = 'rgba(8, 10, 24, 0.42)';
+  ctx.fillStyle = `rgba(8, 10, 24, ${dark})`;
   ctx.beginPath();
   ctx.arc(0, 0, spot.m * 1.14, 0, 6.3);
   ctx.fill();
   ctx.restore();
+}
+
+// The lamps draw their own path on the dark road, back towards the camera.
+function drawTrails(ctx, view, lamps, { x, z = 0, length, drag = 0, alpha }) {
+  for (const lamp of lamps) lampTrail(ctx, (t) => spotAt(view, z + TAIL_Z - length * t, x + lamp - drag * t * t), alpha);
 }
 
 const DRAW = {
@@ -102,10 +113,12 @@ const DRAW = {
     const yaw = facing(view, item.z, x);
     const alpha = Math.min(1, (FAR - item.z) / 60);
     if (theme.mirror) drawCar(ctx, car, { ...spot, y: spot.y + 0.5 * spot.m }, yaw, { alpha: 0.3, flip: -0.8 });
-    drawShadow(ctx, spot);
+    drawShadow(ctx, spot, theme.shade);
     if (theme.halo) underglow(ctx, spot, theme.halo.rivals[(item.color || 0) % theme.halo.rivals.length]);
     drawCar(ctx, car, spot, yaw, { alpha });
-    if (theme.night) tailLights(ctx, spot, { trail: spot.m * 1.5 });
+    if (!theme.night) return;
+    if (view.moving) drawTrails(ctx, view, RIVAL_LAMPS, { x, z: item.z, length: TRAIL.rival, alpha: 0.5 * alpha });
+    tailLights(ctx, spot, RIVAL_LAMPS, { yaw });
   },
   coin(ctx, { view }, item, x) {
     const spot = spotAt(view, item.z, x);
@@ -131,17 +144,25 @@ function spinOf(state) {
   return isWreck(state) ? Math.sin((1.25 - state.crashT) * 6) * 1.13 : hurtYaw(state.sim);
 }
 
-function drawLamps(ctx, spot, theme, { sim, reducedMotion }) {
+function drawLamps(ctx, spot, { view, theme }, { sim, reducedMotion }, { x, yaw }) {
   const braking = isBraking(sim);
   if (!theme.night && !braking) return;
-  tailLights(ctx, spot, { alpha: braking ? 0.9 : 0.5, trail: theme.night && !reducedMotion ? 46 : 0, lean: -sim.steer * 26 });
+  tailLights(ctx, spot, LAMP_SPOTS, { alpha: braking ? 1 : 0.6, yaw });
+  if (!theme.night || reducedMotion) return;
+  const drag = lateralOf(sim, sim.vx || 0) * TRAIL.drag;
+  drawTrails(ctx, view, LAMP_SPOTS, { x: x - 1.6 * Math.sin(yaw), length: TRAIL.hero, drag, alpha: braking ? 0.85 : 0.5 });
 }
 
 function drawExhaust(ctx, spot, { view, theme }, state) {
   const { sim } = state;
   if (sim.boost > 0 && !theme.calm) boostFlames(ctx, spot, view.clock, theme.flame);
-  if (isWreck(state)) blast(ctx, spot, state);
-  else if (sim.skid) tyreSmoke(ctx, spot, state);
+  if (isWreck(state)) {
+    blast(ctx, spot, state);
+    return;
+  }
+  if (sim.sparks > 0) wallSparks(ctx, spot, state);
+  if (theme.rain) spray(ctx, spot, state);
+  if (sim.puff > 0) tyreSmoke(ctx, spot, state, puffOf(state) * (theme.night ? 0.4 : 1));
 }
 
 function drawPlayer(ctx, { view, theme }, state) {
@@ -151,11 +172,11 @@ function drawPlayer(ctx, { view, theme }, state) {
   const spot = spotAt(view, 0, x);
   spot.y += shake(state) * 0.5;
   const yaw = facing(view, 0, x) + sim.steer * 0.13 + sim.slide * 0.46 + spinOf(state);
-  drawShadow(ctx, spot);
-  if (theme.night) headLights(ctx, spot);
+  drawShadow(ctx, spot, theme.shade);
+  if (theme.night) headLights(ctx, spot, theme.beam);
   if (theme.halo) underglow(ctx, spot, theme.halo.hero);
-  drawCar(ctx, theme.cars.hero, spot, yaw);
-  drawLamps(ctx, spot, theme, state);
+  drawCar(ctx, theme.cars.hero, spot, yaw, swayOf(state, theme.soft));
+  drawLamps(ctx, spot, { view, theme }, state, { x, yaw });
   drawExhaust(ctx, spot, { view, theme }, state);
 }
 
@@ -168,7 +189,7 @@ function drawGround(ctx, { view, theme }, slabs, props) {
 }
 
 function drawWorld(ctx, theme, state, { hidePlayer, goldBand }) {
-  const view = createApexView(state, theme.cfg);
+  const view = { ...createApexView(state, theme.cfg), moving: !state.reducedMotion };
   const scene = { view, theme };
   const slabs = slabsOf(view);
   const props = propsOf(view, theme);
@@ -179,7 +200,7 @@ function drawWorld(ctx, theme, state, { hidePlayer, goldBand }) {
   for (const item of state.sim.objects) if (item.kind === 'pad' && item.z > -4) drawPad(ctx, view, lateralOf(state.sim, item.x), item);
   drawObjects(ctx, scene, props, state.sim);
   if (!hidePlayer && !view.cockpit) drawPlayer(ctx, scene, state);
-  if (theme.wet && !theme.dry) drawRain(ctx, state);
+  if (theme.rain) drawRain(ctx, state, theme.rain);
   if (state.sim.boost > 0 && !theme.calm && !state.reducedMotion) speedLines(ctx, state.clock);
   bloom(ctx, theme.bloom);
   lensFlare(ctx, view, theme);

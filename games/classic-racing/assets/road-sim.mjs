@@ -3,6 +3,7 @@ import { ROAD, coin, pad } from './road-cfgs.mjs';
 import { approach, car, startMerge, steerRival } from './road-rivals.mjs';
 import { NO_HURT, dentedCruise, healRoad, hitCar, hitWall, kicked, shoveRival } from './road-hits.mjs';
 import { NO_LINE, followLine } from './road-line.mjs';
+import { NO_BODY, PUFF_S, brakeForce, cornerPace, gripped, settleBody } from './road-body.mjs';
 import { BRIDGE, NO_HAZARD, closedLane, driveHazard, resolveBridge, resolveOil, slipping } from './road-hazards.mjs';
 
 export * from './road-cfgs.mjs';
@@ -28,6 +29,8 @@ export function createRoad(cfg = ROAD) {
     speed: cfg.START_KMH,
     entry: cfg.START_KMH,
     playerX: 0,
+    eyeX: 0,
+    ...NO_BODY,
     steer: 0,
     invulnerable: 0,
     drifts: 0,
@@ -52,6 +55,8 @@ export function createRoad(cfg = ROAD) {
 }
 
 export function changeRoad(road, cfg) {
+  const { roll, rollV, dive, diveV } = road;
+  const scale = road.cfg.HALF_PX / cfg.HALF_PX;
   Object.assign(road, createRoad(cfg), {
     active: true,
     scrollBase: road.scrollBase + road.distance / 0.2,
@@ -59,7 +64,13 @@ export function changeRoad(road, cfg) {
     speed: road.speed,
     entry: Math.max(cfg.START_KMH, Math.min(cfg.CRUISE_KMH, road.speed)),
     steer: road.steer,
-    playerX: (road.playerX * road.cfg.HALF_PX) / cfg.HALF_PX,
+    playerX: road.playerX * scale,
+    eyeX: road.eyeX * scale,
+    vx: road.vx * scale,
+    roll,
+    rollV,
+    dive,
+    diveV,
     touched: true,
     objects: cfg.opening(),
   });
@@ -82,13 +93,14 @@ export function activateRoad(road, lanePosition, scroll, cfg = ROAD) {
     softCamera: true,
     scrollBase: scroll,
     playerX: ((lanePosition - 1) * 2) / 3,
+    eyeX: ((lanePosition - 1) * 2) / 3,
     objects: cfg.opening(),
   });
 }
 
 export function cruiseSpeed(road) {
   const { CRUISE_KMH, CRUISE_S } = road.cfg;
-  return (road.entry + (CRUISE_KMH - road.entry) * Math.min(1, road.time / CRUISE_S)) * dentedCruise(road);
+  return (road.entry + (CRUISE_KMH - road.entry) * Math.min(1, road.time / CRUISE_S)) * dentedCruise(road) * cornerPace(road.cfg, road.distance);
 }
 
 export function closingSpeed(passed, { base, extra, span } = ROAD.CLOSING) {
@@ -110,19 +122,23 @@ function updateSpeed(road, h, passed) {
   if (road.offroad) {
     const floor = cruise - closingSpeed(passed, road.cfg.CLOSING) - 10;
     road.boost = 0;
-    road.speed = approach(road.speed, floor, ROAD.GRASS_BRAKE * h);
+    road.speed = approach(road.speed, floor, brakeForce(road, road.cfg.GRASS_BRAKE, h) * h);
   } else if (road.boost > 0) {
     road.boost = Math.max(0, road.boost - h);
     road.speed = approach(road.speed, cruise + road.cfg.BOOST_KMH, road.cfg.BOOST_ACCEL * h);
   } else {
     const extra = road.drift ? road.cfg.DRIFT.kmh : 0;
-    road.speed = approach(road.speed, cruise + extra, road.cfg.RECOVER * h);
+    const slowing = road.speed > cruise + extra;
+    if (!slowing) road.bite = 0;
+    const force = slowing ? brakeForce(road, road.cfg.RECOVER, h) : road.cfg.RECOVER;
+    road.speed = approach(road.speed, cruise + extra, force * h);
   }
 }
 
 function setFlag(road, facts, type, on) {
   if (road[type] === on) return;
   road[type] = on;
+  if (type === 'skid' && on) road.puff = PUFF_S;
   facts.push({ type, on });
 }
 
@@ -167,7 +183,7 @@ function movePlayer(road, h, facts) {
   const curve = curveNow(road);
   const pace = Math.min(1.08, road.speed / cfg.CRUISE_KMH);
   const [lateral, push] = gripOf(road);
-  const x = road.playerX + (kicked(road, slipping(road, road.steer * lateral)) - curve * push * pace * pace) * h;
+  const x = road.playerX + gripped(road, kicked(road, slipping(road, road.steer * lateral)) - curve * push * pace * pace, h) * h;
   const side = Math.sign(curve);
   const gentle = road.distance >= 220 && road.distance <= 420 && side
     && x * side > 0.88 && road.playerX * side <= 0.88;
@@ -175,7 +191,7 @@ function movePlayer(road, h, facts) {
   road.playerX = Math.max(-limit, Math.min(limit, gentle ? side * 0.88 : x));
   road.heading += (curve * road.speed * h) / 3.6;
   setFlag(road, facts, 'offroad', Math.abs(road.playerX) > cfg.GRASS_X);
-  setFlag(road, facts, 'skid', road.drift !== 0 || Math.abs(road.steer) > 0.8 && Math.abs(curve) > 0.6 && pace > 0.8);
+  setFlag(road, facts, 'skid', road.drift !== 0 || Math.abs(road.steer) > 0.8 && Math.abs(curve) > cfg.SKID_CURVE && pace > 0.8);
 }
 
 export function nearestLane(lanes, x) {
@@ -348,10 +364,13 @@ function stepOnce(road, h, input, passed, rng, facts) {
   road.nearShow = Math.max(0, road.nearShow - h);
   healRoad(road, h);
   updateSteer(road, h, input);
+  const before = road.speed;
   updateSpeed(road, h, passed);
+  const gained = road.speed - before;
   road.distance += (road.speed / 3.6) * h;
   updateDrift(road, h, facts);
   movePlayer(road, h, facts);
+  settleBody(road, h, curveNow(road), gained);
   if (road.calming) {
     road.calm = Math.min(1, road.calm + h / 0.5);
   } else if (hitsSign(road, facts) && !road.cfg.HIT) {
@@ -381,12 +400,15 @@ export function stepRoad(road, dt, input, passed, rng) {
 export function brakeRoad(road, dt) {
   road.speed = Math.max(0, road.speed - road.cfg.CRASH_BRAKE * dt);
   road.distance += (road.speed / 3.6) * dt;
+  road.sparks = Math.max(0, road.sparks - dt);
   Object.assign(road, NO_DRIFT, NO_TRICK, { skid: false });
 }
 
 export function respawnRoad(road) {
   Object.assign(road, {
     playerX: 0,
+    eyeX: 0,
+    ...NO_BODY,
     steer: 0,
     speed: road.cfg.RESPAWN_KMH,
     invulnerable: ROAD.INVULN_S,

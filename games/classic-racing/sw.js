@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v0.8.9';
+const CACHE = 'classic-racing-v0.8.10';
 const FILES = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const FILES = [
   './assets/road-cfgs.mjs',
   './assets/road-hazards.mjs',
   './assets/road-hits.mjs',
+  './assets/road-body.mjs',
   './assets/road-line.mjs',
   './assets/road-rivals.mjs',
   './assets/render/road-projection.mjs',
@@ -53,6 +54,8 @@ const FILES = [
   './assets/render/coast-cars.mjs',
   './assets/render/coast-car-art.mjs',
   './assets/render/thirty-two-bit.mjs',
+  './assets/render/hero-car.mjs',
+  './assets/render/car-weight.mjs',
   './assets/render/raster.mjs',
   './assets/render/apex-view.mjs',
   './assets/render/apex-textures.mjs',

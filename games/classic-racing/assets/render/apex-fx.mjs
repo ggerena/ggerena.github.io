@@ -3,6 +3,7 @@ import { HALF_M, FOCAL, anchorAt, projectFrom } from './apex-view.mjs';
 import { hash } from './apex-textures.mjs';
 import { material, pack, rgb, texture } from './raster.mjs';
 import { box, drawMesh } from './poly-car.mjs';
+import { puffOf } from './car-weight.mjs';
 
 const SMOKE = pack(rgb('#e8ecf4'));
 const FIRE = ['#ffffff', '#ffe060', '#ff9020', '#e03818'].map((color) => pack(rgb(color)));
@@ -15,10 +16,11 @@ export function cloud(raster, anchor, [x, y, z], size, color, solid) {
 
 export function drawTyreSmoke(raster, anchor, x, state, color = SMOKE) {
   const { slide } = state.sim;
+  const left = puffOf(state);
   for (const wheel of [-0.9, 0.9]) {
     for (let k = 0; k < PUFFS; k++) {
       const age = state.reducedMotion ? 0.3 : (state.clock * 2.2 + k / PUFFS) % 1;
-      cloud(raster, anchor, [x + wheel - slide * (0.9 + age * 1.7), 0.12 + age * 0.45, -1.3 - age * 1.2], 0.1 + age * 0.3, color);
+      cloud(raster, anchor, [x + wheel - slide * (0.9 + age * 1.7), 0.12 + age * 0.45, -1.3 - age * 1.2], (0.1 + age * 0.3) * left, color);
     }
   }
 }

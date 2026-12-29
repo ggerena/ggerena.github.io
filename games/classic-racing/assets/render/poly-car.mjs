@@ -19,16 +19,15 @@ const INK = {
   chrome: solid('#a4acb8'), under: solid('#2a2c36'),
 };
 
-const paint = (number, body, stripe, wing = body, roof = body) => ({ roof: solid(roof), body: solid(body), stripe: solid(stripe), wing: solid(wing), roundel: roundel(body, number) });
+export const paint = (number, body, stripe, wing = body, roof = body) => ({ roof: solid(roof), body: solid(body), stripe: solid(stripe), wing: solid(wing), roundel: roundel(body, number) });
 
-export const HERO_PAINT = paint('3', '#e4141c', '#ffd018');
 export const RIVAL_PAINTS = [
   paint('9', '#ffd800', '#1c1c24'), paint('7', '#28c030', '#e02020', '#e02020'), paint('8', '#1c48e0', '#ffffff'),
   paint('2', '#f4f4fa', '#2048d0', '#2048d0'), paint('5', '#ff6c10', '#ffe040'), paint('2', '#a028d0', '#30e0e0'),
 ];
 
 // Body stations: [z, half width, sill height, deck height].
-const COUPE = {
+export const COUPE = {
   body: [[0, 0.93, 0.2, 0.82], [0.45, 1, 0.16, 0.86], [1.1, 0.99, 0.14, 0.86], [1.9, 0.95, 0.14, 0.82], [2.9, 0.98, 0.14, 0.76], [3.6, 0.95, 0.15, 0.64], [4.2, 0.8, 0.2, 0.46]],
   roof: { rear: 0.55, back: 1.35, front: 2.05, nose: 2.95, height: 1.2, base: 0.76, top: 0.57 },
   wing: 1.1,
@@ -38,7 +37,7 @@ const WEDGE = {
   roof: { rear: 0.7, back: 1.5, front: 2.05, nose: 3.1, height: 1.12, base: 0.74, top: 0.52 },
   wing: 0,
 };
-const STOCK = {
+export const STOCK = {
   body: [[0, 0.98, 0.2, 0.86], [0.5, 1.04, 0.13, 0.9], [1.1, 1.03, 0.12, 0.9], [2.1, 1, 0.12, 0.86], [3.1, 1.02, 0.12, 0.78], [3.9, 1, 0.13, 0.7], [4.6, 0.92, 0.16, 0.54]],
   roof: { rear: 0.3, back: 0.85, front: 2.2, nose: 2.9, height: 1.42, base: 0.84, top: 0.7 },
   wing: 1.04,
@@ -89,14 +88,15 @@ function smoothNormals(rings) {
   }));
 }
 
-function loft(mat, stations) {
+// low: paint of the band under the waist.
+function loft(mat, stations, low = mat) {
   const rings = stations.map(ring);
   const normals = smoothNormals(rings);
   const faces = [];
   for (let s = 0; s + 1 < rings.length; s++) {
     for (let i = 0; i + 1 < rings[s].length; i++) {
       const corners = [[s, i], [s, i + 1], [s + 1, i + 1], [s + 1, i]];
-      faces.push({ mat, points: corners.map(([a, b]) => rings[a][b]), normals: corners.map(([a, b]) => normals[a][b]) });
+      faces.push({ mat: i % 7 ? mat : low, points: corners.map(([a, b]) => rings[a][b]), normals: corners.map(([a, b]) => normals[a][b]) });
     }
   }
   return faces;
@@ -113,7 +113,7 @@ function box(mat, [x0, x1], [y0, y1], [z0, z1]) {
   ];
 }
 
-function lens(mat, cx, cy, radius, z) {
+export function lens(mat, cx, cy, radius, z) {
   const rim = Array.from({ length: 8 }, (_, i) => {
     const a = ((i + 0.5) * Math.PI) / 4;
     return [cx + Math.cos(a) * radius, cy + Math.sin(a) * radius, z];
@@ -154,8 +154,7 @@ function greenhouse({ body, roof, stripe, roundel: badge }, { rear, back, front,
   ];
 }
 
-function wheel(side, z) {
-  const out = side * (z > 2 ? 0.95 : 1.01);
+function wheel(side, z, out = side * (z > 2 ? 0.95 : 1.01)) {
   const spin = Array.from({ length: 10 }, (_, i) => [Math.cos((i * Math.PI) / 5) * 0.34, 0.34 + Math.sin((i * Math.PI) / 5) * 0.34]);
   const at = (x, i, k = 1) => [x, 0.34 + (spin[i % 10][1] - 0.34) * k, z + spin[i % 10][0] * k];
   const faces = [];
@@ -170,18 +169,17 @@ function wheel(side, z) {
   return faces;
 }
 
-function tailCap({ body, stripe }, station) {
+export function tailCap({ body, stripe, low = body }, station) {
   const rim = ring(station);
   const deck = station[3];
   return [
-    ...[[0, 1, 7, 8], [1, 2, 6, 7], [2, 3, 5, 6], [3, 4, 5, 5]].map((at) => facing(body, at.map((i) => rim[i]), [0, 0.35, -1])),
+    ...[[0, 1, 7, 8], [1, 2, 6, 7], [2, 3, 5, 6], [3, 4, 5, 5]].map((at, i) => facing(i ? body : low, at.map((i) => rim[i]), [0, 0.35, -1])),
     slab(stripe, -0.16, 0.16, deck - 0.1, deck, -0.012),
     facing(stripe, [[-0.16, deck + 0.045, 0], [0.16, deck + 0.045, 0], [0.16, deck + 0.085, 0.5], [-0.16, deck + 0.085, 0.5]], [0, 1, 0]),
   ];
 }
 
-function tailPanel(deck, braking) {
-  const red = braking ? INK.brake : INK.tail;
+function tailPanel(deck) {
   const z = -0.012;
   const mid = deck - 0.24;
   return [
@@ -189,13 +187,13 @@ function tailPanel(deck, braking) {
     slab(INK.under, -0.86, 0.86, 0.18, 0.36, z),
     slab(INK.plate, -0.2, 0.2, mid - 0.075, mid + 0.075, z * 2),
     ...[-1, 1].flatMap((side) => [
-      ...lens(red, side * 0.71, mid, 0.115, z * 2), ...lens(INK.amber, side * 0.47, mid, 0.1, z * 2), ...lens(INK.clear, side * 0.29, mid, 0.05, z * 2),
+      ...lens(INK.tail, side * 0.71, mid, 0.115, z * 2), ...lens(INK.amber, side * 0.47, mid, 0.1, z * 2), ...lens(INK.clear, side * 0.29, mid, 0.05, z * 2),
       ...box(INK.chrome, [side * 0.42 - 0.07, side * 0.42 + 0.07], [0.2, 0.29], [-0.1, 0]),
     ]),
   ];
 }
 
-function spoiler(mat, height, deck) {
+export function spoiler(mat, height, deck) {
   if (!height) return [];
   return [
     ...box(mat, [-0.94, 0.94], [height, height + 0.055], [-0.14, 0.26]),
@@ -212,30 +210,35 @@ function door(mat, side, [z0, z1, y0, y1] = [1.65, 2.2, 0.26, 0.74]) {
   return facing(mat, [[x * 1.04, y0, z0], [x * 1.04, y0, z1], [x, y1, z1], [x, y1, z0]], [side, 0.35, 0], uv);
 }
 
-function buildCar(shape, colors, braking = false) {
-  const deck = shape.body[0][3];
+// Glasshouse, numbers and stripes over any body.
+export function buildCabin(shape, colors) {
   const hood = shape.body.slice(4).map(([z, , , y]) => [y + 0.045, z]);
   const strip = ([[y0, z0], [y1, z1]]) => facing(colors.stripe, [[-0.16, y0, z0], [0.16, y0, z0], [0.16, y1, z1], [-0.16, y1, z1]], [0, 1, 0]);
   return [
-    ...loft(colors.body, shape.body),
-    ...tailCap(colors, shape.body[0]),
     ...greenhouse(colors, shape.roof, shape.body[1][3]),
-    ...[-1, 1].flatMap((side) => [...wheel(side, 0.78), ...wheel(side, 3.3), door(colors.roundel, side, shape.badge)]),
-    ...tailPanel(deck, braking),
-    ...spoiler(colors.wing, shape.wing, deck),
+    ...[-1, 1].map((side) => door(colors.roundel, side, shape.badge)),
     strip(hood.slice(0, 2)), strip(hood.slice(1, 3)),
   ];
 }
 
+function buildCar(shape, colors) {
+  const deck = shape.body[0][3];
+  return [
+    ...loft(colors.body, shape.body),
+    ...tailCap(colors, shape.body[0]),
+    ...buildCabin(shape, colors),
+    ...[-1, 1].flatMap((side) => [...wheel(side, 0.78), ...wheel(side, 3.3)]),
+    ...tailPanel(deck),
+    ...spoiler(colors.wing, shape.wing, deck),
+  ];
+}
+
 const SHAPES = [WEDGE, COUPE, HATCH];
-export const HERO = [false, true].map((braking) => buildCar(COUPE, HERO_PAINT, braking));
 export const RIVALS = RIVAL_PAINTS.map((colors, i) => buildCar(SHAPES[i % SHAPES.length], colors));
 
 // A crushed rear corner: vertices behind the axle move in and down on one side.
-const crush = (faces) => faces.map((face) => ({ ...face, points: face.points.map(([x, y, z]) => (z < 0.7 && x > 0.4 ? [x - 0.2, y - (y > 0.5 ? 0.14 : 0), z + 0.24] : [x, y, z])) }));
+export const crush = (faces) => faces.map((face) => (face.floor ? face : { ...face, points: face.points.map(([x, y, z]) => (z < 0.7 && x > 0.4 ? [x - 0.2, y - (y > 0.5 ? 0.14 : 0), z + 0.24] : [x, y, z])) }));
 
-export const STOCK_HERO = [false, true].map((braking) => buildCar(STOCK, paint('7', '#e4141c', '#ffffff', '#f8d020', '#1c48e0'), braking));
-export const STOCK_BENT = STOCK_HERO.map(crush);
 export const STOCK_RIVALS = [
   paint('2', '#1c50e0', '#ffd018', '#ffd018', '#f4f4fa'), paint('8', '#ffc800', '#1c1c24', '#ffc800', '#1c1c24'), paint('5', '#18a048', '#ffffff', '#ffffff', '#ffd018'),
   paint('3', '#f4f4fa', '#e02020', '#1c50e0', '#e02020'), paint('9', '#ff6c10', '#1c48e0', '#1c48e0'), paint('2', '#24242c', '#30e0e0', '#30e0e0'),
@@ -252,11 +255,20 @@ function turner({ yaw = 0, roll = 0, pitch = 0 }) {
   };
 }
 
+// Front wheels point where the driver steers.
+function steered(point, [ax, az], angle) {
+  const [x, z] = [point[0] - ax, point[2] - az];
+  return [ax + x * Math.cos(angle) + z * Math.sin(angle), point[1], az + z * Math.cos(angle) - x * Math.sin(angle)];
+}
+
 // The model origin sits under its rear axle area; anchor.z is the middle of the car on the road.
-export function drawMesh(raster, faces, anchor, x, { scale = 1, warm = 0, lift = 0, toScreen = projectFrom, ...pose } = {}) {
-  const turn = turner({ ...pose, yaw: (pose.yaw || 0) + anchor.turn });
-  for (const { mat, points, normals, uv } of faces) {
-    const corners = points.map((point, i) => {
+export function drawMesh(raster, faces, anchor, x, { scale = 1, warm = 0, lift = 0, wheels = 0, toScreen = projectFrom, ...pose } = {}) {
+  const yaw = (pose.yaw || 0) + anchor.turn;
+  const [body, floor] = [turner({ ...pose, yaw }), turner({ yaw })];
+  for (const { mat, points, normals, uv, axle, floor: planted } of faces) {
+    const turn = planted ? floor : body;
+    const corners = points.map((corner, i) => {
+      const point = axle && wheels ? steered(corner, axle, wheels) : corner;
       const [px, py, pz] = turn([point[0] * scale, point[1] * scale, (point[2] - PIVOT) * scale]);
       const [nx, ny, nz] = turn(normals[i]);
       const at = toScreen(anchor, x + px, py + lift, pz);

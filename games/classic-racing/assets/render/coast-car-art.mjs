@@ -23,6 +23,8 @@ const BLONDE = [
   ['.....yyyyyy.....', '...yyzzyyyyyy.yy', '..yyzzyyyyyyyyyY', '..yzyyyyzyyyyyY.', '.yyzyyyyyzyyyyyy', '.yyyyyyyyyyyyyYY', '.yyyzyyyyyyyyY..', '.YyyyzyyyyyyYyyy', '.YyyyyyyyyyYYyY.', '..YyyyzyyyyY.Y..', '..YYyyyyyyYy....', '....Yssss.Y.....', '.....sssSS......', '...sppppppPs....', '..sspppppPPsS...', '..ssppppPPPsS...', '..ssppppPPPSS...', '..sSpppPPPPSS...'],
 ];
 
+const LAMP = ['..rrrrr..', '.rRRRRRr.', 'rRQQRRRRr', 'rRQRRRRRr', 'rRRRRRRRr', 'rRRRRRRRr', 'rRRRRRRRr', '.rRRRRRr.', '..eeeee..'];
+
 const CONVERTIBLE = [
   [2, -31, 63, 62, 1, 'L'], [2, -32, 62, 64, 2, 'oD', 0.5], [2, -31, 60, 62, 12, 'VvvvUU'],
   [2, -24, 60, 7, 11, 'V', -0.1], [2, -13, 60, 3, 11, 'V'], [2, 20, 60, 4, 11, 'V'],
@@ -35,10 +37,11 @@ const CONVERTIBLE = [
   [0, -49, 38, 98, 1, 'M'], [0, -50, 37, 100, 13, 'knnnnnnnnnnnk'],
   [0, -29, 35, 58, 1, 'g'], [0, -29, 32, 58, 1, 'g'], [0, -29, 29, 58, 1, 'g'], [0, -4, 35, 8, 7, 'cWWcG'], [0, -2, 33, 4, 3, 'o'],
   ...mirrored([
-    [0, -49, 36, 21, 11, 'rrrrrre'], [0, -46, 35, 11, 3, 'aaA'], [0, -34, 35, 5, 3, 'wW'],
-    [0, -47, 31, 17, 3, 'Rr'], [0, -45, 31, 6, 1, 'Q'],
+    [0, -38, 50, 4, 6, 'nk'], [0, -47, 53, 5, 6, 'oD'],
   ]),
-  [0, -50, 24, 100, 1, 'M'], [0, -50, 23, 100, 13, 'ooooooDDDDEEE', -0.15],
+  [0, -46, 53, 92, 4, 'iiiI'],
+  ...[-48, -37, 28, 39].map((left) => [0, left, 36, LAMP]),
+  [0, -50, 24, 100, 1, 'w'], [0, -50, 23, 100, 13, 'iiiiiiIIIIEEE', -0.15],
   [0, -40, 21, 25, 2, 'L'], [0, -35, 21, 12, 1, 'M'], [0, 17, 20, 20, 1, 'L'],
   [0, -27, 15, 54, 8, 'knkkknnk'], [0, -13, 24, 26, 10, 'G'], [0, -12, 23, 24, 8, 'wWWWWWWc'],
   ...mirrored([[0, -24, 13, 5, 5, 'cWgkG'], [0, -18, 13, 5, 5, 'cWgkG'], [0, -23, 11, 3, 2, 'k'], [0, -17, 11, 3, 2, 'k'], [0, -30, 17, 10, 1, 'c'], [0, -49, 19, 4, 3, 'aA']]),

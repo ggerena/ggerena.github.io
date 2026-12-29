@@ -9,7 +9,9 @@ import { FAR, anchorAt, createApexView, isCockpitView, lateralOf } from './apex-
 import { cockpitMotion, drawCockpit } from './cockpit.mjs';
 import { BAY, drawBackdrop } from './apex-sky.mjs';
 import { RIDGE, drawWorld, isWarm } from './apex-world.mjs';
-import { HERO, RIVALS, STOCK_BENT, STOCK_HERO, STOCK_RIVALS, drawMesh, drawShadow } from './poly-car.mjs';
+import { RIVALS, STOCK_RIVALS, crush, drawMesh, drawShadow } from './poly-car.mjs';
+import { swayOf, wheelsOf } from './car-weight.mjs';
+import { HERO, STOCK_HERO } from './hero-car.mjs';
 import { drawCoin, drawPad, drawSparks, drawTyreSmoke, drawArrivalLine } from './apex-fx.mjs';
 import { OVAL_BOARD, RIDGE_BOARD, drawApexHud } from './apex-hud.mjs';
 import { LAGOON, SPEEDWAY, drawSlipstream } from './apex-oval.mjs';
@@ -19,11 +21,11 @@ const raster = createRaster(W, H);
 let surface = null;
 let overlay = null;
 
-// clean: tyres leave no smoke; turn: how much the tail follows the wheel and the slide; bent: body shown while it is dented.
+// soft: largest roll and dive of the body; turn: how much the tail follows the wheel and the slide; bent: body shown while it is dented.
 // bank: how much the camera leans into a curve; hover: height of the car over the road; under/behind: extra layers of the level.
-const RIDGE_LEVEL = { era: 'thirty-two-bit', cfg: APEX_CFG, backdrop: BAY, scenery: RIDGE, hero: HERO, rivals: RIVALS, bank: 0, clean: true, turn: [0.09, 0.16], hud: (ctx, state, T) => drawApexHud(ctx, state, T, RIDGE_BOARD) };
+const RIDGE_LEVEL = { era: 'thirty-two-bit', cfg: APEX_CFG, backdrop: BAY, scenery: RIDGE, hero: HERO, rivals: RIVALS, bank: 0, soft: [0.1, 0.05], turn: [0.09, 0.16], hud: (ctx, state, T) => drawApexHud(ctx, state, T, RIDGE_BOARD) };
 const OVAL_LEVEL = {
-  era: 'oval', cfg: OVAL_CFG, backdrop: LAGOON, scenery: SPEEDWAY, hero: STOCK_HERO, bent: STOCK_BENT, rivals: STOCK_RIVALS, bank: 0.06,
+  era: 'oval', cfg: OVAL_CFG, backdrop: LAGOON, scenery: SPEEDWAY, hero: STOCK_HERO, bent: STOCK_HERO.map(crush), rivals: STOCK_RIVALS, bank: 0.06, soft: [0.13, 0.065],
   under: drawSlipstream, hud: (ctx, state, T) => drawApexHud(ctx, state, T, OVAL_BOARD),
 };
 const ANTIGRAV_LEVEL = {
@@ -54,13 +56,19 @@ function headingOf({ sim, reducedMotion }, [steer, slide] = [0.13, 0.52]) {
   return sim.steer * steer + sim.slide * slide + (reducedMotion ? 0 : hurtYaw(sim));
 }
 
-function drawHero(view, state, { hero, bent, hover, behind, turn }, down = false, yaw = headingOf(state, turn)) {
+function poseOf(state, { hover, soft }) {
+  const { steer, slide, boost } = state.sim;
+  if (hover) return { roll: -steer * 0.2 - slide * 0.16, pitch: boost > 0 ? 0.03 : 0 };
+  return { ...swayOf(state, soft), wheels: wheelsOf(state) };
+}
+
+function drawHero(view, state, level, down = false, yaw = headingOf(state, level.turn)) {
   const { sim } = state;
+  const { hero, bent, hover, behind } = level;
   const anchor = anchorAt(view, 0);
   const lift = shake(state) * 0.02 + (hover ? hover(state) : 0);
-  const roll = hover ? -sim.steer * 0.2 - sim.slide * 0.16 : -sim.steer * 0.025 - sim.slide * 0.05;
   const body = bent && sim.dent > 0 ? bent : hero;
-  drawMesh(raster, body[+(down || isBraking(sim))], anchor, lateralOf(sim), { yaw, roll, pitch: sim.boost > 0 ? 0.03 : 0, lift, warm: isWarm(view, 0) });
+  drawMesh(raster, body[+(down || isBraking(sim))], anchor, lateralOf(sim), { ...poseOf(state, level), yaw, lift, warm: isWarm(view, 0) });
   if (!down) behind?.(raster, anchor, lateralOf(sim), lift, state, sim.boost > 0);
 }
 
@@ -73,9 +81,9 @@ function drawPlayer(view, state, level) {
   const yaw = headingOf(state, level.turn);
   drawShadow(raster, anchor, x, yaw);
   drawHero(view, state, level, down, yaw);
-  if (level.clean || down) return;
-  if (sim.hurt > 0) drawSparks(raster, anchor, x, state);
-  else if (sim.skid) drawTyreSmoke(raster, anchor, x, state, level.smoke);
+  if (down) return;
+  if (sim.sparks > 0) drawSparks(raster, anchor, x, state);
+  if (sim.puff > 0) drawTyreSmoke(raster, anchor, x, state, level.smoke);
 }
 
 function renderLevel(level, state, { hidePlayer = false, goldBand = false } = {}) {
