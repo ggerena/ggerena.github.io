@@ -1,25 +1,18 @@
 (function () {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const stage = document.querySelector('.stage');
-  const screen = stage.querySelector('canvas').getContext('2d');
+  const wide = matchMedia('(min-width: 768px)');
+  const rig = document.querySelector('.rig');
+  const screen = rig.querySelector('canvas').getContext('2d');
   if (!screen) return;
-  const cards = Array.from(document.querySelectorAll('.cart'));
-  const slides = document.querySelectorAll('.slide');
-  const viewer = document.querySelector('.viewer');
-  const specs = document.querySelector('.specs');
-  const pages = specs.querySelectorAll('.spec-page');
-  const specGame = specs.querySelector('.spec-game');
-  const previewLabel = specs.querySelector('[data-i18n="preview"]');
-  const layers = document.querySelector('.layers');
-  const plate = document.querySelector('.plate');
-  const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860', '#ffd166'];
+  const cards = document.querySelectorAll('.cart');
+  const layers = rig.querySelector('.layers');
+  const plate = rig.querySelector('.plate');
   const ink = '#192439';
   const white = '#fff9e7';
-  let selected = 0;
+  let shown = cards[0].dataset.game;
   let open = false;
   let gap = 0;
   let frame;
-  let preview = null;
 
   function surface(width, height) {
     const canvas = document.createElement('canvas');
@@ -165,34 +158,53 @@
 
   function shogatsu(ctx, t) {
     rect(ctx, '#fff1cf', 0, 0, 96, 48);
-    rect(ctx, '#ffd89c', 0, 26, 96, 22);
-    shell(ctx, '#e6482e', 34, 6, 28, 28, 8);
-    for (let i = 0; i < 20; i++) {
-      const span = 8 + i * 2;
-      rect(ctx, i < 7 ? white : '#3d5a8a', 48 - span, 18 + i, span * 2, 1);
+    shell(ctx, '#f8b9a4', 27, 0, 42, 42, 12);
+    for (const x of [6, 82]) {
+      rect(ctx, '#6da544', x - 3, 20, 4, 18);
+      rect(ctx, '#86c256', x + 1, 13, 4, 25);
+      rect(ctx, '#6da544', x + 5, 23, 4, 15);
+      rect(ctx, '#d9a45b', x - 4, 33, 14, 8);
+      rect(ctx, '#c8102e', x - 4, 36, 14, 2);
     }
-    rect(ctx, '#b8323e', 0, 38, 96, 10);
-    rect(ctx, '#ffd166', 0, 38, 96, 2);
-    const hop = Math.round(Math.abs(Math.sin(t * 3.2)) * 3);
-    const y = 24 - hop;
-    rect(ctx, '#7a1f2b', 37, 42, 22, 2);
-    shell(ctx, ink, 34, y, 28, 17, 5);
-    shell(ctx, white, 36, y + 2, 24, 13, 4);
-    for (const dx of [35, 43, 51]) shell(ctx, white, dx, y - 1, 9, 6, 2);
-    shell(ctx, ink, 50, y + 4, 13, 10, 3);
-    shell(ctx, '#38303d', 52, y + 6, 9, 6, 2);
-    rect(ctx, white, 54, y + 8, 2, 2);
-    rect(ctx, white, 58, y + 8, 2, 2);
-    rect(ctx, '#ff9aa2', 56, y + 10, 2, 1);
-    for (const lx of [39, 44, 51, 56]) rect(ctx, ink, lx, y + 16, 2, 4);
+    rect(ctx, '#eccb8b', 0, 41, 96, 7);
+    rect(ctx, '#d9b06c', 0, 41, 96, 1);
+    const y = 9 - Math.round(Math.abs(Math.sin(t * 3.2)) * 3);
+    const line = '#5a3a35';
+    const wool = [[32, 6, 14], [41, 3, 14], [50, 6, 14], [28, 14, 14], [54, 14, 14], [32, 20, 14], [50, 20, 14], [41, 21, 14]];
+    rect(ctx, '#c79a58', 32, 43, 32, 2);
+    for (const x of [39, 51]) rect(ctx, line, x, y + 31, 6, 4);
+    for (const [x, dy, size] of wool) shell(ctx, line, x - 1, y + dy - 1, size + 2, size + 2, 4);
+    for (const [x, dy, size] of wool) shell(ctx, white, x, y + dy, size, size, 4);
+    for (const x of [27, 61]) {
+      shell(ctx, line, x - 1, y + 14, 10, 7, 2);
+      shell(ctx, '#ffc9bd', x, y + 15, 8, 5, 1);
+    }
+    shell(ctx, '#ffe9d6', 36, y + 12, 24, 16, 4);
+    for (const x of [40, 53]) {
+      rect(ctx, line, x, y + 16, 3, 5);
+      rect(ctx, white, x + 1, y + 16, 1, 2);
+    }
+    for (const x of [37, 55]) rect(ctx, '#ff9aa2', x, y + 22, 4, 2);
+    rect(ctx, line, 46, y + 21, 4, 1);
+    rect(ctx, '#d8434e', 46, y + 23, 4, 2);
+    for (const x of [50, 59]) shell(ctx, '#c8102e', x, y + 2, 8, 8, 2);
+    rect(ctx, '#ffd166', 57, y + 4, 3, 4);
   }
 
-  const scenes = [christmas, hills, race, laser, shogatsu];
+  const scenes = {
+    'gatitos-navidad': { draw: christmas, ink: '#fd6777', still: 0 },
+    'rocoto': { draw: hills, ink: '#50d7c4', still: 0 },
+    'classic-racing': { draw: race, ink: '#d6e97b', still: 0.45 },
+    'red-dot': { draw: laser, ink: '#ffa860', still: 0 },
+    'shogatsu-2027': { draw: shogatsu, ink: '#ffd166', still: 0 },
+  };
   function printLabels() {
-    cards.forEach((card, index) => {
+    cards.forEach(card => {
+      const scene = scenes[card.dataset.game];
+      if (!scene) return;
       const ctx = card.querySelector('canvas').getContext('2d');
       ctx.imageSmoothingEnabled = false;
-      scenes[index](ctx, index === 2 ? 0.45 : 0);
+      scene.draw(ctx, scene.still);
     });
   }
 
@@ -243,10 +255,10 @@
     screen.imageSmoothingEnabled = false;
     screen.clearRect(0, 0, 200, 120);
     shell(screen, '#46618f35', 12, 96, 176, 14, 6);
-    const game = preview ?? selected;
-    scenes[game](display, time);
+    const scene = scenes[shown];
+    scene.draw(display, time);
     face.drawImage(display.canvas, 42, 14);
-    rect(face, inks[game], 43, 65, 6, 2);
+    rect(face, scene.ink, 43, 65, 6, 2);
     screen.save();
     screen.translate(100, 60);
     const spread = 37 * gap;
@@ -257,18 +269,13 @@
     lift(board, 0);
     const top = (-spread - 6 + 3 * gap) / scale;
     shell(screen, ink, -30, top - 50, 60, 14, 3);
-    rect(screen, inks[game], -28, top - 48, 56, 8);
+    rect(screen, scene.ink, -28, top - 48, 56, 8);
     for (let x = -24; x < 25; x += 4) rect(screen, ink, x, top - 46, 2, 4);
     lift(face, top * scale);
     screen.restore();
   }
 
   function animate() {
-    const game = preview ?? selected;
-    const card = cards[game];
-    specGame.textContent = card.querySelector('.serial').textContent + ' \u00b7 ' + card.querySelector('.cart-name').textContent;
-    previewLabel.hidden = game === selected;
-    pages.forEach((page, i) => page.classList.toggle('on', i === game));
     cancelAnimationFrame(frame);
     const started = performance.now();
     const from = gap;
@@ -283,45 +290,20 @@
     tick(started);
   }
 
-  function revealViewer() {
-    const box = viewer.getBoundingClientRect();
-    if (box.top >= 0 && box.bottom <= window.innerHeight) return;
-    viewer.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'nearest' });
-  }
-
-  function select(index, scroll = false) {
-    selected = index;
-    preview = null;
-    cards.forEach((card, i) => {
-      if (i === index) card.setAttribute('aria-current', 'true');
-      else card.removeAttribute('aria-current');
-      slides[i].classList.toggle('on', i === index);
-    });
+  function show(id) {
+    if (id === shown || !scenes[id]) return;
+    shown = id;
     animate();
-    if (scroll) revealViewer();
   }
 
-  cards.forEach((card, index) => {
-    card.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse') return;
-      select(index);
-    });
-    card.addEventListener('focus', () => select(index));
-    card.addEventListener('click', event => {
-      if (event.detail !== 1 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
-      event.preventDefault();
-      select(index, true);
-    });
-    card.addEventListener('keydown', event => {
-      if (event.key === ' ') {
-        event.preventDefault();
-        select(index, true);
-      }
-    });
-  });
-  window.addEventListener('gg:lang', () => {
-    const card = cards[preview ?? selected];
-    specGame.textContent = card.querySelector('.serial').textContent + ' \u00b7 ' + card.querySelector('.cart-name').textContent;
+  function dock() {
+    if (wide.matches) document.querySelector('.machine').append(rig);
+    else document.querySelector('.how-body').prepend(rig);
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('pointerenter', () => show(card.dataset.game));
+    card.addEventListener('focus', () => show(card.dataset.game));
   });
   layers.addEventListener('click', () => {
     open = !open;
@@ -332,7 +314,10 @@
     animate();
   });
   reduced.addEventListener('change', animate);
+  wide.addEventListener('change', dock);
+  document.querySelector('.how').addEventListener('toggle', animate);
+  dock();
+  rig.hidden = false;
   printLabels();
-  select(0);
-  stage.hidden = layers.hidden = viewer.hidden = specs.hidden = false;
+  animate();
 })();

@@ -1,9 +1,9 @@
-const SITE_VERSION = '3.04';
+const SITE_VERSION = '3.05';
 const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 const COPY = {
   en: {
-    btn: 'Contact',
-    title: 'Contact',
+    btn: 'Send feedback',
+    title: 'Send feedback',
     placeholder: 'Found a bug, have an idea or want to leave a note about the site or games?',
     privacy: 'Anonymous message to improve the site and games. Please do not include personal data (name, email, phone). Generic technical info (browser, OS, screen size) is attached.',
     send: 'Send',
@@ -15,8 +15,8 @@ const COPY = {
     err: 'Could not send. Please try again.',
   },
   es: {
-    btn: 'Contacto',
-    title: 'Contacto',
+    btn: 'Enviar comentario',
+    title: 'Enviar comentario',
     placeholder: '¿Encontraste un bug, tienes una idea o quieres dejar un comentario sobre el sitio o los juegos?',
     privacy: 'Envío anónimo para mejorar el sitio y los juegos. No incluyas datos personales (nombre, correo o teléfono). Se adjuntan datos técnicos genéricos (navegador, sistema y tamaño de pantalla).',
     send: 'Enviar',
@@ -28,8 +28,8 @@ const COPY = {
     err: 'No se pudo enviar. Intenta de nuevo.',
   },
   pt: {
-    btn: 'Contato',
-    title: 'Contato',
+    btn: 'Enviar comentário',
+    title: 'Enviar comentário',
     placeholder: 'Achou um bug, tem uma ideia ou quer deixar um comentário sobre o site ou os jogos?',
     privacy: 'Envio anônimo para melhorar o site e os jogos. Não inclua dados pessoais (nome, e-mail ou telefone). Dados técnicos genéricos (navegador, sistema e tamanho da tela) são anexados.',
     send: 'Enviar',
@@ -41,8 +41,8 @@ const COPY = {
     err: 'Não foi possível enviar. Tente novamente.',
   },
   ja: {
-    btn: 'お問い合わせ',
-    title: 'お問い合わせ',
+    btn: 'かんそうを おくる',
+    title: 'かんそうを おくる',
     placeholder: 'バグ報告や改善アイデア、サイトやゲームの感想があれば教えてください',
     privacy: 'サイトとゲーム改善のための匿名送信です。個人情報（氏名・メール・電話など）は入力しないでください。ブラウザ・OS・画面サイズなどの技術情報が添付されます。',
     send: '送信',
