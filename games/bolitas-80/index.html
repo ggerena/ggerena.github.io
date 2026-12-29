@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#7a4a26">
+  <meta name="description" content="¿Nunca jugaste a las bolitas en la tierra del pasaje? Apunta, suelta y haz chita.">
+  <title>Bolitas 80s</title>
+  <link rel="canonical" href="https://ggerena.cl/games/bolitas-80/">
+  <meta property="og:url" content="https://ggerena.cl/games/bolitas-80/">
+  <meta property="og:title" content="Bolitas 80s">
+  <meta property="og:description" content="¿Nunca jugaste a las bolitas en la tierra del pasaje?">
+  <meta property="og:image" content="https://ggerena.cl/games/bolitas-80/assets/og-cover.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="title">
+  <canvas id="stage" role="img" aria-label="Cancha de bolitas en la tierra"></canvas>
+  <div id="hud">
+    <div id="clock"><i id="clock-fill"></i><b><span id="hud-time">25</span> s</b></div>
+    <p><b id="hud-round"></b> <span id="hud-order"></span></p>
+    <div id="hud-goals"></div>
+  </div>
+  <button id="btn-pause" type="button" aria-label="Pausa">Ⅱ</button>
+  <p id="toast" role="status" aria-live="polite"></p>
+  <p id="chita" aria-hidden="true">¡Chita!</p>
+  <p id="no-gl" hidden>Este navegador no puede mostrar el juego en 3D. Prueba con otro.</p>
+
+  <section id="screen-title" class="screen">
+    <header><p class="brand">Bolitas 80s</p><h1>¿Nunca jugaste a las bolitas en la tierra del pasaje?</h1></header>
+    <div class="spacer"></div>
+    <div class="card">
+      <button id="btn-start" class="go" type="button">Jugar</button>
+      <div class="bag"><span id="collection-text"></span><div id="collection"></div></div>
+      <button id="btn-sound" class="plain" type="button"></button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen veil" hidden>
+    <div class="card">
+      <h2>Pausa</h2>
+      <button id="btn-resume" class="go" type="button">Seguir</button>
+      <button id="btn-menu" type="button">Volver al inicio</button>
+    </div>
+  </section>
+
+  <section id="screen-result" class="screen low" hidden>
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-text"></p>
+      <button id="btn-again" class="go" type="button"></button>
+      <button id="btn-home" class="plain" type="button">Volver al inicio</button>
+    </div>
+  </section>
+  <button id="btn-update" type="button" hidden>Nueva versión · Actualizar</button>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
