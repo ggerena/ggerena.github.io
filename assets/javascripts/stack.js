@@ -10,7 +10,7 @@ const specGame = specs.querySelector('.spec-game');
 const previewLabel = specs.querySelector('[data-i18n="preview"]');
 const layers = document.querySelector('.layers');
 const plate = document.querySelector('.plate');
-const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860', '#ffd166'];
+const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860', '#ffd166', '#9ad9a3'];
 const ink = '#192439';
 const MODIFIERS = ['ctrlKey', 'shiftKey', 'metaKey', 'altKey'];
 const white = '#fff9e7';
@@ -186,7 +186,31 @@ function shogatsu(ctx, t) {
   for (const lx of [39, 44, 51, 56]) rect(ctx, ink, lx, y + 16, 2, 4);
 }
 
-const scenes = [christmas, hills, race, laser, shogatsu];
+function doctores(ctx, t) {
+  rect(ctx, '#f5ecd7', 0, 0, 96, 48);
+  rect(ctx, '#cde6d0', 0, 32, 96, 16);
+  rect(ctx, '#8ec59a', 0, 32, 96, 2);
+  shell(ctx, white, 72, 6, 16, 16, 3);
+  rect(ctx, '#e25b5b', 78, 9, 4, 10);
+  rect(ctx, '#e25b5b', 75, 12, 10, 4);
+  const bob = Math.round(Math.sin(t * 3) * 1.5);
+  const y = 16 + bob;
+  shell(ctx, ink, 34, y, 26, 22, 5);
+  shell(ctx, '#f2b880', 36, y + 2, 22, 18, 4);
+  for (const dx of [37, 51]) {
+    rect(ctx, ink, dx, y - 4, 6, 5);
+    rect(ctx, '#f2b880', dx + 1, y - 3, 4, 4);
+    rect(ctx, '#ffabb6', dx + 2, y - 2, 2, 2);
+  }
+  shell(ctx, white, 36, y + 14, 22, 8, 2);
+  rect(ctx, ink, 42, y + 8, 2, 3);
+  rect(ctx, ink, 50, y + 8, 2, 3);
+  rect(ctx, '#ff9aa2', 46, y + 11, 2, 1);
+  rect(ctx, '#5c9ead', 44, y + 15, 6, 2);
+  rect(ctx, '#5c9ead', 46, y + 17, 2, 4);
+}
+
+const scenes = [christmas, hills, race, laser, shogatsu, doctores];
 function printLabels() {
   cards.forEach((card, index) => {
     const ctx = card.querySelector('canvas').getContext('2d');
