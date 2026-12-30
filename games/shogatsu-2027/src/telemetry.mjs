@@ -20,7 +20,7 @@ function addLocationMeta(meta) {
 
 function pageMeta({ version, dev }) {
   const meta = { v: version };
-  if (dev) meta.dev = true;
+  if (typeof dev === 'function' ? dev() : dev) meta.dev = true;
   try {
     addLocationMeta(meta);
     if (typeof document !== 'undefined') {
@@ -31,11 +31,10 @@ function pageMeta({ version, dev }) {
 }
 
 export function createTracker(game, opts = {}) {
-  const baseMeta = pageMeta(opts);
-
   function send(event, data = {}) {
     if (!ENDPOINT || typeof navigator === 'undefined') return;
     try {
+      const baseMeta = pageMeta(opts);
       const mergedMeta = data.meta && typeof data.meta === 'object'
         ? { ...baseMeta, ...data.meta }
         : baseMeta;

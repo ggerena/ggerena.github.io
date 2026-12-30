@@ -1,4 +1,4 @@
-# ひつじの おしょうがつ！ (`v0.4.15`)
+# ひつじの おしょうがつ！ (`v0.4.16`)
 
 *El Año Nuevo de la Oveja* / *Sheep's New Year*. Microjuegos rápidos de Año Nuevo (Año de la Oveja 未) con 3 mandarinas como vidas, en japonés, español, inglés, portugués, coreano y chino.
 
@@ -75,7 +75,7 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app-<
 | `daruma` | 31-12-2026 00:00 |
 
 - Los bloqueados salen tenues con su fecha en el menú y no entran a la baraja, que se arma al empezar cada partida.
-- `?dev=1` abre todo, muestra `DEV` y permite tocar una tarjeta del menú para jugar solo ese microjuego, que se repite y sube de nivel como siempre. No guarda récord y toda su telemetría lleva `meta.dev: true`.
+- `?dev=1` abre todo, muestra `DEV` y permite tocar una tarjeta del menú para jugar solo ese microjuego, que se repite y sube de nivel como siempre. No guarda récord y toda su telemetría lleva `meta.dev: true`. Lo mismo se activa sin URL tocando 7 veces la versión dentro del modal de feedback, y se recuerda durante la sesión (`sessionStorage`).
 
 ## Interfaz
 

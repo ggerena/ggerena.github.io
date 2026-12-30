@@ -684,7 +684,7 @@ const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.15';
+const VERSION = '0.4.16';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -3272,7 +3272,7 @@ function addLocationMeta(meta) {
 
 function pageMeta({ version, dev }) {
   const meta = { v: version };
-  if (dev) meta.dev = true;
+  if (typeof dev === 'function' ? dev() : dev) meta.dev = true;
   try {
     addLocationMeta(meta);
     if (typeof document !== 'undefined') {
@@ -3283,11 +3283,10 @@ function pageMeta({ version, dev }) {
 }
 
 function createTracker(game, opts = {}) {
-  const baseMeta = pageMeta(opts);
-
   function send(event, data = {}) {
     if (!ENDPOINT || typeof navigator === 'undefined') return;
     try {
+      const baseMeta = pageMeta(opts);
       const mergedMeta = data.meta && typeof data.meta === 'object'
         ? { ...baseMeta, ...data.meta }
         : baseMeta;
@@ -3798,7 +3797,7 @@ function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = tr
   });
 
   syncCopy();
-  return { open: openModal, sync: syncCopy };
+  return { open: openModal, close: closeModal, sync: syncCopy };
 }
 return { canAttachScreenshot, mountFeedback };
 })();
@@ -4113,7 +4112,14 @@ const { MICRO_IDS } = modules['microgames'];
 
 const OPENS = { fukuwarai: 29, koma: 30, daruma: 31 };
 
-const isDev = (search) => new URLSearchParams(search).get('dev') === '1';
+const isDev = (search) => {
+  if (new URLSearchParams(search).get('dev') === '1') return true;
+  try {
+    return sessionStorage.getItem('gg_dev') === '1';
+  } catch (_) {
+    return false;
+  }
+};
 
 const opensOn = (id) => (OPENS[id] ? `12/${OPENS[id]}` : '');
 
@@ -4224,6 +4230,7 @@ function buildIcon(id) {
 }
 
 function makePlayable(item, onPick) {
+  if (item.querySelector('button')) return;
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.i18nLabel = `order_${item.dataset.id}`;
@@ -4311,7 +4318,7 @@ const CARD_DELAY_MS = 1300;
 const MAX_FRAME_MS = 100;
 const ROUND_MIN_PX = 48;
 const BEST_KEY = 'best-micro';
-const DEV = isDev(location.search);
+let dev = isDev(location.search);
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('game');
@@ -4336,7 +4343,7 @@ const app = {
   still: matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 const audio = createAudio(app.muted);
-const tracker = createTracker(GAME_ID, { version: VERSION, dev: DEV });
+const tracker = createTracker(GAME_ID, { version: VERSION, dev: () => dev });
 
 function setMode(mode) {
   app.mode = mode;
@@ -4360,7 +4367,7 @@ function resize() {
 function start(only = '') {
   document.activeElement?.blur();
   audio.unlock();
-  app.game = createGame(Math.random, { pool: unlockedIds(new Date(), DEV), only });
+  app.game = createGame(Math.random, { pool: unlockedIds(new Date(), dev), only });
   app.fx = createFx();
   input.clear();
   setMode('play');
@@ -4372,14 +4379,14 @@ function start(only = '') {
 function showMenu() {
   audio.stopMusic();
   ui.syncBest(app.lang, app.best);
-  ui.syncLocks(new Date(), DEV);
+  ui.syncLocks(new Date(), dev);
   setMode('menu');
 }
 
 function finish(endedAt) {
   const { score, won, level, elapsed } = app.game;
   const rank = rankFor(won);
-  const isRecord = !DEV && score > app.best;
+  const isRecord = !dev && score > app.best;
   if (isRecord) {
     app.best = score;
     ui.save(BEST_KEY, score);
@@ -4480,6 +4487,14 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
+function enableDev() {
+  dev = true;
+  ui.syncLocks(new Date(), dev);
+  ui.enableDev(start);
+  feedback.close();
+  showMenu();
+}
+
 function setLang(value) {
   app.lang = value;
   document.documentElement.lang = value;
@@ -4502,6 +4517,7 @@ const feedback = mountFeedback({
   game: GAME_ID,
   version: VERSION,
   onOpen: () => pause(),
+  onVersionSecret: enableDev,
   getContext: () => ({ dpr: devicePixelRatio, screen: app.mode, score: app.game.score, micro: app.game.micro.id }),
 });
 
@@ -4519,8 +4535,8 @@ const input = mountInput({
 });
 
 ui.buildCatalog();
-ui.syncLocks(new Date(), DEV);
-if (DEV) ui.enableDev(start);
+ui.syncLocks(new Date(), dev);
+if (dev) ui.enableDev(start);
 mountLangMenu(app.lang, setLang);
 mountInstall();
 ui.syncText(app.lang);
@@ -4538,7 +4554,7 @@ ui.onClick('btn-menu', showMenu);
 addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
-  else ui.syncLocks(new Date(), DEV);
+  else ui.syncLocks(new Date(), dev);
 });
 resize();
 setMode('menu');

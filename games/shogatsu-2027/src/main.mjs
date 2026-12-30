@@ -17,7 +17,7 @@ const CARD_DELAY_MS = 1300;
 const MAX_FRAME_MS = 100;
 const ROUND_MIN_PX = 48;
 const BEST_KEY = 'best-micro';
-const DEV = isDev(location.search);
+let dev = isDev(location.search);
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('game');
@@ -42,7 +42,7 @@ const app = {
   still: matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 const audio = createAudio(app.muted);
-const tracker = createTracker(GAME_ID, { version: VERSION, dev: DEV });
+const tracker = createTracker(GAME_ID, { version: VERSION, dev: () => dev });
 
 function setMode(mode) {
   app.mode = mode;
@@ -66,7 +66,7 @@ function resize() {
 function start(only = '') {
   document.activeElement?.blur();
   audio.unlock();
-  app.game = createGame(Math.random, { pool: unlockedIds(new Date(), DEV), only });
+  app.game = createGame(Math.random, { pool: unlockedIds(new Date(), dev), only });
   app.fx = createFx();
   input.clear();
   setMode('play');
@@ -78,14 +78,14 @@ function start(only = '') {
 function showMenu() {
   audio.stopMusic();
   ui.syncBest(app.lang, app.best);
-  ui.syncLocks(new Date(), DEV);
+  ui.syncLocks(new Date(), dev);
   setMode('menu');
 }
 
 function finish(endedAt) {
   const { score, won, level, elapsed } = app.game;
   const rank = rankFor(won);
-  const isRecord = !DEV && score > app.best;
+  const isRecord = !dev && score > app.best;
   if (isRecord) {
     app.best = score;
     ui.save(BEST_KEY, score);
@@ -186,6 +186,14 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
+function enableDev() {
+  dev = true;
+  ui.syncLocks(new Date(), dev);
+  ui.enableDev(start);
+  feedback.close();
+  showMenu();
+}
+
 function setLang(value) {
   app.lang = value;
   document.documentElement.lang = value;
@@ -208,6 +216,7 @@ const feedback = mountFeedback({
   game: GAME_ID,
   version: VERSION,
   onOpen: () => pause(),
+  onVersionSecret: enableDev,
   getContext: () => ({ dpr: devicePixelRatio, screen: app.mode, score: app.game.score, micro: app.game.micro.id }),
 });
 
@@ -225,8 +234,8 @@ const input = mountInput({
 });
 
 ui.buildCatalog();
-ui.syncLocks(new Date(), DEV);
-if (DEV) ui.enableDev(start);
+ui.syncLocks(new Date(), dev);
+if (dev) ui.enableDev(start);
 mountLangMenu(app.lang, setLang);
 mountInstall();
 ui.syncText(app.lang);
@@ -244,7 +253,7 @@ ui.onClick('btn-menu', showMenu);
 addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
-  else ui.syncLocks(new Date(), DEV);
+  else ui.syncLocks(new Date(), dev);
 });
 resize();
 setMode('menu');

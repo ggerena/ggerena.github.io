@@ -474,5 +474,5 @@ export function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', ho
   });
 
   syncCopy();
-  return { open: openModal, sync: syncCopy };
+  return { open: openModal, close: closeModal, sync: syncCopy };
 }

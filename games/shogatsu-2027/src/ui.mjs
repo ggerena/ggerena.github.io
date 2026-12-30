@@ -32,6 +32,7 @@ function buildIcon(id) {
 }
 
 function makePlayable(item, onPick) {
+  if (item.querySelector('button')) return;
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.i18nLabel = `order_${item.dataset.id}`;

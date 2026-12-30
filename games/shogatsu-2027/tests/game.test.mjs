@@ -429,10 +429,14 @@ test('hanetsuki: 1 / 2 / 2 devoluciones con ventanas de 650 / 520 / 400 ms y blo
 
 test('feedback: setLang usa feedback.sync, pausa al abrir y oculta #gg-fb-pill en juego', () => {
   const main = readFileSync(new URL('../src/main.mjs', import.meta.url), 'utf8');
+  const feedback = readFileSync(new URL('../src/feedback.mjs', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8');
   assert.doesNotMatch(main, /feedback\.syncCopy/);
   assert.match(main, /feedback\.sync\(\)/);
   assert.match(main, /onOpen:\s*\(\)\s*=>\s*pause\(\)/);
+  assert.match(main, /onVersionSecret:\s*enableDev/);
+  assert.match(feedback, /taps >= 7/);
+  assert.match(feedback, /onVersionSecret\?\.\(\)/);
   assert.match(css, /\[data-mode="play"\]\s+#gg-fb-pill/);
 });
 
@@ -593,6 +597,9 @@ test('desbloqueo: 29, 30 y 31 de diciembre a las 00:00 locales, y todo desde 202
 
 test('?dev=1: abre los 12 y el jefe antes de fecha y repite el microjuego elegido', () => {
   assert.deepEqual(['?dev=1', '?r=wa&dev=1', '', '?dev=0', '?dev'].map(isDev), [true, true, false, false, false]);
+  globalThis.sessionStorage = { getItem: (key) => (key === 'gg_dev' ? '1' : null) };
+  assert.equal(isDev(''), true);
+  delete globalThis.sessionStorage;
   assert.deepEqual(unlockedIds(new Date(2026, 11, 1), true), MICRO_IDS);
   ALL_IDS.forEach((id) => {
     const g = createGame(rngFrom(24), { only: id });
