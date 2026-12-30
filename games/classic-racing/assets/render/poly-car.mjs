@@ -32,6 +32,7 @@ export const COUPE = {
   roof: { rear: 0.55, back: 1.35, front: 2.05, nose: 2.95, height: 1.2, base: 0.76, top: 0.57 },
   wing: 1.1,
 };
+export const LOW_COUPE = { ...COUPE, wing: 0.93, tail: (...parts) => plank(...parts) };
 const WEDGE = {
   body: [[0, 0.95, 0.22, 0.8], [0.5, 1.02, 0.16, 0.84], [1.2, 1, 0.14, 0.82], [2, 0.96, 0.14, 0.76], [3, 0.97, 0.14, 0.64], [3.7, 0.93, 0.15, 0.52], [4.3, 0.8, 0.2, 0.36]],
   roof: { rear: 0.7, back: 1.5, front: 2.05, nose: 3.1, height: 1.12, base: 0.74, top: 0.52 },
@@ -40,7 +41,8 @@ const WEDGE = {
 export const STOCK = {
   body: [[0, 0.98, 0.2, 0.86], [0.5, 1.04, 0.13, 0.9], [1.1, 1.03, 0.12, 0.9], [2.1, 1, 0.12, 0.86], [3.1, 1.02, 0.12, 0.78], [3.9, 1, 0.13, 0.7], [4.6, 0.92, 0.16, 0.54]],
   roof: { rear: 0.3, back: 0.85, front: 2.2, nose: 2.9, height: 1.42, base: 0.84, top: 0.7 },
-  wing: 1.04,
+  wing: 0.1,
+  tail: (...parts) => lip(...parts),
   badge: [1.35, 2.5, 0.2, 0.84],
 };
 const HATCH = {
@@ -193,16 +195,31 @@ function tailPanel(deck) {
   ];
 }
 
-export function spoiler(mat, height, deck) {
+const post = (side, deck, height) => box(INK.black, [side * 0.55 - 0.035, side * 0.55 + 0.035], [deck - 0.02, height], [0, 0.18]);
+
+function spoiler(mat, height, deck) {
   if (!height) return [];
   return [
     ...box(mat, [-0.94, 0.94], [height, height + 0.055], [-0.14, 0.26]),
     ...[-1, 1].flatMap((side) => [
-      ...box(INK.black, [side * 0.55 - 0.035, side * 0.55 + 0.035], [deck - 0.02, height], [0, 0.18]),
+      ...post(side, deck, height),
       ...box(mat, [side * 0.955 - 0.02, side * 0.955 + 0.02], [height - 0.08, height + 0.13], [-0.16, 0.3]),
     ]),
   ];
 }
+
+const plank = (mat, height, deck) => [...box(mat, [-1, 1], [height, height + 0.06], [-0.14, 0.3]), ...[-1, 1].flatMap((side) => post(side, deck, height))];
+
+function lip(mat, height, deck) {
+  const [tip, foot] = [deck + height, deck - 0.02];
+  return [
+    slab(mat, -0.88, 0.88, foot, tip, -0.06),
+    facing(mat, [[-0.88, tip, -0.06], [0.88, tip, -0.06], [0.84, foot, 0.42], [-0.84, foot, 0.42]], [0, 1, 0.3]),
+    ...[-1, 1].map((side) => facing(mat, [[side * 0.88, foot, -0.06], [side * 0.88, tip, -0.06], [side * 0.84, foot, 0.42], [side * 0.84, foot, 0.42]], [side, 0.2, 0])),
+  ];
+}
+
+export const rearWing = ({ wing, tail = spoiler, body }, mat) => tail(mat, wing, body[0][3]);
 
 function door(mat, side, [z0, z1, y0, y1] = [1.65, 2.2, 0.26, 0.74]) {
   const x = side * 1.005;
@@ -229,12 +246,13 @@ function buildCar(shape, colors) {
     ...buildCabin(shape, colors),
     ...[-1, 1].flatMap((side) => [...wheel(side, 0.78), ...wheel(side, 3.3)]),
     ...tailPanel(deck),
-    ...spoiler(colors.wing, shape.wing, deck),
+    ...rearWing(shape, colors.wing),
   ];
 }
 
-const SHAPES = [WEDGE, COUPE, HATCH];
-export const RIVALS = RIVAL_PAINTS.map((colors, i) => buildCar(SHAPES[i % SHAPES.length], colors));
+const grid = (shapes, paints) => paints.map((colors, i) => buildCar(shapes[i % shapes.length], colors));
+export const RIVALS = grid([WEDGE, LOW_COUPE, HATCH], RIVAL_PAINTS);
+export const RIVALS_64 = grid([WEDGE, COUPE, HATCH], RIVAL_PAINTS.slice(0, 4));
 
 // A crushed rear corner: vertices behind the axle move in and down on one side.
 export const crush = (faces) => faces.map((face) => (face.floor ? face : { ...face, points: face.points.map(([x, y, z]) => (z < 0.7 && x > 0.4 ? [x - 0.2, y - (y > 0.5 ? 0.14 : 0), z + 0.24] : [x, y, z])) }));

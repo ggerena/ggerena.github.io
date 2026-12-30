@@ -1,15 +1,12 @@
 import {
   CIRCUIT, COAST_ROAD, APEX_ROAD, OVAL_ROAD, ANTIGRAV_ROAD, MEADOW_ROAD, NEON_ROAD, STREET_ROAD, GOLDEN_ROAD,
-  STRAIGHT_ROAD, NIGHT_ROAD, TURBO_ROAD, SUMMIT, SUMMIT_ROAD,
+  STRAIGHT_ROAD, NIGHT_ROAD, TURBO_ROAD, SUMMIT, SUMMIT_ROAD, TOUGE, TOUGE_ROAD,
 } from './track.mjs';
 import { createLine } from './road-line.mjs';
+import { createHairpins } from './road-gutter.mjs';
 import { CIRCUIT_HIT, GRIP_HIT, SHIP_HIT, STOCK_HIT, TOURING_HIT, TUNER_HIT } from './road-hits.mjs';
 
 const LEFT = -2 / 3;
-
-export function coin(x, z) {
-  return { kind: 'coin', x, z, prevZ: z, done: false };
-}
 
 export function pad(x, z) {
   return { kind: 'pad', x, z, prevZ: z, done: false };
@@ -47,23 +44,20 @@ export const ROAD = {
   CAR_HIT: 0.32,
   SWAY: 0.07,
   MERGE_EVERY: 3,
-  COIN_HIT: 0.25,
   HALF_PX: 220,
   LANE_X: [LEFT, 0, 2 / 3],
   COLORS: 3,
   CLOSING: { base: 35, extra: 20, span: 16 },
-  COIN_CHANCE: 0.6,
-  COIN_BEHIND: 0,
   TRUCK_EVERY: 0,
   HAZARD_FIRST: 0,
   PAD_S: 0,
   GROUND: 1,
   track: CIRCUIT,
   twoCarChance: (passed) => (passed >= 10 ? 0.3 : 0),
-  opening: () => [-0.5, -0.17, 0.17, 0.5].map((x, i) => coin(x, 7 + i * 4)),
+  opening: () => [],
 };
 
-const DIRECT = { STEER_IN_S: 0.05, STEER_OUT_S: 0.04, COIN_CHANCE: 0, opening: () => [] };
+const DIRECT = { STEER_IN_S: 0.05, STEER_OUT_S: 0.04 };
 
 const TOPDOWN_CFG = {
   ...ROAD,
@@ -138,7 +132,6 @@ export const COAST_CFG = {
   SIGN_X: 1.12,
   CAR_HIT: 0.26,
   SWAY: 0.05,
-  COIN_HIT: 0.2,
   START_KMH: 180,
   CRUISE_KMH: 240,
   CRUISE_S: 10,
@@ -150,7 +143,6 @@ export const COAST_CFG = {
   SPAWN_Z: 60,
   COLORS: 5,
   CLOSING: { base: 58, extra: 14, span: 24 },
-  COIN_CHANCE: 0.45,
   PAD_S: 5.5,
   PAD_Z: 170,
   PAD_HIT: 0.22,
@@ -180,7 +172,6 @@ export const APEX_CFG = {
   SPAWN_Z: 72,
   COLORS: 6,
   CLOSING: { base: 72, extra: 12, span: 32 },
-  COIN_CHANCE: 0.35,
   PAD_S: 0,
   CHARGES: 0,
   track: APEX_ROAD,
@@ -227,11 +218,6 @@ export const ANTIGRAV_CFG = {
   LATERAL: 1.65,
   BOOST_KMH: 45,
   BOOST_S: 1.2,
-  HAZARD: 'bridge',
-  HAZARD_FIRST: 4,
-  HAZARD_S: 4.5,
-  HAZARD_Z: 170,
-  HAZARD_WARN_S: 2.9,
   HIT: SHIP_HIT,
   DRIFT: null,
   opening: () => [-0.25, 0.25].map((x) => pad(x, 90)),
@@ -280,6 +266,28 @@ export const NEON_CFG = {
   NITRO: { near: 0.42, full: 2, boost: 0.9, show: 0.8, bonus: 'riskBonus' },
 };
 
+export const TOUGE_CFG = {
+  ...MEADOW_CFG,
+  START_KMH: 280,
+  CRUISE_KMH: 320,
+  LATERAL: 1.55,
+  PUSH: 0.43,
+  GRIP_S: 0.04,
+  BITE_S: 0.18,
+  EYE_S: 0.11,
+  LIFT: 0.12,
+  LIFT_M: 12,
+  ROW_S: 1.65,
+  SPAWN_Z: 88,
+  MERGE_EVERY: 0,
+  CLOSING: { base: 82, extra: 8, span: 20 },
+  HIT: GRIP_HIT,
+  track: TOUGE_ROAD,
+  twoCarChance: () => 0.35,
+  LEAD: { lane: 0, color: 0 },
+  GUTTER: createHairpins(TOUGE),
+};
+
 // NITRO: passing a rival closer than `near` fills one of `full` cells; the last one fires the nitro.
 export const STREET_CFG = {
   ...NEON_CFG,
@@ -319,7 +327,6 @@ export const SUMMIT_CFG = {
   SKID_CURVE: 0.8,
   GRASS_BRAKE: 130,
   RECOVER: 130,
-  COIN_CHANCE: 0,
   HIT: GRIP_HIT,
   BOOST_KMH: 24,
   BOOST_ACCEL: 110,
@@ -353,6 +360,7 @@ export const ROAD_CFGS = {
   antigrav: ANTIGRAV_CFG,
   'sixty-four-bit': MEADOW_CFG,
   'one-twenty-eight-bit': NEON_CFG,
+  touge: TOUGE_CFG,
   street: STREET_CFG,
   summit: SUMMIT_CFG,
   'modern-hd': GOLDEN_CFG,

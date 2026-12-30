@@ -1,4 +1,4 @@
-export const RECORD_KEYS = { classic: 'classicRacingBest', 'era-run': 'classicRacingBestEraRun' };
+export const RECORD_KEYS = { classic: 'classicRacingBestV2', 'era-run': 'classicRacingBestEraRunV2' };
 
 export function loadRecord(mode) {
   try {

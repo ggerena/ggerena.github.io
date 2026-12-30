@@ -14,7 +14,7 @@ const COCKPIT_BACK = 5.6;
 const COCKPIT_H = 1.35;
 const COCKPIT_FOLLOW = 1;
 export const FOCAL = (APEX_CFG.HALF_PX / HALF_M) * CAM_BACK;
-const BEND_GAIN = 0.0155;
+export const BEND_GAIN = 0.0155;
 const BEND_REACH = 110;
 const NEAREST = 0.8;
 

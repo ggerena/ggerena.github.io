@@ -39,8 +39,13 @@ export function drawDigit(ctx, digit, x, y, color) {
 
 const GEARS = [0, 80, 135, 190, 250, 310];
 
+export const gearOf = (speed) => {
+  const gear = GEARS.findIndex((top) => speed < top);
+  return gear < 0 ? GEARS.length - 1 : Math.max(1, gear);
+};
+
 export function rpmOf(speed) {
-  const gear = Math.max(1, GEARS.findIndex((top) => speed < top));
+  const gear = gearOf(speed);
   const low = GEARS[gear - 1];
   return Math.min(1, 0.35 + (0.65 * (speed - low)) / (GEARS[gear] - low));
 }
@@ -83,10 +88,9 @@ export function drawCoastHud(ctx, state, T) {
   pill(ctx, T.progress || 'PROGRESS', 132, 88, '#00a884');
   outlined(ctx, levelProgress(state).text, 278, 17, '#ffff30', 'right');
   for (let i = 0; i < 3; i++) drawHeart(ctx, 304 + i * 18, 10, i < state.lives ? '#f30030' : '#184878');
-  outlined(ctx, `●${state.pickups}`, 430, 17, '#ffd23f', 'right');
   drawSpeed(ctx, Math.round(state.sim.speed), state.sim.boost > 0);
   drawBottles(ctx, state.sim);
   const cue = trickCue(state, T);
   if (cue) outlined(ctx, cue.text, 220, 52, cue.done ? '#30f0ff' : '#ffff30', 'center');
-  outlined(ctx, T.era16 || '16 BIT', 430, 307, '#f3f300', 'right');
+  outlined(ctx, T.era16 || 'COAST', 430, 307, '#f3f300', 'right');
 }

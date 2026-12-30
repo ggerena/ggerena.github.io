@@ -16,7 +16,7 @@ const always = (rule) => ({ graze: rule, car: rule, wall: rule });
 
 export const CIRCUIT_HIT = { graze: contact(0, 0.94, 0.15, 0), car: contact(0, 0.8, 0.3, 0), wall: contact(1, 0.65, 0.4, 0) };
 export const STOCK_HIT = { ...always(contact(1, 0.6, 0.8, 28, 3)), graze: contact(0, 0.9, 0.3, 4) };
-export const SHIP_HIT = always(contact(1, 0.48, 0.6, 12));
+export const SHIP_HIT = { graze: contact(0, 0.82, 0.25, 5), car: contact(1, 0.48, 0.6, 12), wall: contact(0, 0.7, 0.4, 6) };
 export const TOURING_HIT = always(contact(1, 0.68, 0.55, 9));
 export const TUNER_HIT = always(contact(1, 0.5, 0.7, 20));
 export const GRIP_HIT = { graze: contact(0, 0.96, 0.12, 2), car: contact(1, 0.76, 0.32, 5), wall: contact(1, 0.62, 0.42, 7) };

@@ -4,15 +4,15 @@ const BAR = 16;
 export const clubSteps = ({ chords }) => chords.length * BAR;
 
 export function createClubBand(AC, tune) {
-  const { step: STEP, level, chords, lead, bass, comp, arp, pads, drums, voices, duck: dip } = tune;
-  const { open, hiss, drop, synth, duck, stop } = createBandKit(AC, { level, echo: STEP * 3 });
+  const { step: STEP, level, chords, lead, bass, comp, arp, pads, drums, voices, duck: pumping } = tune;
+  const { open, hiss, drop, synth, duck, dip, stop } = createBandKit(AC, { level, echo: STEP * 3 });
   let desk = null;
 
   const KIT = {
     kick(t0) {
       drop(170, 44, 0.24, 0.74, t0, desk.out);
       hiss('lowpass', 3000, 0.012, 0.2, t0, desk.out);
-      duck(t0, ...dip);
+      duck(t0, ...pumping);
     },
     snare(t0, soft) {
       const vol = soft ? 0.22 : 1;
@@ -67,5 +67,5 @@ export function createClubBand(AC, tune) {
     for (const part of [playDrums, playBass, playKeys, playArp, playLead]) part(bar, pos, t0);
   }
 
-  return { play, stop };
+  return { play, dip, stop };
 }

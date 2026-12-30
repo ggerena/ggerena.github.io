@@ -172,7 +172,7 @@ function takeFlags(road, facts) {
   maze.flags = left;
   joinChaser(maze);
   road.prize = 0.7;
-  facts.push({ type: 'coin' }, { type: 'passed', count: 1 });
+  facts.push({ type: 'flag' }, { type: 'passed', count: 1 });
 }
 
 export function stepMaze(road, h, rng, facts) {

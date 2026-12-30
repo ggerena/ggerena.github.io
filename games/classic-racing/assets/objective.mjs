@@ -18,5 +18,5 @@ export function goalText(state, T) {
 const HITS = { car: 'hitCar', chaser: 'hitChaser', rock: 'hitRock', bridge: 'hitWall', sign: 'hitSign' };
 
 export function defeatCause(state, T) {
-  return formatStr(T.outOfLives, { cause: T[HITS[state.lastHit]], era: T[eraInfo(state.era).badge] });
+  return formatStr(T.outOfLives, { cause: T[state.lastHit === 'sign' && state.sim.cfg.GUTTER ? 'hitWall' : HITS[state.lastHit]], era: T[eraInfo(state.era).badge] });
 }

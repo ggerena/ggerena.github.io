@@ -1,8 +1,7 @@
-// Smoke, sparks, coins and boost carpets of the 32-bit circuit.
+// Smoke, sparks and boost carpets of the 32-bit circuit.
 import { HALF_M, FOCAL, anchorAt, projectFrom } from './apex-view.mjs';
 import { hash } from './apex-textures.mjs';
 import { material, pack, rgb, texture } from './raster.mjs';
-import { box, drawMesh } from './poly-car.mjs';
 import { puffOf } from './car-weight.mjs';
 
 const SMOKE = pack(rgb('#e8ecf4'));
@@ -32,13 +31,6 @@ export function drawSparks(raster, anchor, x, state) {
     const [a, b, c] = [hash(k, beat), hash(k + 40, beat), hash(k + 80, beat)];
     cloud(raster, anchor, [x - state.sim.hurtSide * (0.7 + a * 0.6), 0.08 + b * 0.8, -1.4 - c], 0.03 + a * 0.03, FIRE[k % 3]);
   }
-}
-
-const GOLD = material(['#ffd020']);
-const COIN = [...box(GOLD, [-0.4, 0.4], [0.35, 1.05], [1.54, 1.66]), ...box(GOLD, [-0.25, 0.25], [0.2, 1.2], [1.53, 1.67])];
-
-export function drawCoin(raster, view, item, x, warm) {
-  drawMesh(raster, COIN, anchorAt(view, item.z), x, { yaw: view.clock * 4 + item.x, warm });
 }
 
 const ARROWS = material(['#1030a0', '#30f0ff!', '#ffffff!'], texture(32, 32, (u, v) => {

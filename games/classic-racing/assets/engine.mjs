@@ -4,13 +4,14 @@ import {
   ROAD_CFGS, ROAD, createRoad, activateRoad, changeRoad, calmRoad, stepRoad, brakeRoad, respawnRoad, nearestLane, dodge,
 } from './road-sim.mjs';
 import { TUNNEL } from './road-hazards.mjs';
+import { rearmGutter } from './road-gutter.mjs';
 import {
   ERAS, ERA_ORDER, ERA_RUN_LAP_S, META_PASSES, START_ERA, awaitsDriver, eraInfo, levelSeconds, nextEraOf, tickMsForEra, speedFor,
 } from './eras.mjs';
 
 export const LANES = 3;
 export const ROWS = 5; // 0 (horizon) .. 4 (player row)
-export const COIN_BONUS = 2;
+export const FLAG_BONUS = 2;
 export const BOOST_BONUS = 3;
 export const DRIFT_BONUS = 1;
 export const NEAR_BONUS = 1;
@@ -210,7 +211,6 @@ function makeInitialState() {
     lives: MAX_LIVES,
     passed: 0,
     levelPassed: 0,
-    pickups: 0,
     flags: 0,
     boosts: 0,
     drifts: 0,
@@ -259,11 +259,10 @@ export function createGame(rng = Math.random) {
     raiseBest();
   }
 
-  function collectCoin() {
-    const kind = eraInfo(state.era).flags ? 'flags' : 'pickups';
-    state[kind]++;
-    addScore(COIN_BONUS);
-    return { type: 'coin', total: state[kind], bonus: COIN_BONUS };
+  function collectFlag() {
+    state.flags++;
+    addScore(FLAG_BONUS);
+    return { type: 'flag', total: state.flags, bonus: FLAG_BONUS };
   }
 
   function collectBoost() {
@@ -307,7 +306,7 @@ export function createGame(rng = Math.random) {
     state.phase = 'over';
     state.won = true;
     raiseBest();
-    events.push({ type: 'win', score: state.score, best: state.best, pickups: state.pickups });
+    events.push({ type: 'win', score: state.score, best: state.best });
     return true;
   }
 
@@ -362,6 +361,7 @@ export function createGame(rng = Math.random) {
     if (state.phase !== 'play' && state.phase !== 'crash') return [];
     state.paused = !state.paused;
     state.tapT = 0;
+    rearmGutter(state.sim);
     return [{ type: 'pause', paused: state.paused }];
   }
 
@@ -408,7 +408,7 @@ export function createGame(rng = Math.random) {
   }
 
   function stepTransition() {
-    // Clear stretch: rows keep scrolling, no rivals, no coins, no collisions.
+    // Clear stretch: rows keep scrolling, no rivals, no collisions.
     state.roadPhase ^= 1;
     clearGrid();
     return [];
@@ -441,9 +441,10 @@ export function createGame(rng = Math.random) {
 
   const roadFacts = {
     passed: (events, fact) => gainPasses(events, fact.count),
-    coin: (events) => events.push(collectCoin()),
+    flag: (events) => events.push(collectFlag()),
     boost: (events) => events.push(collectBoost()),
     slip: (events) => events.push({ type: 'slip' }),
+    gutter: (events, { slot }) => events.push({ type: 'gutter', slot }),
     near: (events, fact) => events.push(rewardNear(fact)),
     drift: (events, fact) => events.push(rewardDrift(fact)),
     scrape: (events) => events.push({ type: 'scrape' }),

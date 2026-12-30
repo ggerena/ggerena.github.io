@@ -3,7 +3,7 @@ import { levelProgress } from '../eras.mjs';
 import { px, drawWorld } from './eight-bit-world.mjs';
 import { ROAD } from '../road-sim.mjs';
 import { PLAYER_Y, roadHalf, createView, projectPoint, laneOffset, turnAt, Z_FAR } from './road-projection.mjs';
-import { drawPixelPlayer, drawPixelRival, drawPixelCoin, drawExplosion, drawSmoke } from './eight-bit-cars.mjs';
+import { drawPixelPlayer, drawPixelRival, drawExplosion, drawSmoke } from './eight-bit-cars.mjs';
 
 export function poseFor(state) {
   if (!state.sim?.active) return Math.sign(state.playerLane - state.lanePosition);
@@ -40,7 +40,6 @@ function drawHud(ctx, state, T) {
   text(T.progress || 'PROGRESS', 212, 12, INK.yellow, 'center', 96);
   text(levelProgress(state).text, 212, 34, INK.yellow, 'center');
   for (let i = 0; i < 3; i++) drawHeart(ctx, 290 + i * 17, 13, i < lives ? '#ff4060' : '#1848b0');
-  text(`●${state.pickups}`, 428, 12, INK.green, 'right');
   text(T.speed || 'SPEED', 290, 34, INK.white, 'left', 58);
   text(`${speed}km/h`, 428, 34, INK.white, 'right', 76);
 }
@@ -63,17 +62,16 @@ export function drawEightBitIcon(ctx, x, y, size = 72) {
   ctx.restore();
 }
 
-function drawObject(ctx, state, view, item, drawRival) {
+function drawObject(ctx, view, item, drawRival) {
   const at = projectPoint(view, item.z, item.x);
-  if (item.kind === 'coin') drawPixelCoin(ctx, at.x, at.y, at.scale, state.clock);
-  else drawRival(ctx, at.x, at.y, at.scale, item.color, turnAt(view, item.z));
+  drawRival(ctx, at.x, at.y, at.scale, item.color, turnAt(view, item.z));
 }
 
 export function drawTraffic(ctx, state, view, drawRival = drawPixelRival) {
   if (!state.sim?.active) return;
   const visible = state.sim.objects.filter((item) => item.z < Z_FAR && item.z > -2.5);
   visible.sort((a, b) => b.z - a.z);
-  for (const item of visible) drawObject(ctx, state, view, item, drawRival);
+  for (const item of visible) drawObject(ctx, view, item, drawRival);
 }
 
 export function playerScreenX(state, view = createView(state)) {

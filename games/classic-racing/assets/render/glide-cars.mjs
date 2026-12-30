@@ -1,5 +1,5 @@
-import { RIVALS, INK, box, drawMesh, slab, solid } from './poly-car.mjs';
-import { HERO_64, modernHero, modernRival } from './hero-car.mjs';
+import { RIVALS_64, INK, box, drawMesh, slab, solid } from './poly-car.mjs';
+import { HERO_64, modernHero, modernRival, mountainRivals } from './hero-car.mjs';
 import { FOCAL, HORIZON, projectFrom } from './apex-view.mjs';
 import { createRaster } from './raster.mjs';
 import { bake, fade, newCanvas } from './bakery.mjs';
@@ -67,8 +67,9 @@ const garage = (hero, rivals, finish) => ({
 });
 const STREET = ['#e8ecf2', '#1c64d8', '#f0a818', '#30343c'].map(modernRival);
 
-export const MEADOW_CARS = garage(HERO_64, RIVALS.slice(0, 4), SOFT);
+export const MEADOW_CARS = garage(HERO_64, RIVALS_64, SOFT);
 export const NEON_CARS = garage(modernHero({ wing: 0.17 }), STREET, NIGHT);
+export const TOUGE_CARS = garage(modernHero({ wing: 0.2, plates: 0.1 }), mountainRivals(), NIGHT);
 export const TUNER_CARS = garage(
   modernHero({ wing: 0.32, plates: 0.08, skirts: true }),
   [['#18a8d8', '#10141c'], ['#7c3cd8', '#f0f0f8'], ['#f0a010', '#10141c'], ['#48c848', '#10141c']].map((colors) => tunerCar(...colors)),

@@ -1,7 +1,7 @@
 import { SCREEN_W as W } from '../transition.mjs';
 import { cruiseSpeed } from '../road-sim.mjs';
 import { px } from './eight-bit-world.mjs';
-import { drawPixelCoin, drawExplosion } from './eight-bit-cars.mjs';
+import { drawExplosion } from './eight-bit-cars.mjs';
 import { poseFor, blinksOut, shake, showsCue, drawCue } from './eight-bit.mjs';
 import { createCoastView, project, lateralOf, FAR } from './coast-view.mjs';
 import { drawCoast } from './coast-world.mjs';
@@ -24,8 +24,7 @@ function turnFor(view, z) {
 function drawItem(ctx, state, view, item) {
   const at = project(view, item.z, lateralOf(state.sim, item.x));
   const ground = project(view, item.z - FOOT).y;
-  if (item.kind === 'coin') drawPixelCoin(ctx, at.x, ground - 14 * at.scale, at.scale, state.clock);
-  else drawTrafficCar(ctx, at.x, ground, at.scale, item.color, turnFor(view, item.z));
+  drawTrafficCar(ctx, at.x, ground, at.scale, item.color, turnFor(view, item.z));
 }
 
 function trafficSprites(state) {

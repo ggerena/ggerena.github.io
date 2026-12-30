@@ -2,13 +2,13 @@
 import { SCREEN_H as H } from '../transition.mjs';
 import { levelProgress } from '../eras.mjs';
 import { trickCue } from '../tricks.mjs';
-import { HALF_M, HORIZON, anchorAt, projectFrom } from './apex-view.mjs';
+import { HORIZON, anchorAt, projectFrom } from './apex-view.mjs';
 import { MAT, cell, hash, near, roadSkin, sponsorWall, windows } from './apex-textures.mjs';
-import { CLEAR, material, pack, rgb, texture } from './raster.mjs';
+import { material, pack, rgb, texture } from './raster.mjs';
 import { WIDTH, along, createPanorama, mix, noise } from './apex-sky.mjs';
 import { EDGE, SIDES, gantry, mirror, panel, tower } from './apex-world.mjs';
 import { box, drawMesh, facing, loft, slab } from './poly-car.mjs';
-import { carpet, cloud } from './apex-fx.mjs';
+import { cloud } from './apex-fx.mjs';
 
 const FOG = [214, 98, 128];
 const MOODS = [
@@ -186,29 +186,6 @@ export function drawThrust(raster, anchor, x, lift, { clock }, boosting = false)
   }
 }
 
-const FORCE = ink(['#ff2038!', '#ffd0d0!', '#ffe040!'], texture(64, 32, (u, v) => {
-  if (v < 0.1 || v > 0.92 || u < 0.03 || u > 0.97) return 1;
-  if ((u * 4 + v * 2) % 1 < 0.42) return 0;
-  return cell(u, v, 32, 16) > 0.75 ? 2 : CLEAR;
-}));
-const ALARM = ink('#ff3048!', texture(32, 32, (u, v) => (Math.abs(Math.abs(u - 0.5) - Math.abs(v - 0.5)) < 0.1 ? 0 : CLEAR)));
-const WALL_X = [0.5 * HALF_M, 1.06 * HALF_M];
-
-export function drawBarrier(raster, view, item) {
-  const span = WALL_X.map((x) => x * item.side).sort((a, b) => a - b);
-  for (const z of [item.length, item.length / 2, 0]) panel(raster, anchorAt(view, item.z + z), span, [0, 2.7], FORCE, { light: 10 });
-}
-
-// Red crosses on the lane that is about to close.
-export function drawLaneAlarm(raster, view, { sim, clock, reducedMotion }) {
-  if (!sim.closed || (!reducedMotion && Math.floor(clock * 6) % 3 === 0)) return;
-  const wall = sim.objects.find((item) => item.kind === 'bridge');
-  if (wall && wall.z < 4) return;
-  for (const z of [16, 28, 42, 58, 76]) {
-    if (!wall || z < wall.z) carpet(raster, view, { x: sim.closed * 0.75 * HALF_M, half: 0.2 * HALF_M, z, length: 6, light: 9, mat: ALARM });
-  }
-}
-
 const FONT = '"Arial Black", "Arial Bold", Arial, sans-serif';
 
 function write(ctx, value, x, y, { size, color, align = 'left', max = 140 }) {
@@ -238,10 +215,9 @@ function blocks(ctx, [x, y, w, h, gap], count, lit, color) {
 }
 
 const TOP_KMH = 430;
-const CUE_INK = { warning: '#ff5468', done: '#40f0ff' };
 
 export function drawVectorHud(ctx, state, T) {
-  const { sim, score, lives, pickups } = state;
+  const { sim, score, lives } = state;
   const { text: goal, share } = levelProgress(state);
   ctx.textBaseline = 'middle';
   write(ctx, T.score || 'SCORE', 12, 14, { size: 13, color: '#ff8cd0', max: 60 });
@@ -249,11 +225,10 @@ export function drawVectorHud(ctx, state, T) {
   write(ctx, goal, 220, 18, { size: 24, color: '#ffe060', align: 'center' });
   blocks(ctx, [152, 34, 11, 7, 3], 10, Math.floor(share * 10), '#ffe060');
   blocks(ctx, [366, 9, 16, 12, 5], 3, lives, '#ff4fb0');
-  write(ctx, `●${pickups}`, 430, 36, { size: 14, color: '#ffe060', align: 'right', max: 60 });
   write(ctx, String(Math.round(sim.speed)), 394, 284, { size: 34, color: sim.boost > 0 ? '#40f0ff' : '#ffffff', align: 'right' });
   write(ctx, 'km/h', 432, 291, { size: 12, color: '#ff8cd0', align: 'right', max: 36 });
   blocks(ctx, [306, 305, 6, 9, 3], 14, Math.round((sim.speed / TOP_KMH) * 14), sim.boost > 0 ? '#40f0ff' : '#ff4fb0');
   const cue = trickCue(state, T);
-  if (cue) write(ctx, cue.text, 220, 74, { size: 26, color: cue.warning ? CUE_INK.warning : CUE_INK.done, align: 'center', max: 300 });
+  if (cue) write(ctx, cue.text, 220, 74, { size: 26, color: '#40f0ff', align: 'center', max: 300 });
   else if (sim.driftShow > 0) write(ctx, `${T.drift} +${sim.driftPaid}`, 220, 74, { size: 24, color: '#ffe060', align: 'center', max: 220 });
 }

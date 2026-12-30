@@ -32,7 +32,6 @@ export function drawArcadeHud(ctx, state, T, { strip, label, ink, life, spent })
   write(ctx, String(Math.min(9999, state.score)).padStart(4, '0'), 78, 14, { color: ink });
   const hunt = drawFlagCount(ctx, state, T, ink);
   if (!hunt) write(ctx, levelProgress(state).text, W / 2, 14, { color: ink, size: 18, align: 'center' });
-  if (state.pickups && !hunt) write(ctx, `⚑${state.pickups}`, 352, 14, { color: label, align: 'right', max: 60 });
   for (let i = 0; i < 3; i++) drawHeart(ctx, 372 + i * 19, 8, i < state.lives ? life : spent);
 }
 

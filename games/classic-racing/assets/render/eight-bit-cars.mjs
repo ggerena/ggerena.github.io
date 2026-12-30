@@ -110,16 +110,6 @@ export function drawSmoke(ctx, x, y, clock) {
   }
 }
 
-export function drawPixelCoin(ctx, x, y, sc, clock) {
-  const spin = Math.abs(Math.cos(clock * 7 + x * 0.02));
-  const h = Math.max(7, 18 * sc);
-  const w = Math.max(7, h * (0.3 + 0.55 * spin));
-  px(ctx, x - w / 2 - 1, y - h / 2 - 1, w + 2, h + 2, '#8a5a00');
-  px(ctx, x - w / 2, y - h / 2, w, h, '#ffd23f');
-  px(ctx, x - w * 0.3, y - h * 0.3, w * 0.25, h * 0.6, '#fff6b0');
-  px(ctx, x + w * 0.2, y - h * 0.3, w * 0.2, h * 0.6, '#e0a500');
-}
-
 export function drawExplosion(ctx, x, y, sc, blink) {
   const r = 30 * sc;
   const colors = blink === 0 ? ['#ff4d4d', '#ffd23f'] : ['#ffb300', '#fff6b0'];

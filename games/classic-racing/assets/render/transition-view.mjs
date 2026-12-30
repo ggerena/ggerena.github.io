@@ -13,7 +13,7 @@ import { createCoastView, project } from './coast-view.mjs';
 import { ANTIGRAVITY, SPEED_OVAL, drawThirtyTwoBit, drawThirtyTwoBitPlayer } from './thirty-two-bit.mjs';
 import { createApexView } from './apex-view.mjs';
 import { sliceAt } from './glide-road.mjs';
-import { SIXTY_FOUR, ONE_TWENTY_EIGHT, STREET_RACE, SUMMIT_CIRCUIT, MODERN_HD } from './glide.mjs';
+import { SIXTY_FOUR, ONE_TWENTY_EIGHT, TOUGE_NIGHT, STREET_RACE, SUMMIT_CIRCUIT, MODERN_HD } from './glide.mjs';
 import { GATE_SKINS, gateRect, drawGate } from './evolution-gate.mjs';
 
 const CX = W / 2;
@@ -71,11 +71,12 @@ const GATES = {
   },
   'one-twenty-eight-bit': {
     drawOld: ONE_TWENTY_EIGHT.draw,
-    drawNew: STREET_RACE.draw,
+    drawNew: TOUGE_NIGHT.draw,
     drawCar: ONE_TWENTY_EIGHT.drawPlayer,
     gate: groundGate(ONE_TWENTY_EIGHT.theme.cfg),
-    skin: GATE_SKINS.street,
+    skin: GATE_SKINS.touge,
   },
+  touge: { drawOld: TOUGE_NIGHT.draw, drawNew: STREET_RACE.draw, drawCar: TOUGE_NIGHT.drawPlayer, gate: groundGate(TOUGE_NIGHT.theme.cfg), skin: GATE_SKINS.street },
   street: { drawOld: STREET_RACE.draw, drawNew: SUMMIT_CIRCUIT.draw, drawCar: STREET_RACE.drawPlayer, gate: groundGate(STREET_RACE.theme.cfg), skin: GATE_SKINS.summit },
   summit: { drawOld: SUMMIT_CIRCUIT.draw, drawNew: MODERN_HD.draw, drawCar: SUMMIT_CIRCUIT.drawPlayer, gate: groundGate(SUMMIT_CIRCUIT.theme.cfg), skin: GATE_SKINS.golden },
 };

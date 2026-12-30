@@ -1,4 +1,4 @@
-// Single Z -> screen projection for road, curbs, signs, coins and cars.
+// Single Z -> screen projection for road, curbs, signs and cars.
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
 
 export const VIEW_HORIZON_Y = 160;

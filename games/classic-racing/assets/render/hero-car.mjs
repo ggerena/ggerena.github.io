@@ -1,5 +1,5 @@
 // The player's car: red over ivory, four round lamps, flared arches and a wing. Each generation rebuilds the same car with better means.
-import { COUPE, INK, STOCK, box, buildCabin, facing, lens, loft, paint, slab, solid, spoiler, tailCap, wheel } from './poly-car.mjs';
+import { COUPE, INK, LOW_COUPE, STOCK, box, buildCabin, facing, lens, loft, paint, rearWing, slab, solid, tailCap, wheel } from './poly-car.mjs';
 
 export const LIVERY = { red: '#e0141e', ivory: '#f6ead0' };
 export const LAMP_SPOTS = [-0.72, -0.43, 0.43, 0.72];
@@ -72,11 +72,11 @@ export function classicHero({ shape = COUPE, parts, number = '3', wing = LIVERY.
     ...tailCap(colors, shape.body[0]), ...buildCabin(shape, colors), ...running(track, colors.body),
     slab(INK.black, -0.9, 0.9, deck - 0.39, deck - 0.09, -0.012), slab(INK.under, -0.86, 0.86, 0.18, 0.34, -0.012),
     slab(INK.plate, -0.2, 0.2, deck - 0.32, deck - 0.17, -0.024),
-    ...lamps(deck - 0.24, braking), ...pipes(), ...spoiler(colors.wing, shape.wing, deck),
+    ...lamps(deck - 0.24, braking), ...pipes(), ...rearWing(shape, colors.wing),
   ];
 }
 
-export const HERO = [false, true].map((braking) => classicHero({ parts: 2 }, braking));
+export const HERO = [false, true].map((braking) => classicHero({ shape: LOW_COUPE, parts: 2 }, braking));
 export const HERO_64 = classicHero({ parts: 5 });
 export const STOCK_HERO = [false, true].map((braking) => classicHero({ shape: STOCK, parts: 2, number: '7', wing: '#f8d020', roof: '#1c48e0', track: 1.07 }, braking));
 
@@ -98,6 +98,8 @@ function modernShell(body, low) {
   ];
 }
 
+const stretch = (faces, by) => faces.map((face) => ({ ...face, points: face.points.map((point) => point.map((v, i) => v * by[i])) }));
+
 export function modernRival(color) {
   const body = solid(color);
   return [
@@ -105,6 +107,20 @@ export function modernRival(color) {
     ...[-1, 1].flatMap((side) => [...wheel(side, 0.78), ...wheel(side, 3.3), slab(INK.brake, side * 0.74 - 0.12, side * 0.74 + 0.12, 0.64, 0.76, -0.03)]),
   ];
 }
+
+function shortCoupe(color, sill) {
+  const [body, low] = [solid(color), solid(sill)];
+  return [
+    ...modernShell(body, low), rear(INK.black, [0.88, 0.58], [0.87, 0.77], -0.012),
+    facing(body, [[-0.05, 0.88, 0.32], [0.05, 0.88, 0.32], [0.05, 1.13, 0.98], [-0.05, 1.13, 0.98]], [0, 0.8, -0.6]),
+    ...[-1, 1].flatMap((side) => [...wheel(side, 0.78), ...wheel(side, 3.3), slab(INK.brake, side * 0.6 - 0.23, side * 0.6 + 0.23, 0.63, 0.73, -0.03)]),
+  ];
+}
+
+export const mountainRivals = () => [
+  stretch(shortCoupe('#ece9dc', '#16171d'), [1, 1, 0.94]), stretch(modernRival('#2c62c8'), [0.94, 1.1, 0.86]),
+  stretch(modernRival('#c4703a'), [1.03, 0.9, 1.02]), stretch(modernRival('#7844b4'), [1, 0.97, 1.06]),
+];
 
 // wing: height over the boot; plates: closed ends; skirts: side blades.
 export function modernHero({ wing, plates = 0, skirts = false, ring = false, track = 1.05 }) {

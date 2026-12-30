@@ -7,7 +7,7 @@ const LEAD_M = 130;
 // lineHold and lineApex: seconds on the line in this corner and near its apex; lineOff: seconds away from it; lineWait: seconds blocked by a rival.
 export const NO_LINE = { lineHold: 0, lineApex: 0, lineOff: 0, lineWait: 0, lineOn: false };
 
-function cornersOf(segments) {
+export function cornersOf(segments) {
   let start = 0;
   return segments.map(([length, curve]) => {
     start += length;

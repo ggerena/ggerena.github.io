@@ -46,6 +46,11 @@ export const STREET = [
   [180, -0.8, 0, 'harbor'], [150, 0, 2, 'flyover'], [170, 0.85, 0, 'flyover'], [140, 0, -2, 'flyover'], [180, -0.95, 0, 'strip'],
 ];
 
+export const TOUGE = [
+  [320, 0, 0, 'lookout'], [180, 0.8, -2, 'cliff'], [220, 0, 2, 'cliff'], [180, -0.85, -2, 'lookout'], [200, 0, 2, 'lookout'], [180, 0.9, -2, 'forest'],
+  [150, 0, 2, 'forest'], [180, -0.9, -2, 'forest'], [130, 0, 2, 'lookout'], [180, 0.95, -2, 'cliff'], [180, 0, 2, 'lookout'],
+];
+
 // Mountain circuit: long corners joined by straights where the racing line crosses the road.
 export const SUMMIT = [
   [240, 0, 0, 'pits'], [100, 0, 0, 'pits'], [280, 0.7, 3, 'forest'], [160, 0, 2, 'ridge'], [300, -0.85, -3, 'ridge'],
@@ -113,6 +118,7 @@ export const APEX_ROAD = createTrack(APEX);
 export const OVAL_ROAD = createTrack(OVAL);
 export const ANTIGRAV_ROAD = createTrack(ANTIGRAV);
 export const STREET_ROAD = createTrack(STREET);
+export const TOUGE_ROAD = createTrack(TOUGE);
 export const SUMMIT_ROAD = createTrack(SUMMIT);
 export const MEADOW_ROAD = createTrack(MEADOW);
 export const NEON_ROAD = createTrack(NEON);

@@ -9,13 +9,14 @@ import { drawCar } from './glide-cars.mjs';
 import { LAMP_SPOTS } from './hero-car.mjs';
 import { puffOf, swayOf } from './car-weight.mjs';
 import { MEADOW_THEME, NEON_THEME, GOLDEN_THEME } from './glide-themes.mjs';
+import { TOUGE_THEME } from './glide-touge.mjs';
 import { STREET_THEME } from './glide-street.mjs';
 import { SUMMIT_THEME } from './glide-summit.mjs';
 import { drawLine, drawPad, drawRoad, fogAt, inkAt, quad, sceneAt, slabsOf, sliceAt, wall, EDGE } from './glide-road.mjs';
 import {
   blast, bloom, boostFlames, drawRain, drawSky, flare, glitter, headLights, lensFlare, lampTrail, mirrorSky, speedLines, spray, streak, tailLights, tyreSmoke, underglow, wallSparks,
 } from './glide-fx.mjs';
-import { drawAnalogHud, drawArcHud, drawFloatingHud, drawStreetHud, drawSummitHud, readout } from './glide-hud.mjs';
+import { drawAnalogHud, drawArcHud, drawFloatingHud, drawStreetHud, drawSummitHud, drawTougeHud, readout } from './glide-hud.mjs';
 
 const SPOT = 12;
 const CAM_BACK = 7;
@@ -23,15 +24,6 @@ const FLASH_M = 34;
 const RIVAL_LAMPS = [-0.72, 0.72];
 const TAIL_Z = -1.6;
 const TRAIL = { hero: 2.6, rival: 9, drag: 0.22 };
-
-const COIN = bake(64, 64, (g, w) => {
-  for (const [radius, color] of [[0.48, '#b86a08'], [0.44, '#ffd23f'], [0.3, '#f0a818'], [0.26, '#ffe88a']]) {
-    g.fillStyle = color;
-    g.beginPath();
-    g.arc(w / 2, w / 2, w * radius, 0, 6.3);
-    g.fill();
-  }
-});
 
 function drawArt(ctx, { art, h, wide, flip = 1 }, spot, mirrored) {
   const height = h * spot.m;
@@ -73,9 +65,9 @@ function propsOf(view, theme) {
 
 function drawRails(ctx, theme, slabs) {
   if (!theme.rail) return;
-  const [face, top] = theme.rail;
+  const [face, top, at = EDGE + 0.3] = theme.rail;
   for (const { near, far } of slabs) {
-    for (const x of [-EDGE - 0.3, EDGE + 0.3]) {
+    for (const x of [-at, at]) {
       wall(ctx, near, far, [x, 0.25, 0.8], inkAt(theme, face, near.z));
       wall(ctx, near, far, [x, 0.72, 0.84], inkAt(theme, top, near.z));
     }
@@ -119,11 +111,6 @@ const DRAW = {
     if (!theme.night) return;
     if (view.moving) drawTrails(ctx, view, RIVAL_LAMPS, { x, z: item.z, length: TRAIL.rival, alpha: 0.5 * alpha });
     tailLights(ctx, spot, RIVAL_LAMPS, { yaw });
-  },
-  coin(ctx, { view }, item, x) {
-    const spot = spotAt(view, item.z, x);
-    const turn = Math.max(0.15, Math.abs(Math.cos(view.clock * 4 + item.x)));
-    blit(ctx, COIN, spot.x - 0.42 * spot.m * turn, spot.y - 1.15 * spot.m, 0.84 * spot.m * turn, 0.84 * spot.m);
   },
 };
 
@@ -243,6 +230,7 @@ function createEra(theme, drawHud) {
 
 export const SIXTY_FOUR = createEra(MEADOW_THEME, drawAnalogHud);
 export const ONE_TWENTY_EIGHT = createEra(NEON_THEME, drawArcHud);
+export const TOUGE_NIGHT = createEra(TOUGE_THEME, drawTougeHud);
 export const STREET_RACE = createEra(STREET_THEME, drawStreetHud);
 export const SUMMIT_CIRCUIT = createEra(SUMMIT_THEME, drawSummitHud);
 export const MODERN_HD = createEra(GOLDEN_THEME, drawFloatingHud);

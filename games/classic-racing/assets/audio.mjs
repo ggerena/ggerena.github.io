@@ -2,7 +2,7 @@
 // square-wave 8-bit music, FM 16-bit music and 32-bit techno, all with engine hum. No audio files.
 import { COAST_TUNE, RALLY_TUNE, RAVE_TUNE, TURBO_TUNE } from './music.mjs';
 import { BREAK_TUNE, HOUSE_TUNE, SUNRISE_TUNE } from './club-tunes.mjs';
-import { ANTIGRAV_TUNE, OVAL_TUNE, STREET_TUNE, SUMMIT_TUNE } from './arcade-tunes.mjs';
+import { ANTIGRAV_TUNE, OVAL_TUNE, STREET_TUNE, SUMMIT_TUNE, TOUGE_TUNE } from './arcade-tunes.mjs';
 import { createClubBand, clubSteps } from './club-band.mjs';
 import { createFmBand, COAST_STEPS } from './fm-band.mjs';
 import { createRaveBand, RAVE_STEPS } from './rave-band.mjs';
@@ -29,11 +29,14 @@ const CLUB_TUNES = {
   antigrav: ANTIGRAV_TUNE,
   'sixty-four-bit': BREAK_TUNE,
   'one-twenty-eight-bit': HOUSE_TUNE,
+  touge: TOUGE_TUNE,
   street: STREET_TUNE,
   summit: SUMMIT_TUNE,
   'modern-hd': SUNRISE_TUNE,
 };
 const RESTS = { 'modern-hd': 0.3 };
+
+const DIP = { share: 10 ** (-3 / 20), seconds: 0.2 };
 
 const BANDS = {
   'sixteen-bit': createFmBand,
@@ -62,6 +65,7 @@ const ENGINES = {
   antigrav: { types: ['triangle', 'sawtooth'], base: 96, range: 130, cutoff: 700, bright: 900, level: 0.011, lift: 1.25, speed: [120, 430], skid: [3200, 0.02] },
   'sixty-four-bit': { types: ['sawtooth', 'triangle'], base: 60, range: 80, cutoff: 520, bright: 480, level: 0.012, lift: 1.15, speed: [120, 365], skid: [1900, 0.035] },
   'one-twenty-eight-bit': { types: ['sawtooth', 'sawtooth'], base: 54, range: 92, cutoff: 560, bright: 640, level: 0.011, lift: 1.18, speed: [120, 375], skid: [2300, 0.03] },
+  touge: { types: ['sawtooth', 'triangle'], base: 74, range: 124, cutoff: 760, bright: 980, level: 0.011, lift: 1.1, speed: [120, 375], skid: [2500, 0.03], gears: [0, 0.4, 0.62, 0.8], gearDrop: 0.22, ratio: 2 },
   street: { types: ['sawtooth', 'square'], base: 48, range: 96, cutoff: 460, bright: 760, level: 0.012, lift: 1.22, speed: [120, 380], skid: [2000, 0.035] },
   summit: { types: ['sawtooth', 'triangle'], base: 66, range: 108, cutoff: 640, bright: 820, level: 0.011, lift: 1.08, speed: [120, 385], skid: [1800, 0.025], gears: [0, 0.45, 0.7, 0.88] },
   'modern-hd': { types: ['sawtooth', 'triangle'], base: 50, range: 104, cutoff: 620, bright: 900, level: 0.01, lift: 1.2, speed: [120, 385], skid: [1700, 0.03] },
@@ -319,13 +323,28 @@ export function createAudio() {
     apex() {
       [587, 740, 880, 1175].forEach((freq, i) => tone({ freq, dur: 0.16, vol: 0.05, delay: i * 0.055, type: 'triangle' }));
     },
+    gutter(slot) {
+      if (muted || hidden || !AC) return;
+      if (slot > 1) {
+        noiseHit('bandpass', 1600, 0.035, 0.07, AC.currentTime, AC.destination);
+        return;
+      }
+      bands[track]?.dip?.(DIP.share, DIP.seconds);
+      tone({ freq: 140, endFreq: 100, dur: 0.12, vol: 0.13, type: 'triangle' });
+      noiseHit('bandpass', 1600, 0.07, 0.12, AC.currentTime, AC.destination);
+    },
+    rail() {
+      resume();
+      noise(0.48, 0.1);
+      tone({ freq: 170, endFreq: 48, dur: 0.42, vol: 0.1, type: 'sawtooth' });
+    },
     slip() {
       tone({ freq: 1500, endFreq: 420, dur: 0.38, vol: 0.05, type: 'triangle' });
     },
     drift(chain) {
       tone({ freq: 880 * 2 ** ((chain * 2) / 12), dur: 0.07, vol: 0.05, type: 'triangle' });
     },
-    coin() {
+    chime() {
       tone({ freq: 1318, dur: 0.045, vol: 0.07, delay: 0 });
       tone({ freq: 1760, dur: 0.09, vol: 0.07, delay: 0.05 });
     },

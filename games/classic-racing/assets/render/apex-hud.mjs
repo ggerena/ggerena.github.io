@@ -159,7 +159,7 @@ function drawNotice(ctx, state, T, look) {
 }
 
 export function drawApexHud(ctx, state, T, look = RIDGE_BOARD) {
-  const { sim, score, lives, pickups } = state;
+  const { sim, score, lives } = state;
   const level = levelProgress(state);
   const speed = Math.round(sim.speed);
   ctx.textBaseline = 'middle';
@@ -169,8 +169,7 @@ export function drawApexHud(ctx, state, T, look = RIDGE_BOARD) {
   plate(ctx, T.progress || 'PROGRESS', level.text, [122, 94], GOLD, look.plates);
   const [label, value] = level.timed ? [T.passes || 'PASSED', level.passes] : [T.position || 'POSITION', level.total - level.done + 1];
   plate(ctx, label, String(value), [232, 94], SILVER, look.plates);
-  text(ctx, `●${pickups}`, 432, 12, { fill: '#ffd23f', align: 'right', max: 60 });
-  text(ctx, T[look.badge] || '32 BIT', 432, 30, { fill: '#c8e0ff', align: 'right', max: 92 });
+  text(ctx, T[look.badge] || 'DRIFT', 432, 30, { fill: '#c8e0ff', align: 'right', max: 92 });
   drawMap(ctx, sim, look);
   look.gauge(ctx, speed, sim.boost > 0);
   drawNotice(ctx, state, T, look);

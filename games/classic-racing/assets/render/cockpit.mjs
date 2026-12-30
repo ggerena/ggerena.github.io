@@ -1,4 +1,5 @@
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
+import { GUTTER, mouthAhead } from '../road-gutter.mjs';
 
 const DEG = Math.PI / 180;
 const DASH_Y = 262;
@@ -249,7 +250,20 @@ function drawDashHd(ctx, sim, angle, reducedMotion) {
   drawWheelRound(ctx, angle, '#121418', '#e0a868', '#252830');
 }
 
-const CABINS = { oval: 'thirty-two-bit', antigrav: 'one-twenty-eight-bit', street: 'one-twenty-eight-bit', summit: 'sixty-four-bit' };
+const CABINS = { oval: 'thirty-two-bit', antigrav: 'one-twenty-eight-bit', touge: 'one-twenty-eight-bit', street: 'one-twenty-eight-bit', summit: 'sixty-four-bit' };
+
+function drawGutterSlots(ctx, sim) {
+  const mouth = mouthAhead(sim);
+  const side = sim.gutterSide || mouth?.side;
+  if (!side) return;
+  for (let k = 0; k < GUTTER.SLOTS; k++) {
+    const x = side < 0 ? 14 + k * 24 : W - 34 - k * 24;
+    ctx.fillStyle = '#091327';
+    ctx.fillRect(x - 2, DASH_Y - 12, 24, 14);
+    ctx.fillStyle = k < sim.gutterSlots ? '#ffdb62' : mouth?.shut ? '#5c6672' : '#beebe7';
+    ctx.fillRect(x, DASH_Y - (k < sim.gutterSlots ? 10 : 6), 20, k < sim.gutterSlots ? 10 : 4);
+  }
+}
 
 export function drawCockpit(ctx, state, level) {
   const era = CABINS[level] || level;
@@ -264,5 +278,6 @@ export function drawCockpit(ctx, state, level) {
   else if (era === 'sixty-four-bit') drawDash64(ctx, state.sim, steerAngle);
   else if (era === 'one-twenty-eight-bit') drawDash128(ctx, state.sim, steerAngle);
   else drawDashHd(ctx, state.sim, steerAngle, state.reducedMotion);
+  drawGutterSlots(ctx, state.sim);
   ctx.restore();
 }

@@ -113,6 +113,15 @@ export function createBandKit(AC, { level, echo: echoTime }) {
     gain.linearRampToValueAtTime(1, t0 + length);
   }
 
+  function dip(share, seconds) {
+    if (!desk) return;
+    const { gain } = desk.out;
+    const now = AC.currentTime;
+    gain.setValueAtTime(level * share, now);
+    gain.setValueAtTime(level * share, now + seconds * 0.6);
+    gain.linearRampToValueAtTime(level, now + seconds);
+  }
+
   function stop(instant = false) {
     if (!desk) return;
     const closing = desk;
@@ -136,5 +145,5 @@ export function createBandKit(AC, { level, echo: echoTime }) {
     timer.stop(now + 0.06);
   }
 
-  return { open, track, pluck, hiss, drop, synth, duck, stop };
+  return { open, track, pluck, hiss, drop, synth, duck, dip, stop };
 }

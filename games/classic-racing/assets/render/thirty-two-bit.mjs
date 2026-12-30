@@ -12,10 +12,10 @@ import { RIDGE, drawWorld, isWarm } from './apex-world.mjs';
 import { RIVALS, STOCK_RIVALS, crush, drawMesh, drawShadow } from './poly-car.mjs';
 import { swayOf, wheelsOf } from './car-weight.mjs';
 import { HERO, STOCK_HERO } from './hero-car.mjs';
-import { drawCoin, drawPad, drawSparks, drawTyreSmoke, drawArrivalLine } from './apex-fx.mjs';
+import { drawPad, drawSparks, drawTyreSmoke, drawArrivalLine } from './apex-fx.mjs';
 import { OVAL_BOARD, RIDGE_BOARD, drawApexHud } from './apex-hud.mjs';
 import { LAGOON, SPEEDWAY, drawSlipstream } from './apex-oval.mjs';
-import { DUSK_CITY, SHIPS, SKYTRACK, VECTOR_SMOKE, drawBarrier, drawLaneAlarm, drawThrust, drawVectorHud, hoverOf } from './apex-antigrav.mjs';
+import { DUSK_CITY, SHIPS, SKYTRACK, VECTOR_SMOKE, drawThrust, drawVectorHud, hoverOf } from './apex-antigrav.mjs';
 
 const raster = createRaster(W, H);
 let surface = null;
@@ -31,7 +31,7 @@ const OVAL_LEVEL = {
 };
 const ANTIGRAV_LEVEL = {
   era: 'antigrav', cfg: ANTIGRAV_CFG, backdrop: DUSK_CITY, scenery: SKYTRACK, hero: [SHIPS[0], SHIPS[0]], rivals: SHIPS.slice(1), bank: 0.09,
-  hover: hoverOf, behind: drawThrust, under: drawLaneAlarm, smoke: VECTOR_SMOKE, hud: drawVectorHud,
+  hover: hoverOf, behind: drawThrust, smoke: VECTOR_SMOKE, hud: drawVectorHud,
 };
 
 const DRAW = {
@@ -42,9 +42,7 @@ const DRAW = {
     drawMesh(raster, rivals[(item.color || 0) % rivals.length], anchor, x, { warm: isWarm(view, item.z), lift, scale });
     behind?.(raster, anchor, x, lift, state);
   },
-  coin: (view, item, x) => drawCoin(raster, view, item, x, isWarm(view, item.z)),
   pad: (view, item, x) => drawPad(raster, view, item, x),
-  bridge: (view, item, x, level, state) => drawBarrier(raster, view, item, state),
 };
 
 function drawTraffic(view, state, level) {

@@ -133,3 +133,40 @@ export const SUMMIT_TUNE = {
     lead: { type: 'triangle', spread: 5, from: 4800, to: 2200, q: 2, vol: 0.24 },
   },
 };
+
+const PASS = [[0, 76, 2], [2, 79, 1], [3, 81, 3], [6, 79, 2], [8, 84, 3], [11, 83, 1], [12, 81, 2], [14, 79, 2]];
+const HEADLAMP = [[0, 81, 1], [2, 81, 1], [3, 84, 3], [8, 83, 2], [10, 79, 2], [12, 76, 4]];
+const RIDGE_LINE = [[2, 77, 2], [4, 81, 2], [6, 84, 3], [10, 86, 2], [12, 84, 4]];
+const LAST_BEND = [[0, 83, 2], [2, 86, 2], [4, 88, 4], [8, 86, 2], [10, 83, 2], [12, 80, 2], [14, 83, 2]];
+const REPLY = [[0, 84, 3], [4, 86, 1], [5, 84, 1], [6, 81, 4], [12, 79, 2], [14, 76, 2]];
+const REPLY_HIGH = [[0, 88, 3], [4, 86, 1], [5, 84, 1], [6, 86, 4], [12, 83, 4]];
+
+export const TOUGE_TUNE = {
+  step: 60 / 155 / 4,
+  level: 0.42,
+  chords: [
+    ...Array.from({ length: 2 }, () => [
+      [45, 57, 60, 64, 69], [41, 57, 60, 65, 69], [43, 55, 59, 62, 67], [40, 55, 59, 64, 67],
+      [41, 57, 60, 65, 69], [43, 59, 62, 67, 71], [38, 57, 62, 65, 69], [40, 56, 59, 64, 68],
+    ]).flat(),
+  ],
+  lead: [PASS, RIDGE_LINE, HEADLAMP, [], PASS, HEADLAMP, RIDGE_LINE, LAST_BEND, REPLY, RIDGE_LINE, REPLY_HIGH, [], PASS, REPLY, RIDGE_LINE, LAST_BEND],
+  bass: [[2, 0, 1, 'slap'], [3, 12, 1, 'slap'], [6, 0, 1, 'slap'], [7, 12, 1, 'slap'], [10, 0, 1, 'slap'], [11, 12, 1, 'slap'], [14, 0, 1, 'slap'], [15, 7, 1, 'slap'], [0, 0, 2, 'sub'], [8, 0, 2, 'sub']],
+  comp: ['..x...x...x...x.', '..x...x..x..x.x.'],
+  arp: [],
+  pads: false,
+  duck: [0.45, 0.14],
+  drums: {
+    kick: 'x...x...x...x...',
+    clap: '....x.......x...',
+    open: '..x...x...x...x.',
+    hat: 'x.oxx.oxx.oxx.ox',
+    fill: '........x.xxx.xx',
+  },
+  voices: {
+    slap: { type: 'sawtooth', spread: 0, from: 2600, to: 320, q: 7, vol: 0.2 },
+    sub: { type: 'sine', spread: 0, from: 280, to: 160, q: 0.5, vol: 0.28 },
+    comp: { type: 'sawtooth', spread: 10, from: 5200, to: 1300, q: 2, vol: 0.08, length: 0.13 },
+    lead: { type: 'sawtooth', spread: 15, from: 7600, to: 3600, q: 2, vol: 0.13 },
+  },
+};

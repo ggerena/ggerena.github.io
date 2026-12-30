@@ -17,7 +17,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.17';
+const APP_VERSION = '0.8.18';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -135,7 +135,7 @@ function finishRace(won) {
     era: st.era,
     score: st.score,
     duration_s: tel.elapsed(),
-    meta: { won, mode: st.mode, passed: st.passed, pickups: st.pickups, flags: st.flags, boosts: st.boosts, drifts: st.drifts, best: st.best },
+    meta: { won, mode: st.mode, passed: st.passed, flags: st.flags, boosts: st.boosts, drifts: st.drifts, best: st.best },
   });
 }
 
@@ -151,7 +151,7 @@ const ON_EVENT = {
   move: (ev) => audio.sfx.move(ev.dir),
   bump: () => audio.sfx.bump(),
   pause: (ev) => audio.sfx.pause(ev.paused),
-  coin: () => audio.sfx.coin(),
+  flag: () => audio.sfx.chime(),
   boost: (ev, st) => audio.sfx[st.sim.cfg.LINE ? 'apex' : 'boost'](),
   near: (ev) => audio.sfx.drift(ev.chain + 2),
   overtake: () => audio.sfx.tick(true),
@@ -160,13 +160,14 @@ const ON_EVENT = {
   },
   scrape: () => audio.sfx.scrape(),
   slip: () => audio.sfx.slip(),
+  gutter: (ev) => audio.sfx.gutter(ev.slot),
   drift: (ev) => audio.sfx.drift(ev.chain),
   life() {
-    audio.sfx.coin();
+    audio.sfx.chime();
     showToast(T.extraLife);
   },
   crash(ev, st) {
-    if (ev.soft) audio.sfx.scrape();
+    if (ev.soft) audio.sfx[st.sim.cfg.GUTTER && st.lastHit === 'sign' ? 'rail' : 'scrape']();
     else audio.sfx.crash();
     trackRace('crash', { era: st.era, score: st.score, meta: { lives: st.lives, passed: st.passed } });
   },
@@ -226,7 +227,7 @@ function resultLine(st) {
   const score = `${T.score}\u00a0${pad4(st.score)}`;
   if (!st.won) return `${shortfall(st, T)} · ${score}`;
   const flags = st.flags ? ` · ${T.flags} ${st.flags}` : '';
-  return `${score} · ${T.coins} ${st.pickups}${flags} · ${T.drift} ${st.driftPoints}${st.newBest ? ' · ' + T.newHi : ''}`;
+  return `${score}${flags} · ${T.drift} ${st.driftPoints}${st.newBest ? ' · ' + T.newHi : ''}`;
 }
 
 const winText = () => (inRace() ? `${T.winTitle} ${T.winSub}` : T.practiceDone);

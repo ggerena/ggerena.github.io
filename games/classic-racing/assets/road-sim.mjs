@@ -1,8 +1,9 @@
 // Continuous road simulation (no DOM). It only reports facts: the engine owns lives, score and record.
-import { ROAD, coin, pad } from './road-cfgs.mjs';
+import { ROAD, pad } from './road-cfgs.mjs';
 import { approach, car, startMerge, steerRival } from './road-rivals.mjs';
 import { NO_HURT, dentedCruise, healRoad, hitCar, hitWall, kicked, shoveRival } from './road-hits.mjs';
 import { NO_LINE, followLine } from './road-line.mjs';
+import { GUTTER, NO_GUTTER, feelGutter, settleGutter } from './road-gutter.mjs';
 import { NO_BODY, PUFF_S, brakeForce, cornerPace, gripped, settleBody } from './road-body.mjs';
 import { createMaze, respawnMaze, stepMaze } from './rally-maze.mjs';
 import { BRIDGE, NO_HAZARD, closedLane, driveHazard, resolveBridge, resolveOil, slipping } from './road-hazards.mjs';
@@ -44,6 +45,9 @@ export function createRoad(cfg = ROAD) {
     tricks: 0,
     lineTurn: -1,
     lineDone: -1,
+    ...NO_GUTTER,
+    gutterTurn: -1,
+    gutterWins: 0,
     ...NO_HURT,
     ...NO_HAZARD,
     hazardIn: cfg.HAZARD_FIRST,
@@ -83,7 +87,7 @@ export function changeRoad(road, cfg) {
 export function calmRoad(road) {
   road.calming = true;
   road.boost = 0;
-  Object.assign(road, NO_HURT, { invulnerable: 0, closed: 0 });
+  Object.assign(road, NO_HURT, NO_GUTTER, { invulnerable: 0, closed: 0 });
   road.objects = road.objects.filter((item) => item.kind === 'car' || (item.kind === 'bridge' && item.z < BRIDGE.NOSE));
 }
 
@@ -122,8 +126,14 @@ function updateSteer(road, h, input) {
   road.steer = approach(road.steer, input, (boost * h) / road.cfg.STEER_IN_S);
 }
 
-function updateSpeed(road, h, passed) {
+function playerCruise(road) {
+  const { cfg, distance } = road;
   const cruise = cruiseSpeed(road);
+  return road.gutter === 'rest' ? (cruise * cornerPace({ ...cfg, LIFT: GUTTER.LIFT }, distance)) / cornerPace(cfg, distance) : cruise;
+}
+
+function updateSpeed(road, h, passed) {
+  const cruise = playerCruise(road);
   if (road.offroad) {
     const floor = cruise - closingSpeed(passed, road.cfg.CLOSING) - 10;
     road.boost = 0;
@@ -183,12 +193,14 @@ function gripOf(road) {
   return road.drift ? [cfg.DRIFT.lateral, cfg.DRIFT.push] : [cfg.LATERAL, cfg.PUSH];
 }
 
-function movePlayer(road, h, facts) {
+function movePlayer(road, h, input, facts) {
   const { cfg } = road;
   const curve = curveNow(road);
   const pace = Math.min(1.08, road.speed / cfg.CRUISE_KMH);
   const [lateral, push] = gripOf(road);
-  const x = road.playerX + gripped(road, kicked(road, slipping(road, road.steer * lateral)) - curve * push * pace * pace, h) * h;
+  const pull = curve * push * pace * pace;
+  const wanted = gripped(road, kicked(road, slipping(road, road.steer * lateral)) - pull, h);
+  const x = road.playerX + feelGutter(road, h, { input, wanted, push: pull }, facts) * h;
   const side = Math.sign(curve);
   const gentle = road.distance >= 220 && road.distance <= 420 && side
     && x * side > 0.88 && road.playerX * side <= 0.88;
@@ -210,17 +222,17 @@ function spawnRow(road, passed, rng) {
   const pick = (n) => Math.floor(rng() * n);
   const open = cfg.LANE_X.map((_, lane) => lane).filter((lane) => lane !== closedLane(road));
   const near = nearestLane(cfg.LANE_X, road.playerX);
-  const first = road.touched || !open.includes(near) ? open[pick(open.length)] : near;
+  const lead = !road.rows && cfg.LEAD;
+  const first = lead ? lead.lane : road.touched || !open.includes(near) ? open[pick(open.length)] : near;
   const free = open.filter((lane) => lane !== first);
   road.rows++;
-  const rival = car(cfg, first, pick(cfg.COLORS));
+  const rival = car(cfg, first, lead ? lead.color : pick(cfg.COLORS));
   road.objects.push(road.rows % cfg.TRUCK_EVERY === 0 ? { ...rival, truck: true, reach: TRUCK_REACH } : rival);
-  const chance = cfg.twoCarChance(passed);
+  const chance = lead ? 0 : cfg.twoCarChance(passed);
   if (chance > 0 && rng() < chance) {
     road.objects.push(car(cfg, free.splice(pick(free.length), 1)[0], pick(cfg.COLORS)));
   }
   startMerge(road, rival, first, free);
-  if (rng() < cfg.COIN_CHANCE) road.objects.push(coin(cfg.LANE_X[free[pick(free.length)]], cfg.SPAWN_Z + cfg.COIN_BEHIND));
   road.touched = false;
 }
 
@@ -238,16 +250,6 @@ const reachOf = (item) => item.reach || ROAD.CAR_LENGTH;
 function touches(road, item, width) {
   const reach = reachOf(item);
   return item.prevZ > -reach && item.z < reach && Math.abs(item.x - road.playerX) < width;
-}
-
-const PRIZE_S = 0.7;
-
-function resolveCoin(road, item, facts) {
-  if (item.done || !touches(road, item, road.cfg.COIN_HIT)) return;
-  item.done = true;
-  item.z = -99;
-  road.prize = PRIZE_S;
-  facts.push({ type: 'coin' });
 }
 
 const chargesLeft = ({ cfg, tricks }) => !cfg.CHARGES || tricks < cfg.CHARGES;
@@ -306,18 +308,13 @@ function resolveCar(road, item, facts) {
 
 const RESOLVE = {
   car: resolveCar,
-  coin: resolveCoin,
   pad: resolvePad,
   oil: (road, item, facts) => resolveOil(road, item, facts, touches),
   bridge: (road, item, facts) => resolveBridge(road, item, facts, hitWall),
 };
 
-function isFixed(item, { GROUND }) {
-  return item.kind === 'coin' ? GROUND < 1 : item.kind !== 'car';
-}
-
 function pace(road, item, closing) {
-  if (isFixed(item, road.cfg)) return (road.speed / 3.6) * road.cfg.GROUND;
+  if (item.kind !== 'car') return (road.speed / 3.6) * road.cfg.GROUND;
   return road.calming && item.z > 0 ? -30 : closing;
 }
 
@@ -368,7 +365,6 @@ function stepOnce(road, h, input, passed, rng, facts) {
   }
   road.time += h;
   road.invulnerable = Math.max(0, road.invulnerable - h);
-  road.prize = Math.max(0, road.prize - h);
   road.slip = Math.max(0, road.slip - h);
   road.nearShow = Math.max(0, road.nearShow - h);
   healRoad(road, h);
@@ -378,7 +374,7 @@ function stepOnce(road, h, input, passed, rng, facts) {
   const gained = road.speed - before;
   road.distance += (road.speed / 3.6) * h;
   updateDrift(road, h, facts);
-  movePlayer(road, h, facts);
+  movePlayer(road, h, input, facts);
   settleBody(road, h, curveNow(road), gained);
   if (road.calming) {
     road.calm = Math.min(1, road.calm + h / 0.5);
@@ -389,6 +385,7 @@ function stepOnce(road, h, input, passed, rng, facts) {
   }
   moveTraffic(road, h, passed, facts);
   updateDraft(road, h, facts);
+  settleGutter(road, h, facts);
   if (followLine(road, h)) payTrick(road, road.cfg.LINE.boost, facts);
 }
 
@@ -410,7 +407,7 @@ export function brakeRoad(road, dt) {
   road.speed = Math.max(0, road.speed - road.cfg.CRASH_BRAKE * dt);
   road.distance += (road.speed / 3.6) * dt;
   road.sparks = Math.max(0, road.sparks - dt);
-  Object.assign(road, NO_DRIFT, NO_TRICK, { skid: false });
+  Object.assign(road, NO_DRIFT, NO_TRICK, NO_GUTTER, { skid: false });
 }
 
 export function respawnRoad(road) {
@@ -430,6 +427,7 @@ export function respawnRoad(road) {
     skid: false,
     ...NO_DRIFT,
     ...NO_TRICK,
+    ...NO_GUTTER,
     ...NO_HURT,
     ...NO_HAZARD,
     slips: road.slips,

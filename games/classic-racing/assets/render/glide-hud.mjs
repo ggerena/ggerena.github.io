@@ -1,7 +1,7 @@
 import { levelProgress } from '../eras.mjs';
 import { trickCue } from '../tricks.mjs';
 import { suggestedGear } from '../road-line.mjs';
-import { rpmOf } from './coast-hud.mjs';
+import { gearOf, rpmOf } from './coast-hud.mjs';
 
 const ROUND = '"Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif';
 const THIN = '"Segoe UI", "Helvetica Neue", system-ui, sans-serif';
@@ -15,7 +15,6 @@ export function readout(state, T) {
     score: String(Math.min(9999, state.score)),
     label: T.score || 'SCORE',
     lives: state.lives,
-    coins: `●${state.pickups}`,
     boost: state.sim.boost > 0,
     nitro: state.sim.nitro,
     cells: state.sim.cfg.NITRO?.full || 0,
@@ -83,7 +82,6 @@ export function drawAnalogHud(ctx, info) {
   write(ctx, info.score, 12, 38, { size: 24, font: ROUND, edge });
   write(ctx, info.goal, 220, 22, { size: 24, font: ROUND, color: '#ffe14d', edge, align: 'center' });
   dots(ctx, info.lives, { x: 382, y: 20, gap: 21, radius: 8, on: '#ff4a5c', off: 'rgba(18, 36, 84, 0.5)' });
-  write(ctx, info.coins, 432, 44, { size: 15, font: ROUND, color: '#ffe14d', edge, align: 'right' });
   write(ctx, info.drift, 220, 72, { size: 26, font: ROUND, color: '#ffb02c', edge, align: 'center', max: 220 });
 }
 
@@ -110,7 +108,6 @@ export function drawArcHud(ctx, info) {
   ctx.fillStyle = cyan;
   ctx.fillRect(160, 32, 120 * info.share, 2);
   dots(ctx, info.lives, { x: 394, y: 17, gap: 15, radius: 4.5, on: '#ff5a7a', off: 'rgba(160, 200, 255, 0.25)' });
-  write(ctx, info.coins, 430, 37, { size: 13, weight: 600, color: '#ffcf7a', align: 'right' });
   riskCells(ctx, info);
   if (info.cue) write(ctx, info.cue.text, 220, 66, { size: 23, weight: 500, color: info.cue.done ? '#7cdcff' : '#ffcf7a', align: 'center', max: 300 });
 }
@@ -149,9 +146,26 @@ export function drawStreetHud(ctx, info) {
   ctx.fillStyle = LIME;
   ctx.fillRect(160, 34, 120 * info.share, 5);
   dots(ctx, info.lives, { x: 388, y: 17, gap: 19, radius: 6.5, on: '#ff4a6a', off: 'rgba(4, 14, 22, 0.6)' });
-  write(ctx, info.coins, 432, 38, { size: 14, weight: 800, color: '#ffcf4a', align: 'right', edge });
   if (info.cue) write(ctx, info.cue.text, 220, 72, { size: info.cue.done ? 27 : 20, weight: 900, color: info.cue.done ? '#7cdcff' : '#ffe14d', align: 'center', max: 300, edge });
   else write(ctx, info.drift, 220, 72, { size: 24, weight: 900, color: '#ffcf4a', align: 'center', max: 220, edge });
+}
+
+const LINER = { ivory: '#f6ead0', amber: '#ffb346', gold: '#ffdb62', edge: '#091327' };
+
+export function drawTougeHud(ctx, info) {
+  const { ivory, amber, gold, edge } = LINER;
+  const dial = [386, 312, 46];
+  arc(ctx, dial, Math.PI * 1.05, Math.PI * 1.95, 5, 'rgba(135, 150, 165, 0.45)');
+  arc(ctx, dial, Math.PI * 1.05, Math.PI * (1.05 + 0.9 * rpmOf(info.speed)), 5, amber);
+  arc(ctx, dial, Math.PI * 1.83, Math.PI * 1.95, 5, '#e8483c');
+  write(ctx, String(info.speed), 398, 292, { size: 30, weight: 800, color: ivory, align: 'right', edge });
+  write(ctx, String(gearOf(info.speed)), 424, 290, { size: 24, weight: 900, color: amber, align: 'center', edge });
+  write(ctx, 'km/h', 372, 310, { size: 11, color: ivory, align: 'center', edge });
+  write(ctx, info.label, 12, 15, { size: 12, color: amber, edge, max: 60 });
+  write(ctx, info.score, 12, 34, { size: 21, weight: 800, color: ivory, edge });
+  write(ctx, info.goal, 12, 58, { size: 21, weight: 800, color: gold, edge });
+  dots(ctx, info.lives, { x: 384, y: 18, gap: 20, radius: 6.5, on: '#e8483c', off: 'rgba(135, 150, 165, 0.4)' });
+  if (info.cue) write(ctx, info.cue.text, 220, 66, { size: info.cue.done ? 26 : 19, weight: 900, color: info.cue.done ? gold : ivory, align: 'center', max: 290, edge });
 }
 
 const TOP_KMH = 380;

@@ -1,6 +1,7 @@
-// 1994 superspeedway: banked curves, packed grandstands, a lagoon with palms, a big wheel and an airship.
+// 1994 superspeedway: banked curves, packed grandstands, a carved cliff, a lagoon with palms, a big wheel and an airship.
 import { HALF_M, HORIZON, anchorAt, lateralOf } from './apex-view.mjs';
-import { CROWD_INKS, MAT, cell, hash, near, roadSkin, sponsorWall, tarmac } from './apex-textures.mjs';
+import { drawCatCliff } from './cat-cliff.mjs';
+import { CROWD_INKS, MAT, board, cell, hash, near, roadSkin, sponsorWall, tarmac } from './apex-textures.mjs';
 import { CLEAR, material, rgb, texture } from './raster.mjs';
 import { along, createPanorama, cumulus, drawSea, headland, mix, noise } from './apex-sky.mjs';
 import { EDGE, gantry, palmTree, panel } from './apex-world.mjs';
@@ -34,7 +35,15 @@ function garage(u, v) {
   return v > 0.42 ? 3 + (cell(u, v, 16, 4) > 0.7) : 0;
 }
 
+function stripes(u, v) {
+  if (v > 0.16 && v < 0.4) return 1;
+  if (v > 0.56 && v < 0.8) return 2;
+  return 0;
+}
+
 const INKS = {
+  stripes: material(['#f8f8f8', '#e01820', '#1040c8'], texture(8, 32, stripes)),
+  lucky: material(['#e01820', '#ffe040!', '#f8f8f8'], board('777')),
   wall: material(['#f8f8f8', '#e01820', '#f8f8f8', '#ffd018', '#1040c8', '#8c9098'], texture(256, 32, sponsorWall(ADVERTS))),
   grass: grass(['#3c9c30', '#48ac38', '#349028', '#54b840']),
   fence: material(['#d8e0ec'], texture(32, 16, (u, v) => (v < 0.12 || (u * 16 + v * 8) % 2 < 0.35 || (u * 16 - v * 8 + 16) % 2 < 0.35 ? 0 : CLEAR))),
@@ -60,9 +69,10 @@ const PROFILES = {
     [-(EDGE + 9), 0, -(EDGE + 9), 4.4, INKS.garage, 32, 9], [-(EDGE + 9), 4.4, -(EDGE + 17), 4.6, INKS.roof, 16, 10], [-(EDGE + 9), 0, -200, 0, INKS.grass, 16, 8],
   ],
   bank: [
-    ...outerWall,
-    [EDGE + 0.4, 1, EDGE + 14, 7, INKS.grass, 16, 9, 7], [EDGE + 14, 7, EDGE + 60, 8, INKS.grass, 16, 8],
-    [-EDGE, 0, -(EDGE + 4), -0.6, MAT.paving, 16, 9], [-(EDGE + 4), -0.6, -200, -1.4, INKS.grass, 16, 9],
+    [EDGE, 0, EDGE, 1.7, INKS.stripes, 16, 10], [EDGE + 0.02, 1.7, EDGE + 0.02, 2.6, INKS.fence, 8, 9],
+    [EDGE + 3, 2.4, EDGE + 13, 8.6, MAT.crowd, 24, 7.5, 10], [EDGE + 13, 8.6, EDGE + 13, 10, INKS.stripes, 16, 9],
+    [EDGE + 13, 7, EDGE + 60, 8, INKS.grass, 16, 8],
+    [-EDGE, 0, -EDGE, 0.8, INKS.stripes, 16, 9], [-EDGE, 0, -(EDGE + 4), -0.6, MAT.paving, 16, 9], [-(EDGE + 4), -0.6, -200, -1.4, INKS.grass, 16, 9],
   ],
   shore: [
     ...outerWall.slice(0, 1),
@@ -121,6 +131,19 @@ function bigWheel(raster, view, z) {
   drawMesh(raster, WHEEL, anchor, -34, { lift: 14, roll: view.clock * 0.35 });
 }
 
+const LUCKY = { half: EDGE + 2.6, low: 9, high: 17 };
+
+function luckyArch(raster, view, z) {
+  const { half, low, high } = LUCKY;
+  const near = anchorAt(view, z);
+  for (const side of [-1, 1]) {
+    panel(raster, near, [side * half - 1, side * half + 1], [0, high], INKS.stripes, { light: 10 });
+    panel(raster, near, [side * half - 1.5, side * half + 1.5], [high, high + 1.4], INKS.band, { light: 10 });
+  }
+  panel(raster, anchorAt(view, z - 0.1), [-half, half], [low, high], INKS.lucky, { light: 10 });
+  for (const y of [low - 0.5, high]) panel(raster, anchorAt(view, z - 0.2), [-half - 1, half + 1], [y, y + 0.5], INKS.cabins[1], { light: 10 });
+}
+
 function airshipMesh() {
   const [rings, sides] = [8, 10];
   const at = (i, j) => {
@@ -152,10 +175,12 @@ export const SPEEDWAY = {
   props: PROPS,
   fine: { stands: cheer },
   landmarks: [
-    [60, bigWheel], [232, (raster, view, z) => gantry(raster, view, z, MAT.start, 5.8)], [520, bigWheel],
+    [232, (raster, view, z) => gantry(raster, view, z, MAT.start, 5.8)], [520, bigWheel], [590, luckyArch],
     [1150, (raster, view, z) => gantry(raster, view, z, MAT.check, 5.8)], [1330, bigWheel],
   ],
-  air: drawAirship,
+  air(raster, view) {
+    if (!drawCatCliff(raster, view)) drawAirship(raster, view);
+  },
 };
 
 const SKY = ['#0344b4', '#0f66d8', '#3c98f0', '#94d0fa', '#d8f2ff'].map(rgb);
