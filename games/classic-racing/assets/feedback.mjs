@@ -22,10 +22,10 @@ const COPY = {
     tooShort: 'Escreva pelo menos 3 caracteres.', wait: 'Aguarde alguns segundos antes de enviar outro.', err: 'Não foi possível enviar. Tente novamente.', shot: 'Anexar captura',
   },
   ja: {
-    btn: 'ご意見', title: 'フィードバック', devTitle: 'レベルへジャンプ', placeholder: 'バグ報告や改善アイデアがあれば教えてください',
-    privacy: 'ゲーム改善のための匿名送信です。個人情報（氏名・メール・電話など）は入力しないでください。ブラウザ・OS・画面サイズのみ自動添付されます。',
-    send: '送信', sending: '送信中…', cancel: '閉じる', ok: 'ありがとうございます！送信しました。',
-    tooShort: '3文字以上入力してください。', wait: '少し待ってからもう一度送信してください。', err: '送信できませんでした。もう一度お試しください。', shot: 'スクリーンショットを添付',
+    btn: 'メッセージ', title: 'どうだった？', devTitle: 'レベルを えらぶ', placeholder: 'おかしい ところや、ほしい ものを おしえてください',
+    privacy: 'なまえや メール、でんわばんごうは かかないでね。ゲームの きろくや、つかっている ブラウザ、OS、がめんの おおきさも おくります。',
+    send: 'おくる', sending: 'おくっています…', cancel: 'とじる', ok: 'ありがとう！ おくりました。',
+    tooShort: '3もじ いじょう かいてください。', wait: 'すこし まってから、もういちど おくってください。', err: 'おくれませんでした。もういちど おしてください。', shot: 'ゲームの がめんも おくる',
   },
   zh: {
     btn: '反馈', title: '发送反馈', devTitle: '跳转到关卡', placeholder: '发现了问题或有改进建议？欢迎告诉我们',
@@ -481,7 +481,7 @@ function bindFeedbackEvents(ctx) {
 }
 
 export function mountFeedback({
-  game, version = '0.8.16', getContext, onOpen, onClose, onVersionSecret,
+  game, version = '0.8.17', getContext, onOpen, onClose, onVersionSecret,
   devEras = () => [], onJump, captureCanvas, home = true,
 } = {}) {
   if (document.getElementById('gg-fb-backdrop')) return;

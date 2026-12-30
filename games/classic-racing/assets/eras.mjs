@@ -76,6 +76,10 @@ export function levelSeconds({ mode, era }) {
   return mode === 'era-run' ? ERA_RUN_LAP_S : eraInfo(era).seconds || 0;
 }
 
+export function awaitsDriver({ mode, era, sim }) {
+  return mode === 'era-run' && era === FINAL_ERA && !sim.steered;
+}
+
 export function levelProgress(state) {
   const seconds = levelSeconds(state);
   const total = seconds || eraInfo(state.era).goal;

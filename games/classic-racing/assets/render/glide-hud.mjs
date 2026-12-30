@@ -22,7 +22,7 @@ export function readout(state, T) {
     gear: suggestedGear(state.sim),
     line: Math.min(1, state.sim.lineHold / (state.sim.cfg.LINE?.hold || 1)),
     cue: trickCue(state, T),
-    drift: state.sim.driftShow > 0 ? `DRIFT +${state.sim.driftPaid}` : '',
+    drift: state.sim.driftShow > 0 ? `${T.drift} +${state.sim.driftPaid}` : '',
   };
 }
 

@@ -146,7 +146,7 @@ function lessonOf({ sim, drifts, blinkPhase, phase }, T, { cfg }) {
 
 function noticeOf(state, T, look) {
   const { sim } = state;
-  if (sim.driftShow > 0) return { text: `DRIFT +${sim.driftPaid}`, font: BIG, fire: true };
+  if (sim.driftShow > 0) return { text: `${T.drift} +${sim.driftPaid}`, font: BIG, fire: true };
   const trick = trickCue(state, T);
   if (trick) return trick.done ? { text: trick.text, font: BIG, fill: '#30f0ff' } : { text: trick.text, font: HINT, fill: YELLOW };
   return { text: lessonOf(state, T, look), font: HINT, fill: YELLOW };

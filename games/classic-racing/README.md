@@ -1,14 +1,14 @@
-# Classic Racing (`v0.8.16`)
+# Classic Racing (`v0.8.17`)
 
 Juego web de carreras que muestra la evolución de los videojuegos de carreras cruzando un arco de evolución en plena carrera. Cubre **CRT (1974) → Noche (1976) → Mónaco (1979) → Rally (1980) → LCD (1981) → Turbo (1981) → 8 bits (1985) → 16 bits (1991) → 32 bits (1993) → Óvalo (1994) → Antigravedad (1995) → 64 bits (1997) → 128 bits (2001) → Calle (2003) → Cumbre (2004)**.
 
 - Identificador: `classic-racing`
-- Versión visible: `v0.8.16`
+- Versión visible: `v0.8.17`
 - Canvas lógico: `440 × 320`
 
 ## Cómo se juega
 
-Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de los niveles ya alcanzados.
+Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de los niveles ya alcanzados. Empezar desde un nivel que no sea el primero es una **práctica**: no guarda récord ni cuenta como carrera completa.
 
 - **1974 · CRT**: vista desde arriba en blanco y negro. Tras los primeros autos aparecen aceite (el primer resbalón no quita vidas) y un camión largo. El motor suma un pulso retro que sigue la velocidad real (90-110 km/h) con un cambio automático LO a HI. 8 adelantamientos.
 - **1976 · Noche**: primera persona; los postes anuncian las curvas. Se avanza por tiempo (18 s). El motor simula 4 marchas con armónicos medios y el capó clásico de alto contraste queda fijo abajo.
@@ -31,7 +31,7 @@ Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de 
 - En CRT y Mónaco el auto se desplaza de lado sin girar, y en Noche el capó queda fijo.
 - La carrera clásica se gana al alcanzar **292 puntos de avance** en total (adelantamientos más las 10 banderas de Rally). Tienes **3 vidas**.
 - **Era Run** recorre las 15 eras en vueltas de 15 s: cerca de 4,5 minutos.
-- Al terminar, el resultado muestra el año alcanzado y los últimos 5 autos. **Compartir** envía o copia «Llegué hasta <AÑO> en Classic Racing — ¿Hasta qué año llegas tú?» y el enlace. Si pierdes, dice en qué nivel fue el último choque y cuánto faltó, sin revelar el año siguiente.
+- Al terminar, el resultado muestra el año alcanzado y los últimos 5 autos. **Compartir** envía o copia «Llegué hasta <AÑO> en Classic Racing — ¿Hasta qué año llegas tú?» y el enlace. Si pierdes, dice con qué chocaste, en qué nivel y cuánto faltó, sin revelar el año siguiente.
 
 ### Controles
 

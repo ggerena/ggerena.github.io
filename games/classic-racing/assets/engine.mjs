@@ -5,7 +5,7 @@ import {
 } from './road-sim.mjs';
 import { TUNNEL } from './road-hazards.mjs';
 import {
-  ERAS, ERA_ORDER, ERA_RUN_LAP_S, META_PASSES, START_ERA, eraInfo, levelSeconds, nextEraOf, tickMsForEra, speedFor,
+  ERAS, ERA_ORDER, ERA_RUN_LAP_S, META_PASSES, START_ERA, awaitsDriver, eraInfo, levelSeconds, nextEraOf, tickMsForEra, speedFor,
 } from './eras.mjs';
 
 export const LANES = 3;
@@ -18,6 +18,7 @@ export const LANE_SPEED = 9; // lanes per second for lanePosition animation
 export const MODES = ['classic', 'era-run'];
 export const ERA_RUN_LAPS = ERA_ORDER.length;
 export const MAX_LIVES = 3;
+export const TAP_S = 1 / 30;
 
 function isCar(cell) {
   return !!(cell && cell.kind === 'car');
@@ -106,8 +107,9 @@ function enterRoad(state) {
   else {
     state.playerLane = nearestLane(ROAD.LANE_X, sim.playerX);
     state.lanePosition = state.playerLane;
-    sim.active = false;
+    Object.assign(sim, { active: false, maze: null, aim: null });
   }
+  state.tapT = 0;
   sim.invulnerable = state.transitionGrace;
 }
 
@@ -186,6 +188,9 @@ function makeInitialState() {
     phase: 'attract',
     mode: 'classic',
     nextMode: 'classic',
+    run: 'race',
+    startEra: START_ERA,
+    lastHit: 'car',
     lap: 1,
     lapT: 0,
     era: START_ERA,
@@ -206,6 +211,7 @@ function makeInitialState() {
     passed: 0,
     levelPassed: 0,
     pickups: 0,
+    flags: 0,
     boosts: 0,
     drifts: 0,
     driftPoints: 0,
@@ -231,6 +237,8 @@ function makeInitialState() {
     cueT: 0,
     paused: false,
     held: 0,
+    tapDir: 0,
+    tapT: 0,
     sim: { ...createRoad(ROAD_CFGS[START_ERA]), active: true },
   };
 }
@@ -241,7 +249,7 @@ export function createGame(rng = Math.random) {
   const clearGrid = () => clearGridFor(state);
 
   function raiseBest() {
-    if (state.score <= state.best) return;
+    if (state.run !== 'race' || state.score <= state.best) return;
     setBest(state.mode, state.score);
     state.newBest = true;
   }
@@ -252,9 +260,10 @@ export function createGame(rng = Math.random) {
   }
 
   function collectCoin() {
-    state.pickups++;
+    const kind = eraInfo(state.era).flags ? 'flags' : 'pickups';
+    state[kind]++;
     addScore(COIN_BONUS);
-    return { type: 'coin', total: state.pickups, bonus: COIN_BONUS };
+    return { type: 'coin', total: state[kind], bonus: COIN_BONUS };
   }
 
   function collectBoost() {
@@ -303,7 +312,7 @@ export function createGame(rng = Math.random) {
   }
 
   function stepClock(dt, events) {
-    if (state.phase !== 'play' || isTransitioning(state)) return false;
+    if (state.phase !== 'play' || isTransitioning(state) || awaitsDriver(state)) return false;
     state.lapT += dt;
     if (!levelSeconds(state)) return false;
     events.push(...evolveIfReady());
@@ -352,14 +361,17 @@ export function createGame(rng = Math.random) {
   function togglePause() {
     if (state.phase !== 'play' && state.phase !== 'crash') return [];
     state.paused = !state.paused;
+    state.tapT = 0;
     return [{ type: 'pause', paused: state.paused }];
   }
 
-  function triggerCrash({ soft = false } = {}) {
+  function triggerCrash({ soft = false, cause = 'car' } = {}) {
     state.lives--;
+    state.lastHit = cause;
     if (soft && state.lives > 0) return [{ type: 'crash', lives: state.lives, gameOver: false, soft }];
     state.crashLane = state.playerLane;
     state.crashT = 1.25;
+    state.tapT = 0;
     state.phase = 'crash';
     raiseBest();
     return [{ type: 'crash', lives: state.lives, gameOver: state.lives <= 0 }];
@@ -386,7 +398,7 @@ export function createGame(rng = Math.random) {
 
   function steer(dir, pressed = Math.sign(dir) !== state.held) {
     const next = Math.sign(dir);
-    if (next && pressed && state.phase === 'play' && !state.paused) state.sim.press = next;
+    if (next && pressed && state.phase === 'play' && !state.paused) Object.assign(state, { tapDir: next, tapT: TAP_S });
     state.held = next;
   }
 
@@ -438,11 +450,18 @@ export function createGame(rng = Math.random) {
     hit: (events, fact) => events.push(...triggerCrash(fact)),
   };
 
+  function takeSteer(dt) {
+    const dir = state.tapT > 1e-6 ? state.tapDir : state.held;
+    state.tapT = Math.max(0, state.tapT - dt);
+    return dir;
+  }
+
   function stepDriving(dt) {
     const events = [];
-    if (state.held) state.movedOnce = true;
+    const dir = takeSteer(dt);
+    if (dir) state.movedOnce = true;
     const closedBefore = state.sim.closed !== 0;
-    for (const fact of stepRoad(state.sim, dt, state.held, state.levelPassed, rng)) {
+    for (const fact of stepRoad(state.sim, dt, dir, state.levelPassed, rng)) {
       roadFacts[fact.type]?.(events, fact);
       if (state.phase !== 'play' || finishIfWon(events)) return events;
     }
@@ -491,13 +510,15 @@ export function createGame(rng = Math.random) {
     return events;
   }
 
-  function jumpTo(era) {
+  function jumpTo(era, test = false) {
     if (!Object.hasOwn(ERAS, era)) return [];
     const cfg = ROAD_CFGS[era];
+    const run = era === START_ERA ? 'race' : 'practice';
     const { bests, reducedMotion, held, nextMode } = state;
     const fresh = makeInitialState();
     Object.assign(state, fresh, {
-      phase: 'play', era, nextEra: nextEraOf(era), mode: nextMode, nextMode,
+      phase: 'play', era, startEra: era, run: test ? 'test' : run, lap: ERA_ORDER.indexOf(era) + 1,
+      nextEra: nextEraOf(era), mode: nextMode, nextMode,
       bests, best: bests[nextMode], reducedMotion, held, bannerT: 1.2, gapSinceSpawn: 1,
       sim: { ...createRoad(cfg), active: Boolean(cfg) },
     });

@@ -17,7 +17,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.16';
+const APP_VERSION = '0.8.17';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -70,6 +70,7 @@ const playContext = () => ({
   era: game.state.era,
   mode: game.state.mode,
   phase: game.state.phase,
+  run: game.state.run,
   score: game.state.score,
   passed: game.state.passed,
 });
@@ -86,15 +87,12 @@ const feedback = mountFeedback({
   },
   getContext: playContext,
   devEras: () => Object.keys(ERAS).map((id) => ({ id, label: T[eraInfo(id).badge] })),
-  onJump: (era) => {
-    devRun = true;
-    jumpToEra(era);
-  },
+  onJump: (era) => jumpToEra(era, true),
 });
-let devRun = false;
+const inRace = () => game.state.run === 'race';
+const trackRace = (event, data) => inRace() && tel.track(event, data);
 const levels = mountLevelSelect({
   onPick: (era) => {
-    devRun = false;
     jumpToEra(era);
     tel.track('level_select', { era });
   },
@@ -108,10 +106,10 @@ function openLevels() {
   levels.open(T, st.era);
 }
 
-function jumpToEra(era) {
+function jumpToEra(era, test = false) {
   audio.resume();
   input.release();
-  const events = game.jumpTo(era);
+  const events = game.jumpTo(era, test);
   lastEraClass = null;
   handleEvents(events);
   paintUi();
@@ -133,11 +131,11 @@ let goldUntil = 0;
 function finishRace(won) {
   const st = game.state;
   audio.sfx[won ? 'win' : 'gameover']();
-  tel.track('race_finished', {
+  trackRace('race_finished', {
     era: st.era,
     score: st.score,
     duration_s: tel.elapsed(),
-    meta: { won, mode: st.mode, passed: st.passed, pickups: st.pickups, boosts: st.boosts, drifts: st.drifts, best: st.best },
+    meta: { won, mode: st.mode, passed: st.passed, pickups: st.pickups, flags: st.flags, boosts: st.boosts, drifts: st.drifts, best: st.best },
   });
 }
 
@@ -148,7 +146,7 @@ const ON_EVENT = {
   start(ev, st) {
     goldUntil = 0;
     audio.sfx.start();
-    tel.start({ era: st.era, meta: { mode: st.mode } });
+    if (inRace()) tel.start({ era: st.era, meta: { mode: st.mode } });
   },
   move: (ev) => audio.sfx.move(ev.dir),
   bump: () => audio.sfx.bump(),
@@ -170,27 +168,27 @@ const ON_EVENT = {
   crash(ev, st) {
     if (ev.soft) audio.sfx.scrape();
     else audio.sfx.crash();
-    tel.track('crash', { era: st.era, score: st.score, meta: { lives: st.lives, passed: st.passed } });
+    trackRace('crash', { era: st.era, score: st.score, meta: { lives: st.lives, passed: st.passed } });
   },
   gameover: () => finishRace(false),
   win: () => finishRace(true),
   evolve_announce(ev) {
     audio.sfx.evolveAnnounce();
-    tel.track('evolve_announce', { era: ev.from, meta: { to: ev.to, passed: ev.passed } });
+    trackRace('evolve_announce', { era: ev.from, meta: { to: ev.to, passed: ev.passed } });
   },
   evolve_cross(ev) {
     audio.sfx.evolveIgnite();
-    tel.track('evolve_cross', { era: ev.from, meta: { to: ev.to, passed: ev.passed } });
+    trackRace('evolve_cross', { era: ev.from, meta: { to: ev.to, passed: ev.passed } });
   },
   evolve_done(ev, st) {
     goldUntil = st.clock + GOLD_BAND_S;
-    if (!devRun) markReached(ev.era);
+    if (st.run !== 'test') markReached(ev.era);
     if (ev.era !== QUIET_ERA) audio.sfx.evolveDone();
     if (ev.era === 'thirty-two-bit' && !camHintShown) {
       camHintShown = true;
       showToast(T.camNew, 2000);
     }
-    tel.track('era_reached', { era: ev.era, meta: { from: ev.from, passed: ev.passed, lives: ev.lives } });
+    trackRace('era_reached', { era: ev.era, meta: { from: ev.from, passed: ev.passed, lives: ev.lives } });
   },
 };
 
@@ -211,8 +209,8 @@ function pad4(n) {
 
 const RESULT_CARS = 5;
 
-function paintCars(era) {
-  const reached = ERA_ORDER.slice(0, ERA_ORDER.indexOf(era) + 1).slice(-RESULT_CARS);
+function paintCars({ startEra, era }) {
+  const reached = ERA_ORDER.slice(ERA_ORDER.indexOf(startEra), ERA_ORDER.indexOf(era) + 1).slice(-RESULT_CARS);
   [...$('resultCars').children].forEach((figure, i) => {
     figure.hidden = i >= reached.length;
     if (figure.hidden) return;
@@ -227,8 +225,11 @@ function paintCars(era) {
 function resultLine(st) {
   const score = `${T.score}\u00a0${pad4(st.score)}`;
   if (!st.won) return `${shortfall(st, T)} · ${score}`;
-  return `${score} · ${T.coins} ${st.pickups} · DRIFT ${st.driftPoints}${st.newBest ? ' · ' + T.newHi : ''}`;
+  const flags = st.flags ? ` · ${T.flags} ${st.flags}` : '';
+  return `${score} · ${T.coins} ${st.pickups}${flags} · ${T.drift} ${st.driftPoints}${st.newBest ? ' · ' + T.newHi : ''}`;
 }
+
+const winText = () => (inRace() ? `${T.winTitle} ${T.winSub}` : T.practiceDone);
 
 function paintResult() {
   const st = game.state;
@@ -236,12 +237,13 @@ function paintResult() {
   $('result').hidden = !show;
   if (!show) return;
   saveBest();
-  $('result').classList.toggle('postcard', st.won);
-  paintCars(st.era);
+  $('result').classList.toggle('postcard', st.won && inRace());
+  paintCars(st);
   $('resultTitle').textContent = formatStr(T.reachedEra, { era: T[eraInfo(st.era).badge] });
-  $('resultSub').textContent = st.won ? `${T.winTitle} ${T.winSub}` : defeatCause(st, T);
+  $('resultSub').textContent = st.won ? winText() : defeatCause(st, T);
   $('resultLine').textContent = resultLine(st);
   $('btnAgain').textContent = T.retry;
+  $('btnShare').hidden = !inRace();
   $('btnShare').textContent = justCopied ? T.copied : T.share;
   $('btnResultOpina').textContent = '💬 ' + T.opina;
 }
@@ -377,7 +379,6 @@ function startOrPause() {
   input.release();
   const st = game.state;
   if (st.phase === 'attract' || st.phase === 'over') {
-    devRun = false;
     handleEvents(game.start());
   } else {
     handleEvents(game.togglePause());
@@ -407,7 +408,6 @@ $('btnMode').addEventListener('click', () => {
 function restart() {
   audio.resume();
   input.release();
-  devRun = false;
   handleEvents(game.start());
   paintUi();
 }
@@ -534,7 +534,7 @@ if (canPwa) {
 const PWA_UPDATE_COPY = {
   es: ['✨ Nueva versión', 'Actualizar', 'Cerrar'],
   en: ['✨ New version', 'Update', 'Close'],
-  ja: ['✨ しんバージョン', 'こうしん', 'とじる'],
+  ja: ['✨ あたらしい バージョン', 'あたらしく する', 'とじる'],
   pt: ['✨ Nova versão', 'Atualizar', 'Fechar'],
   ko: ['✨ 새 버전', '업데이트', '닫기'],
   zh: ['✨ 新版本', '更新', '关闭'],

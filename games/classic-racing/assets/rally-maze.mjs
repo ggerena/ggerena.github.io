@@ -147,7 +147,7 @@ function moveChasers(maze, h, distance) {
 
 function crashCause(maze) {
   if (hasRock(maze, maze.dir) && Math.abs(maze.t - 0.5) * EDGE_TILES < PACE.ROCK_HIT) return 'rock';
-  return activeChasers(maze).some((chaser) => gap(chaser, maze) < PACE.CHASER_HIT) ? 'car' : '';
+  return activeChasers(maze).some((chaser) => gap(chaser, maze) < PACE.CHASER_HIT) ? 'chaser' : '';
 }
 
 // A new red car starts from the corner of the map farthest from the player.

@@ -206,7 +206,7 @@ export const OVAL_CFG = {
   HIT: STOCK_HIT,
   DRIFT: null,
   track: OVAL_ROAD,
-  twoCarChance: () => 0.5,
+  twoCarChance: (passed) => (passed ? 0.5 : 0),
   DRAFT: { near: 14, far: 30, width: 0.17, hold: 0.24, boost: 0.8 },
 };
 
@@ -276,7 +276,7 @@ export const NEON_CFG = {
   HIT: null,
   BOOST_KMH: 30,
   track: NEON_ROAD,
-  twoCarChance: () => 0.55,
+  twoCarChance: (passed) => (passed ? 0.55 : 0),
   NITRO: { near: 0.42, full: 2, boost: 0.9, show: 0.8, bonus: 'riskBonus' },
 };
 

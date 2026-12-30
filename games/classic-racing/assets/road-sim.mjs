@@ -51,7 +51,7 @@ export function createRoad(cfg = ROAD) {
     prize: 0,
     softCamera: false,
     touched: true,
-    press: 0,
+    steered: false,
     aim: null,
     maze: cfg.MAZE ? createMaze() : null,
     objects: [],
@@ -116,7 +116,8 @@ function updateSteer(road, h, input) {
     road.steer = approach(road.steer, 0, h / road.cfg.STEER_OUT_S);
     return;
   }
-  road.touched = true;
+  road.steered = true;
+  if (Math.abs(road.playerX) < road.cfg.X_LIMIT) road.touched = true;
   const boost = road.steer * input < 0 ? 2 : 1;
   road.steer = approach(road.steer, input, (boost * h) / road.cfg.STEER_IN_S);
 }

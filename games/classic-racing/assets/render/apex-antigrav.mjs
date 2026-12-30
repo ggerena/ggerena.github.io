@@ -200,8 +200,8 @@ export function drawBarrier(raster, view, item) {
 }
 
 // Red crosses on the lane that is about to close.
-export function drawLaneAlarm(raster, view, { sim, clock }) {
-  if (!sim.closed || Math.floor(clock * 6) % 3 === 0) return;
+export function drawLaneAlarm(raster, view, { sim, clock, reducedMotion }) {
+  if (!sim.closed || (!reducedMotion && Math.floor(clock * 6) % 3 === 0)) return;
   const wall = sim.objects.find((item) => item.kind === 'bridge');
   if (wall && wall.z < 4) return;
   for (const z of [16, 28, 42, 58, 76]) {
@@ -255,5 +255,5 @@ export function drawVectorHud(ctx, state, T) {
   blocks(ctx, [306, 305, 6, 9, 3], 14, Math.round((sim.speed / TOP_KMH) * 14), sim.boost > 0 ? '#40f0ff' : '#ff4fb0');
   const cue = trickCue(state, T);
   if (cue) write(ctx, cue.text, 220, 74, { size: 26, color: cue.warning ? CUE_INK.warning : CUE_INK.done, align: 'center', max: 300 });
-  else if (sim.driftShow > 0) write(ctx, `DRIFT +${sim.driftPaid}`, 220, 74, { size: 24, color: '#ffe060', align: 'center', max: 220 });
+  else if (sim.driftShow > 0) write(ctx, `${T.drift} +${sim.driftPaid}`, 220, 74, { size: 24, color: '#ffe060', align: 'center', max: 220 });
 }

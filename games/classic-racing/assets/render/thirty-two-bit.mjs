@@ -57,8 +57,9 @@ function headingOf({ sim, reducedMotion }, [steer, slide] = [0.13, 0.52]) {
   return sim.steer * steer + sim.slide * slide + (reducedMotion ? 0 : hurtYaw(sim));
 }
 
-function poseOf(state, { hover, soft }) {
+export function poseOf(state, { hover, soft }) {
   const { steer, slide, boost } = state.sim;
+  if (hover && state.reducedMotion) return { roll: 0, pitch: 0 };
   if (hover) return { roll: -steer * 0.2 - slide * 0.16, pitch: boost > 0 ? 0.03 : 0 };
   return { ...swayOf(state, soft), wheels: wheelsOf(state) };
 }
