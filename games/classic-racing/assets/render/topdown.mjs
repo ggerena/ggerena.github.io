@@ -1,6 +1,6 @@
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
 import { formatStr } from '../i18n.mjs';
-import { BRIDGE } from '../road-hazards.mjs';
+import { BRIDGE, TUNNEL } from '../road-hazards.mjs';
 import { px } from './eight-bit-world.mjs';
 import { blinksOut } from './eight-bit.mjs';
 import { drawArcadeHud, drawArcadeSigns, write } from './arcade-hud.mjs';
@@ -11,6 +11,8 @@ const PLAYER_Y = 258;
 const UNIT = 24;
 const TOP_Z = 12;
 const TILE = 48;
+const SPIN_S = 0.45;
+const CRASH_S = 1.25;
 
 const THEMES = {
   crt: {
@@ -22,12 +24,12 @@ const THEMES = {
     side: drawPylons, scan: true,
   },
   monaco: {
-    ground: '#1c9a3c', road: '#34343e', dash: '#f4f4f4', oil: ['#101014', '#5a5a70'],
-    player: { body: '#ff2c2c', trim: '#ffffff', tyre: '#101014', glass: '#7ce0ff' },
-    rivals: [['#2c6cff', '#ffffff'], ['#ffd21e', '#c02020'], ['#ff8ad0', '#5a1c8c']].map(([body, trim]) => ({ body, trim, tyre: '#101014', glass: '#182040' })),
-    burst: ['#ffd21e', '#ff5a1e'],
-    hud: { strip: '#101430', label: '#5ce0ff', ink: '#ffe14d', life: '#ff4060', spent: '#38406c' },
-    side: drawTrees,
+    ground: '#101216', road: '#17191d', dash: '#f4e6c6', oil: ['#050608', '#5a5e66'],
+    player: { body: '#d83226', trim: '#f4e6c6', tyre: '#08090b', glass: '#a8d8e8' },
+    rivals: [['#2c6cff', '#f4e6c6'], ['#f5c21e', '#d83226'], ['#ff8ad0', '#5a1c8c']].map(([body, trim]) => ({ body, trim, tyre: '#101014', glass: '#182040' })),
+    burst: ['#f4e6c6', '#f58a23'],
+    hud: { strip: '#17191d', label: '#f4e6c6', ink: '#f58a23', life: '#d83226', spent: '#3c4048' },
+    side: drawTrees, tunnel: drawTunnel, spin: true,
   },
   rally: {
     ground: '#f0b428', road: '#1c2c8c', dash: '#3c54d0', oil: ['#101014', '#5a5a70'],
@@ -76,12 +78,16 @@ function drawTrees(ctx, scroll) {
   });
 }
 
+const BLOCK_POS = [[28, 374], [6, 352]];
+const BLOCK_TINTS = [['#d84c20', '#ff8c50'], ['#18a058', '#50d88c'], ['#18a058', '#50d88c']];
+
 function drawBlocks(ctx, scroll) {
   eachTile(scroll, TILE * 2, (y, k) => {
-    for (const x of k % 2 ? [6, 352] : [28, 374]) {
+    const [body, light] = BLOCK_TINTS[k % 3];
+    for (const x of BLOCK_POS[k % 2]) {
       px(ctx, x + 4, y + 8, 60, 66, '#a86c10');
-      px(ctx, x, y + 4, 60, 66, k % 3 ? '#18a058' : '#d84c20');
-      px(ctx, x + 6, y + 10, 48, 10, k % 3 ? '#50d88c' : '#ff8c50');
+      px(ctx, x, y + 4, 60, 66, body);
+      px(ctx, x + 6, y + 10, 48, 10, light);
     }
   });
   for (const side of [-1, 1]) px(ctx, CX + side * (HALF + 4) - 4, 0, 8, H, '#ffffff');
@@ -147,9 +153,10 @@ function drawClosure(ctx, state, T, { hud }) {
   const { closed, bridgeIn, objects } = state.sim;
   const ahead = bridgeIn > 0 || objects.some((item) => item.kind === 'bridge' && item.z > 1);
   if (!closed || !ahead) return;
-  const color = state.blinkPhase && !state.reducedMotion ? '#ffffff' : '#ffe14d';
-  for (let i = 0; i < 4; i++) write(ctx, closed < 0 ? '►' : '◄', xOf((closed * 2) / 3), 62 + i * 30, { color, size: 26, align: 'center' });
-  write(ctx, formatStr(T.bridgeCue || '{arrow}', { arrow: closed < 0 ? '►' : '◄' }), CX, 42, { color, size: 17, align: 'center', max: 210, shadow: hud.strip });
+  const color = ['#ffe14d', '#ffffff'][Number(state.blinkPhase && !state.reducedMotion)];
+  const arrow = ['◄', '►'][Number(closed < 0)];
+  for (let i = 0; i < 4; i++) write(ctx, arrow, xOf((closed * 2) / 3), 62 + i * 30, { color, size: 26, align: 'center' });
+  write(ctx, formatStr(T.bridgeCue || '{arrow}', { arrow }), CX, 42, { color, size: 17, align: 'center', max: 210, shadow: hud.strip });
 }
 
 function drawRoad(ctx, state, theme) {
@@ -179,10 +186,51 @@ function drawBurst(ctx, x, y, [inner, outer], blink) {
   px(ctx, x - 13, y - 13, 26, 26, inner);
 }
 
+function drawBeam(ctx, x, spread, reach, shade, alpha) {
+  ctx.fillStyle = `rgba(244, 230, 198, ${shade * alpha})`;
+  ctx.beginPath();
+  ctx.moveTo(x - 18, PLAYER_Y - 20);
+  ctx.lineTo(x + 18, PLAYER_Y - 20);
+  ctx.lineTo(x + spread, PLAYER_Y - reach);
+  ctx.lineTo(x - spread, PLAYER_Y - reach);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawTunnel(ctx, state, theme) {
+  const fade = Math.min(TUNNEL.DARK_S - state.tunnelT, state.tunnelT) / TUNNEL.FADE_S;
+  const alpha = Math.max(0, Math.min(1, fade));
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.fillStyle = `rgba(6, 7, 10, ${0.84 * alpha})`;
+  ctx.fillRect(0, 0, W, H);
+  const x = xOf(state.sim.playerX);
+  drawBeam(ctx, x, 132, PLAYER_Y + 30, 0.22, alpha);
+  drawBeam(ctx, x, 78, PLAYER_Y + 10, 0.16, alpha);
+  ctx.globalAlpha = 0.28 * alpha;
+  const shown = state.sim.objects.filter((item) => item.kind === 'car').sort((a, b) => b.z - a.z);
+  shown.forEach((item) => SPRITES.car(ctx, xOf(item.x), yOf(item.z), item, theme));
+  ctx.restore();
+}
+
+function drawCrash(ctx, state, theme) {
+  const x = xOf(state.sim.playerX);
+  const elapsed = Math.max(0, CRASH_S - state.crashT);
+  if (theme.spin && !state.reducedMotion && elapsed < SPIN_S) {
+    ctx.save();
+    ctx.translate(x, PLAYER_Y);
+    ctx.rotate((elapsed / SPIN_S) * Math.PI * 2);
+    drawCar(ctx, 0, 0, theme.player);
+    ctx.restore();
+    return;
+  }
+  drawBurst(ctx, x, PLAYER_Y, theme.burst, state.blinkPhase);
+}
+
 function drawHero(ctx, state, theme) {
   const { sim, phase } = state;
   const x = xOf(sim.playerX);
-  if (phase === 'crash') drawBurst(ctx, x, PLAYER_Y, theme.burst, state.blinkPhase);
+  if (phase === 'crash') drawCrash(ctx, state, theme);
   else if ((phase !== 'over' || state.won) && !blinksOut(state)) {
     const skid = sim.slip > 0 && !state.reducedMotion ? Math.sign(Math.sin(sim.slip * 50)) * 2 : 0;
     drawCar(ctx, x + skid, PLAYER_Y, theme.player);
@@ -205,6 +253,7 @@ function createTopdown(theme) {
       ctx.save();
       drawRoad(ctx, state, theme);
       drawObjects(ctx, state, theme);
+      theme.tunnel?.(ctx, state, theme);
       if (!hidePlayer) drawHero(ctx, state, theme);
       drawClosure(ctx, state, T, theme);
       if (theme.scan) drawScanlines(ctx);

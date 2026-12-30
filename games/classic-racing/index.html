@@ -26,13 +26,47 @@
   --btn-ink:#ffffff;
   --btn-shadow:#4d100d;
 }
+body.era-crt{
+  --body:#2a1c12;
+  --shell:#6b4a2c;
+  --shell-hi:#8a6540;
+  --shell-lo:#3f2a17;
+  --plate:#cfc6b4;
+  --plate-lo:#b0a58f;
+  --red:#b84a24;
+  --red-lo:#7c2e12;
+  --bezel:#1a1410;
+  --ink:#241a12;
+  --btn-ink:#fff4e0;
+  --btn-shadow:#5a200c;
+}
 body.era-night{
-  --body:#050506;--shell:#1c1d22;--shell-hi:#34363e;--shell-lo:#08080a;
-  --plate:#d8d8d4;--plate-lo:#a4a4a0;--red:#3c3c40;--red-lo:#1a1a1c;--btn-shadow:#000000;
+  --body:#050506;
+  --shell:#1c1d22;
+  --shell-hi:#34363e;
+  --shell-lo:#08080a;
+  --plate:#d8d8d4;
+  --plate-lo:#a4a4a0;
+  --red:#3c3c40;
+  --red-lo:#1a1a1c;
+  --bezel:#050607;
+  --ink:#12131a;
+  --btn-ink:#eafff4;
+  --btn-shadow:#000000;
 }
 body.era-monaco{
-  --body:#0c3018;--shell:#1f7a38;--shell-hi:#3cb45c;--shell-lo:#0f4a20;
-  --plate:#f0f4e4;--plate-lo:#c8d4b8;--red:#d8261e;--red-lo:#8c1410;--btn-shadow:#4c0806;
+  --body:#17191d;
+  --shell:#17191d;
+  --shell-hi:#2a2d33;
+  --shell-lo:#0b0c0e;
+  --plate:#f4e6c6;
+  --plate-lo:#dcc9a2;
+  --red:#d83226;
+  --red-lo:#8c1a12;
+  --bezel:#0c0d10;
+  --ink:#17191d;
+  --btn-ink:#f4e6c6;
+  --btn-shadow:#6c0c06;
 }
 body.era-rally{
   --body:#14205c;--shell:#d89018;--shell-hi:#ffc040;--shell-lo:#8c5a08;
@@ -384,6 +418,38 @@ body.era-eight-bit .micro-btn.opina{
   transform:translateY(4px);
   box-shadow:0 2px 0 var(--btn-shadow),0 3px 6px rgba(0,0,0,.45),inset 0 2px 2px rgba(0,0,0,.25);
 }
+body.era-crt{background:radial-gradient(circle at 50% 18%,#4a3420 0%,#1d130b 85%)}
+body.era-crt .shell{border-color:#9c7a52;background:linear-gradient(165deg,#8a6540 0%,#6b4a2c 45%,#3f2a17 100%);box-shadow:0 22px 50px rgba(0,0,0,.65),inset 0 2px 1px rgba(255,235,200,.35),inset 0 -3px 6px rgba(0,0,0,.6)}
+body.era-crt .faceplate{border-color:#8a7a62;background:linear-gradient(180deg,#d8d0bc 0%,#b4aa92 100%)}
+body.era-crt .brand-row{border-bottom-color:#b84a24}
+body.era-crt .brand h1,body.era-crt .brand span,body.era-crt .era-progress{color:#241a12}
+body.era-crt .era-badge{background:#241a12;color:#f4e6c6}
+body.era-crt .bezel{background:linear-gradient(180deg,#14100c 0%,#2a2118 100%);border-color:#5a4630;box-shadow:inset 0 3px 8px rgba(0,0,0,.85),0 1px 0 rgba(255,235,200,.35)}
+body.era-crt .micro-btn{background:linear-gradient(180deg,#8a6a44 0%,#5a3e22 100%);border-color:#2c1c0c;color:#fff4e0;box-shadow:0 3px 0 #2c1c0c,inset 0 1px 0 rgba(255,235,200,.3)}
+body.era-crt .micro-btn.opina{background:linear-gradient(180deg,#d8a044 0%,#a0601c 100%);color:#241a12;box-shadow:0 3px 0 #5a2e08,inset 0 1px 0 rgba(255,245,220,.45)}
+body.era-crt .foot-note{color:#e8d8b8}
+body.era-night{background:radial-gradient(circle at 50% 18%,#16181f 0%,#030304 85%)}
+body.era-night .shell{border-color:#2a2d36;background:linear-gradient(165deg,#26282e 0%,#1c1d22 45%,#08080a 100%);box-shadow:0 22px 50px rgba(0,0,0,.75),0 0 18px rgba(140,255,90,.12),inset 0 2px 1px rgba(140,255,90,.18),inset 0 -3px 6px rgba(0,0,0,.7)}
+body.era-night .faceplate{border-color:#1a1c22;background:linear-gradient(180deg,#d8d8d4 0%,#a4a4a0 100%)}
+body.era-night .brand-row{border-bottom-color:#8cff5a}
+body.era-night .brand h1,body.era-night .brand span,body.era-night .era-progress{color:#12131a}
+body.era-night .era-badge{background:#12131a;color:#8cff5a}
+body.era-night .bezel{background:linear-gradient(180deg,#050607 0%,#0f1115 100%);border-color:#1e2420;box-shadow:inset 0 3px 8px rgba(0,0,0,.95),0 0 0 1px rgba(140,255,90,.18),0 1px 0 rgba(255,255,255,.12)}
+body.era-night .micro-btn{background:linear-gradient(180deg,#24262c 0%,#14151a 100%);border-color:#0a0b0e;color:#e8ece8;box-shadow:0 3px 0 #050506,inset 0 1px 0 rgba(140,255,90,.22)}
+body.era-night .micro-btn.opina{background:linear-gradient(180deg,#8cff5a 0%,#3fb03c 100%);color:#08120a;box-shadow:0 3px 0 #12420e,inset 0 1px 0 rgba(255,255,255,.4)}
+body.era-night .foot-note{color:#8fa89a}
+body.era-monaco{background:radial-gradient(circle at 50% 18%,#2a2d33 0%,#0b0c0e 85%)}
+body.era-monaco .shell{border-color:#8c8f94;background:linear-gradient(165deg,#2a2d33 0%,#17191d 48%,#0b0c0e 100%);box-shadow:0 22px 50px rgba(0,0,0,.7),inset 0 2px 1px rgba(244,230,198,.22),inset 0 -3px 6px rgba(0,0,0,.65)}
+body.era-monaco .faceplate{border-color:#8a7a5a;background:linear-gradient(180deg,#f4e6c6 0%,#dcc9a2 100%);color:#17191d}
+body.era-monaco .brand-row{border-bottom-color:#d83226;box-shadow:0 2px 0 #f58a23}
+body.era-monaco .brand h1{color:#17191d;text-shadow:0 1px 0 rgba(244,230,198,.8)}
+body.era-monaco .brand span,body.era-monaco .era-progress{color:#5a4a32}
+body.era-monaco .era-badge{background:#17191d;color:#f4e6c6;box-shadow:inset 3px 0 0 #d83226}
+body.era-monaco .bezel{background:linear-gradient(180deg,#0c0d10 0%,#17191d 100%);border-color:#8c8f94;box-shadow:inset 0 3px 8px rgba(0,0,0,.9),inset 0 0 0 1px rgba(244,230,198,.14),0 1px 0 rgba(244,230,198,.25)}
+body.era-monaco .micro-btn{background:linear-gradient(180deg,#2c3037 0%,#17191d 100%);border-color:#5a5e64;color:#f4e6c6;box-shadow:0 3px 0 #08090b,inset 0 1px 0 rgba(244,230,198,.2)}
+body.era-monaco .micro-btn.active{background:linear-gradient(180deg,#d83226 0%,#8c1a12 100%);box-shadow:0 3px 0 #4c0c06,inset 0 1px 0 rgba(244,230,198,.3)}
+body.era-monaco .micro-btn.opina{background:linear-gradient(180deg,#f58a23 0%,#c25c08 100%);color:#17191d;box-shadow:0 3px 0 #6c3002,inset 0 1px 0 rgba(244,230,198,.5)}
+body.era-monaco .foot-note{color:#d8cbb0}
 body.era-sixteen-bit{background:radial-gradient(circle at 50% 18%,#30b8d8 0%,#30304a 75%)}
 body.era-sixteen-bit .shell{border-color:#30304a}
 body.era-sixteen-bit .faceplate{border-color:#30304a}
@@ -551,7 +617,7 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
         <span id="subtitle">HISTORY OF RACING</span>
-        <button class="ver" id="appVersion" type="button">💬 v0.8.12</button>
+        <button class="ver" id="appVersion" type="button">💬 v0.8.13</button>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>

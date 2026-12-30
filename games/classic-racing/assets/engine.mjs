@@ -3,6 +3,7 @@ import { transitionTimings, isTransitioning } from './transition.mjs';
 import {
   ROAD_CFGS, ROAD, createRoad, activateRoad, changeRoad, calmRoad, stepRoad, brakeRoad, respawnRoad, nearestLane, dodge,
 } from './road-sim.mjs';
+import { TUNNEL } from './road-hazards.mjs';
 import {
   ERAS, ERA_ORDER, ERA_RUN_LAP_S, META_PASSES, START_ERA, eraInfo, levelSeconds, nextEraOf, tickMsForEra, speedFor,
 } from './eras.mjs';
@@ -217,6 +218,8 @@ function makeInitialState() {
     tickAcc: 0,
     crashT: 0,
     crashLane: 1,
+    tunnelT: 0,
+    tunnelDone: false,
     banner: '',
     bannerT: 0,
     movedOnce: false,
@@ -431,9 +434,14 @@ export function createGame(rng = Math.random) {
   function stepDriving(dt) {
     const events = [];
     if (state.held) state.movedOnce = true;
+    const closedBefore = state.sim.closed !== 0;
     for (const fact of stepRoad(state.sim, dt, state.held, state.levelPassed, rng)) {
       roadFacts[fact.type]?.(events, fact);
       if (state.phase !== 'play' || finishIfWon(events)) return events;
+    }
+    if (closedBefore && !state.sim.closed && !state.sim.calming && state.era === 'monaco' && !state.tunnelDone) {
+      state.tunnelDone = true;
+      state.tunnelT = TUNNEL.DARK_S;
     }
     events.push(...evolveIfReady());
     return events;
@@ -461,6 +469,7 @@ export function createGame(rng = Math.random) {
     if (state.phase === 'crash') return stepCrashFor(state, dt, evolveIfReady);
 
     if (state.phase !== 'play') return [];
+    state.tunnelT = Math.max(0, state.tunnelT - dt);
     state.cueT += dt;
     const events = isTransitioning(state) ? advanceTransition(state, clearGrid, dt) : [];
     if (stepClock(dt, events)) return events;
@@ -475,11 +484,24 @@ export function createGame(rng = Math.random) {
     return events;
   }
 
+  function jumpTo(era) {
+    if (!Object.hasOwn(ERAS, era)) return [];
+    const cfg = ROAD_CFGS[era];
+    const { bests, reducedMotion, held, nextMode } = state;
+    const fresh = makeInitialState();
+    Object.assign(state, fresh, {
+      phase: 'play', era, nextEra: nextEraOf(era), mode: nextMode, nextMode,
+      bests, best: bests[nextMode], reducedMotion, held, bannerT: 1.2, gapSinceSpawn: 1,
+      sim: { ...createRoad(cfg), active: Boolean(cfg) },
+    });
+    return [{ type: 'start', era, mode: state.mode }];
+  }
+
   function setReducedMotion(flag) {
     state.reducedMotion = !!flag;
   }
 
-  return { state, start, move, steer, update, togglePause, setReducedMotion, setMode, setBest };
+  return { state, start, move, steer, update, togglePause, setReducedMotion, setMode, setBest, jumpTo };
 }
 
 export { ERA_RUN_LAP_S, META_PASSES, ERAS };

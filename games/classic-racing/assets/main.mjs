@@ -9,14 +9,14 @@ import { ERA_UI, sharpness } from './era-ui.mjs';
 import { shareResult, shareText, shareUrl, shortfall } from './share.mjs';
 import { defeatCause, goalText, goalVisible } from './objective.mjs';
 import { loadRecord, saveRecord } from './records.mjs';
-import { ERA_ORDER, eraInfo, levelProgress, supportsCockpit } from './eras.mjs';
+import { ERAS, ERA_ORDER, eraInfo, levelProgress, supportsCockpit } from './eras.mjs';
 import { prepareSky } from './render/apex-sky.mjs';
 import { warmUp } from './render/bakery.mjs';
 import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.12';
+const APP_VERSION = '0.8.13';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -84,7 +84,18 @@ const feedback = mountFeedback({
     tel.track('feedback_open', { era: st.era, meta: { via } });
   },
   getContext: playContext,
+  devEras: () => Object.keys(ERAS).map((id) => ({ id, label: T[eraInfo(id).badge] })),
+  onJump: jumpToEra,
 });
+
+function jumpToEra(era) {
+  audio.resume();
+  input.release();
+  const events = game.jumpTo(era);
+  lastEraClass = null;
+  handleEvents(events);
+  paintUi();
+}
 function openFeedback(via) {
   feedback?.open?.(via);
 }
@@ -239,7 +250,7 @@ function paintEra(st) {
   const era = visualEra(st);
   if (lastEraClass !== era) {
     lastEraClass = era;
-    for (const id of ERA_ORDER) document.body.classList.toggle(`era-${id}`, era === id);
+    for (const id of Object.keys(ERAS)) document.body.classList.toggle(`era-${id}`, era === id);
   }
   $('eraBadge').textContent = T[eraInfo(era).badge];
   $('eraProgress').textContent = era === st.era ? levelProgress(st).text : '';
