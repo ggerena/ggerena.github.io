@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- © Gery Gerena — https://ggerena.cl -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#17181b">
+  <meta name="description" content="Marca en el teléfono, mira la tele y ayuda a Lila a devolver la señal a un pueblo cordillerano.">
+  <title>¡Al aire, Lila!</title>
+  <link rel="canonical" href="https://ggerena.cl/games/al-aire-lila/">
+  <meta property="og:url" content="https://ggerena.cl/games/al-aire-lila/">
+  <meta property="og:title" content="¡Al aire, Lila!">
+  <meta property="og:description" content="Marca en el teléfono, mira la tele y devuelve la señal al pueblo.">
+  <meta property="og:image" content="https://ggerena.cl/games/al-aire-lila/assets/og-cover.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <main id="room">
+    <section id="tv" aria-label="Televisor">
+      <div id="glass"><canvas id="stage" width="320" height="240" role="img" aria-label="¡Al aire, Lila!"></canvas><i id="lines"></i></div>
+      <div id="strip">
+        <span id="version"></span>
+        <button id="btn-lines" type="button" aria-label="Líneas de la tele" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button id="btn-sound" type="button" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4z"/><path class="on" d="M16 9q3 3 0 6"/><path class="off" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+        <button id="btn-pause" type="button" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+      </div>
+    </section>
+    <section id="phone" aria-label="Teclado del teléfono"><div id="pad"></div></section>
+  </main>
+  <p id="live" role="status" aria-live="polite"></p>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
