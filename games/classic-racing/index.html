@@ -623,6 +623,19 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
 .pwa-upd{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:6px 8px 6px 12px;border:2px solid var(--shell-hi);border-radius:8px;background:var(--shell);color:var(--plate);box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 var(--shell-hi);font:700 13px/1.1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.03em}
 .pwa-upd-act{border:1px solid var(--red-lo);border-radius:5px;background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-lo);padding:5px 10px;font:inherit;cursor:pointer;white-space:nowrap}
 .pwa-upd-x{border:0;background:transparent;color:var(--plate);font:inherit;padding:3px 6px;cursor:pointer;line-height:1}
+.mid{display:flex;flex-direction:column;gap:6px;align-items:center}
+.pad-btn.vert{display:none}
+body.era-rally .mid .speaker{display:none}
+body.era-rally .pad-btn.vert{display:flex;width:88px;height:41px;min-height:0;padding:0}
+@media (orientation:landscape) and (max-height:700px){
+  .mid{display:contents}
+  body.era-rally .mid{display:flex;grid-area:1/3;gap:8px}
+  body.era-rally .pad-btn.vert{width:100%;max-width:170px;height:min(25dvh,104px)}
+  body.era-rally #btnLeft,body.era-rally #btnRight{grid-area:1/1;width:calc(50% - 3px)}
+  body.era-rally #btnLeft{justify-self:start}
+  body.era-rally #btnRight{justify-self:end}
+  body.era-rally .pad-btn .lbl{display:none}
+}
 </style>
 </head>
 <body>
@@ -632,7 +645,7 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
         <span id="subtitle">HISTORY OF RACING</span>
-        <button class="ver" id="appVersion" type="button">💬 v0.8.15</button>
+        <button class="ver" id="appVersion" type="button">💬 v0.8.16</button>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>
@@ -690,10 +703,14 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
       <span>◄</span>
       <span class="lbl" id="lblLeft">LEFT</span>
     </button>
+    <div class="mid">
     <div class="speaker" aria-hidden="true">
       <i></i><i></i><i></i>
       <i></i><i></i><i></i>
       <i></i><i></i><i></i>
+    </div>
+    <button id="btnUp" class="pad-btn vert" type="button" aria-label="▲"><span>▲</span></button>
+    <button id="btnDown" class="pad-btn vert" type="button" aria-label="▼"><span>▼</span></button>
     </div>
     <button id="btnRight" class="pad-btn" type="button" aria-label="Right">
       <span>►</span>

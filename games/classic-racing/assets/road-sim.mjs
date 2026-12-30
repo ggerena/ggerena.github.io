@@ -52,6 +52,7 @@ export function createRoad(cfg = ROAD) {
     softCamera: false,
     touched: true,
     press: 0,
+    aim: null,
     maze: cfg.MAZE ? createMaze() : null,
     objects: [],
   };

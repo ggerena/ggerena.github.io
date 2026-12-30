@@ -390,6 +390,11 @@ export function createGame(rng = Math.random) {
     state.held = next;
   }
 
+  // Four-way stick of the maze: 0 up, 1 right, 2 down, 3 left.
+  function aim(heading) {
+    if (state.phase === 'play' && !state.paused) Object.assign(state, { movedOnce: true }).sim.aim = heading;
+  }
+
   function stepTransition() {
     // Clear stretch: rows keep scrolling, no rivals, no coins, no collisions.
     state.roadPhase ^= 1;
@@ -503,7 +508,7 @@ export function createGame(rng = Math.random) {
     state.reducedMotion = !!flag;
   }
 
-  return { state, start, move, steer, update, togglePause, setReducedMotion, setMode, setBest, jumpTo };
+  return { state, start, move, steer, aim, update, togglePause, setReducedMotion, setMode, setBest, jumpTo };
 }
 
 export { ERA_RUN_LAP_S, META_PASSES, ERAS };

@@ -1,4 +1,4 @@
-// Flag hunt of 1980 (no DOM): the car never stops, a press books the next quarter turn and red cars give chase.
+// Flag hunt of 1980 (no DOM): the car never stops, a press books the next street to take and red cars give chase.
 import { approach } from './road-rivals.mjs';
 
 export const COLS = 8;
@@ -14,7 +14,7 @@ const START = { c: 4, r: 6, dir: 0, t: 0 };
 const HOMES = [{ c: 0, r: 0, dir: 2 }, { c: 7, r: 0, dir: 2 }, { c: 7, r: 6, dir: 0 }];
 
 export const PACE = {
-  TILES_S: 4.4, CHASE: 0.65, WAIT_S: 1.5, FLAGS_PER_CHASER: 6, LATE: 0.12, SETTLE_S: 0.7, SWING_S: 0.22, REFILL_S: 0.5, FLAG_HIT: 0.7, ROCK_HIT: 0.75, CHASER_HIT: 0.72,
+  TILES_S: 4.4, CHASE: 0.45, WAIT_S: 1.5, FLAGS_PER_CHASER: 8, LATE: 0.25, SETTLE_S: 0.7, SWING_S: 0.22, REFILL_S: 0.5, FLAG_HIT: 0.7, ROCK_HIT: 0.75, CHASER_HIT: 0.72,
 };
 
 const turned = (dir, side) => (dir + side + 4) % 4;
@@ -47,7 +47,7 @@ const gap = (a, b) => {
   return Math.hypot(ax - bx, ay - by);
 };
 
-const freshSpots = () => ({ ...START, turn: 0, swing: 0, chasers: HOMES.map((home) => ({ ...home, t: 0, wait: PACE.WAIT_S })) });
+const freshSpots = () => ({ ...START, want: null, swing: 0, chasers: HOMES.map((home) => ({ ...home, t: 0, wait: PACE.WAIT_S })) });
 
 export const createMaze = () => ({ ...freshSpots(), flags: null, refill: 0, taken: 0, settle: 0 });
 
@@ -69,12 +69,18 @@ export function placeFlags(maze, rng) {
   return flags;
 }
 
-// The booked turn if that street exists, else straight on, else whichever side is free of rocks.
+// A booked heading is taken at the first corner that has that street; the car never turns back.
+function takes(maze) {
+  const { want, dir } = maze;
+  return want !== null && want !== back(dir) && isOpen(maze, want);
+}
+
+// The booked street if it is here, else straight on, else whichever side is free of rocks.
 function exitOf(maze) {
-  const wish = turned(maze.dir, maze.turn);
-  if (maze.turn && isOpen(maze, wish)) {
-    maze.turn = 0;
-    return wish;
+  if (takes(maze)) {
+    const { want } = maze;
+    maze.want = null;
+    return want;
   }
   if (isOpen(maze, maze.dir)) return maze.dir;
   const sides = [1, -1].map((side) => turned(maze.dir, side)).filter((dir) => isOpen(maze, dir));
@@ -83,9 +89,8 @@ function exitOf(maze) {
 
 // A press just after driving straight through a corner still takes it.
 function turnLate(maze) {
-  if (!maze.turn || !maze.straight || maze.t > PACE.LATE) return;
-  const wish = turned(maze.dir, maze.turn);
-  if (isOpen(maze, wish)) Object.assign(maze, { dir: wish, turn: 0, straight: false });
+  if (!maze.straight || maze.t > PACE.LATE || !takes(maze)) return;
+  Object.assign(maze, { dir: maze.want, want: null, straight: false });
 }
 
 function advance(mover, distance, choose) {
@@ -179,8 +184,8 @@ export function stepMaze(road, h, rng, facts) {
   road.distance += (road.speed / 3.6) * h;
   road.playerX = approach(road.playerX, 0, h / PACE.SETTLE_S);
   maze.settle = Math.min(1, maze.settle + h / PACE.SETTLE_S);
-  if (road.press) Object.assign(maze, { turn: road.press });
-  road.press = 0;
+  if (road.aim !== null) maze.want = road.aim === back(maze.dir) || road.aim === maze.dir ? null : road.aim;
+  road.aim = null;
   const distance = ((road.speed / cfg.CRUISE_KMH) * PACE.TILES_S * h) / EDGE_TILES;
   const heading = maze.dir;
   turnLate(maze);

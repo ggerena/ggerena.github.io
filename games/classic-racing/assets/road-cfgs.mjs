@@ -40,7 +40,7 @@ export const ROAD = {
   RESPAWN_KMH: 60,
   INVULN_S: 1.5,
   QUIET_S: 2.5,
-  ROW_S: 2.5,
+  ROW_S: 2.45,
   FIRST_ROW_S: 1.4,
   SPAWN_Z: 38,
   CAR_LENGTH: 1.5,
@@ -98,14 +98,14 @@ export const NIGHT_CFG = {
   CRUISE_KMH: 130,
   RESPAWN_KMH: 80,
   FIRST_ROW_S: 3,
-  ROW_S: 4,
+  ROW_S: 3,
   MERGE_EVERY: 0,
   track: NIGHT_ROAD,
   twoCarChance: () => 0,
 };
 
 export const MONACO_CFG = {
-  ...TOPDOWN_CFG, STEER_IN_S: 0.033, STEER_OUT_S: 0.016, LATERAL: 1.65, HAZARD: 'bridge', HAZARD_FIRST: 2, HAZARD_S: 3,
+  ...TOPDOWN_CFG, STEER_IN_S: 0.033, STEER_OUT_S: 0.016, LATERAL: 1.65, HAZARD: 'bridge', HAZARD_FIRST: 2, HAZARD_S: 3, ROW_S: 1.65,
 };
 
 // MAZE: streets and corners instead of lanes (rally-maze.mjs).
@@ -120,7 +120,7 @@ export const TURBO_CFG = {
   PUSH: 0.12,
   START_KMH: 120,
   CRUISE_KMH: 190,
-  ROW_S: 1.75,
+  ROW_S: 1.6,
   FIRST_ROW_S: 1,
   CLOSING: { base: 42, extra: 10, span: 8 },
   track: TURBO_ROAD,
@@ -197,7 +197,7 @@ export const OVAL_CFG = {
   CRUISE_KMH: 320,
   CRUISE_S: 8,
   CAR_HIT: COAST_CFG.CAR_HIT,
-  ROW_S: 1.65,
+  ROW_S: 1.6,
   FIRST_ROW_S: 2,
   SPAWN_Z: 76,
   CLOSING: { base: 73, extra: 7, span: 20 },
@@ -206,7 +206,7 @@ export const OVAL_CFG = {
   HIT: STOCK_HIT,
   DRIFT: null,
   track: OVAL_ROAD,
-  twoCarChance: () => 0.4,
+  twoCarChance: () => 0.5,
   DRAFT: { near: 14, far: 30, width: 0.17, hold: 0.24, boost: 0.8 },
 };
 
@@ -244,7 +244,7 @@ export const MEADOW_CFG = {
   START_KMH: 260,
   CRUISE_KMH: 310,
   CAR_HIT: COAST_CFG.CAR_HIT,
-  ROW_S: 1.65,
+  ROW_S: 1.6,
   FIRST_ROW_S: 2.6,
   SPAWN_Z: 78,
   COLORS: 4,
@@ -255,7 +255,7 @@ export const MEADOW_CFG = {
   HIT: TOURING_HIT,
   DRIFT: null,
   track: MEADOW_ROAD,
-  twoCarChance: () => 0.5,
+  twoCarChance: () => 0.55,
 };
 
 export const NEON_CFG = {
@@ -285,7 +285,7 @@ export const STREET_CFG = {
   ...NEON_CFG,
   START_KMH: 285,
   CRUISE_KMH: 325,
-  ROW_S: 1.5,
+  ROW_S: 1.45,
   SPAWN_Z: 88,
   CLOSING: { base: 85, extra: 8, span: 20 },
   GRIP_S: 0.03,
@@ -299,13 +299,15 @@ export const STREET_CFG = {
   HIT: TUNER_HIT,
   BOOST_KMH: 55,
   track: STREET_ROAD,
-  twoCarChance: () => 0.58,
+  twoCarChance: () => 0.62,
   NITRO: { near: 0.42, full: 3, boost: 1.6, show: 0.8, bonus: 'nitroBonus' },
 };
 
 // LINE: a corner pays when the car keeps within `width` of the racing line for `hold` seconds, `apex` of them near the apex, and is still on it at the exit.
 export const SUMMIT_CFG = {
   ...STREET_CFG,
+  ROW_S: 1.4,
+  twoCarChance: () => 0.65,
   START_KMH: 290,
   CRUISE_KMH: 330,
   LATERAL: 1.65,

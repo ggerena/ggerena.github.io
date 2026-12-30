@@ -17,7 +17,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.15';
+const APP_VERSION = '0.8.16';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -315,7 +315,7 @@ function paintUi() {
   $('lblRight').textContent = T.right;
   $('btnLeft').setAttribute('aria-label', T.left);
   $('btnRight').setAttribute('aria-label', T.right);
-  $('footNote').textContent = T.controlsNote;
+  $('footNote').textContent = st.sim.maze ? T.mazeNote : T.controlsNote;
   $('langSel').value = lang;
 
   paintEra(st);
@@ -462,6 +462,10 @@ const input = bindInput({
   canvas,
   btnLeft: $('btnLeft'),
   btnRight: $('btnRight'),
+  btnUp: $('btnUp'),
+  btnDown: $('btnDown'),
+  isMaze: () => Boolean(game.state.sim.maze),
+  onAim: game.aim,
   getPhase: () => game.state.phase,
   isRoad: () => game.state.sim.active,
   isBlocked: () => levels.isOpen() || document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()) || !!$('gg-fb-backdrop')?.classList.contains('open'),

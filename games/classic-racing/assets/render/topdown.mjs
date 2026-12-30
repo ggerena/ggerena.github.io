@@ -197,10 +197,11 @@ function drawCrash(ctx, state, theme) {
 
 function drawHero(ctx, state, theme) {
   const { sim, phase } = state;
-  const { x, y, scale } = (theme.heroAt || onRoad)(state);
+  const { x, y, scale, angle } = (theme.heroAt || onRoad)(state);
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
+  theme.face?.(ctx, angle);
   if (phase === 'crash') drawCrash(ctx, state, theme);
   else if ((phase !== 'over' || state.won) && !blinksOut(state)) {
     const skid = sim.slip > 0 && !state.reducedMotion ? Math.sign(Math.sin(sim.slip * 50)) * 2 : 0;

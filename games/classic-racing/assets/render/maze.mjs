@@ -1,4 +1,4 @@
-// Scene of 1980: the maze turns under the car so that left and right always match the buttons.
+// Scene of 1980: the map keeps its bearing and scrolls under the car, which turns to face its street.
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
 import { COLS, EDGE_TILES, HEADINGS, ROCKS, ROWS, activeChasers, createMaze, isOpen, nextTurns, tileOf } from '../rally-maze.mjs';
 import { px } from './eight-bit-world.mjs';
@@ -9,19 +9,22 @@ const EDGE = TILE * EDGE_TILES;
 const STREET = 46;
 const KERB = 3;
 const CAR_SCALE = 0.66;
-const HERO_Y = 214;
+const HERO_Y = H / 2;
 const PARKED = createMaze();
 const RED_CARS = [['#ff3030', '#ffd0d0'], ['#e01848', '#ffe14d'], ['#ff5a1e', '#ffffff']].map(([body, trim]) => ({ body, trim, tyre: '#080c28', glass: '#400c18' }));
 const BLOCKS = [['#d84c20', '#ff8c50'], ['#18a058', '#50d88c'], ['#8c4a1c', '#c07838']];
 const RADAR = { X: W - 100, Y: H - 100, SIZE: 92, CELL: 10 };
 
 const mazeOf = ({ sim }) => sim.maze || PARKED;
-const turnsOf = (maze, { reducedMotion }) => maze.dir - (reducedMotion ? 0 : maze.swing);
+const headingOf = (maze, { reducedMotion }) => ((maze.dir - (reducedMotion ? 0 : maze.swing)) * Math.PI) / 2;
 const centre = (maze) => tileOf(maze).map((v) => v * TILE);
 
 function heroAt(state) {
   const { settle } = mazeOf(state);
-  return { x: W / 2 + state.sim.playerX * HALF, y: PLAYER_Y + (HERO_Y - PLAYER_Y) * settle, scale: 1 + (CAR_SCALE - 1) * settle };
+  return {
+    x: W / 2 + state.sim.playerX * HALF, y: PLAYER_Y + (HERO_Y - PLAYER_Y) * settle, scale: 1 + (CAR_SCALE - 1) * settle,
+    angle: headingOf(mazeOf(state), state),
+  };
 }
 
 function upright(ctx, x, y, angle, draw) {
@@ -86,19 +89,19 @@ function drawArrow(ctx, side, booked) {
 function drawHints(ctx, maze) {
   const { c, r, sides } = nextTurns(maze);
   upright(ctx, c * EDGE, r * EDGE, (maze.dir * Math.PI) / 2, () => {
-    for (const side of sides) upright(ctx, side * EDGE * 0.32, 0, 0, () => drawArrow(ctx, side, maze.turn === side));
+    for (const side of sides) upright(ctx, side * EDGE * 0.32, 0, 0, () => drawArrow(ctx, side, maze.want === (maze.dir + side + 4) % 4));
   });
 }
 
-function drawWorld(ctx, state, maze, angle) {
+function drawWorld(ctx, state, maze) {
   drawBlocks(ctx);
   drawStreets(ctx);
   for (const [c, r, dir] of ROCKS) {
     const [dx, dy] = HEADINGS[dir];
-    upright(ctx, (c + dx / 2) * EDGE, (r + dy / 2) * EDGE, angle, () => drawRock(ctx));
+    upright(ctx, (c + dx / 2) * EDGE, (r + dy / 2) * EDGE, 0, () => drawRock(ctx));
   }
   if (state.phase === 'play' && maze.flags?.length) drawHints(ctx, maze);
-  for (const { c, r } of maze.flags || []) upright(ctx, c * EDGE, r * EDGE, angle, () => drawFlag(ctx));
+  for (const { c, r } of maze.flags || []) upright(ctx, c * EDGE, r * EDGE, 0, () => drawFlag(ctx));
   if (!maze.flags) return;
   activeChasers(maze).forEach((car, i) => {
     const [x, y] = centre(car);
@@ -111,15 +114,13 @@ function drawWorld(ctx, state, maze, angle) {
 
 function drawScene(ctx, state) {
   const maze = mazeOf(state);
-  const angle = (turnsOf(maze, state) * Math.PI) / 2;
   const { x, y } = heroAt(state);
   const [mx, my] = centre(maze);
   px(ctx, 0, 0, W, H, '#f0b428');
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(-angle);
   ctx.translate(-mx, -my);
-  drawWorld(ctx, state, maze, angle);
+  drawWorld(ctx, state, maze);
   ctx.restore();
 }
 
@@ -133,7 +134,7 @@ function drawRadar(ctx, state) {
   ctx.beginPath();
   ctx.rect(X, Y, SIZE, SIZE);
   ctx.clip();
-  upright(ctx, X + SIZE / 2, Y + SIZE / 2, (-turnsOf(maze, state) * Math.PI) / 2, () => {
+  upright(ctx, X + SIZE / 2, Y + SIZE / 2, 0, () => {
     ctx.translate((-(COLS - 1) * CELL) / 2, (-(ROWS - 1) * CELL) / 2);
     const dot = (at, size, color) => {
       const [x, y] = tileOf(at).map((v) => (v / EDGE_TILES) * CELL);
@@ -153,5 +154,5 @@ export const RALLY = createTopdown({
   player: { body: '#30b8ff', trim: '#ffffff', tyre: '#080c28', glass: '#ffe14d' },
   burst: ['#ffffff', '#ffe14d'],
   hud: { strip: '#080c28', label: '#ffe14d', ink: '#ffffff', life: '#ff4060', spent: '#2c3470' },
-  scene: drawScene, overlay: drawRadar, heroAt,
+  scene: drawScene, overlay: drawRadar, heroAt, face: (ctx, angle) => ctx.rotate(angle),
 });

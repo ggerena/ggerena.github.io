@@ -1,3 +1,5 @@
+import { readHeading } from './stick.mjs';
+
 const BUTTON = { A: 0, B: 1, X: 2, Y: 3, SELECT: 8, START: 9, LEFT: 14, RIGHT: 15 };
 const CAMERA = [BUTTON.B, BUTTON.X, BUTTON.Y];
 const DEADZONE = 0.4;
@@ -27,8 +29,15 @@ function readDir(pads, previous) {
   return cross || stickDir(pads, previous);
 }
 
-export function createGamepad({ getPhase, isBlocked = () => false, onDir, onStart, onPause, onCamera }) {
+function turnStick(pads, previous, onAim) {
+  const way = readHeading(pads, previous, DEADZONE, LET_GO);
+  if (way !== null && way !== previous) onAim(way);
+  return way;
+}
+
+export function createGamepad({ getPhase, isBlocked = () => false, isMaze = () => false, onAim, onDir, onStart, onPause, onCamera }) {
   let dir = 0;
+  let heading = null;
   let held = new Set();
 
   function act(pressed) {
@@ -45,11 +54,13 @@ export function createGamepad({ getPhase, isBlocked = () => false, onDir, onStar
     const before = held;
     held = new Set(Object.values(BUTTON).filter((button) => isDown(pads, button)));
     if (!blocked) act((button) => held.has(button) && !before.has(button));
-    const next = blocked ? 0 : readDir(pads, dir);
+    const maze = !blocked && isMaze() && getPhase() === 'play';
+    heading = turnStick(maze ? pads : [], heading, onAim);
+    const next = blocked || maze ? 0 : readDir(pads, dir);
     if (next === dir) return;
     dir = next;
     onDir(dir);
   }
-  poll.reset = () => { dir = 0; };
+  poll.reset = () => { dir = 0; heading = null; };
   return poll;
 }

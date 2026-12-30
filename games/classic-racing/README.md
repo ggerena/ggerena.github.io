@@ -1,9 +1,9 @@
-# Classic Racing (`v0.8.15`)
+# Classic Racing (`v0.8.16`)
 
 Juego web de carreras que muestra la evolución de los videojuegos de carreras cruzando un arco de evolución en plena carrera. Cubre **CRT (1974) → Noche (1976) → Mónaco (1979) → Rally (1980) → LCD (1981) → Turbo (1981) → 8 bits (1985) → 16 bits (1991) → 32 bits (1993) → Óvalo (1994) → Antigravedad (1995) → 64 bits (1997) → 128 bits (2001) → Calle (2003) → Cumbre (2004)**.
 
 - Identificador: `classic-racing`
-- Versión visible: `v0.8.15`
+- Versión visible: `v0.8.16`
 - Canvas lógico: `440 × 320`
 
 ## Cómo se juega
@@ -13,8 +13,8 @@ Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de 
 - **1974 · CRT**: vista desde arriba en blanco y negro. Tras los primeros autos aparecen aceite (el primer resbalón no quita vidas) y un camión largo. El motor suma un pulso retro que sigue la velocidad real (90-110 km/h) con un cambio automático LO a HI. 8 adelantamientos.
 - **1976 · Noche**: primera persona; los postes anuncian las curvas. Se avanza por tiempo (18 s). El motor simula 4 marchas con armónicos medios y el capó clásico de alto contraste queda fijo abajo.
 - **1979 · Mónaco**: primer color, con un puente anunciado que cierra un carril. 8 adelantamientos.
-- **1980 · Rally**: laberinto visto desde arriba. El auto avanza solo y cada toque de ◄ o ► reserva un giro de 90° en el próximo cruce; el laberinto gira para que izquierda y derecha coincidan siempre con los botones. Hay que tomar **10 banderas** esquivando 4 rocas y autos rojos que persiguen (el segundo aparece tras 6 banderas). El radar muestra las banderas que faltan, tu auto y los rojos.
-- **1981 · LCD**: la pantalla se achica dentro de una consola portátil. 4 adelantamientos en tres carriles.
+- **1980 · Rally**: laberinto visto desde arriba. El auto avanza solo y el mapa queda fijo y se desplaza bajo el auto, como en los laberintos de 1980; se maneja con cuatro direcciones (▲▼◄►, flechas/WASD, cruceta o stick, deslizar o tocar) y la orden se toma en el primer cruce que la permita. Hay que tomar **10 banderas** esquivando 4 rocas y autos rojos que persiguen (el segundo aparece tras 8 banderas). El radar muestra las banderas que faltan, tu auto y los rojos.
+- **1981 · LCD**: la pantalla se achica dentro de una consola portátil. 18 adelantamientos en tres carriles.
 - **1981 · Turbo**: ciudad, túnel y costa. 8 adelantamientos.
 - En **8 bits** la conducción es continua, con curvas que empujan el auto hacia afuera. El pasto frena y no suma adelantamientos; chocar el cartel lateral cuesta una vida.
 - Al completar cada nivel aparece un arco y cambia la era sin detener la carrera (cruce seguro, sin obstáculos).
@@ -29,7 +29,7 @@ Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de 
 - El nivel **2025 · HD** está archivado: su código, música y dibujo se conservan (`ARCHIVED` en `assets/eras.mjs`), pero no forma parte de la carrera, que cierra en 2004.
 - Los rivales se mueven dentro de su carril y algunos cambian de carril a lo lejos; mantienen su línea cuando están cerca.
 - En CRT y Mónaco el auto se desplaza de lado sin girar, y en Noche el capó queda fijo.
-- La carrera clásica se gana al alcanzar **278 puntos de avance** en total (adelantamientos más las 10 banderas de Rally). Tienes **3 vidas**.
+- La carrera clásica se gana al alcanzar **292 puntos de avance** en total (adelantamientos más las 10 banderas de Rally). Tienes **3 vidas**.
 - **Era Run** recorre las 15 eras en vueltas de 15 s: cerca de 4,5 minutos.
 - Al terminar, el resultado muestra el año alcanzado y los últimos 5 autos. **Compartir** envía o copia «Llegué hasta <AÑO> en Classic Racing — ¿Hasta qué año llegas tú?» y el enlace. Si pierdes, dice en qué nivel fue el último choque y cuánto faltó, sin revelar el año siguiente.
 
@@ -53,7 +53,7 @@ Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de 
 node scripts/verify.mjs
 ```
 
-Comprueba sintaxis, manifiesto PWA, service worker, textos en los cuatro idiomas, los 14 cruces en su umbral, meta a 278, los seis niveles de 1974 a 1981, marcador y resultado sin adelantar años, cruce sin choques conservando vidas/puntaje/carril, pausa y reinicio durante el cruce, 300 simulaciones sin input que nunca ganan y, en 8 bits, duración de 35–48 s, derrota sin input, pasto sin adelantamientos, consistencia a 30/60/120 Hz y cruce sin salto del auto; en 16 bits, duración, franjas, segundo cruce, lomas, movimiento reducido y presupuesto de dibujo; en 32 bits, derrape, tercer cruce, imagen del circuito y marcadores; desde el Óvalo, duración, dificultad, vida extra, cruces y música; estela, muro de energía (siempre queda una salida), roces y nitro; trazada de 2004; y el botón Compartir.
+Comprueba sintaxis, manifiesto PWA, service worker, textos en los cuatro idiomas, los 14 cruces en su umbral, meta a 292, los seis niveles de 1974 a 1981, marcador y resultado sin adelantar años, cruce sin choques conservando vidas/puntaje/carril, pausa y reinicio durante el cruce, 300 simulaciones sin input que nunca ganan y, en 8 bits, duración de 35–48 s, derrota sin input, pasto sin adelantamientos, consistencia a 30/60/120 Hz y cruce sin salto del auto; en 16 bits, duración, franjas, segundo cruce, lomas, movimiento reducido y presupuesto de dibujo; en 32 bits, derrape, tercer cruce, imagen del circuito y marcadores; desde el Óvalo, duración, dificultad, vida extra, cruces y música; estela, muro de energía (siempre queda una salida), roces y nitro; trazada de 2004; y el botón Compartir.
 
 Para probar en local sirve la carpeta como sitio estático (por ejemplo `python -m http.server 8080`) y abre `http://localhost:8080`.
 
