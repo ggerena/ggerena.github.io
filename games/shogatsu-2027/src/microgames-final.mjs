@@ -43,7 +43,7 @@ const DEGREE = Math.PI / 180;
 const KOMA_GOAL = [270, 450, 630].map((degrees) => degrees * DEGREE);
 const KOMA_KEY = 60 * DEGREE;
 const KOMA_JUMP = 120 * DEGREE;
-export const KOMA_RING = { min: 35, max: 135 };
+export const KOMA_RING = { min: 35, max: 155 };
 
 export const komaTurned = (s) => s.banked + s.peak;
 export const komaProgress = (s) => Math.min(1, komaTurned(s) / KOMA_GOAL[s.level - 1]);

@@ -91,12 +91,7 @@ export const OVERLAYS = {
     pillLabel(c, hintOf(view), { x: hint[0], y: y + hint[1], size: 21, width: 330 });
     drawGesture(c, micro, game.t);
   },
-  act(c, { game }) {
-    if (game.learned) return;
-    c.globalAlpha = 0.6;
-    drawGesture(c, game.micro, game.t, true);
-    c.globalAlpha = 1;
-  },
+  act() {},
   result(c, view) {
     const { game, lang, age } = view;
     const win = game.micro.outcome === 'win';

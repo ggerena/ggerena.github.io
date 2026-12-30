@@ -85,7 +85,7 @@ const DEGREE = Math.PI / 180;
 const KOMA_GOAL = [270, 450, 630].map((degrees) => degrees * DEGREE);
 const KOMA_KEY = 60 * DEGREE;
 const KOMA_JUMP = 120 * DEGREE;
-const KOMA_RING = { min: 35, max: 135 };
+const KOMA_RING = { min: 35, max: 155 };
 
 const komaTurned = (s) => s.banked + s.peak;
 const komaProgress = (s) => Math.min(1, komaTurned(s) / KOMA_GOAL[s.level - 1]);
@@ -684,7 +684,7 @@ const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.16';
+const VERSION = '0.4.17';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -2840,12 +2840,7 @@ const OVERLAYS = {
     pillLabel(c, hintOf(view), { x: hint[0], y: y + hint[1], size: 21, width: 330 });
     drawGesture(c, micro, game.t);
   },
-  act(c, { game }) {
-    if (game.learned) return;
-    c.globalAlpha = 0.6;
-    drawGesture(c, game.micro, game.t, true);
-    c.globalAlpha = 1;
-  },
+  act() {},
   result(c, view) {
     const { game, lang, age } = view;
     const win = game.micro.outcome === 'win';

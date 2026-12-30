@@ -1,4 +1,4 @@
-# ひつじの おしょうがつ！ (`v0.4.16`)
+# ひつじの おしょうがつ！ (`v0.4.17`)
 
 *El Año Nuevo de la Oveja* / *Sheep's New Year*. Microjuegos rápidos de Año Nuevo (Año de la Oveja 未) con 3 mandarinas como vidas, en japonés, español, inglés, portugués, coreano y chino.
 
@@ -32,7 +32,7 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app-<
 - Durante la orden, `demo.mjs` muestra el gesto sobre el objeto real antes de 0,5 s, sin tocar el estado de la ronda. En `bell` y `soba` usa la duración y el recorrido reales del nivel: imitarla gana.
 - Si en `bell` se suelta fuera del dorado, durante el resultado (0,55 s) el marcador queda donde se soltó y una flecha apunta a la franja: celeste hacia la derecha si faltó, roja hacia la izquierda si se pasó. Ahí no salen las mascotas, que taparían el medidor.
 - Código visual: dorado = zona o momento de acierto, rojo = peligro, línea punteada = recorrido.
-- La guía animada sigue en la acción hasta que `learned.mjs` reconoce el gesto correcto; un toque accidental no la oculta. En `mochi`, `bell` y `sheep` el gesto correcto ya gana la ronda.
+- La guía animada sale solo durante la orden y la demostración inicial; en la acción se oculta para no tapar la campana ni el medidor. `game.mjs` sigue marcando `learned` con `learned.mjs`. En `mochi`, `bell` y `sheep` el gesto correcto ya gana la ronda.
 - Cada ronda ganada suma 100 × nivel; el jefe da 300 puntos y 1 mandarina (máximo 3). El nivel máximo es 3; desde ahí SPEED UP no sale más, porque ya nada se acelera.
 - El omikuji usa las rondas ganadas: 小吉 0–4, 中吉 5–9, 大吉 10–14, 超大吉 15 o más.
 - Tras una pausa, la ronda en curso vuelve a su orden, porque retomar una acción de 3 s a medias sería injusto. El jefe conserva aciertos y fallos: pausar no borra errores ni quita golpes ya dados.
@@ -63,7 +63,7 @@ El ZIP de portales lleva solo `index.html` (sin el enlace al manifiesto), `app-<
 
 - En `hanetsuki` y `boss`, tocar fuera de la ventana bloquea la paleta (450 ms o hasta que pase el proyectil ya lanzado), y tocar bloqueado renueva el bloqueo: así machacar no gana. El aro se ilumina solo mientras la paleta puede acertar.
 - Los aciertos parciales emiten `combo` (estrellas y tono ascendente) y el primer fallo ante el jefe, `slip`.
-- En `koma` cuenta el trazo entre 35 y 135 unidades del centro. Cada trazo suma su mayor avance neto, así que levantar el dedo lo conserva y el vaivén no gana. Cada tecla suma 60°.
+- En `koma` cuenta el trazo entre 35 y 155 unidades del centro. Cada trazo suma su mayor avance neto, así que levantar el dedo lo conserva y el vaivén no gana. Cada tecla suma 60°.
 
 ## Desbloqueo por fecha
 
