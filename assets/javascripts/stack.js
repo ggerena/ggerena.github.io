@@ -10,7 +10,7 @@ const specGame = specs.querySelector('.spec-game');
 const previewLabel = specs.querySelector('[data-i18n="preview"]');
 const layers = document.querySelector('.layers');
 const plate = document.querySelector('.plate');
-const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860', '#ffd166', '#9ad9a3'];
+const inks = ['#fd6777', '#50d7c4', '#d6e97b', '#ffa860', '#ffd166', '#c8a6ff'];
 const ink = '#192439';
 const MODIFIERS = ['ctrlKey', 'shiftKey', 'metaKey', 'altKey'];
 const white = '#fff9e7';
@@ -288,7 +288,7 @@ function render(time = 0) {
 
 function nameSpecs() {
   const card = cards[preview ?? selected];
-  specGame.textContent = card.querySelector('.serial').textContent + ' \u00b7 ' + card.querySelector('.cart-name').textContent;
+  specGame.textContent = card.querySelector('.serial').firstChild.textContent + ' \u00b7 ' + card.querySelector('.cart-name').textContent;
 }
 
 function animate() {
@@ -355,6 +355,9 @@ layers.addEventListener('click', () => {
   animate();
 });
 reduced.addEventListener('change', animate);
+document.querySelectorAll('[data-until]').forEach(tag => {
+  tag.hidden = Date.now() > Date.parse(tag.dataset.until);
+});
 printLabels();
 select(0);
 stage.hidden = layers.hidden = viewer.hidden = specs.hidden = false;

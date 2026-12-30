@@ -109,8 +109,8 @@
 }
   </script>
   <link rel="preload" href="/assets/fonts/jersey10.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/dotgothic16-ja.woff2?v=307" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=307">
+  <link rel="preload" href="/assets/fonts/dotgothic16-ja.woff2?v=308" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=308">
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" hidden>
@@ -166,7 +166,7 @@
         </li>
         <li>
           <a class="cart" href="/games/classic-racing/" data-game="classic-racing" aria-describedby="game-2">
-            <span class="serial">GG-03</span>
+            <span class="serial">GG-03<span class="ribbon updated" data-i18n="ribbon-updated" data-until="2027-01-13">UPDATED</span></span>
             <canvas width="96" height="48" aria-hidden="true"></canvas>
             <span class="cart-name">Classic Racing</span>
           </a>
@@ -180,14 +180,14 @@
         </li>
         <li>
           <a class="cart" href="/games/shogatsu-2027/" data-game="shogatsu-2027" aria-describedby="game-4">
-            <span class="serial">GG-05</span>
+            <span class="serial">GG-05<span class="ribbon updated" data-i18n="ribbon-updated" data-until="2027-01-13">UPDATED</span></span>
             <canvas width="96" height="48" aria-hidden="true"></canvas>
             <span class="cart-name" data-i18n="title-shogatsu">Sheep's New Year</span>
           </a>
         </li>
         <li>
           <a class="cart" href="/games/gatitos-doctores/" data-game="gatitos-doctores" aria-describedby="game-5">
-            <span class="serial">GG-06</span>
+            <span class="serial">GG-06<span class="ribbon new" data-i18n="ribbon-new" data-until="2027-01-12">NEW</span></span>
             <canvas width="96" height="48" aria-hidden="true"></canvas>
             <span class="cart-name" data-i18n="title-doctores">Gatitos Doctores</span>
           </a>
@@ -195,10 +195,14 @@
       </ul>
     </section>
     <section class="viewer" aria-live="polite" aria-atomic="true" hidden>
-      <div class="slide on">
+      <div class="slide on" data-game="gatitos-navidad">
         <div>
           <h3>Gatitos de Navidad</h3>
-          <p id="game-0" data-i18n="game-0">Beat 12 tiny Christmas challenges.</p>
+          <div class="pitch" id="game-0">
+            <p class="hook" data-i18n="hook-0">React before time runs out!</p>
+            <p data-i18n="game-0">Beat 12 tiny Christmas challenges.</p>
+            <p class="how"><b data-i18n="how">How to play</b> <span data-i18n="how-0">Tap, drag or hold as each challenge asks. Keyboard: arrows and Space.</span></p>
+          </div>
         </div>
         <a class="btn primary" href="/games/gatitos-navidad/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Gatitos de Navidad</span></a>
         <!-- Futuros portales: agrega otro <a class="portal-badge portal-x" ...> dentro de .portal-links y su clave data-i18n en los 4 idiomas. -->
@@ -207,31 +211,47 @@
           <a class="portal-badge portal-plicy" href="https://plicy.net/GamePlay/245298" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-plicy"/></svg><span data-i18n="also-plicy">Also on PLiCy</span><span class="sr-only"> — Gatitos de Navidad</span></a>
         </div>
       </div>
-      <div class="slide">
+      <div class="slide" data-game="rocoto">
         <div>
           <h3>Rocoto</h3>
-          <p id="game-1" data-i18n="game-1">Tilt the hills and roll through three levels.</p>
+          <div class="pitch" id="game-1">
+            <p class="hook" data-i18n="hook-1">Tilt the world and roll!</p>
+            <p data-i18n="game-1">Eat fruit, split into little Rocotos and sing your way to the rainbow.</p>
+            <p class="how"><b data-i18n="how">How to play</b> <span data-i18n="how-1">Tilt your phone or tap the arrows. Keyboard: A/D to tilt, Space to jump, S to split.</span></p>
+          </div>
         </div>
         <a class="btn primary" href="/games/rocoto/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Rocoto</span></a>
       </div>
-      <div class="slide">
+      <div class="slide" data-game="classic-racing">
         <div>
           <h3>Classic Racing</h3>
-          <p id="game-2" data-i18n="game-2">Race through 4 arcade eras in one run: LCD, 8-bit, 16-bit and 32-bit.</p>
+          <div class="pitch" id="game-2">
+            <p class="hook" data-i18n="hook-2">Dodge traffic and jump through time!</p>
+            <p data-i18n="game-2">One race through 15 eras of racing games, from 1974 to 2004.</p>
+            <p class="how"><b data-i18n="how">How to play</b> <span data-i18n="how-2">Tap ◄ ► or use ← → (or A/D). Gamepads work too.</span></p>
+          </div>
         </div>
         <a class="btn primary" href="/games/classic-racing/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Classic Racing</span></a>
       </div>
-      <div class="slide">
+      <div class="slide" data-game="red-dot">
         <div>
           <h3>Red Dot</h3>
-          <p id="game-3" data-i18n="game-3">Lead the cat up the shelves with a laser.</p>
+          <div class="pitch" id="game-3">
+            <p class="hook" data-i18n="hook-3">Move the light, lure the cat!</p>
+            <p data-i18n="game-3">Lead the cat up the shelves with a laser.</p>
+            <p class="how"><b data-i18n="how">How to play</b> <span data-i18n="how-3">Move the light with your finger or mouse. Keyboard: arrows or WASD; Space turns the laser off.</span></p>
+          </div>
         </div>
         <a class="btn primary" href="/games/red-dot/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only"> Red Dot</span></a>
       </div>
-      <div class="slide">
+      <div class="slide" data-game="shogatsu-2027">
         <div>
           <h3 data-i18n="title-shogatsu">Sheep's New Year</h3>
-          <p id="game-4" data-i18n="game-shogatsu">Join the sheep in Japanese New Year minigames.</p>
+          <div class="pitch" id="game-4">
+            <p class="hook" data-i18n="hook-4">Pound mochi and ring the bell!</p>
+            <p data-i18n="game-shogatsu">Join the sheep in Japanese New Year minigames.</p>
+            <p class="how"><b data-i18n="how">How to play</b> <span data-i18n="how-4">Tap, drag or hold as each order says. Keyboard: arrows and Space.</span></p>
+          </div>
         </div>
         <a class="btn primary" href="/games/shogatsu-2027/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only" data-i18n="title-shogatsu"> Sheep's New Year</span></a>
         <div class="portal-links">
@@ -239,10 +259,14 @@
           <a class="portal-badge portal-plicy" href="https://plicy.net/GamePlay/245465" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-plicy"/></svg><span data-i18n="also-plicy">Also on PLiCy</span><span class="sr-only"> — Sheep's New Year</span></a>
         </div>
       </div>
-      <div class="slide">
+      <div class="slide" data-game="gatitos-doctores">
         <div>
           <h3 data-i18n="title-doctores">Gatitos Doctores</h3>
-          <p id="game-5" data-i18n="game-doctores">Treat kitten patients with gentle care and real clinic logic.</p>
+          <div class="pitch" id="game-5">
+            <p class="hook" data-i18n="hook-5">Heal the sick kittens!</p>
+            <p data-i18n="game-doctores">Treat kitten patients with gentle care and real clinic logic.</p>
+            <p class="how"><b data-i18n="how">How to play</b> <span data-i18n="how-5">Tap and drag to treat each kitten. Keyboard: arrows, Space and Enter.</span></p>
+          </div>
         </div>
         <a class="btn primary" href="/games/gatitos-doctores/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Play</span><span class="sr-only" data-i18n="title-doctores"> Gatitos Doctores</span></a>
       </div>
@@ -276,6 +300,39 @@
         </div>
       </div>
     </section>
+    <section class="library news" aria-labelledby="news">
+      <h2 id="news"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="news">What’s new</span></h2>
+      <ul role="list">
+        <li data-game="classic-racing">
+          <a href="/games/classic-racing/">
+            <time datetime="2026-12-30" data-i18n="d30">Dec 30</time>
+            <strong>Classic Racing</strong>
+            <span data-i18n="news-racing">New 1980 Rally level: a top-down maze with flags to grab.</span>
+          </a>
+        </li>
+        <li data-game="shogatsu-2027">
+          <a href="/games/shogatsu-2027/">
+            <time datetime="2026-12-30" data-i18n="d30">Dec 30</time>
+            <strong data-i18n="title-shogatsu">Sheep's New Year</strong>
+            <span data-i18n="news-sheep">Easier spinning top, and the guide no longer covers the action.</span>
+          </a>
+        </li>
+        <li data-game="gatitos-doctores">
+          <a href="/games/gatitos-doctores/">
+            <time datetime="2026-12-29" data-i18n="d29">Dec 29</time>
+            <strong data-i18n="title-doctores">Gatitos Doctores</strong>
+            <span data-i18n="news-doctores">New on GG System: a storybook clinic for sick kittens.</span>
+          </a>
+        </li>
+        <li data-game="red-dot">
+          <a href="/games/red-dot/">
+            <time datetime="2026-12-29" data-i18n="d29">Dec 29</time>
+            <strong>Red Dot</strong>
+            <span data-i18n="news-reddot">A new hint shows where the cat can jump.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
     <section class="library" aria-labelledby="trailers">
       <h2 id="trailers"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="trailers">Trailers</span></h2>
       <ul class="tapes" role="list">
@@ -283,7 +340,7 @@
           <span class="serial">GG-05</span>
           <a class="trailer" href="https://youtu.be/omfNpFaSrj4" data-video="omfNpFaSrj4">
             <img src="/assets/images/trailer-shogatsu-2027.webp" loading="lazy" width="640" height="360" alt="" decoding="async">
-            <span class="btn primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="trailer">Watch trailer</span></span>
+            <span class="btn"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="trailer">Watch trailer</span></span>
             <span class="sr-only trailer-name" data-i18n="title-shogatsu">Sheep's New Year</span>
           </a>
           <h3 data-i18n="title-shogatsu">Sheep's New Year</h3>
@@ -292,7 +349,7 @@
           <span class="serial">GG-01</span>
           <a class="trailer" href="https://youtu.be/crehVI__z-Y" data-video="crehVI__z-Y">
             <img src="/assets/images/trailer-gatitos-navidad.webp" loading="lazy" width="640" height="360" alt="" decoding="async">
-            <span class="btn primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="trailer">Watch trailer</span></span>
+            <span class="btn"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="trailer">Watch trailer</span></span>
             <span class="sr-only trailer-name">Gatitos de Navidad</span>
           </a>
           <h3>Gatitos de Navidad</h3>
@@ -301,7 +358,13 @@
     </section>
   </main>
   <footer class="foot">
-    <span>Gery Gerena © 2026 · <span data-site-version>v3.07</span></span>
+    <div class="wish">
+      <p data-i18n="wish">What game should I make next?</p>
+      <a href="https://x.com/ggerena" target="_blank" rel="noopener noreferrer">X</a>
+      <a href="https://ggerena.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>
+      <a href="https://plicy.net/GamePlay/245465" target="_blank" rel="noopener noreferrer">PLiCy</a>
+    </div>
+    <span>Gery Gerena © 2026 · <span data-site-version>v3.08</span></span>
   </footer>
   <script>
     const i18n = {
@@ -322,8 +385,8 @@
         "trailers": "Trailers",
         "trailer": "Watch trailer",
         "game-0": "Beat 12 tiny Christmas challenges.",
-        "game-1": "Tilt the hills and roll through three levels.",
-        "game-2": "Race through 4 arcade eras in one run: LCD, 8-bit, 16-bit and 32-bit.",
+        "game-1": "Eat fruit, split into little Rocotos and sing your way to the rainbow.",
+        "game-2": "One race through 15 eras of racing games, from 1974 to 2004.",
         "game-3": "Lead the cat up the shelves with a laser.",
         "title-shogatsu": "Sheep's New Year",
         "game-shogatsu": "Join the sheep in Japanese New Year minigames.",
@@ -337,7 +400,30 @@
         "detail-2": "Start on a 1980s LCD handheld and evolve live through 8-bit curves, 16-bit coastal highways and 32-bit 3D polygons with drifting. Audio evolves from piezo beeps to FM synth and techno.",
         "detail-3": "You steer the laser. The cat chooses when to jump. Knock ornaments down for combos or sneak past. Physics drives the falls, procedural pose blending animates the cat and simulated players test the game.",
         "detail-shogatsu": "Minigames inspired by Japanese New Year (Shōgatsu), built with Canvas 2D and synthesized Web Audio.",
-        "detail-doctores": "A cozy storybook clinic where you diagnose and heal kitten patients through tactile minigames."
+        "detail-doctores": "A cozy storybook clinic where you diagnose and heal kitten patients through tactile minigames.",
+        "how": "How to play",
+        "news": "What’s new",
+        "ribbon-new": "NEW",
+        "ribbon-updated": "UPDATED",
+        "d30": "Dec 30",
+        "d29": "Dec 29",
+        "wish": "What game should I make next?",
+        "hook-0": "React before time runs out!",
+        "hook-1": "Tilt the world and roll!",
+        "hook-2": "Dodge traffic and jump through time!",
+        "hook-3": "Move the light, lure the cat!",
+        "hook-4": "Pound mochi and ring the bell!",
+        "hook-5": "Heal the sick kittens!",
+        "how-0": "Tap, drag or hold as each challenge asks. Keyboard: arrows and Space.",
+        "how-1": "Tilt your phone or tap the arrows. Keyboard: A/D to tilt, Space to jump, S to split.",
+        "how-2": "Tap ◄ ► or use ← → (or A/D). Gamepads work too.",
+        "how-3": "Move the light with your finger or mouse. Keyboard: arrows or WASD; Space turns the laser off.",
+        "how-4": "Tap, drag or hold as each order says. Keyboard: arrows and Space.",
+        "how-5": "Tap and drag to treat each kitten. Keyboard: arrows, Space and Enter.",
+        "news-racing": "New 1980 Rally level: a top-down maze with flags to grab.",
+        "news-sheep": "Easier spinning top, and the guide no longer covers the action.",
+        "news-doctores": "New on GG System: a storybook clinic for sick kittens.",
+        "news-reddot": "A new hint shows where the cat can jump."
       },
       "es": {
         "ui-lang": "Idioma",
@@ -356,8 +442,8 @@
         "trailers": "Tráilers",
         "trailer": "Ver tráiler",
         "game-0": "Supera 12 microjuegos navideños.",
-        "game-1": "Inclina el terreno y rueda por tres niveles.",
-        "game-2": "Cruza 4 eras arcade en una sola carrera: LCD, 8, 16 y 32 bits.",
+        "game-1": "Come frutas, divídete en pequeños Rocotos y llega cantando al arcoíris.",
+        "game-2": "Una sola carrera por 15 eras de juegos de autos, de 1974 a 2004.",
         "game-3": "Guía al gato por las repisas con el láser.",
         "title-shogatsu": "El Año Nuevo de la Oveja",
         "game-shogatsu": "Acompaña a la oveja en minijuegos de Año Nuevo japonés.",
@@ -371,7 +457,30 @@
         "detail-2": "Parte en una consola LCD de los 80 y evoluciona en vivo por curvas de 8 bits, costas de 16 bits y polígonos 3D de 32 bits con derrape. El audio evoluciona de pitidos piezo a sintetizador FM y techno.",
         "detail-3": "Tú mueves el láser y el gato decide cuándo saltar. Bota adornos para encadenar combos o avanza con sigilo. Caídas con física, animación procedural por mezcla de poses y pruebas automáticas con jugadores simulados.",
         "detail-shogatsu": "Minijuegos inspirados en el Año Nuevo japonés (Shōgatsu), hechos en Canvas 2D con audio sintetizado en Web Audio.",
-        "detail-doctores": "Una clínica ilustrada donde diagnosticas y cuidas gatitos con minijuegos táctiles y audio sintetizado en Web Audio."
+        "detail-doctores": "Una clínica ilustrada donde diagnosticas y cuidas gatitos con minijuegos táctiles y audio sintetizado en Web Audio.",
+        "how": "Cómo se juega",
+        "news": "Novedades",
+        "ribbon-new": "NUEVO",
+        "ribbon-updated": "ACTUALIZADO",
+        "d30": "30 dic",
+        "d29": "29 dic",
+        "wish": "¿Qué juego quieres que haga?",
+        "hook-0": "¡Reacciona antes de que se acabe el tiempo!",
+        "hook-1": "¡Inclina el mundo y rueda!",
+        "hook-2": "¡Esquiva autos y salta en el tiempo!",
+        "hook-3": "¡Mueve la luz y atrae al gato!",
+        "hook-4": "¡Machaca mochi y toca la campana!",
+        "hook-5": "¡Sana a los gatitos enfermos!",
+        "how-0": "Toca, arrastra o mantén según pida cada reto. Teclado: flechas y Espacio.",
+        "how-1": "Inclina el teléfono o usa las flechas. Teclado: A/D inclina, Espacio salta, S divide.",
+        "how-2": "Toca ◄ ► o usa ← → (o A/D). También con control.",
+        "how-3": "Mueve la luz con el dedo o el mouse. Teclado: flechas o WASD; Espacio apaga el láser.",
+        "how-4": "Toca, arrastra o mantén según la orden. Teclado: flechas y Espacio.",
+        "how-5": "Toca y arrastra para atender a cada gatito. Teclado: flechas, Espacio y Enter.",
+        "news-racing": "Nuevo nivel Rally 1980: un laberinto visto desde arriba con banderas.",
+        "news-sheep": "El trompo es más fácil y la guía ya no tapa la jugada.",
+        "news-doctores": "Llega a GG System: una clínica de cuento para gatitos enfermos.",
+        "news-reddot": "Una nueva señal muestra adónde puede saltar el gato."
       },
       "pt": {
         "ui-lang": "Idioma",
@@ -390,8 +499,8 @@
         "trailers": "Trailers",
         "trailer": "Ver trailer",
         "game-0": "Vença 12 microjogos de Natal.",
-        "game-1": "Incline o terreno e role por três fases.",
-        "game-2": "Atravesse 4 eras do arcade numa só corrida: LCD, 8, 16 e 32 bits.",
+        "game-1": "Coma frutas, divida-se em pequenos Rocotos e chegue cantando ao arco-íris.",
+        "game-2": "Uma só corrida por 15 eras de jogos de carro, de 1974 a 2004.",
         "game-3": "Guie o gato pelas prateleiras com um laser.",
         "title-shogatsu": "Ano Novo da Ovelha",
         "game-shogatsu": "Acompanhe a ovelha em minijogos de Ano Novo japonês.",
@@ -405,7 +514,30 @@
         "detail-2": "Comece num portátil LCD dos anos 80 e evolua ao vivo por curvas 8-bit, rodovias costeiras 16-bit e polígonos 3D 32-bit com drift. O áudio evolui de bipes piezo a sintetizador FM e techno.",
         "detail-3": "Você controla o laser e o gato decide quando pular. Derrube enfeites para fazer combos ou passe de fininho. As quedas usam física, a mistura procedural de poses anima o gato e jogadores simulados testam o jogo.",
         "detail-shogatsu": "Minijogos inspirados no Ano Novo japonês (Shōgatsu), feitos em Canvas 2D com áudio sintetizado em Web Audio.",
-        "detail-doctores": "Uma clínica ilustrada onde você diagnostica e cuida de gatinhos em minijogos táteis com Canvas 2D e Web Audio."
+        "detail-doctores": "Uma clínica ilustrada onde você diagnostica e cuida de gatinhos em minijogos táteis com Canvas 2D e Web Audio.",
+        "how": "Como jogar",
+        "news": "Novidades",
+        "ribbon-new": "NOVO",
+        "ribbon-updated": "ATUALIZADO",
+        "d30": "30 dez",
+        "d29": "29 dez",
+        "wish": "Que jogo você quer que eu faça?",
+        "hook-0": "Reaja antes que o tempo acabe!",
+        "hook-1": "Incline o mundo e role!",
+        "hook-2": "Desvie dos carros e salte no tempo!",
+        "hook-3": "Mova a luz e atraia o gato!",
+        "hook-4": "Bata o mochi e toque o sino!",
+        "hook-5": "Cure os gatinhos doentes!",
+        "how-0": "Toque, arraste ou segure conforme cada desafio. Teclado: setas e Espaço.",
+        "how-1": "Incline o celular ou use as setas. Teclado: A/D inclina, Espaço pula, S divide.",
+        "how-2": "Toque ◄ ► ou use ← → (ou A/D). Também com controle.",
+        "how-3": "Mova a luz com o dedo ou o mouse. Teclado: setas ou WASD; Espaço desliga o laser.",
+        "how-4": "Toque, arraste ou segure conforme a ordem. Teclado: setas e Espaço.",
+        "how-5": "Toque e arraste para cuidar de cada gatinho. Teclado: setas, Espaço e Enter.",
+        "news-racing": "Nova fase Rally 1980: um labirinto visto de cima com bandeiras.",
+        "news-sheep": "O pião ficou mais fácil e o guia não cobre mais a jogada.",
+        "news-doctores": "Chegou ao GG System: uma clínica de conto para gatinhos doentes.",
+        "news-reddot": "Um novo sinal mostra para onde o gato pode pular."
       },
       "ja": {
         "ui-lang": "言語",
@@ -424,8 +556,8 @@
         "trailers": "トレーラー",
         "trailer": "トレーラーを 見る",
         "game-0": "クリスマスの ミニゲームを 12こ ぜんぶ クリアしよう！",
-        "game-1": "じめんを かたむけて、3つの ステージを ころがろう！",
-        "game-2": "1回の プレイで、LCD・8ビット・16ビット・32ビットの 4つの 時代を はしる レースです。",
+        "game-1": "くだものを 食べて、小さい Rocotoに 分かれて、にじまで 行こう！",
+        "game-2": "1回の レースで、1974年から 2004年まで 15の 時代を はしります。",
         "game-3": "レーザーで ねこを たなの 上まで つれていこう！",
         "title-shogatsu": "ひつじの おしょうがつ！",
         "game-shogatsu": "ひつじと いっしょに、おしょうがつの ミニゲームを たのしもう！",
@@ -439,13 +571,36 @@
         "detail-2": "1980年代の LCDの おもちゃから スタートします。8ビットの カーブ、16ビットの 海の そばの 道、ドリフトが できる 32ビットの 3Dポリゴンへ、ゲームの 中で どんどん かわります。音も ピコピコ音から FM音源、テクノに かわります。",
         "detail-3": "レーザーを うごかすのは あなたです。ねこが ジャンプする タイミングを 決めます。かざりを おとして コンボを ねらうか、しずかに すすむか、えらべます。おちる 動きは 物理で 計算し、ねこの 動きは ポーズを あわせて つくります。テストは コンピューターの プレイヤーが します。",
         "detail-shogatsu": "にほんの おしょうがつを テーマにした ミニゲームです。Canvas 2Dと Web Audioで つくりました。ブラウザで あそべます。",
-        "detail-doctores": "あたたかい クリニックで、ねこの びょうきを しらべて なおす ミニゲームです。Canvas 2Dと Web Audioで つくりました。ブラウザで あそべます。"
+        "detail-doctores": "あたたかい クリニックで、ねこの びょうきを しらべて なおす ミニゲームです。Canvas 2Dと Web Audioで つくりました。ブラウザで あそべます。",
+        "how": "あそびかた",
+        "news": "おしらせ",
+        "ribbon-new": "新作",
+        "ribbon-updated": "更新",
+        "d30": "12月30日",
+        "d29": "12月29日",
+        "wish": "どんな ゲームを 作って ほしいですか？",
+        "hook-0": "時間が なくなる 前に うごこう！",
+        "hook-1": "せかいを かたむけて ころがろう！",
+        "hook-2": "車を よけて、時代を とびこえよう！",
+        "hook-3": "光を うごかして、ねこを よぼう！",
+        "hook-4": "もちを ついて、かねを ならそう！",
+        "hook-5": "びょうきの ねこを なおそう！",
+        "how-0": "タップ、ドラッグ、長おしで あそびます。キー：やじるしと Space。",
+        "how-1": "スマホを かたむけるか、やじるしを タップ。キー：A/Dで かたむける、Spaceで ジャンプ、Sで 分かれる。",
+        "how-2": "◄ ► を タップ、または ← →（A/D）キー。コントローラーも つかえます。",
+        "how-3": "ゆびか マウスで 光を うごかします。キー：やじるし・WASD。Spaceで 光を けします。",
+        "how-4": "タップ、ドラッグ、長おしで あそびます。キー：やじるしと Space。",
+        "how-5": "タップと ドラッグで ねこを なおします。キー：やじるし、Space、Enter。",
+        "news-racing": "新しい「1980 ラリー」：上から 見る めいろで はたを あつめます。",
+        "news-sheep": "こまが かんたんに なりました。ガイドが じゃまに なりません。",
+        "news-doctores": "新しい ゲーム：ねこの びょういんの おはなしです。",
+        "news-reddot": "ねこが ジャンプできる ところが わかるように なりました。"
       }
     };
   </script>
   <script src="/assets/javascripts/language.js"></script>
-  <script type="module" src="/assets/javascripts/feedback.js?v=307"></script>
-  <script type="module" src="/assets/javascripts/stack.js?v=307"></script>
+  <script type="module" src="/assets/javascripts/feedback.js?v=308"></script>
+  <script type="module" src="/assets/javascripts/stack.js?v=308"></script>
   <script type="module" src="/assets/javascripts/trailers.js?v=306"></script>
 </body>
 </html>
