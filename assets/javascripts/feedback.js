@@ -1,4 +1,4 @@
-const SITE_VERSION = '3.06';
+const SITE_VERSION = '3.07';
 const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 const COPY = {
   en: {
@@ -41,17 +41,17 @@ const COPY = {
     err: 'Não foi possível enviar. Tente novamente.',
   },
   ja: {
-    btn: 'お問い合わせ',
-    title: 'お問い合わせ',
-    placeholder: 'バグ報告や改善アイデア、サイトやゲームの感想があれば教えてください',
-    privacy: 'サイトとゲーム改善のための匿名送信です。個人情報（氏名・メール・電話など）は入力しないでください。ブラウザ・OS・画面サイズなどの技術情報が添付されます。',
-    send: '送信',
-    sending: '送信中…',
-    cancel: '閉じる',
-    ok: 'ありがとうございます！送信しました。',
-    tooShort: '3文字以上入力してください。',
-    wait: '少し待ってからもう一度送信してください。',
-    err: '送信できませんでした。もう一度お試しください。',
+    btn: 'メッセージ',
+    title: 'メッセージ',
+    placeholder: 'バグや アイデア、サイトや ゲームの 感想が あれば 教えてください。',
+    privacy: 'サイトと ゲームを よくする ための、名前を 出さない メッセージです。名前・メール・電話番号などの 個人の 情報は 書かないでください。ブラウザ・OS・画面の 大きさなどの 情報が いっしょに おくられます。',
+    send: '送る',
+    sending: '送っています…',
+    cancel: 'とじる',
+    ok: 'ありがとうございます！メッセージを おくりました。',
+    tooShort: '3つ以上の 文字で 書いてください。',
+    wait: 'すこし 待ってから、もう いちど おくってください。',
+    err: 'おくれませんでした。もう いちど おくってください。',
   },
 };
 
