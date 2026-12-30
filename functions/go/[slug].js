@@ -3,6 +3,7 @@ import { FALLBACK_URL, TARGETS, TELEMETRY_ENDPOINT } from './_targets.js';
 const SLUG_RE = /^[a-z0-9-]{1,64}$/;
 const TOKEN_RE = /^[a-z0-9._-]+$/i;
 const REF_RE = /^[a-z0-9.-]{1,64}$/;
+const BOT_UA_RE = /(?:googlebot|bingbot|twitterbot|discordbot|telegrambot|slackbot|facebookexternalhit|facebot|linkedinbot|applebot|duckduckbot|yandexbot|baiduspider|ahrefsbot|semrushbot|mj12bot|petalbot|bytespider|gptbot|claudebot|ccbot|oai-searchbot|perplexitybot|amazonbot|redditbot|pinterestbot|skypeuripreview|whatsapp|embedly|iframely|vkshare|w3c_validator|feedly|headlesschrome|playwright|puppeteer|curl\/|wget\/|python-requests|go-http-client|libwww-perl|okhttp\/|crawler|spider|slurp|preview)/i;
 
 function securityHeaders(location) {
   return {
@@ -114,11 +115,9 @@ export async function onRequest(context) {
     return new Response(null, { status: 302, headers: securityHeaders(FALLBACK_URL) });
   }
 
-  if (method === 'GET') {
+  if (method === 'GET' && !BOT_UA_RE.test(request.headers.get('User-Agent'))) {
     const job = sendTelemetry(buildPayload(request, url, target, rawSlug));
-    if (typeof context.waitUntil === 'function') {
-      context.waitUntil(job);
-    }
+    context.waitUntil?.(job);
   }
 
   return new Response(null, { status: 302, headers: securityHeaders(target.url) });
