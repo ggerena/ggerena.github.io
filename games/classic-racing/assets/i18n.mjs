@@ -2,6 +2,9 @@
 export const STR = {
   es: {
     htmlLang: 'es-CL',
+    levelsTitle: 'ELIGE NIVEL',
+    levelsClose: 'CERRAR',
+    levelLocked: 'Nivel {n} bloqueado',
     title: 'Classic Racing — History of Racing Games',
     brand: 'CLASSIC RACING',
     subtitle: 'HISTORIA DE LAS CARRERAS',
@@ -100,6 +103,9 @@ export const STR = {
   },
   en: {
     htmlLang: 'en',
+    levelsTitle: 'CHOOSE A LEVEL',
+    levelsClose: 'CLOSE',
+    levelLocked: 'Level {n} locked',
     title: 'Classic Racing — History of Racing Games',
     brand: 'CLASSIC RACING',
     subtitle: 'HISTORY OF RACING',
@@ -198,6 +204,9 @@ export const STR = {
   },
   pt: {
     htmlLang: 'pt-BR',
+    levelsTitle: 'ESCOLHA A FASE',
+    levelsClose: 'FECHAR',
+    levelLocked: 'Fase {n} bloqueada',
     title: 'Classic Racing — História dos jogos de corrida',
     brand: 'CLASSIC RACING',
     subtitle: 'HISTÓRIA DAS CORRIDAS',
@@ -296,6 +305,9 @@ export const STR = {
   },
   ja: {
     htmlLang: 'ja',
+    levelsTitle: 'レベルを えらぶ',
+    levelsClose: 'とじる',
+    levelLocked: 'レベル{n}は まだ ロック中',
     title: 'Classic Racing — レーシングゲームの歴史',
     brand: 'CLASSIC RACING',
     subtitle: 'レースの れきし',
@@ -394,6 +406,9 @@ export const STR = {
   },
   ko: {
     htmlLang: 'ko',
+    levelsTitle: '레벨 선택',
+    levelsClose: '닫기',
+    levelLocked: '레벨 {n} 잠김',
     title: 'Classic Racing — 레이싱 게임의 역사',
     brand: 'CLASSIC RACING',
     subtitle: '레이싱의 역사',
@@ -492,6 +507,9 @@ export const STR = {
   },
   zh: {
     htmlLang: 'zh-CN',
+    levelsTitle: '选择关卡',
+    levelsClose: '关闭',
+    levelLocked: '第{n}关未解锁',
     title: 'Classic Racing — 赛车游戏史',
     brand: 'CLASSIC RACING',
     subtitle: '赛车游戏史',

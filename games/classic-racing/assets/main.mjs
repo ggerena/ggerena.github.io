@@ -9,6 +9,7 @@ import { ERA_UI, sharpness } from './era-ui.mjs';
 import { shareResult, shareText, shareUrl, shortfall } from './share.mjs';
 import { defeatCause, goalText, goalVisible } from './objective.mjs';
 import { loadRecord, saveRecord } from './records.mjs';
+import { markReached, mountLevelSelect } from './level-select.mjs';
 import { ERAS, ERA_ORDER, eraInfo, levelProgress, supportsCockpit } from './eras.mjs';
 import { prepareSky } from './render/apex-sky.mjs';
 import { warmUp } from './render/bakery.mjs';
@@ -16,7 +17,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.14';
+const APP_VERSION = '0.8.15';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -85,8 +86,27 @@ const feedback = mountFeedback({
   },
   getContext: playContext,
   devEras: () => Object.keys(ERAS).map((id) => ({ id, label: T[eraInfo(id).badge] })),
-  onJump: jumpToEra,
+  onJump: (era) => {
+    devRun = true;
+    jumpToEra(era);
+  },
 });
+let devRun = false;
+const levels = mountLevelSelect({
+  onPick: (era) => {
+    devRun = false;
+    jumpToEra(era);
+    tel.track('level_select', { era });
+  },
+});
+
+function openLevels() {
+  input.release();
+  const st = game.state;
+  if ((st.phase === 'play' || st.phase === 'crash') && !st.paused) handleEvents(game.togglePause());
+  paintUi();
+  levels.open(T, st.era);
+}
 
 function jumpToEra(era) {
   audio.resume();
@@ -164,6 +184,7 @@ const ON_EVENT = {
   },
   evolve_done(ev, st) {
     goldUntil = st.clock + GOLD_BAND_S;
+    if (!devRun) markReached(ev.era);
     if (ev.era !== QUIET_ERA) audio.sfx.evolveDone();
     if (ev.era === 'thirty-two-bit' && !camHintShown) {
       camHintShown = true;
@@ -253,6 +274,7 @@ function paintEra(st) {
     for (const id of Object.keys(ERAS)) document.body.classList.toggle(`era-${id}`, era === id);
   }
   $('eraBadge').textContent = T[eraInfo(era).badge];
+  $('eraBadge').setAttribute('aria-label', `${T.levelsTitle}: ${T[eraInfo(era).badge]}`);
   $('eraProgress').textContent = era === st.era ? levelProgress(st).text : '';
 }
 
@@ -355,6 +377,7 @@ function startOrPause() {
   input.release();
   const st = game.state;
   if (st.phase === 'attract' || st.phase === 'over') {
+    devRun = false;
     handleEvents(game.start());
   } else {
     handleEvents(game.togglePause());
@@ -384,9 +407,11 @@ $('btnMode').addEventListener('click', () => {
 function restart() {
   audio.resume();
   input.release();
+  devRun = false;
   handleEvents(game.start());
   paintUi();
 }
+$('eraBadge').addEventListener('click', openLevels);
 $('btnRestart').addEventListener('click', restart);
 $('btnAgain').addEventListener('click', restart);
 $('btnShare').addEventListener('click', share);
@@ -439,7 +464,7 @@ const input = bindInput({
   btnRight: $('btnRight'),
   getPhase: () => game.state.phase,
   isRoad: () => game.state.sim.active,
-  isBlocked: () => document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()) || !!$('gg-fb-backdrop')?.classList.contains('open'),
+  isBlocked: () => levels.isOpen() || document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()) || !!$('gg-fb-backdrop')?.classList.contains('open'),
   onMove,
   onHold: game.steer,
   onStart: startOrPause,

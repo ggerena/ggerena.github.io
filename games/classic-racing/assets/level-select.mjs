@@ -1,0 +1,90 @@
+import { ERA_ORDER, eraInfo } from './eras.mjs';
+import { formatStr } from './i18n.mjs';
+
+const LS_REACHED = 'classicRacingReached';
+
+function reachedIndex() {
+  try {
+    return Math.max(0, ERA_ORDER.indexOf(localStorage.getItem(LS_REACHED)));
+  } catch (_) {
+    return 0;
+  }
+}
+
+export function markReached(era) {
+  if (ERA_ORDER.indexOf(era) <= reachedIndex()) return;
+  try { localStorage.setItem(LS_REACHED, era); } catch (_) {}
+}
+
+function el(tag, className, parent) {
+  const node = document.createElement(tag);
+  node.className = className;
+  parent.appendChild(node);
+  return node;
+}
+
+export function mountLevelSelect({ onPick }) {
+  const backdrop = el('div', 'levels', document.body);
+  backdrop.hidden = true;
+  const box = el('div', 'levels-box', backdrop);
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-labelledby', 'levelsTitle');
+  const title = el('h2', 'levels-title', box);
+  title.id = 'levelsTitle';
+  const list = el('div', 'levels-list', box);
+  const closeBtn = el('button', 'levels-close', box);
+  closeBtn.type = 'button';
+  const page = document.querySelector('main');
+  let opener = null;
+
+  const isOpen = () => !backdrop.hidden;
+
+  function close() {
+    if (!isOpen()) return;
+    backdrop.hidden = true;
+    page.inert = false;
+    opener?.focus?.();
+  }
+
+  function item(T, id, i, current) {
+    const btn = el('button', 'levels-item', list);
+    btn.type = 'button';
+    btn.setAttribute('data-level', String(i + 1));
+    if (i > reachedIndex()) {
+      btn.disabled = true;
+      btn.textContent = `🔒 ${i + 1}`;
+      btn.setAttribute('aria-label', formatStr(T.levelLocked, { n: i + 1 }));
+      return;
+    }
+    btn.textContent = T[eraInfo(id).badge];
+    if (id === current) btn.setAttribute('aria-current', 'true');
+    btn.addEventListener('click', () => {
+      close();
+      onPick(id);
+    });
+  }
+
+  function open(T, current) {
+    opener = document.activeElement;
+    title.textContent = T.levelsTitle;
+    closeBtn.textContent = T.levelsClose;
+    list.innerHTML = '';
+    ERA_ORDER.forEach((id, i) => item(T, id, i, current));
+    backdrop.hidden = false;
+    page.inert = true;
+    closeBtn.focus();
+  }
+
+  closeBtn.addEventListener('click', close);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) close();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') close();
+  }, true);
+
+  return { open, close, isOpen };
+}

@@ -1,12 +1,14 @@
-# Classic Racing (`v0.8.14`)
+# Classic Racing (`v0.8.15`)
 
 Juego web de carreras que muestra la evolución de los videojuegos de carreras cruzando un arco de evolución en plena carrera. Cubre **CRT (1974) → Noche (1976) → Mónaco (1979) → Rally (1980) → LCD (1981) → Turbo (1981) → 8 bits (1985) → 16 bits (1991) → 32 bits (1993) → Óvalo (1994) → Antigravedad (1995) → 64 bits (1997) → 128 bits (2001) → Calle (2003) → Cumbre (2004)**.
 
 - Identificador: `classic-racing`
-- Versión visible: `v0.8.14`
+- Versión visible: `v0.8.15`
 - Canvas lógico: `440 × 320`
 
 ## Cómo se juega
+
+Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de los niveles ya alcanzados.
 
 - **1974 · CRT**: vista desde arriba en blanco y negro. Tras los primeros autos aparecen aceite (el primer resbalón no quita vidas) y un camión largo. El motor suma un pulso retro que sigue la velocidad real (90-110 km/h) con un cambio automático LO a HI. 8 adelantamientos.
 - **1976 · Noche**: primera persona; los postes anuncian las curvas. Se avanza por tiempo (18 s). El motor simula 4 marchas con armónicos medios y el capó clásico de alto contraste queda fijo abajo.
