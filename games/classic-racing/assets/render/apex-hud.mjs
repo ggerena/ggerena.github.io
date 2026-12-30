@@ -167,8 +167,7 @@ export function drawApexHud(ctx, state, T, look = RIDGE_BOARD) {
   text(ctx, String(Math.min(9999, score)), 56, 12, { fill: '#ffffff', max: 50 });
   for (let i = 0; i < 3; i++) drawHeart(ctx, 8 + i * 17, 26, i < lives ? '#f01830' : '#283858');
   plate(ctx, T.progress || 'PROGRESS', level.text, [122, 94], GOLD, look.plates);
-  const [label, value] = level.timed ? [T.passes || 'PASSED', level.passes] : [T.position || 'POSITION', level.total - level.done + 1];
-  plate(ctx, label, String(value), [232, 94], SILVER, look.plates);
+  plate(ctx, T.position || 'POSITION', String(level.total - level.done + 1), [232, 94], SILVER, look.plates);
   text(ctx, T[look.badge] || 'DRIFT', 432, 30, { fill: '#c8e0ff', align: 'right', max: 92 });
   drawMap(ctx, sim, look);
   look.gauge(ctx, speed, sim.boost > 0);

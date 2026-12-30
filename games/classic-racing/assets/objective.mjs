@@ -7,9 +7,8 @@ export const GOAL_SHOW_S = 2.5;
 export const goalVisible = (state) => state.phase === 'play' && !isTransitioning(state) && state.lapT < GOAL_SHOW_S;
 
 export function goalText(state, T) {
-  const { total, timed } = levelProgress(state);
-  const count = eraInfo(state.era).flags ? T.goalFlags : T.goalPass;
-  return formatStr(timed ? T.goalSurvive : count, { n: total });
+  const { total } = levelProgress(state);
+  return formatStr(eraInfo(state.era).flags ? T.goalFlags : T.goalPass, { n: total });
 }
 
 const HITS = { car: 'hitCar', chaser: 'hitChaser', rock: 'hitRock', bridge: 'hitWall', sign: 'hitSign' };

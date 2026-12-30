@@ -1,6 +1,6 @@
-# Classic Racing (`v0.8.20`) - Niveles activos y referencias
+# Classic Racing (`v0.8.21`) - Niveles activos y referencias
 
-Catálogo actualizado de los **16 niveles activos** (1974–2004, 15 cruces, meta de 312 entre adelantamientos y banderas) según `assets/eras.mjs`.
+Catálogo actualizado de los **16 niveles activos** (1974–2004, 15 cruces, meta de 318 entre adelantamientos y banderas) según `assets/eras.mjs`.
 
 Para el estudio exhaustivo de movimiento, tecnología histórica, sonido, controles por era y propuestas de cronología, ver [referencias-movimiento-eras.md](referencias-movimiento-eras.md).
 
@@ -9,7 +9,7 @@ Para el estudio exhaustivo de movimiento, tecnología histórica, sonido, contro
 | Nivel | Año | Era (`id`) | Meta | Vista / estilo actual | Referencia clásica (homenaje) |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **1974** | CRT (`crt`) | 8 | Vista aérea B/N, aceite y camión; desplazamiento plano `0°` | *Speed Race* (Taito, 1974) |
-| 2 | **1976** | Noche (`night`) | 18 s | 1.ª persona nocturna, postes en curvas, capó fijo | *Night Driver* (Atari, 1976) |
+| 2 | **1976** | Noche (`night`) | 6 | 1.ª persona nocturna, postes en curvas, capó fijo | *Night Driver* (Atari, 1976) |
 | 3 | **1979** | Mónaco (`monaco`) | 8 | Vista aérea primer color, puente que cierra carril; `0°` | *Monaco GP* (Sega, 1979) |
 | 4 | **1980** | Rally (`rally`) | 10 banderas | Laberinto aéreo con cruces, rocas, perseguidores rojos y radar; giros de 90° | *Rally-X* (Namco, 1980) |
 | 5 | **1981** | LCD (`lcd`) | 18 | Consola portátil, 3 carriles discretos | *Game & Watch* / portátiles LCD (1981) |

@@ -6,7 +6,7 @@ import {
 import { TUNNEL } from './road-hazards.mjs';
 import { rearmGutter } from './road-gutter.mjs';
 import {
-  ERAS, ERA_ORDER, META_PASSES, START_ERA, eraInfo, levelSeconds, nextEraOf, tickMsForEra, speedFor,
+  ERAS, ERA_ORDER, META_PASSES, START_ERA, eraInfo, nextEraOf, tickMsForEra, speedFor,
 } from './eras.mjs';
 
 export const LANES = 3;
@@ -41,12 +41,11 @@ function makeGrid() {
 }
 
 function roomFor(state) {
-  return levelSeconds(state) ? 0 : eraInfo(state.era).goal - state.levelPassed;
+  return eraInfo(state.era).goal - state.levelPassed;
 }
 
 function isLevelDone(state) {
-  const seconds = levelSeconds(state);
-  return seconds ? state.lapT >= seconds : state.levelPassed >= eraInfo(state.era).goal;
+  return state.levelPassed >= eraInfo(state.era).goal;
 }
 
 function isEvolveReady(state) {
@@ -283,11 +282,6 @@ export function createGame(rng = Math.random) {
   }
 
   function gainPasses(events, wanted) {
-    if (levelSeconds(state)) {
-      addScore(wanted);
-      events.push({ type: 'overtake' });
-      return;
-    }
     const gained = Math.min(wanted, roomFor(state));
     if (gained <= 0) return;
     state.passed += gained;
@@ -303,14 +297,6 @@ export function createGame(rng = Math.random) {
     raiseBest();
     events.push({ type: 'win', score: state.score, best: state.best });
     return true;
-  }
-
-  function stepClock(dt, events) {
-    if (state.phase !== 'play' || isTransitioning(state)) return false;
-    state.lapT += dt;
-    if (!levelSeconds(state)) return false;
-    events.push(...evolveIfReady());
-    return finishIfWon(events);
   }
 
   function startTransition() {
@@ -484,7 +470,7 @@ export function createGame(rng = Math.random) {
     state.tunnelT = Math.max(0, state.tunnelT - dt);
     state.cueT += dt;
     const events = isTransitioning(state) ? advanceTransition(state, clearGrid, dt) : [];
-    if (stepClock(dt, events)) return events;
+    if (!isTransitioning(state)) state.lapT += dt;
     if (state.sim.active) return [...events, ...stepDriving(dt)];
 
     const stepMs = tickMsForEra(state.era, state.levelPassed);

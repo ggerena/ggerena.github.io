@@ -5,11 +5,10 @@ export const SHARE_URL = 'https://ggerena.cl/games/classic-racing/?r=share';
 const OWN_HOST = /^(localhost|(.+\.)?ggerena\.cl)$/;
 
 export function shortfall(state, T) {
-  const { left, timed } = levelProgress(state);
+  const { left } = levelProgress(state);
   const { next, flags } = eraInfo(state.era);
-  if (flags && !timed) return formatStr(T.shortFlags, { n: left });
-  const [byPasses, byTime] = next ? [T.shortPasses, T.shortSeconds] : [T.shortGoalPasses, T.shortGoalSeconds];
-  return formatStr(timed ? byTime : byPasses, { n: left });
+  if (flags) return formatStr(T.shortFlags, { n: left });
+  return formatStr(next ? T.shortPasses : T.shortGoalPasses, { n: left });
 }
 
 export function shareUrl({ hostname = '', origin = '', pathname = '' } = {}) {

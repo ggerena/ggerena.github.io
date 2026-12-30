@@ -2,7 +2,7 @@
 
 const CHAIN = [
   { id: 'crt', badge: 'eraCrt', year: 1974, label: 'CRT', goal: 8, speed: 70 },
-  { id: 'night', badge: 'eraNight', year: 1976, label: 'NIGHT', goal: 0, seconds: 18, speed: 75 },
+  { id: 'night', badge: 'eraNight', year: 1976, label: 'NIGHT', goal: 6, speed: 75 },
   { id: 'monaco', badge: 'eraMonaco', year: 1979, label: 'MONACO', goal: 8, speed: 80 },
   { id: 'rally', badge: 'eraRally', year: 1980, label: 'RALLY', goal: 10, speed: 80, flags: true },
   {
@@ -70,14 +70,9 @@ export function speedFor(era) {
   return eraInfo(era).speed;
 }
 
-export function levelSeconds({ era }) {
-  return eraInfo(era).seconds || 0;
-}
-
 export function levelProgress(state) {
-  const seconds = levelSeconds(state);
-  const total = seconds || eraInfo(state.era).goal;
-  const reached = Math.min(total, seconds ? state.lapT : state.levelPassed);
+  const total = eraInfo(state.era).goal;
+  const reached = Math.min(total, state.levelPassed);
   const done = Math.floor(reached);
-  return { done, total, passes: state.levelPassed, left: Math.max(1, Math.ceil(total - reached)), timed: seconds > 0, share: reached / total, text: `${done}/${total}${seconds ? ' s' : ''}` };
+  return { done, total, passes: state.levelPassed, left: Math.max(1, Math.ceil(total - reached)), share: reached / total, text: `${done}/${total}` };
 }

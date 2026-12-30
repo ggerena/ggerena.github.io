@@ -18,8 +18,8 @@ export function write(ctx, value, x, y, { color, size = 15, align = 'left', max 
 }
 
 function drawFlagCount(ctx, state, T, ink) {
-  const { done, total, timed } = levelProgress(state);
-  if (timed || !eraInfo(state.era).flags || !T.flagsHud) return false;
+  const { done, total } = levelProgress(state);
+  if (!eraInfo(state.era).flags || !T.flagsHud) return false;
   px(ctx, 130, 6, 2, 15, '#ffffff');
   px(ctx, 132, 6, 11, 9, '#ffe100');
   write(ctx, formatStr(T.flagsHud, { done, total, left: total - done }), 149, 14, { color: ink, max: 212 });
