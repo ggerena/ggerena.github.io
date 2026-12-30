@@ -13,14 +13,14 @@ function enginePace(speedKmh = 100, [lo, hi] = [60, 204]) {
   return Math.max(0, Math.min(1.2, ((speedKmh - lo) / (hi - lo)) * 1.2));
 }
 
-// Every gear starts lower and climbs again: the pitch falls 18 % at each change.
+// Every gear starts lower and climbs again: the pitch falls at each change.
 const GEAR_DROP = 0.18;
-function shifted(pace, gears) {
+function shifted(pace, gears, drop = GEAR_DROP) {
   if (!gears) return pace;
   const gear = gears.filter((from) => pace >= from).length - 1;
   const from = gears[gear];
   const to = gears[gear + 1] ?? 1;
-  const low = gear ? Math.max(0, from - GEAR_DROP) : 0;
+  const low = gear ? Math.max(0, from - drop) : 0;
   return low + Math.min(1, (pace - from) / (to - from)) * (to - low);
 }
 
@@ -43,8 +43,15 @@ const BANDS = {
 
 // How each engine sounds and what its tyres do when sliding.
 const ENGINES = {
-  crt: { types: ['square', 'square'], base: 34, range: 22, cutoff: 260, bright: 80, level: 0.02, speed: [60, 130] },
-  night: { types: ['sawtooth', 'square'], base: 38, range: 40, cutoff: 240, bright: 160, level: 0.024, speed: [60, 150] },
+  crt: {
+    types: ['square', 'square'], base: 40, range: 44, cutoff: 340, bright: 260, level: 0.026,
+    speed: [90, 110], gears: [0, 0.62],
+    pulse: { span: [90, 110], gaps: [0.26, 0.085], freqs: [180, 430], dur: 0.038, vol: 0.038 },
+  },
+  night: {
+    types: ['sawtooth', 'square'], base: 38, range: 40, cutoff: 700, bright: 760, level: 0.028,
+    speed: [60, 150], gears: [0, 0.52, 0.65, 0.78], gearDrop: 0.13, ratio: 2,
+  },
   monaco: { types: ['sawtooth', 'square'], base: 58, range: 34, cutoff: 420, bright: 180, level: 0.022, speed: [60, 130] },
   rally: { types: ['square', 'triangle'], base: 62, range: 30, cutoff: 380, bright: 160, level: 0.014, speed: [60, 130] },
   turbo: { types: ['sawtooth', 'square'], base: 50, range: 62, cutoff: 400, bright: 300, level: 0.02, speed: [80, 215] },
@@ -79,6 +86,7 @@ export function createAudio() {
   let engineFilter = null;
   let hidden = false;
   let nextSkid = 0;
+  let pulseClock = 0;
 
   function ensure() {
     if (AC) return AC;
@@ -419,25 +427,45 @@ export function createAudio() {
   }
 
   function engineVoice(opts) {
-    const { speed } = engineOf();
-    const { types, base, range, cutoff, bright, level, lift = 1, gears } = engineOf();
-    const pace = shifted(enginePace(opts.speedKmh, speed), gears);
-    return { types, base: (base + pace * range) * (opts.boost ? lift : 1), cutoff: cutoff + Math.min(1, pace) * bright, level };
+    const { speed, gears, gearDrop } = engineOf();
+    const { types, base, range, cutoff, bright, level, lift = 1, ratio = 0.5 } = engineOf();
+    const pace = shifted(enginePace(opts.speedKmh, speed), gears, gearDrop);
+    return {
+      types, base: (base + pace * range) * (opts.boost ? lift : 1),
+      cutoff: cutoff + Math.min(1, pace) * bright, level, ratio,
+    };
   }
 
   function updateEngine(opts) {
-    if (!engineGain || !engineOsc || !engineOsc2 || !AC) return;
+    if (!engineGain || !engineOsc || !engineOsc2 || !AC) return false;
     const now = AC.currentTime;
     const on = !!opts.engine && !opts.paused && !muted && now >= restUntil;
-    const { types, base, cutoff, level } = engineVoice(opts);
+    const { types, base, cutoff, level, ratio } = engineVoice(opts);
     try {
       [engineOsc.type, engineOsc2.type] = types;
       engineGain.gain.setTargetAtTime(on ? level : 0.0001, now, 0.05);
       engineOsc.frequency.setTargetAtTime(base, now, 0.08);
-      engineOsc2.frequency.setTargetAtTime(base * 0.5, now, 0.08);
+      engineOsc2.frequency.setTargetAtTime(base * ratio, now, 0.08);
       engineFilter.frequency.setTargetAtTime(cutoff * (opts.tunnel ? 1.35 : 1), now, 0.25);
       engineFilter.Q.setTargetAtTime(opts.tunnel ? 10 : 1, now, 0.25);
     } catch (_) {}
+    return on;
+  }
+
+  // CRT engine pulse: short square ticks whose cadence and pitch follow real speed.
+  function updatePulse(dt, opts, on) {
+    const { pulse } = engineOf();
+    if (!pulse || !on) {
+      pulseClock = 0;
+      return;
+    }
+    const t = Math.min(1, enginePace(opts.speedKmh, pulse.span));
+    const gap = pulse.gaps[0] + (pulse.gaps[1] - pulse.gaps[0]) * t;
+    const freq = pulse.freqs[0] + (pulse.freqs[1] - pulse.freqs[0]) * t;
+    pulseClock += dt || 0;
+    if (pulseClock < gap) return;
+    pulseClock -= gap;
+    tone({ freq, dur: pulse.dur, vol: pulse.vol, type: 'square' });
   }
 
   function setTrack(next) {
@@ -451,7 +479,6 @@ export function createAudio() {
   }
 
   function update(dt, opts = {}) {
-    void dt;
     if (hidden) return;
     setTrack((!opts.paused && opts.track) || null);
     engineTrack = opts.track || engineTrack;
@@ -459,7 +486,8 @@ export function createAudio() {
       ensureEngine();
       resume();
     }
-    updateEngine(opts);
+    const on = updateEngine(opts);
+    updatePulse(dt, opts, on);
     if (opts.skid && !opts.paused) screech();
     scheduleMusic();
   }
