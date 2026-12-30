@@ -16,7 +16,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.13';
+const APP_VERSION = '0.8.14';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -441,7 +441,7 @@ const input = bindInput({
   isRoad: () => game.state.sim.active,
   isBlocked: () => document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()) || !!$('gg-fb-backdrop')?.classList.contains('open'),
   onMove,
-  onHold: (dir) => game.steer(dir),
+  onHold: game.steer,
   onStart: startOrPause,
   onCamera: toggleCamera,
   onLeave: pauseOnLeave,

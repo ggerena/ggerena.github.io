@@ -42,7 +42,7 @@ export function drawCoin(raster, view, item, x, warm) {
 }
 
 const ARROWS = material(['#1030a0', '#30f0ff!', '#ffffff!'], texture(32, 32, (u, v) => {
-  const wave = (v * 3 + Math.abs(u - 0.5) * 1.6) % 1;
+  const wave = (v * 3 + 1 - Math.abs(u - 0.5) * 1.6) % 1;
   if (Math.abs(u - 0.5) > 0.46) return 1;
   return wave < 0.45 ? 1 : 0;
 }));

@@ -1,5 +1,6 @@
 import { SCREEN_W as W, isTransitioning } from '../transition.mjs';
-import { levelProgress } from '../eras.mjs';
+import { eraInfo, levelProgress } from '../eras.mjs';
+import { formatStr } from '../i18n.mjs';
 import { px } from './eight-bit-world.mjs';
 import { drawHeart } from './eight-bit.mjs';
 
@@ -16,12 +17,22 @@ export function write(ctx, value, x, y, { color, size = 15, align = 'left', max 
   ctx.fillText(value, x, y, max);
 }
 
+function drawFlagCount(ctx, state, T, ink) {
+  const { done, total, timed } = levelProgress(state);
+  if (timed || !eraInfo(state.era).flags || !T.flagsHud) return false;
+  px(ctx, 130, 6, 2, 15, '#ffffff');
+  px(ctx, 132, 6, 11, 9, '#ffe100');
+  write(ctx, formatStr(T.flagsHud, { done, total, left: total - done }), 149, 14, { color: ink, max: 212 });
+  return true;
+}
+
 export function drawArcadeHud(ctx, state, T, { strip, label, ink, life, spent }) {
   px(ctx, 0, 0, W, STRIP_H, strip);
   write(ctx, T.score || 'SCORE', 10, 14, { color: label, max: 62 });
   write(ctx, String(Math.min(9999, state.score)).padStart(4, '0'), 78, 14, { color: ink });
-  write(ctx, levelProgress(state).text, W / 2, 14, { color: ink, size: 18, align: 'center' });
-  if (state.pickups) write(ctx, `⚑${state.pickups}`, 352, 14, { color: label, align: 'right', max: 60 });
+  const hunt = drawFlagCount(ctx, state, T, ink);
+  if (!hunt) write(ctx, levelProgress(state).text, W / 2, 14, { color: ink, size: 18, align: 'center' });
+  if (state.pickups && !hunt) write(ctx, `⚑${state.pickups}`, 352, 14, { color: label, align: 'right', max: 60 });
   for (let i = 0; i < 3; i++) drawHeart(ctx, 372 + i * 19, 8, i < state.lives ? life : spent);
 }
 

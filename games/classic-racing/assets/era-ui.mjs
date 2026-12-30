@@ -1,5 +1,6 @@
 import { SCREEN_W, isTransitioning } from './transition.mjs';
-import { CRT, MONACO, RALLY } from './render/topdown.mjs';
+import { CRT, MONACO } from './render/topdown.mjs';
+import { RALLY } from './render/maze.mjs';
 import { drawNight, drawNightIcon } from './render/night.mjs';
 import { drawLcdIcon } from './render/lcd.mjs';
 import { drawHandheld } from './render/handheld.mjs';

@@ -6,7 +6,9 @@ const OWN_HOST = /^(localhost|(.+\.)?ggerena\.cl)$/;
 
 export function shortfall(state, T) {
   const { left, timed } = levelProgress(state);
-  const [byPasses, byTime] = eraInfo(state.era).next ? [T.shortPasses, T.shortSeconds] : [T.shortGoalPasses, T.shortGoalSeconds];
+  const { next, flags } = eraInfo(state.era);
+  if (flags && !timed) return formatStr(T.shortFlags, { n: left });
+  const [byPasses, byTime] = next ? [T.shortPasses, T.shortSeconds] : [T.shortGoalPasses, T.shortGoalSeconds];
   return formatStr(timed ? byTime : byPasses, { n: left });
 }
 

@@ -22,8 +22,9 @@ let surface = null;
 let overlay = null;
 
 // soft: largest roll and dive of the body; turn: how much the tail follows the wheel and the slide; bent: body shown while it is dented.
+// scale: size of every car of the level.
 // bank: how much the camera leans into a curve; hover: height of the car over the road; under/behind: extra layers of the level.
-const RIDGE_LEVEL = { era: 'thirty-two-bit', cfg: APEX_CFG, backdrop: BAY, scenery: RIDGE, hero: HERO, rivals: RIVALS, bank: 0, soft: [0.1, 0.05], turn: [0.09, 0.16], hud: (ctx, state, T) => drawApexHud(ctx, state, T, RIDGE_BOARD) };
+const RIDGE_LEVEL = { era: 'thirty-two-bit', cfg: APEX_CFG, backdrop: BAY, scenery: RIDGE, hero: HERO, rivals: RIVALS, scale: 0.88, bank: 0, soft: [0.13, 0.05], turn: [0.09, 0.16], hud: (ctx, state, T) => drawApexHud(ctx, state, T, RIDGE_BOARD) };
 const OVAL_LEVEL = {
   era: 'oval', cfg: OVAL_CFG, backdrop: LAGOON, scenery: SPEEDWAY, hero: STOCK_HERO, bent: STOCK_HERO.map(crush), rivals: STOCK_RIVALS, bank: 0.06, soft: [0.13, 0.065],
   under: drawSlipstream, hud: (ctx, state, T) => drawApexHud(ctx, state, T, OVAL_BOARD),
@@ -34,11 +35,11 @@ const ANTIGRAV_LEVEL = {
 };
 
 const DRAW = {
-  car(view, item, x, { rivals, hover, behind }, state) {
+  car(view, item, x, { rivals, hover, behind, scale }, state) {
     const anchor = anchorAt(view, item.z);
     const lift = hover ? hover(state, item.color) : 0;
-    drawShadow(raster, anchor, x);
-    drawMesh(raster, rivals[(item.color || 0) % rivals.length], anchor, x, { warm: isWarm(view, item.z), lift });
+    drawShadow(raster, anchor, x, 0, scale);
+    drawMesh(raster, rivals[(item.color || 0) % rivals.length], anchor, x, { warm: isWarm(view, item.z), lift, scale });
     behind?.(raster, anchor, x, lift, state);
   },
   coin: (view, item, x) => drawCoin(raster, view, item, x, isWarm(view, item.z)),
@@ -64,11 +65,11 @@ function poseOf(state, { hover, soft }) {
 
 function drawHero(view, state, level, down = false, yaw = headingOf(state, level.turn)) {
   const { sim } = state;
-  const { hero, bent, hover, behind } = level;
+  const { hero, bent, hover, behind, scale } = level;
   const anchor = anchorAt(view, 0);
   const lift = shake(state) * 0.02 + (hover ? hover(state) : 0);
   const body = bent && sim.dent > 0 ? bent : hero;
-  drawMesh(raster, body[+(down || isBraking(sim))], anchor, lateralOf(sim), { ...poseOf(state, level), yaw, lift, warm: isWarm(view, 0) });
+  drawMesh(raster, body[+(down || isBraking(sim))], anchor, lateralOf(sim), { ...poseOf(state, level), yaw, lift, scale, warm: isWarm(view, 0) });
   if (!down) behind?.(raster, anchor, lateralOf(sim), lift, state, sim.boost > 0);
 }
 
@@ -79,7 +80,7 @@ function drawPlayer(view, state, level) {
   const anchor = anchorAt(view, 0);
   const x = lateralOf(sim);
   const yaw = headingOf(state, level.turn);
-  drawShadow(raster, anchor, x, yaw);
+  drawShadow(raster, anchor, x, yaw, level.scale);
   drawHero(view, state, level, down, yaw);
   if (down) return;
   if (sim.sparks > 0) drawSparks(raster, anchor, x, state);

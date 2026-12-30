@@ -284,10 +284,10 @@ export function drawMesh(raster, faces, anchor, x, { scale = 1, warm = 0, lift =
   }
 }
 
-export function drawShadow(raster, anchor, x, yaw = 0) {
+export function drawShadow(raster, anchor, x, yaw = 0, scale = 1) {
   const turn = turner({ yaw: yaw + anchor.turn });
   raster.veil(...[[-1.02, -0.25], [1.2, -0.25], [1.2, 4], [-1.02, 4]].map(([px, pz]) => {
-    const [tx, , tz] = turn([px, 0, pz - PIVOT]);
+    const [tx, , tz] = turn([px * scale, 0, (pz - PIVOT) * scale]);
     return projectFrom(anchor, x + tx, 0.03, tz);
   }));
 }

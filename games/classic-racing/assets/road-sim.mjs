@@ -4,6 +4,7 @@ import { approach, car, startMerge, steerRival } from './road-rivals.mjs';
 import { NO_HURT, dentedCruise, healRoad, hitCar, hitWall, kicked, shoveRival } from './road-hits.mjs';
 import { NO_LINE, followLine } from './road-line.mjs';
 import { NO_BODY, PUFF_S, brakeForce, cornerPace, gripped, settleBody } from './road-body.mjs';
+import { createMaze, respawnMaze, stepMaze } from './rally-maze.mjs';
 import { BRIDGE, NO_HAZARD, closedLane, driveHazard, resolveBridge, resolveOil, slipping } from './road-hazards.mjs';
 
 export * from './road-cfgs.mjs';
@@ -50,6 +51,8 @@ export function createRoad(cfg = ROAD) {
     prize: 0,
     softCamera: false,
     touched: true,
+    press: 0,
+    maze: cfg.MAZE ? createMaze() : null,
     objects: [],
   };
 }
@@ -357,6 +360,10 @@ function hitsSign(road, facts) {
 }
 
 function stepOnce(road, h, input, passed, rng, facts) {
+  if (road.maze) {
+    stepMaze(road, h, rng, facts);
+    return;
+  }
   road.time += h;
   road.invulnerable = Math.max(0, road.invulnerable - h);
   road.prize = Math.max(0, road.prize - h);
@@ -405,6 +412,7 @@ export function brakeRoad(road, dt) {
 }
 
 export function respawnRoad(road) {
+  if (road.maze) respawnMaze(road.maze);
   Object.assign(road, {
     playerX: 0,
     eyeX: 0,

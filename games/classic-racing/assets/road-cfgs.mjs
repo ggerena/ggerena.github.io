@@ -108,18 +108,8 @@ export const MONACO_CFG = {
   ...TOPDOWN_CFG, STEER_IN_S: 0.033, STEER_OUT_S: 0.016, LATERAL: 1.65, HAZARD: 'bridge', HAZARD_FIRST: 2, HAZARD_S: 3,
 };
 
-export const RALLY_CFG = {
-  ...TOPDOWN_CFG,
-  STEER_IN_S: 0.016,
-  STEER_OUT_S: 0.016,
-  LATERAL: 1.75,
-  ROW_S: 1.6,
-  CLOSING: { base: 17, extra: 3, span: 6 },
-  COIN_CHANCE: 0.9,
-  COIN_BEHIND: 3,
-  twoCarChance: (passed) => (passed >= 3 ? 0.3 : 0),
-  opening: () => [coin(0, 9), coin(LEFT, 12)],
-};
+// MAZE: streets and corners instead of lanes (rally-maze.mjs).
+export const RALLY_CFG = { ...TOPDOWN_CFG, MAZE: true, MERGE_EVERY: 0 };
 
 export const TURBO_CFG = {
   ...ROAD,
@@ -155,7 +145,7 @@ export const COAST_CFG = {
   RESPAWN_KMH: 90,
   RECOVER: 80,
   CRASH_BRAKE: 600,
-  ROW_S: 2.1,
+  ROW_S: 1.8,
   FIRST_ROW_S: 1.2,
   SPAWN_Z: 60,
   COLORS: 5,
@@ -178,6 +168,9 @@ export const APEX_CFG = {
   START_KMH: 240,
   CRUISE_KMH: 300,
   CRUISE_S: 12,
+  CAR_HIT: 0.23,
+  GRIP_S: 0.045,
+  BITE_S: 0.25,
   EYE_S: 0.12,
   RESPAWN_KMH: 120,
   RECOVER: 95,
@@ -194,7 +187,7 @@ export const APEX_CFG = {
   twoCarChance: (passed) => (passed >= 16 ? 0.6 : 0.45),
   opening: () => [],
   HIT: CIRCUIT_HIT,
-  DRIFT: { curve: 0.65, hold: 0.22, keep: 0.28, ease: 0.28, kmh: 0, lateral: 0.9, push: 0.2, tick: 0.4, max: 6, show: 0.9 },
+  DRIFT: { curve: 0.55, hold: 0.18, keep: 0.28, ease: 0.28, kmh: 0, lateral: 0.9, push: 0.2, tick: 0.4, max: 6, show: 0.9 },
 };
 
 // DRAFT: sitting behind a rival for `hold` seconds, between `near` and `far` metres, pays with a burst of speed.
@@ -203,6 +196,7 @@ export const OVAL_CFG = {
   START_KMH: 270,
   CRUISE_KMH: 320,
   CRUISE_S: 8,
+  CAR_HIT: COAST_CFG.CAR_HIT,
   ROW_S: 1.65,
   FIRST_ROW_S: 2,
   SPAWN_Z: 76,
@@ -221,6 +215,9 @@ export const ANTIGRAV_CFG = {
   START_KMH: 300,
   CRUISE_KMH: 360,
   CRUISE_S: 6,
+  CAR_HIT: COAST_CFG.CAR_HIT,
+  GRIP_S: 0,
+  BITE_S: 0,
   ROW_S: 1.65,
   FIRST_ROW_S: 2,
   SPAWN_Z: 78,
@@ -246,6 +243,7 @@ export const MEADOW_CFG = {
   ...APEX_CFG,
   START_KMH: 260,
   CRUISE_KMH: 310,
+  CAR_HIT: COAST_CFG.CAR_HIT,
   ROW_S: 1.65,
   FIRST_ROW_S: 2.6,
   SPAWN_Z: 78,

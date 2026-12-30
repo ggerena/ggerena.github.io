@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v0.8.13';
+const CACHE = 'classic-racing-v0.8.14';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const FILES = [
   './assets/engine.mjs',
   './assets/track.mjs',
   './assets/road-sim.mjs',
+  './assets/rally-maze.mjs',
   './assets/road-cfgs.mjs',
   './assets/road-hazards.mjs',
   './assets/road-hits.mjs',
@@ -37,6 +38,7 @@ const FILES = [
   './assets/render/lcd.mjs',
   './assets/render/arcade-hud.mjs',
   './assets/render/topdown.mjs',
+  './assets/render/maze.mjs',
   './assets/render/night.mjs',
   './assets/render/handheld.mjs',
   './assets/render/turbo.mjs',

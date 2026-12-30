@@ -105,7 +105,7 @@ export function palmTree(slab, x) {
 function curveSign(slab, bend, mat = MAT.chevron) {
   const side = -Math.sign(bend);
   const x = side * (EDGE + 1.6);
-  panel(slab.raster, slab.near, [x - 1.5, x + 1.5], [1, 2.6], mat, { flip: bend > 0, warm: slab.warm, light: 10 });
+  panel(slab.raster, slab.near, [x - 1.5, x + 1.5], [1, 2.6], mat, { flip: bend < 0, warm: slab.warm, light: 10 });
 }
 
 function lampPost(slab, side) {

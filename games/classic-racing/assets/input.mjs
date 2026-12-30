@@ -3,15 +3,15 @@ import { createGamepad } from './gamepad.mjs';
 
 // Works for both eras and while the evolution arch is on screen.
 
-// Ordered held sources: the latest press wins and releasing it restores the previous one.
+// Ordered held sources: the latest press wins and releasing it restores the previous one, which is not a new press.
 export function createHeld(onHold = () => {}) {
   const sources = new Map();
-  const emit = () => onHold([...sources.values()].pop() || 0);
+  const emit = (pressed = false) => onHold([...sources.values()].pop() || 0, pressed);
   return {
     press(key, dir) {
       sources.delete(key);
       sources.set(key, dir);
-      emit();
+      emit(true);
     },
     release(key) {
       if (sources.delete(key)) emit();

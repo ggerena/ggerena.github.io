@@ -384,8 +384,10 @@ export function createGame(rng = Math.random) {
     return events;
   }
 
-  function steer(dir) {
-    state.held = Math.sign(dir);
+  function steer(dir, pressed = Math.sign(dir) !== state.held) {
+    const next = Math.sign(dir);
+    if (next && pressed && state.phase === 'play' && !state.paused) state.sim.press = next;
+    state.held = next;
   }
 
   function stepTransition() {

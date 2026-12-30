@@ -6,8 +6,8 @@ import { blinksOut } from './eight-bit.mjs';
 import { drawArcadeHud, drawArcadeSigns, write } from './arcade-hud.mjs';
 
 const CX = W / 2;
-const HALF = 112;
-const PLAYER_Y = 258;
+export const HALF = 112;
+export const PLAYER_Y = 258;
 const UNIT = 24;
 const TOP_Z = 12;
 const TILE = 48;
@@ -30,14 +30,6 @@ const THEMES = {
     burst: ['#f4e6c6', '#f58a23'],
     hud: { strip: '#17191d', label: '#f4e6c6', ink: '#f58a23', life: '#d83226', spent: '#3c4048' },
     side: drawTrees, tunnel: drawTunnel, spin: true,
-  },
-  rally: {
-    ground: '#f0b428', road: '#1c2c8c', dash: '#3c54d0', oil: ['#101014', '#5a5a70'],
-    player: { body: '#30b8ff', trim: '#ffffff', tyre: '#080c28', glass: '#ffe14d' },
-    rivals: [['#ff3030', '#ffd0d0'], ['#e01848', '#ffe14d'], ['#ff5a1e', '#ffffff']].map(([body, trim]) => ({ body, trim, tyre: '#080c28', glass: '#400c18' })),
-    burst: ['#ffffff', '#ffe14d'],
-    hud: { strip: '#080c28', label: '#ffe14d', ink: '#ffffff', life: '#ff4060', spent: '#2c3470' },
-    side: drawBlocks,
   },
 };
 
@@ -78,22 +70,7 @@ function drawTrees(ctx, scroll) {
   });
 }
 
-const BLOCK_POS = [[28, 374], [6, 352]];
-const BLOCK_TINTS = [['#d84c20', '#ff8c50'], ['#18a058', '#50d88c'], ['#18a058', '#50d88c']];
-
-function drawBlocks(ctx, scroll) {
-  eachTile(scroll, TILE * 2, (y, k) => {
-    const [body, light] = BLOCK_TINTS[k % 3];
-    for (const x of BLOCK_POS[k % 2]) {
-      px(ctx, x + 4, y + 8, 60, 66, '#a86c10');
-      px(ctx, x, y + 4, 60, 66, body);
-      px(ctx, x + 6, y + 10, 48, 10, light);
-    }
-  });
-  for (const side of [-1, 1]) px(ctx, CX + side * (HALF + 4) - 4, 0, 8, H, '#ffffff');
-}
-
-function drawCar(ctx, x, y, { body, trim, tyre, glass }) {
+export function drawCar(ctx, x, y, { body, trim, tyre, glass }) {
   for (const [dx, dy] of [[-19, -17], [11, -17], [-20, 7], [11, 7]]) px(ctx, x + dx, y + dy, 9, 13, tyre);
   px(ctx, x - 15, y - 23, 30, 5, trim);
   px(ctx, x - 6, y - 22, 12, 12, body);
@@ -118,22 +95,15 @@ function drawOil(ctx, x, y, [stain, shine]) {
   px(ctx, x - 13, y - 3, 4, 5, shine);
 }
 
-function drawFlag(ctx, x, y) {
-  px(ctx, x - 9, y - 15, 3, 31, '#ffffff');
-  px(ctx, x - 6, y - 15, 19, 15, '#ffe100');
-  px(ctx, x - 1, y - 11, 8, 7, '#f07800');
-}
-
 const SPRITES = {
   car: (ctx, x, y, item, theme) => {
     if (item.truck && theme.truck) drawTruck(ctx, x, y, theme.truck);
     else drawCar(ctx, x, y, theme.rivals[(item.color || 0) % theme.rivals.length]);
   },
   oil: (ctx, x, y, item, theme) => drawOil(ctx, x, y, theme.oil),
-  coin: (ctx, x, y) => drawFlag(ctx, x, y),
 };
 
-const LAYERS = { bridge: 0, oil: 1, coin: 2, car: 3 };
+const LAYERS = { bridge: 0, oil: 1, car: 2 };
 
 function drawBridge(ctx, { z, length, side }) {
   const top = yOf(z + length);
@@ -213,29 +183,36 @@ function drawTunnel(ctx, state, theme) {
   ctx.restore();
 }
 
+const onRoad = ({ sim }) => ({ x: xOf(sim.playerX), y: PLAYER_Y, scale: 1 });
+
 function drawCrash(ctx, state, theme) {
-  const x = xOf(state.sim.playerX);
   const elapsed = Math.max(0, CRASH_S - state.crashT);
   if (theme.spin && !state.reducedMotion && elapsed < SPIN_S) {
-    ctx.save();
-    ctx.translate(x, PLAYER_Y);
     ctx.rotate((elapsed / SPIN_S) * Math.PI * 2);
     drawCar(ctx, 0, 0, theme.player);
-    ctx.restore();
     return;
   }
-  drawBurst(ctx, x, PLAYER_Y, theme.burst, state.blinkPhase);
+  drawBurst(ctx, 0, 0, theme.burst, state.blinkPhase);
 }
 
 function drawHero(ctx, state, theme) {
   const { sim, phase } = state;
-  const x = xOf(sim.playerX);
+  const { x, y, scale } = (theme.heroAt || onRoad)(state);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
   if (phase === 'crash') drawCrash(ctx, state, theme);
   else if ((phase !== 'over' || state.won) && !blinksOut(state)) {
     const skid = sim.slip > 0 && !state.reducedMotion ? Math.sign(Math.sin(sim.slip * 50)) * 2 : 0;
-    drawCar(ctx, x + skid, PLAYER_Y, theme.player);
+    drawCar(ctx, skid, 0, theme.player);
   }
-  if (sim.prize > 0) write(ctx, '+2', x, PLAYER_Y - 38 - (0.7 - sim.prize) * 30, { color: '#ffffff', size: 20, align: 'center' });
+  ctx.restore();
+  if (sim.prize > 0) write(ctx, '+2', x, y - 38 - (0.7 - sim.prize) * 30, { color: '#ffffff', size: 20, align: 'center' });
+}
+
+function drawScene(ctx, state, theme) {
+  drawRoad(ctx, state, theme);
+  drawObjects(ctx, state, theme);
 }
 
 function drawScanlines(ctx) {
@@ -247,16 +224,16 @@ export function topdownGate(state, progress) {
   return { x: CX - HALF, y, w: HALF * 2, h: 0, unit: 0.6, clip: { x: CX - HALF, y: 0, w: HALF * 2, h: y } };
 }
 
-function createTopdown(theme) {
+export function createTopdown(theme) {
   return {
     draw(ctx, state, { T = {}, hidePlayer = false } = {}) {
       ctx.save();
-      drawRoad(ctx, state, theme);
-      drawObjects(ctx, state, theme);
+      (theme.scene || drawScene)(ctx, state, theme);
       theme.tunnel?.(ctx, state, theme);
       if (!hidePlayer) drawHero(ctx, state, theme);
       drawClosure(ctx, state, T, theme);
       if (theme.scan) drawScanlines(ctx);
+      theme.overlay?.(ctx, state);
       drawArcadeHud(ctx, state, T, theme.hud);
       drawArcadeSigns(ctx, state, T, theme.hud, xOf(state.sim.playerX));
       ctx.restore();
@@ -280,4 +257,3 @@ function createTopdown(theme) {
 
 export const CRT = createTopdown(THEMES.crt);
 export const MONACO = createTopdown(THEMES.monaco);
-export const RALLY = createTopdown(THEMES.rally);

@@ -132,7 +132,6 @@ function drawMap(ctx, sim, { cfg, map }) {
   ctx.fillRect(left + x - 3, top + y - 3, 6, 6);
 }
 
-const CUE_S = 16;
 const HINT = LABEL.replace('13px', '17px');
 const YELLOW = '#ffe040';
 
@@ -141,7 +140,7 @@ function lessonOf({ sim, drifts, blinkPhase, phase }, T, { cfg }) {
   if (phase !== 'play' || drifts || !sim.cfg.DRIFT) return '';
   if (sim.drift) return formatStr(T.driftRelease || '{arrow}', { arrow: sim.steer < 0 ? '◄' : '►' });
   const ahead = sim.cfg === cfg ? curveNow(sim, sim.distance + 30) : 0;
-  if (sim.time > CUE_S || Math.abs(ahead) < 0.4 || blinkPhase) return '';
+  if (Math.abs(ahead) < 0.4 || blinkPhase) return '';
   return formatStr(T.driftCue || '{arrow}', { arrow: ahead < 0 ? '◄' : '►' });
 }
 

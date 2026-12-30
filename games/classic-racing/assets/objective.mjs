@@ -8,7 +8,8 @@ export const goalVisible = (state) => state.phase === 'play' && !isTransitioning
 
 export function goalText(state, T) {
   const { total, timed } = levelProgress(state);
-  const goal = formatStr(timed ? T.goalSurvive : T.goalPass, { n: total });
+  const count = eraInfo(state.era).flags ? T.goalFlags : T.goalPass;
+  const goal = formatStr(timed ? T.goalSurvive : count, { n: total });
   if (state.mode !== 'era-run') return goal;
   return `${formatStr(T.goalLap, { lap: state.lap, laps: ERA_ORDER.length })} · ${goal}`;
 }

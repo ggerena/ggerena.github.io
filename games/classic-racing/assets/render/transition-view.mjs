@@ -1,7 +1,8 @@
-import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
+import { SCREEN_W as W, SCREEN_H as H, TRANSITION } from '../transition.mjs';
 import { eraInfo } from '../eras.mjs';
 import { formatStr } from '../i18n.mjs';
-import { CRT, MONACO, RALLY, topdownGate } from './topdown.mjs';
+import { CRT, MONACO, topdownGate } from './topdown.mjs';
+import { RALLY } from './maze.mjs';
 import { drawNight, nightView } from './night.mjs';
 import { drawHandheld, screenAt } from './handheld.mjs';
 import { drawTurbo, drawTurboPlayer } from './turbo.mjs';
@@ -18,6 +19,7 @@ import { GATE_SKINS, gateRect, drawGate } from './evolution-gate.mjs';
 const CX = W / 2;
 const COAST_CAR_BOTTOM = 296;
 const ZOOM_SHARE = 0.8;
+const BURST_Y = 190;
 
 function groundGate(cfg) {
   const onRoad = (view, z) => {
@@ -78,16 +80,39 @@ const GATES = {
   summit: { drawOld: SUMMIT_CIRCUIT.draw, drawNew: MODERN_HD.draw, drawCar: SUMMIT_CIRCUIT.drawPlayer, gate: groundGate(SUMMIT_CIRCUIT.theme.cfg), skin: GATE_SKINS.golden },
 };
 
+const SWEEP = ['#ff3ea5', '#39d7ff', '#ffe14d'];
+const RAYS = 12;
+
+// Speed lines that shoot outwards from the car during the first instant of the wipe.
+function drawBurst(g, { transitionT, reducedMotion }) {
+  const t = (transitionT * 1000) / TRANSITION.BURST_MS;
+  if (reducedMotion || t >= 1) return;
+  g.save();
+  g.globalAlpha = 1 - t * t;
+  g.lineWidth = 5 - t * 3;
+  for (let i = 0; i < RAYS; i++) {
+    const angle = ((i + 0.5) / RAYS) * Math.PI * 2;
+    const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
+    const from = 50 + t * 170;
+    g.strokeStyle = SWEEP[i % 3];
+    g.beginPath();
+    g.moveTo(CX + dx * from, BURST_Y + dy * from);
+    g.lineTo(CX + dx * (from + 90), BURST_Y + dy * (from + 90));
+    g.stroke();
+  }
+  g.restore();
+}
+
 function drawSweepBand(g, wy, progress, minY) {
   // Colored horizontal sweep line, no white flash.
-  const bandH = 14;
+  const bandH = 24;
   const y = Math.max(minY, Math.min(H, wy));
   g.save();
   g.fillStyle = 'rgba(8, 12, 34, 0.55)';
   g.fillRect(0, y - bandH / 2 - 3, W, bandH + 6);
   for (let x = 0; x < W; x += 20) {
     const k = Math.floor(x / 20) + Math.floor(progress * 20);
-    g.fillStyle = k % 3 === 0 ? '#ff3ea5' : k % 3 === 1 ? '#39d7ff' : '#ffe14d';
+    g.fillStyle = SWEEP[k % 3];
     g.fillRect(x, y - bandH / 2, 16, bandH);
   }
   g.fillStyle = '#0c1230';
@@ -189,6 +214,9 @@ export function createTransitionView(ctx, nextCanvas, nextCtx) {
 
   return {
     renderAnnounce: (st, opts) => (st.era === 'lcd' ? announceHandheld : announceGate)(st, opts),
-    renderWipe: (st, opts) => (WIPES[st.era] || wipeGate)(st, opts),
+    renderWipe(st, opts) {
+      (WIPES[st.era] || wipeGate)(st, opts);
+      drawBurst(ctx, st);
+    },
   };
 }

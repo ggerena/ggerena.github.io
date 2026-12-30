@@ -193,7 +193,7 @@ export const LAGOON = {
 // Air trail behind each rival: same colour as every other boost of the game.
 const TRAIL = material(['#30f0ff!', '#e8ffff!'], texture(32, 32, (u, v) => {
   if (Math.abs(u - 0.5) > 0.46) return CLEAR;
-  const wave = (v * 3 + Math.abs(u - 0.5) * 1.6) % 1;
+  const wave = (v * 3 + 1 - Math.abs(u - 0.5) * 1.6) % 1;
   return wave < 0.26 ? 0 : wave < 0.34 ? 1 : CLEAR;
 }));
 const TRAIL_M = 13;
