@@ -1,10 +1,10 @@
-const jobs = [];
+let jobs = [];
 
 export function newCanvas(width, height) {
   return Object.assign(document.createElement('canvas'), { width: Math.round(width), height: Math.round(height) });
 }
 
-export function bake(width, height, paint) {
+export function bake(width, height, paint, group = '') {
   let canvas = null;
   const sprite = () => {
     if (canvas || typeof document === 'undefined') return canvas;
@@ -13,13 +13,15 @@ export function bake(width, height, paint) {
     return canvas;
   };
   sprite.aspect = width / height;
-  jobs.push(sprite);
+  jobs.push({ sprite, group });
   return sprite;
 }
 
-export function warmUp(count = 1) {
-  for (let left = count; left > 0 && jobs.length; left--) jobs.shift()();
-  return jobs.length;
+export function warmUp(groups) {
+  const next = jobs.find(({ group }) => !group || groups.includes(group));
+  if (!next) return;
+  jobs = jobs.filter((job) => job !== next);
+  next.sprite();
 }
 
 export function blit(ctx, sprite, x, y, w, h) {

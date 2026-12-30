@@ -1,9 +1,9 @@
-# Classic Racing (`v0.8.18`)
+# Classic Racing (`v0.8.19`)
 
 Juego web de carreras que muestra la evolución de los videojuegos de carreras cruzando un arco de evolución en plena carrera. Cubre **CRT (1974) → Noche (1976) → Mónaco (1979) → Rally (1980) → LCD (1981) → Turbo (1981) → Fórmula (1985) → Costa (1991) → Derrape (1993) → Óvalo (1994) → Antigravedad (1995) → Pradera (1997) → Lluvia (2001) → Touge (2002) → Calle (2003) → Cumbre (2004)**.
 
 - Identificador: `classic-racing`
-- Versión visible: `v0.8.18`
+- Versión visible: `v0.8.19`
 - Canvas lógico: `440 × 320`
 
 ## Cómo se juega
@@ -122,4 +122,4 @@ Para probar en local sirve la carpeta como sitio estático (por ejemplo `python 
 
 ## Datos locales
 
-Claves de `localStorage`: `classicRacingLang`, `classicRacingBestV2` (récord de Clásico), `classicRacingBestEraRunV2` (récord de Era Run), `classicRacingMode`, `classicRacingCamera`, `classicRacingMute`. Los récords son propios de este juego; los anteriores a `v0.8.18`, con monedas, quedan guardados aparte.
+Claves de `localStorage`: `classicRacingLang`, `classicRacingBestV2` (récord de Clásico), `classicRacingBestEraRunV2` (récord de Era Run), `classicRacingMode`, `classicRacingCamera`, `classicRacingMute`. Los récords son propios de este juego; los anteriores a `v0.8.19`, con monedas, quedan guardados aparte.

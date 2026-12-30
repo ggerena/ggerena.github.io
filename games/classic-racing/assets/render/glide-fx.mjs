@@ -3,15 +3,13 @@ import { HORIZON } from './apex-view.mjs';
 import { hash } from './apex-textures.mjs';
 import { SKY_H, SKY_W } from './glide-art.mjs';
 import { blit, fade, newCanvas, softLight } from './bakery.mjs';
-import { quad, traceSurface } from './glide-road.mjs';
+import { quad, tracePuddles, traceSurface } from './glide-road.mjs';
 
 const RED = softLight('255, 40, 40');
 const AMBER = softLight('255, 184, 104');
 const WHITE = softLight('255, 246, 224');
 const SMOKE = softLight('226, 230, 238');
 const FIRE = softLight('255, 142, 40');
-const LAMP_Y = 0.69;
-const TAIL_ARM = 1.6;
 const MIST = softLight('176, 200, 232');
 
 function light(ctx, sprite, x, y, w, h = w) {
@@ -38,7 +36,7 @@ export function drawSky(ctx, view, theme) {
 export function mirrorSky(ctx, view, theme, slabs) {
   if (!theme.mirror) return;
   ctx.save();
-  traceSurface(ctx, slabs);
+  (theme.wet ? tracePuddles : traceSurface)(ctx, slabs);
   ctx.clip();
   ctx.globalAlpha = theme.mirror;
   ctx.translate(0, HORIZON * 2 + 4);
@@ -74,22 +72,28 @@ export function streak(ctx, spot, height) {
   additive(ctx, 0.5, () => light(ctx, AMBER, spot.x, spot.y + height * 0.32, height * 0.22, height * 0.9));
 }
 
-export function tailLights(ctx, spot, lamps, { alpha = 0.8, yaw = 0 } = {}) {
+export function tailLights(ctx, lamps, { alpha = 0.8, size = 0.46 } = {}) {
   additive(ctx, alpha, () => {
-    for (const lamp of lamps) light(ctx, RED, spot.x + (lamp - TAIL_ARM * Math.sin(yaw)) * spot.m, spot.y - LAMP_Y * spot.m, spot.m * (lamps.length > 2 ? 0.62 : 0.95));
+    for (const { x, y, m } of lamps) light(ctx, RED, x, y, m * size);
+  });
+}
+
+export function wetGlow(ctx, lamps, ground) {
+  additive(ctx, 0.22, () => {
+    for (const { x, y, m } of lamps) light(ctx, RED, x, ground + (ground - y) * 0.55, m * 0.3, m * 0.8);
   });
 }
 
 const TRAIL_PARTS = 6;
 
-// Long exposure ribbon of one lamp. at(t) gives the spot of the road where the lamp was; t goes from 0 (now) to 1.
+// Long exposure ribbon of one lamp. at(t) gives the place where the lamp was; t goes from 0 (now) to 1.
 export function lampTrail(ctx, at, alpha) {
   const spots = Array.from({ length: TRAIL_PARTS + 1 }, (_, k) => at(k / TRAIL_PARTS));
   additive(ctx, alpha, () => {
     for (let k = 0; k < TRAIL_PARTS; k++) {
       const [a, b] = [spots[k], spots[k + 1]];
       const left = 1 - k / TRAIL_PARTS;
-      const strip = (width, ink) => quad(ctx, [a.x - width * a.m, a.y - LAMP_Y * a.m, a.x + width * a.m, a.y - LAMP_Y * a.m, b.x + width * b.m, b.y - LAMP_Y * b.m, b.x - width * b.m, b.y - LAMP_Y * b.m], ink);
+      const strip = (width, ink) => quad(ctx, [a.x - width * a.m, a.y, a.x + width * a.m, a.y, b.x + width * b.m, b.y, b.x - width * b.m, b.y], ink);
       strip(0.085, `rgba(255, 30, 50, ${0.62 * left})`);
       strip(0.03, `rgba(255, 150, 130, ${0.7 * left})`);
     }
@@ -100,23 +104,36 @@ export function headLights(ctx, spot, power = 0.3) {
   additive(ctx, power, () => light(ctx, WHITE, spot.x, spot.y - spot.m * 1.7, spot.m * 6, spot.m * 2.2));
 }
 
-// Neon tubes under the floor: the light on the road is as wide as a near miss.
+// Neon tubes under the floor.
 export function underglow(ctx, spot, sprite) {
-  additive(ctx, 0.95, () => {
-    light(ctx, sprite, spot.x, spot.y + spot.m * 0.12, spot.m * 5, spot.m * 1.9);
-    light(ctx, sprite, spot.x, spot.y + spot.m * 0.05, spot.m * 3, spot.m * 0.9);
-  });
+  additive(ctx, 0.8, () => light(ctx, sprite, spot.x, spot.y + spot.m * 0.3, spot.m * 2.7, spot.m * 0.8));
 }
 
 export function flare(ctx, { x, y }, size, alpha) {
   additive(ctx, alpha, () => light(ctx, WHITE, x, y, size * 2.2, size));
 }
 
-export function boostFlames(ctx, spot, clock, sprite = FIRE) {
-  const size = spot.m * (0.7 + (Math.floor(clock * 30) % 2) * 0.25);
+export function boostFlames(ctx, pipes, clock, sprite = FIRE) {
+  const size = 0.5 + (Math.floor(clock * 30) % 2) * 0.16;
   additive(ctx, 0.95, () => {
-    for (const side of [-0.5, 0.5]) light(ctx, sprite, spot.x + side * spot.m, spot.y - 0.24 * spot.m, size, size * 0.8);
+    for (const { x, y, m } of pipes) {
+      light(ctx, sprite, x, y, m * size);
+      light(ctx, WHITE, x, y, m * size * 0.4);
+    }
   });
+}
+
+export function dust(ctx, spot, { clock, reducedMotion, sim }, sprite) {
+  if (reducedMotion) return;
+  const force = Math.min(1, sim.speed / 320);
+  ctx.save();
+  for (let k = 0; k < 12; k++) {
+    const age = (clock * 1.9 + k / 6) % 1;
+    const side = k % 2 ? 0.86 : -0.86;
+    ctx.globalAlpha = (1 - age) * 0.34 * force;
+    light(ctx, sprite, spot.x + (side * (1 + age * 0.6) - (sim.vx || 0) * age) * spot.m, spot.y + (0.12 - age * 0.12) * spot.m, (0.4 + age * 1.2) * spot.m, (0.3 + age * 0.8) * spot.m);
+  }
+  ctx.restore();
 }
 
 // Water thrown up by the tyres on a soaked road.

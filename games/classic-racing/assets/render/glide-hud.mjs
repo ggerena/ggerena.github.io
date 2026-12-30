@@ -154,18 +154,18 @@ const LINER = { ivory: '#f6ead0', amber: '#ffb346', gold: '#ffdb62', edge: '#091
 
 export function drawTougeHud(ctx, info) {
   const { ivory, amber, gold, edge } = LINER;
-  const dial = [386, 312, 46];
-  arc(ctx, dial, Math.PI * 1.05, Math.PI * 1.95, 5, 'rgba(135, 150, 165, 0.45)');
-  arc(ctx, dial, Math.PI * 1.05, Math.PI * (1.05 + 0.9 * rpmOf(info.speed)), 5, amber);
-  arc(ctx, dial, Math.PI * 1.83, Math.PI * 1.95, 5, '#e8483c');
-  write(ctx, String(info.speed), 398, 292, { size: 30, weight: 800, color: ivory, align: 'right', edge });
-  write(ctx, String(gearOf(info.speed)), 424, 290, { size: 24, weight: 900, color: amber, align: 'center', edge });
-  write(ctx, 'km/h', 372, 310, { size: 11, color: ivory, align: 'center', edge });
+  const dial = [398, 78, 34];
+  arc(ctx, dial, Math.PI * 1.05, Math.PI * 1.95, 4, 'rgba(135, 150, 165, 0.45)');
+  arc(ctx, dial, Math.PI * 1.05, Math.PI * (1.05 + 0.9 * rpmOf(info.speed)), 4, amber);
+  arc(ctx, dial, Math.PI * 1.83, Math.PI * 1.95, 4, '#e8483c');
+  write(ctx, String(info.speed), 398, 70, { size: 24, weight: 800, color: ivory, align: 'center', edge });
+  write(ctx, String(gearOf(info.speed)), 424, 92, { size: 20, weight: 900, color: amber, align: 'center', edge });
+  write(ctx, 'km/h', 396, 91, { size: 12, color: ivory, align: 'center', edge });
   write(ctx, info.label, 12, 15, { size: 12, color: amber, edge, max: 60 });
   write(ctx, info.score, 12, 34, { size: 21, weight: 800, color: ivory, edge });
   write(ctx, info.goal, 12, 58, { size: 21, weight: 800, color: gold, edge });
   dots(ctx, info.lives, { x: 384, y: 18, gap: 20, radius: 6.5, on: '#e8483c', off: 'rgba(135, 150, 165, 0.4)' });
-  if (info.cue) write(ctx, info.cue.text, 220, 66, { size: info.cue.done ? 26 : 19, weight: 900, color: info.cue.done ? gold : ivory, align: 'center', max: 290, edge });
+  if (info.cue) write(ctx, info.cue.text, 220, 66, { size: info.cue.done ? 26 : 19, weight: 900, color: info.cue.done ? gold : ivory, align: 'center', max: 280, edge });
 }
 
 const TOP_KMH = 380;

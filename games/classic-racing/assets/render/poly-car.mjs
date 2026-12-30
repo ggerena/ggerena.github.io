@@ -252,7 +252,6 @@ function buildCar(shape, colors) {
 
 const grid = (shapes, paints) => paints.map((colors, i) => buildCar(shapes[i % shapes.length], colors));
 export const RIVALS = grid([WEDGE, LOW_COUPE, HATCH], RIVAL_PAINTS);
-export const RIVALS_64 = grid([WEDGE, COUPE, HATCH], RIVAL_PAINTS.slice(0, 4));
 
 // A crushed rear corner: vertices behind the axle move in and down on one side.
 export const crush = (faces) => faces.map((face) => (face.floor ? face : { ...face, points: face.points.map(([x, y, z]) => (z < 0.7 && x > 0.4 ? [x - 0.2, y - (y > 0.5 ? 0.14 : 0), z + 0.24] : [x, y, z])) }));
@@ -310,4 +309,4 @@ export function drawShadow(raster, anchor, x, yaw = 0, scale = 1) {
   }));
 }
 
-export { box, facing, loft, slab, wheel, solid, INK };
+export { box, door, facing, flat, inset, lerp, loft, ring, slab, turner, wheel, solid, INK, PIVOT };

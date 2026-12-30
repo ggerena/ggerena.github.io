@@ -64,7 +64,7 @@ export const MEADOW = [
 
 export const NEON = [
   [240, 0, 0, 'downtown'], [170, 0.9, 0, 'downtown'], [130, 0, 1.5, 'downtown'], [190, -0.95, 0, 'downtown'],
-  [220, 0, 1, 'bridge'], [180, 0.7, 0, 'bridge'], [140, 0, -2.5, 'downtown'], [180, -0.85, 0, 'downtown'], [160, 0.95, 0, 'downtown'],
+  [220, 0, 1, 'bridge'], [180, 0.7, 0, 'bridge'], [140, 0, -2.5, 'tunnel'], [180, -0.85, 0, 'avenue'], [160, 0.95, 0, 'avenue'],
 ];
 
 export const GOLDEN = [

@@ -1,7 +1,7 @@
 // Roadside of the 2004 circuit: asphalt, pits, grandstand, braking boards and firs.
 import { hash } from './apex-textures.mjs';
 import { bake, fade } from './bakery.mjs';
-import { pine, speckle } from './glide-art.mjs';
+import { pine, roundTree, speckle } from './glide-art.mjs';
 
 export const asphalt = bake(256, 256, (g, w, h) => {
   for (let k = 0; k < 2600; k++) {
@@ -59,4 +59,5 @@ const board = (text) => bake(110, 120, (g, w, h) => {
 export const BOARDS = [150, 100, 50].map((metres) => ({ metres, art: board(String(metres)) }));
 
 export const FIR = pine({ size: 300, leaves: ['78, 142, 84', '32, 84, 60', '20, 62, 46'], wood: '#5b4029', tiers: 9 });
+export const BROADLEAF = roundTree({ size: 200, leaves: ['40, 84, 44', '64, 118, 52', '104, 152, 66', '150, 184, 84'], wood: '#5b4029', seed: 29 });
 export const GRASS = speckle(256, ['150, 194, 92', '96, 148, 62', '166, 204, 104', '110, 160, 68'], 320, 11);

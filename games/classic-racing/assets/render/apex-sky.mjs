@@ -151,21 +151,22 @@ export function prepareSky(rows = Infinity, wanted = panoramas) {
 const SEA = ['#5c9cc8', '#2c70b0', '#1c5498', '#143c80'].map(rgb);
 const FOAM = pack(rgb('#a8d4ec'));
 
-export function drawSea(raster, clock) {
+export function drawSea(raster, clock, { water, crest } = { water: SEA, crest: FOAM }) {
   const { width, height, pixels } = raster;
   for (let y = HORIZON; y < height; y++) {
     const near = (y - HORIZON) / (height - HORIZON);
-    pixels.fill(pack(along(SEA, near * 2.2).map(Math.round)), y * width, (y + 1) * width);
+    pixels.fill(pack(along(water, near * 2.2).map(Math.round)), y * width, (y + 1) * width);
   }
   for (let k = 0; k < 110; k++) {
     const y = HORIZON + 2 + Math.floor(hash(k, 1) ** 2 * 90);
     const x = Math.floor(hash(k, 2) * width);
     const size = 2 + Math.floor((y - HORIZON) / 9);
-    if (hash(k, Math.floor(clock * 3 + hash(k, 4) * 3)) > 0.45) pixels.fill(FOAM, y * width + x, y * width + Math.min(width, x + size));
+    if (hash(k, Math.floor(clock * 3 + hash(k, 4) * 3)) > 0.45) pixels.fill(crest, y * width + x, y * width + Math.min(width, x + size));
   }
 }
 
-export const BAY = { panorama: CITY_BAY, floor: drawSea };
+const TURQUOISE = { water: ['#58c8d8', '#1ca8c0', '#1088ac', '#0c6c98'].map(rgb), crest: pack(rgb('#e0fcf8')) };
+export const BAY = { panorama: CITY_BAY, floor: (raster, clock) => drawSea(raster, clock, TURQUOISE) };
 
 export function drawBackdrop(raster, view, { panorama, floor } = BAY) {
   prepareSky(Infinity, [panorama]);

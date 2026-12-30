@@ -69,7 +69,10 @@ function drawBeams(ctx, view, sim) {
     const strength = 0.3 * (1 - z / BEAM_M);
     for (const side of [-1, 1]) {
       const [from, to] = [z, z + BEAM_STEP].map((at) => [x + side * (0.62 + at * 0.022), 0.7 + at * 0.05]);
-      quad(ctx, [near.x + (from[0] - from[1]) * near.m, near.y, near.x + (from[0] + from[1]) * near.m, near.y, far.x + (to[0] + to[1]) * far.m, far.y, far.x + (to[0] - to[1]) * far.m, far.y], `rgba(246, 234, 208, ${strength})`);
+      for (const grow of [1.35, 1, 0.65]) {
+        const [a, b] = [from[1] * grow, to[1] * grow];
+        quad(ctx, [near.x + (from[0] - a) * near.m, near.y, near.x + (from[0] + a) * near.m, near.y, far.x + (to[0] + b) * far.m, far.y, far.x + (to[0] - b) * far.m, far.y], `rgba(246, 234, 208, ${strength / 3})`);
+      }
     }
   }
   ctx.restore();
@@ -152,12 +155,15 @@ export const TOUGE_THEME = {
   ground: [17, 43, 44],
   verge: [28, 40, 48],
   road: [40, 51, 71],
-  line: [206, 214, 222],
+  line: [168, 180, 192],
+  center: [238, 176, 74],
+  thin: 0.035,
   rail: [[135, 150, 165], [196, 206, 214], 7.12],
   texture: speckle(128, ['70, 84, 104', '24, 32, 48'], 130, 9),
   night: true,
   beam: 0,
-  bloom: 0.4,
+  calm: true,
+  bloom: 0.3,
   soft: [0.08, 0.06],
   shade: [0.5, 0],
   sky: sky(1.5, drawNight),

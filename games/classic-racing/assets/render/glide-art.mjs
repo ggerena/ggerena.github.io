@@ -141,3 +141,10 @@ export const pylon = bake(120, 360, (g, w, h) => {
   g.fillRect(w * 0.36, h * 0.03, w * 0.28, h);
   for (let k = 0; k < 4; k++) glow(g, w / 2, h * (0.06 + k * 0.24), 20, [[0, 'rgba(255, 90, 90, 1)'], [1, 'rgba(255, 60, 80, 0)']]);
 });
+
+export const backdrop = (g, stops) => {
+  g.fillStyle = fade(g, [0, 0, 0, HORIZON], stops);
+  g.fillRect(0, 0, SKY_W, SKY_H);
+};
+export const both = (place) => [-1, 1].flatMap((side) => place(side));
+export const beside = (art, h, near, spread) => (k) => both((side) => ({ art, h: h * (0.8 + hash(k, side) * 0.5), x: side * (near + hash(k, side + 4) * spread) }));

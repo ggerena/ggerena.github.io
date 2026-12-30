@@ -57,7 +57,7 @@ const arch = (outer, inner) => bake(560, 260, (g, w, h) => {
   tube(0, outer, 6);
   tube(0.022, inner, 4);
 });
-const ARCHES = [arch('#5cff8c', '#e8ffe8'), arch('#b46cff', '#ff7ce0'), arch('#38c8ff', '#e8fbff')];
+const ARCHES = [arch('#ff5cc0', '#ffe0f4'), arch('#ffb040', '#fff0d0'), arch('#38c8ff', '#e8fbff')];
 
 const billboard = (text, color) => bake(220, 200, (g, w, h) => {
   g.fillStyle = '#20282e';
@@ -78,10 +78,14 @@ const billboard = (text, color) => bake(220, 200, (g, w, h) => {
 });
 const SIGNS = [billboard('NITRO', '#5cff8c'), billboard('24 H', '#ffb038'), billboard('TUNING', '#c07cff'), billboard('DRIFT', '#38c8ff')];
 const BLOCKS = [tower({ seed: 44, sign: { text: 'GARAGE', color: '#5cff8c' } }), tower({ seed: 51 }), tower({ seed: 58, sign: { text: 'CLUB', color: '#c07cff' } }), tower({ seed: 63 })];
-const LAMP = lamp({ post: '#4a5a58', light: '206, 255, 190' });
+const LAMPS = { strip: ['255, 150, 214', [255, 130, 200]], harbor: ['255, 184, 92', [255, 176, 84]], flyover: ['150, 236, 255', [130, 224, 255]] };
 
-const lamps = both((side) => ({ art: LAMP, h: 8.5, x: side * 8.4, flip: side, light: [190, 255, 180] }));
-const gate = (k) => ({ art: ARCHES[k % ARCHES.length], h: 8.4, wide: 17, x: 0, flash: true });
+const lampsOf = ([ink, light]) => {
+  const art = lamp({ post: '#4a5a58', light: ink });
+  return both((side) => ({ art, h: 8.5, x: side * 8.4, flip: side, light }));
+};
+const [pink, sodium, cyan] = Object.values(LAMPS).map(lampsOf);
+const gate = (zone) => ({ art: ARCHES[zone], h: 8.4, wide: 17, x: 0, flash: true });
 const sign = (k, side) => ({ art: SIGNS[Math.floor(hash(k, 8) * SIGNS.length)], h: 6, x: side * 10, flash: true });
 
 function drawNight(g) {
@@ -109,39 +113,42 @@ export const STREET_THEME = {
   era: 'street',
   cfg: STREET_CFG,
   cars: TUNER_CARS,
-  fog: [58, 92, 74],
+  fog: [54, 74, 84],
   haze: 128,
   ground: [10, 18, 22],
   verge: [30, 40, 44],
-  road: [26, 31, 38],
-  line: [236, 240, 206],
-  rail: [[34, 52, 54], [120, 255, 160]],
-  texture: speckle(128, ['52, 62, 70', '10, 14, 20'], 130, 10),
-  mirror: 0.5,
+  road: [42, 48, 57],
+  line: [214, 218, 200],
+  thin: 0.05,
+  rail: [[44, 58, 66], [150, 166, 172]],
+  texture: speckle(128, ['62, 72, 80', '24, 28, 36'], 130, 9),
+  mirror: 0.3,
   wet: true,
   night: true,
-  bloom: 0.7,
+  bloom: 0.36,
   flame: softLight('90, 170, 255'),
   soft: [0.06, 0.05],
   shade: [0.55, 0],
-  beam: 0.34,
+  beam: 0.28,
   halo: { hero: MAGENTA, rivals: REST },
   sky: sky(1.5, drawNight),
   scenes: {
     strip: {
       verge: 5,
-      props: (k) => [
+      rail: [[62, 44, 66], [222, 110, 184]],
+      props: (k, enters) => [
         ...both((side) => ({ art: BLOCKS[Math.floor(hash(k, side + 30) * BLOCKS.length)], h: 14 + hash(k, side + 32) * 14, x: side * (22 + hash(k, side + 36) * 4), wide: 13, block: 9 })),
-        ...(k % 3 === 0 ? [gate(k / 3)] : k % 3 === 1 ? lamps : [sign(k, k % 2 ? 1 : -1)]),
+        ...(enters ? [gate(0)] : []), ...(k % 3 === 1 ? pink : k % 3 === 2 ? [sign(k, k % 2 ? 1 : -1)] : []),
       ],
     },
     harbor: {
       verge: 4,
-      props: (k) => [
+      rail: [[70, 56, 40], [208, 150, 80]],
+      props: (k, enters) => [
         ...both((side) => ({ art: STACKS[Math.floor(hash(k, side + 40) * STACKS.length)], h: 7.5, x: side * (15 + hash(k, side + 44) * 6) })),
-        ...(k % 5 === 0 ? [{ art: crane, h: 32, x: (k % 2 ? 1 : -1) * 30 }] : []), ...(k % 2 ? lamps : []),
+        ...(k % 5 === 0 ? [{ art: crane, h: 32, x: (k % 2 ? 1 : -1) * 30 }] : []), ...(k % 2 ? sodium : []), ...(enters ? [gate(1)] : []),
       ],
     },
-    flyover: { verge: 1, left: [8, 24, 32], right: [8, 24, 32], props: (k) => (k % 2 ? lamps : [gate(k / 2)]) },
+    flyover: { verge: 1, left: [8, 24, 32], right: [8, 24, 32], rail: [[36, 66, 80], [104, 206, 232]], props: (k, enters) => (enters ? [gate(2)] : k % 2 ? cyan : []) },
   },
 };

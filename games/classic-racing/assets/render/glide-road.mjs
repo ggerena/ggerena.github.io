@@ -1,6 +1,6 @@
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
 import { FAR, FOCAL, HALF_M, HORIZON, project } from './apex-view.mjs';
-import { ROAD_EDGE } from './apex-textures.mjs';
+import { ROAD_EDGE, hash } from './apex-textures.mjs';
 
 export const EDGE = ROAD_EDGE * HALF_M;
 const STEP = 4;
@@ -85,7 +85,18 @@ function drawMarks(ctx, slab, theme) {
     band(ctx, near, far, [side * (HALF_M - 0.16), side * HALF_M], inkAt(theme, line, near.z));
   }
   if (index % 2) return;
-  for (const lane of [-0.5, 0, 0.5]) band(ctx, near, middle, [lane * HALF_M - 0.07, lane * HALF_M + 0.07], inkAt(theme, line, near.z));
+  const { center = line, thin = 0.07 } = theme;
+  for (const [lane, half, ink] of [[-0.5, thin, line], [0, 0.07, center], [0.5, thin, line]]) band(ctx, near, middle, [lane * HALF_M - half, lane * HALF_M + half], inkAt(theme, ink, near.z));
+}
+
+function drawRuts(ctx, { near, far }, theme, { gravel, rut }) {
+  for (const side of [-1, 1]) {
+    band(ctx, near, far, [side * EDGE, side * (HALF_M - 0.5)], inkAt(theme, gravel, near.z));
+    for (const [at, half, share] of [[1.45, 0.62, 0.5], [1.45, 0.34, 1]]) {
+      const ink = rut.map((v, i) => theme.road[i] + (v - theme.road[i]) * share);
+      band(ctx, near, far, [side * (at - half), side * (at + half)], inkAt(theme, ink, near.z));
+    }
+  }
 }
 
 function drawLand(ctx, view, theme, slab) {
@@ -105,10 +116,12 @@ function drawTarmac(ctx, view, theme, slab) {
   const { near, far } = slab;
   if (near.y < far.y - OVERLAP) return;
   const scene = sceneAt(view, theme, near.z + 0.01);
-  band(ctx, near, far, [-EDGE - scene.verge, EDGE + scene.verge], inkAt(theme, theme.verge, near.z));
-  band(ctx, near, far, [-EDGE, EDGE], inkAt(theme, theme.road, near.z));
+  band(ctx, near, far, [-EDGE - scene.verge, EDGE + scene.verge], inkAt(theme, scene.side || theme.verge, near.z));
+  band(ctx, near, far, [-EDGE, EDGE], inkAt(theme, scene.road || theme.road, near.z));
+  if (scene.rut) drawRuts(ctx, slab, { ...theme, road: scene.road || theme.road }, scene);
   drawTexture(ctx, view, near, far, theme.texture, EDGE * 2);
-  drawMarks(ctx, slab, theme);
+  if (theme.line) drawMarks(ctx, slab, theme);
+  if (scene.shade && hash(Math.floor(slab.index / 2), 17) < scene.shade) band(ctx, near, far, [-EDGE, EDGE], 'rgba(16, 34, 44, 0.24)');
 }
 
 export function slabsOf(view) {
@@ -124,6 +137,21 @@ export function drawRoad(ctx, view, theme, slabs) {
   ctx.fillStyle = `rgb(${theme.fog})`;
   ctx.fillRect(0, HORIZON - 1, W, H - HORIZON + 1);
   for (const paint of [drawLand, drawTarmac]) for (const slab of slabs) paint(ctx, view, theme, slab);
+}
+
+export function tracePuddles(ctx, slabs) {
+  ctx.beginPath();
+  for (const { near, far, index } of slabs) {
+    const patch = Math.floor(index / 3);
+    for (const lane of [-0.75, -0.25, 0.25, 0.75]) {
+      if (hash(patch, lane * 8 + 40) < 0.42) continue;
+      const [x, half] = [(lane + (hash(patch, lane * 8 + 60) - 0.5) * 0.2) * EDGE, 0.55 + hash(patch, lane * 8 + 80) * 0.75];
+      ctx.moveTo(near.x + (x - half) * near.m, near.y);
+      ctx.lineTo(near.x + (x + half) * near.m, near.y);
+      ctx.lineTo(far.x + (x + half) * far.m, far.y);
+      ctx.lineTo(far.x + (x - half) * far.m, far.y);
+    }
+  }
 }
 
 export function traceSurface(ctx, slabs) {

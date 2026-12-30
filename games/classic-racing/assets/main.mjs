@@ -17,7 +17,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.18';
+const APP_VERSION = '0.8.19';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -652,7 +652,7 @@ function loop(now) {
 
   render();
   prepareSky(1);
-  if (++frames % 3 === 0) warmUp();
+  if (++frames % 3 === 0) warmUp([st.era, eraInfo(st.era).next]);
   const progress = levelProgress(st).text;
   if (events.length || progress !== lastProgress || isTransitioning(st)) {
     lastProgress = progress;
