@@ -365,6 +365,7 @@ canvas#screen{
   text-shadow:0 2px 0 #0c1230;
 }
 .result .sub{font-size:12px;font-weight:700;color:#cfe4ff;max-width:94%}
+.result .coming{font-size:11px;font-weight:600;color:#a9c2e8;max-width:94%;letter-spacing:.2px}
 .result .line{font-size:11px;font-weight:700;color:#f2f4f0;max-width:94%;line-height:1.45}
 .result .cars{display:flex;gap:clamp(3px,1.2vw,8px);align-items:center;justify-content:center}
 .result .cars figure{margin:0}
@@ -666,7 +667,7 @@ body.era-rally .pad-btn.vert{display:flex;width:88px;height:44px;min-height:0;pa
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
         <span id="subtitle">HISTORY OF RACING</span>
-        <button class="ver" id="appVersion" type="button">💬 v0.8.21</button>
+        <button class="ver" id="appVersion" type="button">💬 v0.8.22</button>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>
@@ -688,6 +689,7 @@ body.era-rally .pad-btn.vert{display:flex;width:88px;height:44px;min-height:0;pa
       <div id="result" class="result" hidden>
         <h2 id="resultTitle"></h2>
         <div class="sub" id="resultSub"></div>
+        <div class="coming" id="resultComing" hidden></div>
         <div class="cars" id="resultCars">
           <figure hidden><canvas width="60" height="60" aria-hidden="true"></canvas><figcaption></figcaption></figure>
           <figure hidden><canvas width="60" height="60" aria-hidden="true"></canvas><figcaption></figcaption></figure>

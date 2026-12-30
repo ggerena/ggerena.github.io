@@ -1,10 +1,10 @@
-# Classic Racing (`v0.8.21`) - Niveles activos y referencias
+# Classic Racing (`v0.8.22`) - Niveles activos y referencias
 
-Catálogo actualizado de los **16 niveles activos** (1974–2004, 15 cruces, meta de 318 entre adelantamientos y banderas) según `assets/eras.mjs`.
+Catálogo actualizado de los **12 niveles activos** (1974–1997, 11 cruces, meta de 214 entre adelantamientos y banderas) según `assets/eras.mjs`. Los niveles de 2001 a 2004 quedan archivados para la próxima actualización «Era PS2».
 
 Para el estudio exhaustivo de movimiento, tecnología histórica, sonido, controles por era y propuestas de cronología, ver [referencias-movimiento-eras.md](referencias-movimiento-eras.md).
 
-## Niveles activos (16)
+## Niveles activos (12)
 
 | Nivel | Año | Era (`id`) | Meta | Vista / estilo actual | Referencia clásica (homenaje) |
 | --- | --- | --- | --- | --- | --- |
@@ -20,16 +20,18 @@ Para el estudio exhaustivo de movimiento, tecnología histórica, sonido, contro
 | 10 | **1994** | Óvalo (`oval`) | 26 | Curvas peraltadas, acantilado tallado, arco 777, tribunas y estela (drafting) | *Daytona USA* (Sega, 1994) |
 | 11 | **1995** | Antigravedad (`antigrav`) | 24 | Naves en pista elevada con franjas de aceleración | *Wipeout* (Psygnosis, 1995) |
 | 12 | **1997** | Pradera (`sixty-four-bit`) | 28 | Pradera 3D con niebla suave | *Gran Turismo* / *Cruis'n* / era N64–PS1 |
-| 13 | **2001** | Lluvia (`one-twenty-eight-bit`) | 28 | Ciudad lluviosa con reflejos | *Gran Turismo 3* / *Burnout* (PS2) |
-| 14 | **2002** | Touge (`touge`) | 20 | Bajada nocturna con horquillas y cuneta interior | Ver [diseño](diseno-era-2002-touge.md) |
-| 15 | **2003** | Calle (`street`) | 26 | Nocturna urbana, roces (near miss) y nitro | *Need for Speed: Underground* (2003) |
-| 16 | **2004** | Cumbre (`summit`) | 30 | Circuito de montaña a mediodía: pinos, boxes, tribuna, pianos rojo y blanco, trazada pintada, velocímetro analógico y marcha sugerida | *Gran Turismo 4* (PS2, diciembre de 2004) |
 
-## Nivel archivado (deshabilitado en código)
+## Niveles archivados (listos para «Era PS2»)
 
 | Estado | Año | Era (`id`) | Nota |
 | --- | --- | --- | --- |
+| Archivado (`ARCHIVED`) | **2001** | Lluvia (`one-twenty-eight-bit`) | Ciudad lluviosa con reflejos. Conserva código, camino, música y dibujante. |
+| Archivado (`ARCHIVED`) | **2002** | Touge (`touge`) | Bajada nocturna con horquillas y cuneta interior. Ver [diseño](diseno-era-2002-touge.md). |
+| Archivado (`ARCHIVED`) | **2003** | Calle (`street`) | Nocturna urbana, roces (near miss) y nitro. |
+| Archivado (`ARCHIVED`) | **2004** | Cumbre (`summit`) | Circuito de montaña a mediodía: pinos, boxes, tribuna, pianos rojo y blanco, trazada pintada, velocímetro analógico y marcha sugerida. |
 | Archivado (`ARCHIVED`) | **2025** | HD (`modern-hd`) | Deshabilitado en `assets/eras.mjs` sin borrar su código; reservado como posible epílogo opcional. |
+
+Los cinco niveles archivados no aparecen en el selector de carrera ni en la carrera clásica; el mensaje «Próximamente: 2001–2004» anuncia la próxima actualización PS2 al ganar.
 
 ## Choques y mecánicas por nivel (`v0.8.8`)
 

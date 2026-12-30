@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v0.8.21';
+const CACHE = 'classic-racing-v0.8.22';
 const FILES = [
   './',
   './index.html',

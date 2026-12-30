@@ -1,11 +1,14 @@
-import { ERA_ORDER, eraInfo } from './eras.mjs';
+import { ERAS, ERA_ORDER, eraInfo } from './eras.mjs';
 import { formatStr } from './i18n.mjs';
 
 const LS_REACHED = 'classicRacingReached';
 
 function reachedIndex() {
   try {
-    return Math.max(0, ERA_ORDER.indexOf(localStorage.getItem(LS_REACHED)));
+    const saved = localStorage.getItem(LS_REACHED);
+    const index = ERA_ORDER.indexOf(saved);
+    if (index >= 0) return index;
+    return saved && Object.hasOwn(ERAS, saved) ? ERA_ORDER.length - 1 : 0;
   } catch (_) {
     return 0;
   }

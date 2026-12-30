@@ -1,9 +1,9 @@
-# Classic Racing (`v0.8.21`)
+# Classic Racing (`v0.8.22`)
 
-Juego web de carreras que muestra la evolución de los videojuegos de carreras cruzando un arco de evolución en plena carrera. Cubre **CRT (1974) → Noche (1976) → Mónaco (1979) → Rally (1980) → LCD (1981) → Turbo (1981) → Fórmula (1985) → Costa (1991) → Derrape (1993) → Óvalo (1994) → Antigravedad (1995) → Pradera (1997) → Lluvia (2001) → Touge (2002) → Calle (2003) → Cumbre (2004)**.
+Juego web de carreras que muestra la evolución de los videojuegos de carreras cruzando un arco de evolución en plena carrera. Cubre **CRT (1974) → Noche (1976) → Mónaco (1979) → Rally (1980) → LCD (1981) → Turbo (1981) → Fórmula (1985) → Costa (1991) → Derrape (1993) → Óvalo (1994) → Antigravedad (1995) → Pradera (1997)**. Los niveles de 2001 a 2004 quedan archivados para la próxima actualización «Era PS2».
 
 - Identificador: `classic-racing`
-- Versión visible: `v0.8.21`
+- Versión visible: `v0.8.22`
 - Canvas lógico: `440 × 320`
 
 ## Cómo se juega
@@ -23,14 +23,12 @@ Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de 
 - Tras 26 adelantamientos en Costa llega **Derrape**: circuito poligonal con ciudad, túnel, viaducto y acantilado, y música techno. Mantener el giro hacia adentro en una curva rápida inicia un **derrape** (+1 punto cada 0,4 s, hasta 6 por curva), con humo breve al perder adherencia y sin frenazo. Tocar a un rival solo resta velocidad; el muro quita una vida.
 - **1994 · Óvalo** (tras 32 adelantamientos): curvas peraltadas, tribunas y costa, +1 vida con máximo de 3. Seguir la **estela** celeste de un rival durante un instante da un impulso y +3 puntos (una vez por rival). El roce lateral no quita vidas; un golpe fuerte abolla el auto y lo deja más lento 3 s. 26 adelantamientos.
 - **1995 · Antigravedad**: naves sobre una pista elevada en una ciudad al atardecer, con muchas franjas de aceleración. Rozar el muro lateral hace perder velocidad, pero no vidas. 24 adelantamientos.
-- **1997 · Pradera** (pradera con niebla suave, +1 vida) y **2001 · Lluvia** (ciudad lluviosa con reflejos; dos pasadas al ras dan un impulso): 28 adelantamientos cada uno.
-- **2002 · Touge**: bajada nocturna de montaña con horquillas. Girar hacia la **cuneta** interior y soltar al primer golpe de metal apoya la rueda y conserva la velocidad de la curva. Es opcional; si sigues girando te espera el guardarraíl, que quita una vida. 20 adelantamientos.
-- **2003 · Calle**: carrera nocturna por avenida, puerto y autopista mojada, +1 vida. Pasar **rozando** a un rival da +1 punto y llena una celda; con tres se dispara el **nitro** (+3 puntos). 26 adelantamientos.
-- **2004 · Cumbre**: circuito de montaña a pleno sol. Seguir la **trazada** pintada en el asfalto (afuera, vértice y afuera) durante una curva da +24 km/h por 1,4 s y +3 puntos. Es opcional; un roce, un choque o salirse al pasto anulan esa curva. El tablero sugiere la marcha según la curva que viene. 30 adelantamientos.
-- El nivel **2025 · HD** está archivado: su código, música y dibujo se conservan (`ARCHIVED` en `assets/eras.mjs`), pero no forma parte de la carrera, que cierra en 2004.
+- **1997 · Pradera**: pradera con niebla suave, +1 vida; 28 adelantamientos. Cierra la carrera activa.
+- Los niveles **2001 · Lluvia**, **2002 · Touge**, **2003 · Calle** y **2004 · Cumbre** están archivados: conservan su código, caminos, música y dibujantes (`ARCHIVED` en `assets/eras.mjs`) para la próxima actualización «Era PS2», pero no forman parte de la carrera. Al ganar se anuncia «Próximamente: 2001–2004».
+- El nivel **2025 · HD** también está archivado: su código, música y dibujo se conservan, pero no forma parte de la carrera.
 - Los rivales se mueven dentro de su carril y algunos cambian de carril a lo lejos; mantienen su línea cuando están cerca.
 - En CRT y Mónaco el auto se desplaza de lado sin girar, y en Noche el capó queda fijo.
-- La carrera clásica se gana al alcanzar **318 puntos de avance** en total (adelantamientos más las 10 banderas de Rally). Tienes **3 vidas**.
+- La carrera clásica se gana al alcanzar **214 puntos de avance** en total (204 adelantamientos más las 10 banderas de Rally). Tienes **3 vidas**.
 - Classic es el único modo de juego; no hay selector de modo.
 - Al terminar, el resultado muestra el año alcanzado y los últimos 5 autos. **Compartir** envía o copia «Llegué hasta <AÑO> en Classic Racing — ¿Hasta qué año llegas tú?» y el enlace. Si pierdes, dice con qué chocaste, en qué nivel y cuánto faltó, sin revelar el año siguiente.
 
@@ -54,7 +52,7 @@ Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de 
 node scripts/verify.mjs
 ```
 
-Comprueba sintaxis, manifiesto PWA, service worker, textos en los seis idiomas, los 15 cruces en su umbral, meta a 318, los seis niveles de 1974 a 1981, marcador y resultado sin adelantar años, cruce sin choques conservando vidas/puntaje/carril, pausa y reinicio durante el cruce, 300 simulaciones sin input que nunca ganan y, en Fórmula, duración de 35–48 s, derrota sin input, pasto sin adelantamientos, consistencia a 30/60/120 Hz y cruce sin salto del auto; en Costa, duración, franjas, segundo cruce, lomas, movimiento reducido y presupuesto de dibujo; en Derrape, derrape, tercer cruce, imagen del circuito y marcadores; desde el Óvalo, duración, dificultad, vida extra, cruces y música; estela, roces y nitro; cuneta de 2002; trazada de 2004; y el botón Compartir.
+Comprueba sintaxis, manifiesto PWA, service worker, textos en los seis idiomas, los 11 cruces en su umbral, meta a 214, los seis niveles de 1974 a 1981, marcador y resultado sin adelantar años, cruce sin choques conservando vidas/puntaje/carril, pausa y reinicio durante el cruce, 300 simulaciones sin input que nunca ganan y, en Fórmula, duración de 35–48 s, derrota sin input, pasto sin adelantamientos, consistencia a 30/60/120 Hz y cruce sin salto del auto; en Costa, duración, franjas, segundo cruce, lomas, movimiento reducido y presupuesto de dibujo; en Derrape, derrape, tercer cruce, imagen del circuito y marcadores; desde el Óvalo, duración, dificultad, vida extra, cruces y música; estela, roces y nitro; cuneta de 2002; trazada de 2004; y el botón Compartir.
 
 Para probar en local sirve la carpeta como sitio estático (por ejemplo `python -m http.server 8080`) y abre `http://localhost:8080`.
 
@@ -104,7 +102,7 @@ Para probar en local sirve la carpeta como sitio estático (por ejemplo `python 
 | `assets/objective.mjs` | Objetivo de cada nivel y causa de la derrota |
 | `assets/records.mjs` | Récord guardado de Classic |
 | `assets/render/evolution-gate.mjs` | Arcos de evolución |
-| `assets/render/transition-view.mjs` | Composición de los quince cruces |
+| `assets/render/transition-view.mjs` | Composición de los once cruces |
 | `assets/input.mjs` | Botones, teclado y gestos |
 | `assets/gamepad.mjs` | Lectura del control |
 | `assets/audio.mjs` | Sonido sintetizado con WebAudio |

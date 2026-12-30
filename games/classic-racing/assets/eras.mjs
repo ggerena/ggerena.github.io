@@ -16,14 +16,14 @@ const CHAIN = [
   { id: 'oval', badge: 'eraOval', year: 1994, label: 'OVAL', goal: 26, speed: 320, bonusLives: 1 },
   { id: 'antigrav', badge: 'eraAntigrav', year: 1995, label: 'ANTIGRAV', goal: 24, speed: 360 },
   { id: 'sixty-four-bit', badge: 'era64', year: 1997, label: 'MEADOW', goal: 28, speed: 310, bonusLives: 1 },
-  { id: 'one-twenty-eight-bit', badge: 'era128', year: 2001, label: 'RAIN', goal: 28, speed: 320 },
-  { id: 'touge', badge: 'eraTouge', year: 2002, label: 'TOUGE', goal: 20, speed: 320 },
-  { id: 'street', badge: 'eraStreet', year: 2003, label: 'STREET', goal: 26, speed: 325, bonusLives: 1 },
-  { id: 'summit', badge: 'eraSummit', year: 2004, label: 'SUMMIT', goal: 30, speed: 330 },
 ];
 
 // Levels kept with their road, music and renderer, but outside the race.
 const ARCHIVED = [
+  { id: 'one-twenty-eight-bit', badge: 'era128', year: 2001, label: 'RAIN', goal: 28, speed: 320 },
+  { id: 'touge', badge: 'eraTouge', year: 2002, label: 'TOUGE', goal: 20, speed: 320 },
+  { id: 'street', badge: 'eraStreet', year: 2003, label: 'STREET', goal: 26, speed: 325, bonusLives: 1 },
+  { id: 'summit', badge: 'eraSummit', year: 2004, label: 'SUMMIT', goal: 30, speed: 330 },
   { id: 'modern-hd', badge: 'eraHd', year: 2025, label: 'HD', goal: 24, speed: 330 },
 ];
 

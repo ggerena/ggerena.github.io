@@ -17,7 +17,7 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.21';
+const APP_VERSION = '0.8.22';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
@@ -237,6 +237,9 @@ function paintResult() {
   paintCars(st);
   $('resultTitle').textContent = formatStr(T.reachedEra, { era: T[eraInfo(st.era).badge] });
   $('resultSub').textContent = st.won ? winText() : defeatCause(st, T);
+  const coming = st.won && inRace();
+  $('resultComing').hidden = !coming;
+  $('resultComing').textContent = coming ? T.comingSoon : '';
   $('resultLine').textContent = resultLine(st);
   $('btnAgain').textContent = T.retry;
   $('btnShare').hidden = !inRace();
