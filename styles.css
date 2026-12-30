@@ -368,6 +368,7 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
 }
 .serial {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
   font-size: 1rem;
@@ -535,6 +536,7 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
   line-height: 1;
 }
 .ribbon.new { box-shadow: 0 0 0 2px var(--shell), 0 0 0 4px var(--mark); margin-inline: 4px; }
+.ribbon.wip { background: #ffd58a; color: #3b2600; }
 .news ul { display: grid; padding: 0 0.25rem; }
 .news li { border-bottom: 1px dashed var(--border); }
 .news a {
