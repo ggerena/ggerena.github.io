@@ -1,6 +1,6 @@
 // Classic Racing — main loop, DOM wiring, evolution compositing and audio/telemetry.
 import { STR, formatStr } from './i18n.mjs';
-import { createGame, MODES } from './engine.mjs';
+import { createGame } from './engine.mjs';
 import { createAudio } from './audio.mjs';
 import { createTracker } from './telemetry.mjs';
 import { mountFeedback } from './feedback.mjs';
@@ -17,11 +17,10 @@ import { drawGoalSign } from './render/arcade-hud.mjs';
 import { createTransitionView } from './render/transition-view.mjs';
 import { SCREEN_W as W, SCREEN_H as H, isTransitioning } from './transition.mjs';
 
-const APP_VERSION = '0.8.19';
+const APP_VERSION = '0.8.20';
 const GAME_ID = 'classic-racing';
 const LS_LANG = 'classicRacingLang';
 const LS_MUTE = 'classicRacingMute';
-const LS_MODE = 'classicRacingMode';
 const LS_CAM = 'classicRacingCamera';
 
 const $ = (id) => document.getElementById(id);
@@ -60,11 +59,7 @@ try {
 audio.setMuted(muted);
 
 const game = createGame();
-for (const mode of MODES) game.setBest(mode, loadRecord(mode));
-try {
-  const savedMode = localStorage.getItem(LS_MODE);
-  if (savedMode) game.setMode(savedMode);
-} catch (_) {}
+game.setBest(loadRecord());
 
 const playContext = () => ({
   era: game.state.era,
@@ -118,7 +113,7 @@ function openFeedback(via) {
   feedback?.open?.(via);
 }
 
-const saveBest = () => saveRecord(game.state.mode, game.state.best);
+const saveBest = () => saveRecord(game.state.best);
 
 // ------------------------------------------------------------
 // Events (audio, telemetry, persistence)
@@ -294,9 +289,6 @@ function paintUi() {
   const hasCam = supportsCockpit(st.era);
   st.camera = hasCam ? cameraPref : 'chase';
   $('btnStart').textContent = st.paused ? T.resume : racing ? T.pause : T.start;
-  $('btnMode').textContent = st.nextMode === 'era-run' ? T.modeEraRun : T.modeClassic;
-  $('btnMode').setAttribute('aria-label', T.modeLabel);
-  $('btnMode').hidden = racing;
   const camBtn = $('btnCam');
   if (camBtn) {
     const isCockpit = st.camera === 'cockpit';
@@ -400,12 +392,6 @@ $('langSel').addEventListener('change', (e) => {
 });
 
 $('btnStart').addEventListener('click', startOrPause);
-$('btnMode').addEventListener('click', () => {
-  const next = game.state.nextMode === 'era-run' ? 'classic' : 'era-run';
-  game.setMode(next);
-  try { localStorage.setItem(LS_MODE, next); } catch (_) {}
-  paintUi();
-});
 function restart() {
   audio.resume();
   input.release();

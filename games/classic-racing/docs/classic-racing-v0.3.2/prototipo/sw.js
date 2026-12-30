@@ -1,0 +1,75 @@
+const CACHE = 'classic-racing-v9';
+const FILES = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './assets/i18n.mjs',
+  './assets/eras.mjs',
+  './assets/transition.mjs',
+  './assets/engine.mjs',
+  './assets/track.mjs',
+  './assets/road-sim.mjs',
+  './assets/render/road-projection.mjs',
+  './assets/input.mjs',
+  './assets/audio.mjs',
+  './assets/music.mjs',
+  './assets/fm-band.mjs',
+  './assets/main.mjs',
+  './assets/telemetry.mjs',
+  './assets/feedback.mjs',
+  './assets/render/lcd.mjs',
+  './assets/render/eight-bit.mjs',
+  './assets/render/eight-bit-world.mjs',
+  './assets/render/eight-bit-cars.mjs',
+  './assets/render/sixteen-bit.mjs',
+  './assets/render/coast-view.mjs',
+  './assets/render/coast-world.mjs',
+  './assets/render/coast-shore.mjs',
+  './assets/render/coast-sky.mjs',
+  './assets/render/coast-hud.mjs',
+  './assets/render/pixel-runs.mjs',
+  './assets/render/coast-props.mjs',
+  './assets/render/coast-cars.mjs',
+  './assets/render/coast-car-art.mjs',
+  './assets/render/evolution-gate.mjs',
+  './assets/render/transition-view.mjs',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+];
+
+const key = url => url.split(/[?#]/)[0];
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(FILES))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k.startsWith('classic-racing-') && k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const scope = new URL(self.registration.scope);
+  const url = new URL(e.request.url);
+  // Only handle this game's own files; leave every other game on ggerena.cl untouched.
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
+  e.respondWith(
+    fetch(e.request).then(res => {
+      if (res.status === 200 && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(key(e.request.url), copy));
+      }
+      return res;
+    }).catch(() => caches.open(CACHE)
+      .then(c => c.match(key(e.request.url)))
+      .then(r => r || Response.error()))
+  );
+});

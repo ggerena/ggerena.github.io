@@ -1,6 +1,4 @@
 import { SCREEN_W as W, SCREEN_H as H, TRANSITION } from '../transition.mjs';
-import { eraInfo } from '../eras.mjs';
-import { formatStr } from '../i18n.mjs';
 import { CRT, MONACO, topdownGate } from './topdown.mjs';
 import { RALLY } from './maze.mjs';
 import { drawNight, nightView } from './night.mjs';
@@ -143,10 +141,6 @@ function drawDimVeil(ctx, progress, wy) {
   ctx.fillRect(0, Math.max(0, wy - 2), W, 3);
 }
 
-function transitionBannerText(st, T) {
-  if (st.mode !== 'era-run') return T.evolveBanner;
-  return formatStr(T.lapBanner, { n: st.lap + 1, era: T[eraInfo(st.nextEra).badge] });
-}
 
 export function createTransitionView(ctx, nextCanvas, nextCtx) {
   function copyClipped(trace) {
@@ -160,7 +154,6 @@ export function createTransitionView(ctx, nextCanvas, nextCtx) {
 
   function announceHandheld(st, { T, muted }) {
     drawHandheld(ctx, st, { T, muted });
-    if (st.mode === 'era-run') drawBanner(ctx, transitionBannerText(st, T));
   }
 
   function announceGate(st, { T }) {
@@ -172,7 +165,7 @@ export function createTransitionView(ctx, nextCanvas, nextCtx) {
     copyClipped(() => ctx.rect(hole.x, hole.y, hole.w, hole.h));
     drawGate(ctx, arch, skin);
     drawCar(ctx, st);
-    drawBanner(ctx, transitionBannerText(st, T));
+    drawBanner(ctx, T.evolveBanner);
   }
 
   function zoom(t) {

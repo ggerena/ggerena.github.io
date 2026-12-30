@@ -1,15 +1,15 @@
-export const RECORD_KEYS = { classic: 'classicRacingBestV2', 'era-run': 'classicRacingBestEraRunV2' };
+const RECORD_KEY = 'classicRacingBestV2';
 
-export function loadRecord(mode) {
+export function loadRecord() {
   try {
-    return Math.max(0, parseInt(localStorage.getItem(RECORD_KEYS[mode]) || '0', 10) || 0);
+    return Math.max(0, parseInt(localStorage.getItem(RECORD_KEY) || '0', 10) || 0);
   } catch (_) {
     return 0;
   }
 }
 
-export function saveRecord(mode, best) {
+export function saveRecord(best) {
   try {
-    if (best > loadRecord(mode)) localStorage.setItem(RECORD_KEYS[mode], String(best));
+    if (best > loadRecord()) localStorage.setItem(RECORD_KEY, String(best));
   } catch (_) {}
 }

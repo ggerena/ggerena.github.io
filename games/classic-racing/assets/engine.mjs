@@ -6,7 +6,7 @@ import {
 import { TUNNEL } from './road-hazards.mjs';
 import { rearmGutter } from './road-gutter.mjs';
 import {
-  ERAS, ERA_ORDER, ERA_RUN_LAP_S, META_PASSES, START_ERA, awaitsDriver, eraInfo, levelSeconds, nextEraOf, tickMsForEra, speedFor,
+  ERAS, ERA_ORDER, META_PASSES, START_ERA, eraInfo, levelSeconds, nextEraOf, tickMsForEra, speedFor,
 } from './eras.mjs';
 
 export const LANES = 3;
@@ -16,8 +16,6 @@ export const BOOST_BONUS = 3;
 export const DRIFT_BONUS = 1;
 export const NEAR_BONUS = 1;
 export const LANE_SPEED = 9; // lanes per second for lanePosition animation
-export const MODES = ['classic', 'era-run'];
-export const ERA_RUN_LAPS = ERA_ORDER.length;
 export const MAX_LIVES = 3;
 export const TAP_S = 1 / 30;
 
@@ -43,7 +41,6 @@ function makeGrid() {
 }
 
 function roomFor(state) {
-  if (state.mode === 'era-run') return Infinity;
   return levelSeconds(state) ? 0 : eraInfo(state.era).goal - state.levelPassed;
 }
 
@@ -188,7 +185,6 @@ function makeInitialState() {
   return {
     phase: 'attract',
     mode: 'classic',
-    nextMode: 'classic',
     run: 'race',
     startEra: START_ERA,
     lastHit: 'car',
@@ -206,7 +202,6 @@ function makeInitialState() {
     won: false,
     score: 0,
     best: 0,
-    bests: { classic: 0, 'era-run': 0 },
     newBest: false,
     lives: MAX_LIVES,
     passed: 0,
@@ -250,7 +245,7 @@ export function createGame(rng = Math.random) {
 
   function raiseBest() {
     if (state.run !== 'race' || state.score <= state.best) return;
-    setBest(state.mode, state.score);
+    state.best = state.score;
     state.newBest = true;
   }
 
@@ -288,7 +283,7 @@ export function createGame(rng = Math.random) {
   }
 
   function gainPasses(events, wanted) {
-    if (levelSeconds(state) && state.mode === 'classic') {
+    if (levelSeconds(state)) {
       addScore(wanted);
       events.push({ type: 'overtake' });
       return;
@@ -311,7 +306,7 @@ export function createGame(rng = Math.random) {
   }
 
   function stepClock(dt, events) {
-    if (state.phase !== 'play' || isTransitioning(state) || awaitsDriver(state)) return false;
+    if (state.phase !== 'play' || isTransitioning(state)) return false;
     state.lapT += dt;
     if (!levelSeconds(state)) return false;
     events.push(...evolveIfReady());
@@ -337,23 +332,13 @@ export function createGame(rng = Math.random) {
     }];
   }
 
-  function setBest(mode, best) {
-    state.bests[mode] = best;
-    if (mode === state.mode) state.best = best;
+  function setBest(best) {
+    state.best = best;
   }
 
-  function setMode(mode) {
-    if (!MODES.includes(mode)) return;
-    state.nextMode = mode;
-    if (state.phase !== 'attract') return;
-    state.mode = mode;
-    state.best = state.bests[mode];
-  }
-
-  function start(mode) {
-    setMode(mode);
-    const { bests, nextMode, reducedMotion, held } = state;
-    Object.assign(state, makeInitialState(), { phase: 'play', mode: nextMode, nextMode, bests, best: bests[nextMode], reducedMotion, held, bannerT: 1.2, gapSinceSpawn: 1 });
+  function start() {
+    const { best, reducedMotion, held } = state;
+    Object.assign(state, makeInitialState(), { phase: 'play', best, reducedMotion, held, bannerT: 1.2, gapSinceSpawn: 1 });
     return [{ type: 'start', era: state.era, mode: state.mode }];
   }
 
@@ -515,12 +500,11 @@ export function createGame(rng = Math.random) {
     if (!Object.hasOwn(ERAS, era)) return [];
     const cfg = ROAD_CFGS[era];
     const run = era === START_ERA ? 'race' : 'practice';
-    const { bests, reducedMotion, held, nextMode } = state;
+    const { best, reducedMotion, held } = state;
     const fresh = makeInitialState();
     Object.assign(state, fresh, {
       phase: 'play', era, startEra: era, run: test ? 'test' : run, lap: ERA_ORDER.indexOf(era) + 1,
-      nextEra: nextEraOf(era), mode: nextMode, nextMode,
-      bests, best: bests[nextMode], reducedMotion, held, bannerT: 1.2, gapSinceSpawn: 1,
+      nextEra: nextEraOf(era), best, reducedMotion, held, bannerT: 1.2, gapSinceSpawn: 1,
       sim: { ...createRoad(cfg), active: Boolean(cfg) },
     });
     return [{ type: 'start', era, mode: state.mode }];
@@ -530,7 +514,7 @@ export function createGame(rng = Math.random) {
     state.reducedMotion = !!flag;
   }
 
-  return { state, start, move, steer, aim, update, togglePause, setReducedMotion, setMode, setBest, jumpTo };
+  return { state, start, move, steer, aim, update, togglePause, setReducedMotion, setBest, jumpTo };
 }
 
-export { ERA_RUN_LAP_S, META_PASSES, ERAS };
+export { META_PASSES, ERAS };

@@ -1,7 +1,5 @@
 // Era catalogue and pacing for Classic Racing, from the first arcade cabinets (1974) to the mountain circuit (2004).
 
-export const ERA_RUN_LAP_S = 15;
-
 const CHAIN = [
   { id: 'crt', badge: 'eraCrt', year: 1974, label: 'CRT', goal: 8, speed: 70 },
   { id: 'night', badge: 'eraNight', year: 1976, label: 'NIGHT', goal: 0, seconds: 18, speed: 75 },
@@ -72,12 +70,8 @@ export function speedFor(era) {
   return eraInfo(era).speed;
 }
 
-export function levelSeconds({ mode, era }) {
-  return mode === 'era-run' ? ERA_RUN_LAP_S : eraInfo(era).seconds || 0;
-}
-
-export function awaitsDriver({ mode, era, sim }) {
-  return mode === 'era-run' && era === FINAL_ERA && !sim.steered;
+export function levelSeconds({ era }) {
+  return eraInfo(era).seconds || 0;
 }
 
 export function levelProgress(state) {

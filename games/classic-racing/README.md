@@ -1,9 +1,9 @@
-# Classic Racing (`v0.8.19`)
+# Classic Racing (`v0.8.20`)
 
 Juego web de carreras que muestra la evolución de los videojuegos de carreras cruzando un arco de evolución en plena carrera. Cubre **CRT (1974) → Noche (1976) → Mónaco (1979) → Rally (1980) → LCD (1981) → Turbo (1981) → Fórmula (1985) → Costa (1991) → Derrape (1993) → Óvalo (1994) → Antigravedad (1995) → Pradera (1997) → Lluvia (2001) → Touge (2002) → Calle (2003) → Cumbre (2004)**.
 
 - Identificador: `classic-racing`
-- Versión visible: `v0.8.19`
+- Versión visible: `v0.8.20`
 - Canvas lógico: `440 × 320`
 
 ## Cómo se juega
@@ -31,7 +31,7 @@ Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de 
 - Los rivales se mueven dentro de su carril y algunos cambian de carril a lo lejos; mantienen su línea cuando están cerca.
 - En CRT y Mónaco el auto se desplaza de lado sin girar, y en Noche el capó queda fijo.
 - La carrera clásica se gana al alcanzar **312 puntos de avance** en total (adelantamientos más las 10 banderas de Rally). Tienes **3 vidas**.
-- **Era Run** recorre las 16 eras en vueltas de 15 s: cerca de 4,7 minutos.
+- Classic es el único modo de juego; no hay selector de modo.
 - Al terminar, el resultado muestra el año alcanzado y los últimos 5 autos. **Compartir** envía o copia «Llegué hasta <AÑO> en Classic Racing — ¿Hasta qué año llegas tú?» y el enlace. Si pierdes, dice con qué chocaste, en qué nivel y cuánto faltó, sin revelar el año siguiente.
 
 ### Controles
@@ -102,7 +102,7 @@ Para probar en local sirve la carpeta como sitio estático (por ejemplo `python 
 | `assets/era-ui.mjs` | Dibujante, ícono y nitidez de cada era |
 | `assets/share.mjs` | Texto, enlace y envío del resultado |
 | `assets/objective.mjs` | Objetivo de cada nivel y causa de la derrota |
-| `assets/records.mjs` | Récord guardado por modo |
+| `assets/records.mjs` | Récord guardado de Classic |
 | `assets/render/evolution-gate.mjs` | Arcos de evolución |
 | `assets/render/transition-view.mjs` | Composición de los quince cruces |
 | `assets/input.mjs` | Botones, teclado y gestos |
@@ -122,4 +122,4 @@ Para probar en local sirve la carpeta como sitio estático (por ejemplo `python 
 
 ## Datos locales
 
-Claves de `localStorage`: `classicRacingLang`, `classicRacingBestV2` (récord de Clásico), `classicRacingBestEraRunV2` (récord de Era Run), `classicRacingMode`, `classicRacingCamera`, `classicRacingMute`. Los récords son propios de este juego; los anteriores a `v0.8.19`, con monedas, quedan guardados aparte.
+Claves de `localStorage`: `classicRacingLang`, `classicRacingBestV2` (récord de Classic), `classicRacingCamera`, `classicRacingMute`. Las claves antiguas (`classicRacingMode`, `classicRacingBestEraRunV2`, `classicRacingBest`, `classicRacingBestEraRun`) quedan guardadas aparte y no se leen; un modo `era-run` guardado se ignora.

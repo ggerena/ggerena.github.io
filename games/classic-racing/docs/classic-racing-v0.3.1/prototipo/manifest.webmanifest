@@ -1,0 +1,14 @@
+{
+  "name": "Classic Racing — History of Racing Games",
+  "short_name": "Classic Racing",
+  "lang": "en",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#202326",
+  "theme_color": "#202326",
+  "orientation": "any",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
