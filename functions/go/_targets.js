@@ -17,10 +17,14 @@ export const TARGETS = {
   // Red Dot
   'reddot-dev': { game: 'red-dot', dest: 'web', url: 'https://ggerena.cl/games/red-dot/?dev=1' },
   'reddot-web': { game: 'red-dot', dest: 'web', url: 'https://ggerena.cl/games/red-dot/' },
+  'reddot-itch': { game: 'red-dot', dest: 'itch', url: 'https://ggerena.itch.io/red-dot' },
+  'reddot-plicy': { game: 'red-dot', dest: 'plicy', url: 'https://plicy.net/GamePlay/246293' },
 
   // Classic Racing
   'cr-dev': { game: 'classic-racing', dest: 'web', url: 'https://ggerena.cl/games/classic-racing/?dev=1' },
   'cr-web': { game: 'classic-racing', dest: 'web', url: 'https://ggerena.cl/games/classic-racing/' },
+  'classic-itch': { game: 'classic-racing', dest: 'itch', url: 'https://ggerena.itch.io/classic-racing' },
+  'classic-plicy': { game: 'classic-racing', dest: 'plicy', url: 'https://plicy.net/GamePlay/246292' },
 
   // Otros juegos del sitio
   'rocoto-web': { game: 'rocoto', dest: 'web', url: 'https://ggerena.cl/games/rocoto/' },
