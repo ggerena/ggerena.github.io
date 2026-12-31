@@ -245,7 +245,6 @@ function paintResult() {
   $('btnAgain').textContent = T.retry;
   $('btnShare').hidden = !inRace();
   $('btnShare').textContent = justCopied ? T.copied : T.share;
-  $('btnResultOpina').textContent = '💬 ' + T.opina;
 }
 
 let justCopied = false;
@@ -407,10 +406,6 @@ $('eraBadge').addEventListener('click', openLevels);
 $('btnRestart').addEventListener('click', restart);
 $('btnAgain').addEventListener('click', restart);
 $('btnShare').addEventListener('click', share);
-$('btnResultOpina').addEventListener('click', (e) => {
-  e.stopPropagation();
-  openFeedback('result');
-});
 $('appVersion').addEventListener('click', (e) => {
   e.stopPropagation();
   openFeedback('version');
