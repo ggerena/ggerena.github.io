@@ -2,7 +2,7 @@ export const NO_HAZARD = { slip: 0, slips: 0, slipSide: 0, closed: 0, bridgeIn: 
 
 export const OIL = { HIT: 0.3, SLIP_S: 0.6, SLIDE: 0.45, GRIP: 0.35, FROM: 2, SAFE_S: 1.6 };
 export const BRIDGE = { WARN_S: 1.6, LENGTH: 7, EDGE: 0.4, HIT: 0.38, NOSE: 0.75 };
-export const TUNNEL = { FADE_S: 0.25, DARK_S: 2 };
+export const TUNNEL = { FADE_S: 0.25, DARK_S: 3 };
 
 const fixed = (kind, z, extra) => ({ kind, z, prevZ: z, done: false, ...extra });
 

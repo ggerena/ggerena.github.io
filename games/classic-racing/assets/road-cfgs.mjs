@@ -178,7 +178,7 @@ export const APEX_CFG = {
   twoCarChance: (passed) => (passed >= 16 ? 0.6 : 0.45),
   opening: () => [],
   HIT: CIRCUIT_HIT,
-  DRIFT: { curve: 0.55, hold: 0.18, keep: 0.28, ease: 0.28, kmh: 0, lateral: 0.9, push: 0.2, tick: 0.4, max: 6, show: 0.9 },
+  DRIFT: { curve: 0.55, hold: 0.18, flick: 0.22, coast: 0.08, keep: 0.28, ease: 0.28, outEase: 0.18, kmh: 0, lateral: 0.9, push: 0.2, underLateral: 1.2, underPush: 0.78, tick: 0.4, max: 6, show: 0.9 },
 };
 
 // DRAFT: sitting behind a rival for `hold` seconds, between `near` and `far` metres, pays with a burst of speed.

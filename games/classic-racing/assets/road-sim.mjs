@@ -11,7 +11,7 @@ import { BRIDGE, NO_HAZARD, closedLane, driveHazard, resolveBridge, resolveOil, 
 export * from './road-cfgs.mjs';
 
 // drift: side being held (-1, 0, 1); slide: eased angle for the renderer; driftPaid: points of this drift; driftShow: seconds left on screen.
-const NO_DRIFT = { drift: 0, slide: 0, driftHold: 0, driftTime: 0, driftPaid: 0, driftShow: 0 };
+const NO_DRIFT = { drift: 0, slide: 0, driftHold: 0, driftTime: 0, driftPaid: 0, driftShow: 0, driftFlick: 0, driftFlickSide: 0, driftCoast: 0 };
 
 // draftHold: seconds behind the same rival; nitro: cells filled; nearShow: seconds left on screen.
 const NO_TRICK = { draftHold: 0, nitro: 0, nearShow: 0, ...NO_LINE };
@@ -157,28 +157,48 @@ function setFlag(road, facts, type, on) {
   facts.push({ type, on });
 }
 
-function startsDrift(road, curve, h) {
+function startsDrift(road, curve, h, input) {
   const { DRIFT } = road.cfg;
-  const pressing = Math.abs(curve) > DRIFT.curve && road.steer * Math.sign(curve) > 0.9;
+  const side = Math.sign(curve);
+  if (input && input === -side) {
+    road.driftFlick = DRIFT.flick || 0.22;
+    road.driftFlickSide = input;
+  } else {
+    road.driftFlick = Math.max(0, road.driftFlick - h);
+    if (road.driftFlick === 0) road.driftFlickSide = 0;
+  }
+  const sharp = Math.abs(curve) > DRIFT.curve;
+  if (sharp && input && input === side && road.driftFlick > 0 && road.driftFlickSide === -side) {
+    road.driftFlick = 0;
+    road.driftFlickSide = 0;
+    return true;
+  }
+  const pressing = sharp && road.steer * side > 0.9;
   road.driftHold = pressing ? road.driftHold + h : 0;
   return road.driftHold >= DRIFT.hold;
 }
 
-function keepsDrift(road, curve) {
-  return !road.offroad && !road.calming && curve * road.drift > road.cfg.DRIFT.keep && road.steer * road.drift > -0.5;
+function keepsDrift(road, curve, h, input) {
+  const { DRIFT } = road.cfg;
+  if (road.offroad || road.calming || curve * road.drift <= DRIFT.keep || road.steer * road.drift <= -0.5) return false;
+  if (input === road.drift || road.steer * road.drift > 0.45) {
+    road.driftCoast = 0;
+    return true;
+  }
+  road.driftCoast += h;
+  return road.driftCoast < (DRIFT.coast || 0.08);
 }
 
-// Holding into a fast curve starts the slide; it lasts until the curve ends or the player steers out.
-function updateDrift(road, h, facts) {
+function updateDrift(road, h, input, facts) {
   const { DRIFT } = road.cfg;
   if (!DRIFT) return;
   const curve = curveNow(road);
-  if (road.drift && !keepsDrift(road, curve)) Object.assign(road, { drift: 0, driftHold: 0 });
-  else if (!road.drift && !road.calming && !road.offroad && startsDrift(road, curve, h)) {
-    Object.assign(road, { drift: Math.sign(curve), driftTime: 0, driftPaid: 0 });
+  if (road.drift && !keepsDrift(road, curve, h, input)) Object.assign(road, { drift: 0, driftHold: 0, driftCoast: 0 });
+  else if (!road.drift && !road.calming && !road.offroad && startsDrift(road, curve, h, input)) {
+    Object.assign(road, { drift: Math.sign(curve), driftTime: 0, driftPaid: 0, driftCoast: 0 });
   }
   road.driftShow = Math.max(0, road.driftShow - h);
-  road.slide = approach(road.slide, road.drift, h / DRIFT.ease);
+  road.slide = approach(road.slide, road.drift, h / (road.drift ? DRIFT.ease : (DRIFT.outEase || DRIFT.ease)));
   if (!road.drift) return;
   road.driftTime += h;
   if (road.driftPaid >= DRIFT.max || road.driftTime < (road.driftPaid + 1) * DRIFT.tick) return;
@@ -188,16 +208,20 @@ function updateDrift(road, h, facts) {
   facts.push({ type: 'drift', chain: road.driftPaid });
 }
 
-function gripOf(road) {
+function gripOf(road, curve) {
   const { cfg } = road;
-  return road.drift ? [cfg.DRIFT.lateral, cfg.DRIFT.push] : [cfg.LATERAL, cfg.PUSH];
+  if (road.drift) return [cfg.DRIFT.lateral, cfg.DRIFT.push];
+  if (cfg.DRIFT && Math.abs(curve) > cfg.DRIFT.curve && cfg.DRIFT.underLateral) {
+    return [cfg.DRIFT.underLateral, cfg.DRIFT.underPush];
+  }
+  return [cfg.LATERAL, cfg.PUSH];
 }
 
 function movePlayer(road, h, input, facts) {
   const { cfg } = road;
   const curve = curveNow(road);
   const pace = Math.min(1.08, road.speed / cfg.CRUISE_KMH);
-  const [lateral, push] = gripOf(road);
+  const [lateral, push] = gripOf(road, curve);
   const pull = curve * push * pace * pace;
   const wanted = gripped(road, kicked(road, slipping(road, road.steer * lateral)) - pull, h);
   const x = road.playerX + feelGutter(road, h, { input, wanted, push: pull }, facts) * h;
@@ -373,7 +397,7 @@ function stepOnce(road, h, input, passed, rng, facts) {
   updateSpeed(road, h, passed);
   const gained = road.speed - before;
   road.distance += (road.speed / 3.6) * h;
-  updateDrift(road, h, facts);
+  updateDrift(road, h, input, facts);
   movePlayer(road, h, input, facts);
   settleBody(road, h, curveNow(road), gained);
   if (road.calming) {

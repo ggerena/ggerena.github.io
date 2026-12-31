@@ -138,7 +138,7 @@ const YELLOW = '#ffe040';
 // The slide is taught until the first one: which way to hold and when to let go.
 function lessonOf({ sim, drifts, blinkPhase, phase }, T, { cfg }) {
   if (phase !== 'play' || drifts || !sim.cfg.DRIFT) return '';
-  if (sim.drift) return formatStr(T.driftRelease || '{arrow}', { arrow: sim.steer < 0 ? '◄' : '►' });
+  if (sim.drift) return sim.driftPaid > 0 ? formatStr(T.driftRelease || '{arrow}', { arrow: sim.steer < 0 ? '◄' : '►' }) : '';
   const ahead = sim.cfg === cfg ? curveNow(sim, sim.distance + 30) : 0;
   if (Math.abs(ahead) < 0.4 || blinkPhase) return '';
   return formatStr(T.driftCue || '{arrow}', { arrow: ahead < 0 ? '◄' : '►' });

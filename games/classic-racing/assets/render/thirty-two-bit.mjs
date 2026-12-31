@@ -25,7 +25,7 @@ let overlay = null;
 // soft: largest roll and dive of the body; turn: how much the tail follows the wheel and the slide; bent: body shown while it is dented.
 // scale: size of every car of the level.
 // bank: how much the camera leans into a curve; hover: height of the car over the road; under/behind: extra layers of the level.
-const RIDGE_LEVEL = { era: 'thirty-two-bit', cfg: APEX_CFG, backdrop: BAY, scenery: RIDGE, hero: HERO, rivals: RIVALS, scale: 0.88, bank: 0, soft: [0.13, 0.05], turn: [0.09, 0.16], hud: (ctx, state, T) => drawApexHud(ctx, state, T, RIDGE_BOARD) };
+const RIDGE_LEVEL = { era: 'thirty-two-bit', cfg: APEX_CFG, backdrop: BAY, scenery: RIDGE, hero: HERO, rivals: RIVALS, scale: 0.88, bank: 0, soft: [0.13, 0.05], turn: [0.09, 0.35], hud: (ctx, state, T) => drawApexHud(ctx, state, T, RIDGE_BOARD) };
 const OVAL_LEVEL = {
   era: 'oval', cfg: OVAL_CFG, backdrop: LAGOON, scenery: SPEEDWAY, hero: STOCK_HERO, bent: STOCK_HERO.map(crush), rivals: STOCK_RIVALS, bank: 0.06, soft: [0.13, 0.065],
   under: drawSlipstream, hud: (ctx, state, T) => drawApexHud(ctx, state, T, OVAL_BOARD),
