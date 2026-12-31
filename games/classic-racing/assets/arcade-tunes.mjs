@@ -1,35 +1,39 @@
-// Original tunes of 1994 (funky speedway rock), 1995 (hypnotic trance), 2003 (night breaks) and 2004 (jazz fusion). Same format as club-tunes.
-const HOOK = [[0, 81, 2], [2, 83, 2], [4, 86, 3], [8, 85, 2], [10, 83, 2], [12, 81, 4]];
-const SHOUT = [[0, 78, 3], [4, 81, 3], [8, 83, 2], [10, 81, 2], [12, 78, 3]];
-const CLIMB = [[0, 79, 2], [2, 81, 2], [4, 83, 2], [6, 86, 4], [12, 88, 4]];
-const CHEQUER = [[0, 90, 3], [4, 88, 3], [8, 86, 7]];
+// Original tunes of 1994 (90s arcade speedway rock), 1995 (hypnotic trance), 2003 (night breaks) and 2004 (jazz fusion). Same format as club-tunes.
+const HOOK = [[0, 74, 2], [2, 74, 1], [4, 81, 3], [8, 79, 2], [10, 78, 2], [12, 74, 4]];
+const SHOUT = [[0, 78, 3], [3, 81, 3], [6, 83, 2], [8, 86, 4], [12, 85, 2], [14, 83, 2]];
+const CLIMB = [[0, 79, 2], [2, 81, 2], [4, 83, 2], [6, 86, 4], [10, 88, 2], [12, 90, 4]];
+const CHEQUER = [[0, 90, 2], [2, 88, 2], [4, 86, 3], [8, 88, 3], [12, 90, 4]];
 
 export const OVAL_TUNE = {
-  step: 60 / 148 / 4,
-  level: 0.44,
+  step: 60 / 152 / 4,
+  level: 0.46,
   chords: [
-    [38, 57, 62, 66, 69], [38, 57, 62, 66, 69], [43, 59, 62, 67, 71], [45, 57, 61, 64, 69],
-    [47, 59, 62, 66, 71], [43, 59, 62, 67, 71], [40, 59, 64, 67, 71], [45, 57, 61, 64, 69],
+    [38, 50, 57, 62, 66], [38, 50, 57, 62, 66], [43, 55, 62, 67, 71], [45, 57, 64, 69, 73],
+    [47, 54, 59, 66, 71], [43, 55, 62, 67, 71], [45, 57, 64, 69, 73], [45, 57, 64, 69, 73],
   ],
   lead: [HOOK, SHOUT, CLIMB, SHOUT, HOOK, CLIMB, SHOUT, CHEQUER],
-  bass: [[0, 0, 2, 'slap'], [2, 0, 1, 'slap'], [3, 12, 1, 'pop'], [6, 0, 2, 'slap'], [8, 0, 2, 'slap'], [10, 10, 1, 'pop'], [11, 12, 1, 'pop'], [14, 7, 2, 'slap'], [0, 0, 3, 'sub'], [8, 0, 3, 'sub']],
-  comp: ['x..x..x.x..x..x.', 'x..x..x...x.x...'],
+  bass: [
+    [0, 0, 2, 'slap'], [2, 0, 2, 'slap'], [4, 0, 2, 'slap'], [6, 0, 2, 'slap'],
+    [8, 0, 2, 'slap'], [10, 0, 2, 'slap'], [12, 7, 2, 'pop'], [14, 12, 2, 'pop'],
+    [0, 0, 4, 'sub'], [8, 0, 4, 'sub'],
+  ],
+  comp: ['x.x.x.x.x.x.x.x.', 'x.x.x..xx.x.x.x.'],
   arp: [],
   pads: false,
-  duck: [0.8, 0.1],
+  duck: [0.85, 0.08],
   drums: {
-    kick: 'x..x..x.x..x....',
-    snare: '....x..o....x..o',
-    hat: 'x.xox.xox.xox.xo',
-    open: '......x.......x.',
-    fill: '........x.x.xxxx',
+    kick: 'x.....x.x.x.....',
+    snare: '....x.......x..o',
+    hat: 'x.x.x.x.x.x.x.x.',
+    open: '..x...x...x...x.',
+    fill: '........xxxx.xxx',
   },
   voices: {
-    slap: { type: 'sawtooth', spread: 0, from: 2800, to: 300, q: 6, vol: 0.28 },
-    pop: { type: 'square', spread: 0, from: 4200, to: 800, q: 5, vol: 0.15 },
-    sub: { type: 'sine', spread: 0, from: 300, to: 170, q: 0.5, vol: 0.32 },
-    comp: { type: 'sawtooth', spread: 8, from: 3200, to: 900, q: 2, vol: 0.1, length: 0.17 },
-    lead: { type: 'square', spread: 8, from: 6000, to: 3000, q: 1, vol: 0.13 },
+    slap: { type: 'sawtooth', spread: 4, from: 1800, to: 420, q: 4, vol: 0.28 },
+    pop: { type: 'sawtooth', spread: 6, from: 2600, to: 700, q: 4, vol: 0.2 },
+    sub: { type: 'sine', spread: 0, from: 260, to: 140, q: 0.5, vol: 0.34 },
+    comp: { type: 'sawtooth', spread: 12, from: 4200, to: 1400, q: 3, vol: 0.13, length: 0.16 },
+    lead: { type: 'sawtooth', spread: 14, from: 6800, to: 3200, q: 2, vol: 0.17 },
   },
 };
 
