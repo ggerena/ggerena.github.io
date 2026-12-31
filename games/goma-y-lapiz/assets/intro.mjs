@@ -1,4 +1,7 @@
-import { drawGoma, drawPencil, drawPencilSignature, drawSacapuntas, drawTinta } from './characters.mjs';
+import { drawGoma } from './goma-render.mjs';
+import { drawPencil, drawPencilSignature } from './pencil-render.mjs';
+import { drawSacapuntas } from './sacapuntas-render.mjs';
+import { drawTinta } from './tinta-render.mjs';
 import { drawGraphiteBar } from './graphite.mjs';
 import { drawHouse } from './machinery.mjs';
 import { LOGICAL_W, PALETTE } from './rules.mjs';

@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v0.20.5';
+const CACHE='reddot-v0.20.6';
 const FILES=[
   './',
   './index.html',
@@ -9,6 +9,9 @@ const FILES=[
   './assets/backdrop.mjs',
   './assets/bonus-scene.mjs',
   './assets/bonus.mjs',
+  './assets/cat-art.mjs',
+  './assets/cat-pose.mjs',
+  './assets/cat-rig.mjs',
   './assets/brain.mjs',
   './assets/celebrate.mjs',
   './assets/coach.mjs',
@@ -29,6 +32,7 @@ const FILES=[
   './assets/hazards.mjs',
   './assets/hop-art.mjs',
   './assets/hop-cue.mjs',
+  './assets/hud.mjs',
   './assets/i18n.mjs',
   './assets/icon-192.png',
   './assets/icon-512.png',
@@ -43,6 +47,7 @@ const FILES=[
   './assets/living-world.mjs',
   './assets/loot-art.mjs',
   './assets/medals.mjs',
+  './assets/menu-buttons.mjs',
   './assets/mirror-art.mjs',
   './assets/mirror-levels.mjs',
   './assets/mirror.mjs',
@@ -53,6 +58,7 @@ const FILES=[
   './assets/pixel.mjs',
   './assets/progress.mjs',
   './assets/props.mjs',
+  './assets/reactors.mjs',
   './assets/rewards.mjs',
   './assets/roof-art.mjs',
   './assets/roof-levels.mjs',

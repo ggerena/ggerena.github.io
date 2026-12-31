@@ -14,6 +14,8 @@ export const TUNNEL_U = [5.55, 7.7];
 export const BRIDGE_U = [11.2, 13.8];
 export const SHORE_Z = -420;
 
+export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
 export const wrapAngle = a => {
   a = (a + Math.PI) % (Math.PI * 2);
   if (a < 0) a += Math.PI * 2;

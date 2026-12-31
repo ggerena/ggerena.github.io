@@ -1,4 +1,4 @@
-const CACHE = 'prison-escape-v0.1.0';
+const CACHE = 'prison-escape-v0.1.1';
 const FILES = [
   './',
   './index.html',

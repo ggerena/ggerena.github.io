@@ -1,24 +1,22 @@
-import { APP_VERSION, TRACKS, buildChart, buildDemo, createJudge, songLength, MAX_FAILS } from './rules.mjs';
+import { APP_VERSION, TRACKS, buildChart, buildDemo, songLength } from './rules.mjs';
+import { createJudge } from './judge.mjs';
 import { createAudio } from './audio.mjs';
 import { createInput } from './input.mjs';
 import { createRenderer } from './draw.mjs';
 import { createTracker } from './telemetry.mjs';
 import { mountFeedback } from './feedback.mjs';
 import { LANGS, getLang, setLang, tr } from './i18n.mjs';
+import { store } from './store.mjs';
+import { makeAttract, newScene, stepAttract } from './scene.mjs';
+import {
+  $, SIGN, bind, clickFocused, flash, menuButtons, moveFocus, pads, percent,
+  showHud, showResult, showTexts, showTracks, vibrate, watchUpdates,
+} from './ui.mjs';
 
-const $ = (id) => document.getElementById(id);
-const SIGN = { peak: '△', tunnel: '∩', diamond: '◇' };
-const SIDE_OF = { peak: ['L'], tunnel: ['R'], diamond: ['L', 'R'] };
 const ACTION_OF = { L: 'peak', R: 'tunnel', C: 'diamond' };
 const HITSTOP = 0.03;
 
-const store = {
-  get(key, fallback) { try { return localStorage.getItem(`miau-pulso:${key}`) ?? fallback; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(`miau-pulso:${key}`, value); } catch {} },
-};
-
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pads = { L: $('pad-l'), C: $('pad-c'), R: $('pad-r') };
 const renderer = createRenderer($('stage'), reduced);
 const audio = createAudio();
 const tracker = createTracker('miau-pulso', { version: APP_VERSION });
@@ -34,26 +32,7 @@ let feedback = null;
 
 audio.setMuted(muted);
 
-function newScene(track) {
-  return {
-    now: 0, beat: 0, beatLen: 60 / track.bpm, catClock: 0, stop: 0, action: null, scribbleUntil: -99,
-    band: 0, joinedAt: [], obstacles: [], label: null, showNext: false,
-  };
-}
-
-function makeAttract() {
-  const track = TRACKS[0];
-  const types = ['peak', 'tunnel', 'diamond'];
-  const scene = newScene(track);
-  scene.band = 2;
-  return { scene, types, count: 0, zero: performance.now() / 1000 };
-}
-
 let attract = makeAttract();
-
-function vibrate(pattern) {
-  try { navigator.vibrate?.(pattern); } catch {}
-}
 
 function say(text, length = 0.6) {
   run.scene.label = { text, at: run.scene.now, until: run.scene.now + length };
@@ -63,15 +42,6 @@ function act(type) {
   run.scene.action = { type, at: run.scene.catClock };
 }
 
-function flash(type) {
-  for (const side of SIDE_OF[type]) {
-    const el = pads[side];
-    el.classList.remove('hint');
-    void el.offsetWidth;
-    el.classList.add('hint');
-  }
-}
-
 function show(next) {
   mode = next;
   document.body.dataset.mode = next;
@@ -79,11 +49,6 @@ function show(next) {
   renderer.resize();
   if (next === 'play') document.activeElement?.blur();
   else menuButtons()[0]?.focus({ preventScroll: true });
-}
-
-function menuButtons() {
-  const screen = document.querySelector('.screen:not([hidden])');
-  return screen ? [...screen.querySelectorAll('button')].filter((b) => b.offsetParent) : [];
 }
 
 async function ensureSound() {
@@ -112,7 +77,7 @@ async function begin(index, retry = false) {
   audio.start(track, scene.now, 0);
   if (!retry) say(tr('watch'), beat * 6);
   tracker.track('game_start', { level: track.id, meta: { retry } });
-  updateHud();
+  showHud(run.judge);
 }
 
 function pause(reason = '') {
@@ -142,38 +107,29 @@ function toMenu() {
   audio.stop();
   run = null;
   attract = makeAttract();
-  renderTracks();
+  showTracks(begin);
   show('title');
 }
 
-function percent(value) {
-  return Math.floor(value * 100 + 1e-6);
+function resultTitle(judge) {
+  if (judge.won()) return 'win';
+  return judge.stats.over ? 'over' : 'low';
 }
 
 function finish() {
   const { judge, track, scene } = run;
   const { stats } = judge;
-  const won = judge.won();
+  const title = resultTitle(judge);
+  const won = title === 'win';
+  const score = percent(judge.accuracy(true));
   scene.label = null;
   scene.showNext = false;
-  const score = percent(judge.accuracy(true));
   audio.stop();
   if (won) {
     audio.meow(6);
     if (score > Number(store.get(`best:${track.id}`, 0))) store.set(`best:${track.id}`, score);
   }
-  const title = won ? 'win' : stats.over ? 'over' : 'low';
-  $('result-title').textContent = tr(title);
-  const reason = won ? tr('rWin', { p: score }) : stats.over ? tr('rFails') : tr('rLow', { p: score });
-  const worst = Object.entries(stats.missed).sort((a, b) => b[1] - a[1])[0];
-  const lines = [reason, tr('streak', { n: stats.best })];
-  if (worst[1]) lines.push(tr('worst', { s: `${SIGN[worst[0]]} ${tr(worst[0])}` }));
-  if (stats.strays) lines.push(tr('strays', { n: stats.strays }));
-  $('result-lines').replaceChildren(...lines.map((text) => {
-    const p = document.createElement('p');
-    p.textContent = text;
-    return p;
-  }));
+  showResult(title, score, stats);
   $('btn-next').hidden = !won || trackIndex === TRACKS.length - 1;
   tracker.track(won ? 'game_win' : 'game_over', {
     level: track.id,
@@ -181,13 +137,6 @@ function finish() {
     meta: { won, reason: title, best: stats.best, strays: stats.strays, at: Math.round(scene.now) },
   });
   show('result');
-}
-
-function updateHud() {
-  const { judge } = run;
-  $('hud-lives').textContent = '●'.repeat(MAX_FAILS - judge.stats.fails) + '○'.repeat(judge.stats.fails);
-  $('hud-acc').textContent = `${percent(judge.accuracy())}%`;
-  $('hud-streak').textContent = `×${judge.stats.streak}`;
 }
 
 function onHit(e) {
@@ -214,22 +163,22 @@ function onFail(e) {
   say(tr(e.why, { s: SIGN[e.o.type] }), 0.8);
 }
 
+function onStray(e) {
+  act(ACTION_OF[e.side]);
+  audio.stray();
+  say(tr('extra'), 0.4);
+}
+
+const ON_EVENT = { hit: onHit, fail: onFail, stray: onStray };
+
 function handleEvents() {
   const { judge, scene } = run;
   const events = judge.drain();
-  for (const e of events) {
-    if (e.kind === 'hit') onHit(e);
-    else if (e.kind === 'fail') onFail(e);
-    else {
-      act(ACTION_OF[e.side]);
-      audio.stray();
-      say(tr('extra'), 0.4);
-    }
-  }
+  for (const e of events) ON_EVENT[e.kind](e);
   if (!events.length) return;
   scene.band = judge.stats.band;
   audio.setBand(scene.band);
-  updateHud();
+  showHud(judge);
 }
 
 function onPress(side, ts) {
@@ -243,13 +192,6 @@ function onPress(side, ts) {
   handleEvents();
 }
 
-function moveFocus(step) {
-  const buttons = menuButtons();
-  if (!buttons.length) return;
-  const at = buttons.indexOf(document.activeElement);
-  buttons[(at + step + buttons.length) % buttons.length].focus();
-}
-
 const START = {
   play: () => pause(),
   pause: () => resume(),
@@ -257,14 +199,17 @@ const START = {
   title: () => begin(trackIndex),
 };
 
+const MENU = {
+  ok: clickFocused,
+  back: () => { if (mode !== 'title') toMenu(); },
+  prev: () => moveFocus(-1),
+  next: () => moveFocus(1),
+};
+
 function onCommand(name) {
   if (feedback?.isOpen()) return;
   if (name === 'start') START[mode]();
-  else if (mode === 'play') return;
-  else if (name === 'ok') (menuButtons().includes(document.activeElement) ? document.activeElement : menuButtons()[0])?.click();
-  else if (name === 'back' && mode !== 'title') toMenu();
-  else if (name === 'prev') moveFocus(-1);
-  else if (name === 'next') moveFocus(1);
+  else if (mode !== 'play') MENU[name]();
 }
 
 const input = createInput({
@@ -316,67 +261,20 @@ function stepPlay(dt) {
   if (judge.stats.over || scene.now > songLength(track) + run.beat) finish();
 }
 
-function stepAttract(dt) {
-  const { scene, types } = attract;
-  scene.now = performance.now() / 1000 - attract.zero;
-  scene.beat = scene.now / scene.beatLen;
-  scene.catClock += dt;
-  while (scene.obstacles.length < 5) {
-    const i = attract.count++;
-    scene.obstacles.push({ t: (i + 1) * scene.beatLen * 2, type: types[i % 3], state: '', bar: 0 });
-  }
-  for (const o of scene.obstacles) {
-    if (o.state || scene.now < o.t) continue;
-    o.state = 'hit';
-    o.hitAt = scene.now;
-    scene.action = { type: o.type, at: scene.catClock };
-  }
-  scene.obstacles = scene.obstacles.filter((o) => scene.now - o.t < 3);
-}
-
 function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - lastFrame) / 1000));
   lastFrame = ts;
   input.poll();
   if (mode === 'play') stepPlay(dt);
-  else if (mode === 'title') stepAttract(dt);
+  else if (mode === 'title') stepAttract(attract, dt);
   renderer.draw(mode === 'title' || !run ? attract.scene : run.scene);
   requestAnimationFrame(frame);
 }
 
-function renderTracks() {
-  $('tracks').replaceChildren(...TRACKS.map((track, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'track';
-    const best = store.get(`best:${track.id}`, '');
-    const name = document.createElement('strong');
-    name.textContent = tr(track.id);
-    const info = document.createElement('span');
-    info.textContent = best ? tr('best', { p: best }) : `${track.bpm} BPM`;
-    b.append(name, info);
-    b.addEventListener('click', () => begin(i));
-    return b;
-  }));
-}
-
 function renderText() {
-  for (const el of document.querySelectorAll('[data-t]')) el.textContent = tr(el.dataset.t);
-  $('pad-l').setAttribute('aria-label', `△ ${tr('peak')}`);
-  $('pad-c').setAttribute('aria-label', `◇ ${tr('diamond')}`);
-  $('pad-r').setAttribute('aria-label', `∩ ${tr('tunnel')}`);
-  $('btn-pause').setAttribute('aria-label', tr('pause'));
-  $('btn-lang').textContent = getLang().toUpperCase();
-  $('btn-lang').setAttribute('aria-label', tr('lang'));
-  $('btn-mute').textContent = `${tr('mute')}: ${muted ? '✕' : '♪'}`;
-  $('btn-mute').setAttribute('aria-pressed', String(muted));
-  $('btn-swap').textContent = tr('swap', { b: swapped ? 'B' : 'A' });
-  renderTracks();
+  showTexts(muted, swapped);
+  showTracks(begin);
   feedback?.sync();
-}
-
-function bind(id, fn) {
-  $(id).addEventListener('click', fn);
 }
 
 bind('btn-pause', () => pause());
@@ -408,14 +306,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 window.addEventListener('blur', () => pause());
 window.addEventListener('pagehide', () => pause());
 window.addEventListener('resize', () => renderer.resize());
-
-function watchUpdates() {
-  if (!('serviceWorker' in navigator)) return;
-  const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) $('btn-update').hidden = false; });
-  bind('btn-update', () => location.reload());
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}
 
 setLang(store.get('lang', (navigator.language || 'es').slice(0, 2)));
 feedback = mountFeedback({

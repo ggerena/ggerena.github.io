@@ -1,5 +1,5 @@
-import {C,oval,blit} from './pixel.mjs?v=6';
-import {SNEEZE,WAKING} from './quirks.mjs?v=2';
+import {C,oval,blit} from './pixel.mjs?v=36';
+import {SNEEZE,WAKING} from './quirks.mjs?v=32';
 
 const TAU=Math.PI*2;
 const SPOTS=[[-13,0],[0,-5],[13,0]];

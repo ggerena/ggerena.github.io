@@ -9,7 +9,7 @@ const isPwa = () => (typeof matchMedia === 'function' && matchMedia('(display-mo
 const curLang = () => (typeof document !== 'undefined' ? (document.documentElement.lang || 'es').slice(0, 2).toLowerCase() : 'es');
 
 function pageMeta(version) {
-  const meta = { v: version || '0.4.0' };
+  const meta = { v: version || '0.4.1' };
   try {
     if (typeof location !== 'undefined' && location.hostname) meta.host = location.hostname;
     if (typeof document !== 'undefined') {

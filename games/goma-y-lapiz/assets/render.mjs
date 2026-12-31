@@ -1,4 +1,7 @@
-import { drawGoma, drawPencil, drawSacapuntas, drawTinta } from './characters.mjs';
+import { drawGoma } from './goma-render.mjs';
+import { drawPencil } from './pencil-render.mjs';
+import { drawSacapuntas } from './sacapuntas-render.mjs';
+import { drawTinta } from './tinta-render.mjs';
 import { drawDog, drawOwnerSignatures, drawPencilActor, drawPlanPreview } from './duel-render.mjs';
 import { drawEffects } from './effects.mjs';
 import { drawErasables, drawGraphiteBar } from './graphite.mjs';

@@ -1,26 +1,28 @@
 // © Gery Gerena — https://ggerena.cl
 import {APP_VERSION} from './version.mjs';
-import {World,LEVELS,CHAPTERS,W,POINTS,quakes} from './world.mjs';
-import {nightTip} from './night.mjs';
-import {mirrorTip,demoPath,demoLearned,DEMO} from './mirror.mjs';
+import {World,LEVELS,CHAPTERS,W,POINTS} from './world.mjs';
+import {demoPath,demoLearned,DEMO} from './mirror.mjs';
 import {DREAM_LEVELS} from './dream-levels.mjs';
 import {perks,gained,owns,dreamOf,partyTotal} from './rewards.mjs';
 import {STORE,STORE_DEV,devAllowed,loadSave,cleanLook} from './save.mjs';
 import {extrasRow,closetOptions,closetPreview,lookName,lockedText} from './extras.mjs';
-import {fishShape,drawPartyCount} from './fish-art.mjs';
+import {chapterTabButton,levelButton,devLevelButton,dreamButton} from './menu-buttons.mjs';
+import {createReactors} from './reactors.mjs';
+import {createHud,demoPhase} from './hud.mjs';
+import {clamp} from './util.mjs';
 import {Scene} from './scene.mjs';
-import {loadShareArt,storyImage,paintLogo} from './share-card.mjs';
+import {loadShareArt,storyImage} from './share-card.mjs';
 import {Intro,REVEAL} from './intro.mjs';
 import {t,lang,setLang,pick} from './i18n.mjs';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs';
-import {C,SKIN,box,label,measure,blit,iconCanvas,rect} from './pixel.mjs';
+import {iconCanvas} from './pixel.mjs';
 import {createTracker} from './telemetry.mjs';
 import {mountFeedback} from './feedback.mjs';
 import {langMenu,closeLangMenu} from './lang-menu.mjs';
-import {earnPaws,pawBadge,pawRow,pawCount} from './medals.mjs';
+import {earnPaws,pawRow} from './medals.mjs';
 import {finished,chapterFull,chapterLine,totalsLine,pawsIn,progressRow,progressLabel,playLabel} from './progress.mjs';
 import {endTime,staying,skipEnding} from './celebrate.mjs';
-import {drawGesture,drawFarewell,drawMirrorDemo,demoLifting} from './coach.mjs';
+import {drawGesture,drawMirrorDemo} from './coach.mjs';
 import {HopCue,MissTrace} from './hop-cue.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
@@ -33,7 +35,6 @@ const app=$('app'),canvas=$('view'),ctx=canvas.getContext('2d'),status=$('status
 const langBtn=langMenu($('langs'),{cls:'lm-reddot'});
 const still=window.matchMedia('(prefers-reduced-motion: reduce)');
 const coarse=window.matchMedia('(pointer: coarse)');
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TOUCH_LIFT=92;
 
 const playContext=()=>({screen:S.screen,level:S.world&&!S.world.demo?S.world.level.code:null,score:S.world?.score??null,hp:S.world?Math.round(S.world.hp):null});
@@ -95,22 +96,10 @@ function muteButton(){
   b.setAttribute('aria-label',t(save.muted?'soundOn':'soundOff'));b.setAttribute('aria-pressed',String(save.muted));
   b.classList.toggle('red',save.muted);
 }
-function chapterTabButton(ch,n){
-  const b=document.createElement('button'),open=unlocked(ch.levels[0]),done=ch.levels.every(i=>save.done[i]),on=n===S.chapter;
-  b.type='button';b.className='btn chap'+(open?'':' locked');
-  b.dataset.act='chapter';b.dataset.n=String(n);
-  b.setAttribute('role','tab');b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;
-  const badge=iconCanvas(!open?'lock':done?'check':ch.badge,2);badge.className='badge';
-  const num=document.createElement('span');num.className='num';num.textContent=String(ch.code);
-  b.append(badge,num);
-  b.setAttribute('aria-label',t(open?'chapterTab':'chapterTabLocked',{code:ch.code,name:pick(ch.name)}));
-  b.title=pick(ch.name);
-  return b;
-}
 function chapterTabs(){
   const bar=$('chapters');
   bar.setAttribute('aria-label',t('chapters'));
-  bar.replaceChildren(...CHAPTERS.map(chapterTabButton));
+  bar.replaceChildren(...CHAPTERS.map((ch,n)=>chapterTabButton(ch,n,{open:unlocked(ch.levels[0]),on:n===S.chapter,save})));
 }
 function chapterNote(){
   const ch=CHAPTERS[S.chapter],first=ch.levels[0];
@@ -121,23 +110,10 @@ function menuProgress(){
   $('progress').replaceChildren(...progressRow(save));
   $('progress').setAttribute('aria-label',progressLabel(save));
 }
-function levelButton(i){
-  const level=LEVELS[i],open=unlocked(i),done=save.done[i];
-  const b=document.createElement('button');
-  b.type='button';b.className='btn lvl '+(done?'leaf':open?'sun':'off');
-  b.dataset.act='level';b.dataset.i=String(i);b.disabled=!open;
-  const num=document.createElement('span');num.className='num';num.textContent=String(level.code);
-  const paws=save.paws[level.code],badge=done?pawBadge(paws):iconCanvas(open?'paw':'lock',2);badge.className='badge';
-  b.append(num,badge);
-  const aria=t(!open?'levelLocked':done?'levelDone':'levelOpen',{code:level.code,name:pick(level.name),best:save.best[i]});
-  b.setAttribute('aria-label',done?`${aria}. ${t('pawsAria',{n:pawCount(paws)})}`:aria);
-  b.title=pick(level.name);
-  return b;
-}
 function levelButtons(){
   menuProgress();
   chapterTabs();
-  $('levels').replaceChildren(...CHAPTERS[S.chapter].levels.map(levelButton));
+  $('levels').replaceChildren(...CHAPTERS[S.chapter].levels.map(i=>levelButton(i,unlocked(i),save)));
   $('extras').replaceChildren(...extrasRow(save.fish,S.chapter));
 }
 function applyLook(){
@@ -172,33 +148,11 @@ function openDoor(n){
   const note=t('doorNote');
   $('menuNote').textContent=note;say(note);
 }
-function devLevelButton(i){
-  const level=LEVELS[i],done=save.done[i];
-  const b=document.createElement('button');
-  b.type='button';b.className='btn lvl '+(done?'leaf':'sun');
-  b.dataset.act='dev-level';b.dataset.i=String(i);
-  const num=document.createElement('span');num.className='num';num.textContent=String(level.code);
-  const badge=iconCanvas(done?'check':'paw',2);badge.className='badge';
-  b.append(num,badge);
-  b.setAttribute('aria-label',t(done?'levelDone':'levelOpen',{code:level.code,name:pick(level.name),best:save.best[i]}));
-  b.title=pick(level.name);
-  return b;
-}
 function devLevelButtons(){
   if(!DEV)return;
-  $('devLevels').replaceChildren(...LEVELS.map((_,i)=>devLevelButton(i)));
+  $('devLevels').replaceChildren(...LEVELS.map((_,i)=>devLevelButton(i,save)));
   $('dreamTitle').textContent=t('devDream');
   $('dreamLevels').replaceChildren(...DREAM_LEVELS.map(dreamButton));
-}
-function dreamButton(level){
-  const code=CHAPTERS[level.dream].code,b=document.createElement('button');
-  b.type='button';b.className='btn lvl lilac';
-  b.dataset.act='dev-dream';b.dataset.n=String(level.dream);
-  const num=document.createElement('span');num.className='num';num.textContent=`★${code}`;
-  b.append(num);
-  b.setAttribute('aria-label',t('levelOpenDream',{code}));
-  b.title=pick(level.name);
-  return b;
 }
 function reloadSave(){
   Object.assign(save,loadSave(store));
@@ -691,79 +645,7 @@ function demoLaser(world){
   return {on:true,x:a.x+wob,y:a.y};
 }
 
-const POP_COLOR={catch:'#ffffff',shelf:'#fff09a',knock:'#dcc2ff',treat:'#9be084',goal:'#ffc63f',sneeze:'#9be084',dare:'#ffc63f',loot:'#ffc63f'};
-const GOLD=['#ffc63f','#fff09a','#d2801f','#ffffff'];
-const CRASH={clock:()=>sfx.ring(),yarn:()=>sfx.plop(),frame:()=>sfx.shatter(),bottle:()=>sfx.tinkle()};
-const CRASH_COLORS={clock:['#ee3b48','#ffc63f','#fff6e2'],frame:['#ffffff','#fff09a','#bfe6f5','#d9a560'],bottle:['#e8fff6','#7fd4b8','#bfe6f5','#ffffff']};
-const MOOD_SFX={confused:()=>sfx.confused(),far:()=>sfx.angry(),angry:()=>sfx.angry(),bored:()=>sfx.bored()},hurt=(e,key)=>{sfx.scare();scene.jolt(1.6);scene.pop(e.x,e.y,t(key,{dmg:e.dmg}),'#ff6f95');scene.spark(e.x,e.y+10,['#ffffff','#ff6f95','#c9ccd8'],8,.6);};
-
-function reactPoints(e){
-  scene.pop(e.x,e.y,`+${e.pts}${e.mult>1?' x'+e.mult:''}`,POP_COLOR[e.type]);
-  if(e.type==='catch')sfx.catch(e.mult);
-  else if(e.type==='shelf')sfx.shelf(e.mult);
-  else if(e.type==='treat'){sfx.treat();scene.spark(e.x,e.y,['#ffc63f','#fff09a','#d2801f'],12);}
-  if(e.mult>1)sfx.combo(e.mult);
-  if(e.type!=='catch')scene.spark(e.x,e.y,['#fff09a','#ffffff'],6,.7);
-}
-const LOUD={time:1.2,beat:.4};
-function ripple(e,w){
-  if(!w.level.noise)return;
-  S.loudAt=S.t;
-  scene.wave(e.x,-2,e.amount);
-}
-function loud(e,w){
-  if(!w.level.noise)return;
-  ripple(e,w);
-  scene.pop(w.cat.x,w.cat.y-34,t('noisePop'),'#ff6f95');
-}
-const REACTORS={
-  amague:e=>{sfx.amague();scene.spark(e.x,e.y+8,['#ffc63f','#fff09a'],5,.4);},
-  jump:(e,w)=>{S.trace.jump(w);if(!e.pounce)S.jumped=true;(e.pounce?sfx.pounce:e.amague?sfx.amagueJump():e.boing?sfx.boing:sfx.jump)();},
-  land:(_e,w)=>{S.trace.land(w);sfx.land();},
-  tip:()=>sfx.tip(),
-  creak:()=>sfx.creak(),
-  collapse:e=>{sfx.collapse();scene.spark(e.x,e.y+6,e.kind==='box'?['#d9a560','#a8743a','#f3e3b8']:['#f2c48a','#c98b4f','#8f5a32'],8,.7);},
-  respawn:()=>sfx.respawn(),
-  drop:(_e,w)=>{if(!w.demo)sfx.confused();},
-  fish:(e,w)=>{if(w.demo)return;sfx.fish();scene.cheer(e.x,e.y-14);scene.pop(e.x,e.y-6,t('fishPop'),'#ffc63f');},
-  tempt:(_e,w)=>{if(!w.demo)sfx.tempt();},
-  slip:()=>sfx.slip(),
-  roomba_hit:e=>hurt(e,'scare'),dog_hit:e=>{sfx.bark();hurt(e,'scare');},fall_hit:e=>hurt(e,'fallHit'),
-  gulp:e=>{sfx.gulp(e.load);scene.spark(e.x,e.y-2,['#cdb9a2','#e9dccb','#ffc63f'],e.full?10:5,.45);},
-  sneeze:e=>scene.pop(e.x,e.y+10,`+${e.pts}${e.mult>1?' x'+e.mult:''}`,POP_COLOR.sneeze),
-  dare:e=>{reactPoints(e);sfx.fish();scene.pop(e.x,e.y-12,t('dare'),'#ffffff');},
-  achoo:e=>{S.hold=.035;sfx.sneeze(e.load);scene.jolt(.7+e.load*.3);scene.pop(e.x,e.y-34,t('sneeze'),'#ffffff');scene.spark(e.x,e.y-2,['#cdb9a2','#e9dccb','#9be084','#ffc63f'],6+e.load*5,.8+e.load*.2);},
-  dog_warn:()=>sfx.growl(),
-  dog_demo:e=>{sfx.bark();scene.jolt(.9);scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');},
-  dog_bark:(e,w)=>{sfx.bark();scene.jolt(1.4);scene.pop(e.x,e.y-8,t('woof'),'#ffc63f');loud(e,w);},
-  dog_stun:e=>{sfx.dogStun();scene.pop(e.x,e.y-6,t('dogStun'),'#9be084');scene.spark(e.x,e.y,['#ffc63f','#fff09a','#ffffff'],10,.7);},
-  bounce:e=>{sfx.bounce(e.n);scene.spark(e.x,e.y-2,['#b79cf0','#e4d8ff'],3,.4);},
-  crash:e=>{(CRASH[e.kind]??sfx.crash)();if(e.kind!=='yarn')scene.spark(e.x,e.y-3,CRASH_COLORS[e.kind]??['#f6f1e7','#ee3b48','#c96a3f','#5b9bd5'],10,.8);},
-  chaos:(e,w)=>{if(w.demo)return;sfx.chaos();scene.jolt(2);scene.pop(W/2,w.cat.y-34,t('chaos'),'#ff6f95');scene.pop(W/2,w.cat.y-22,`+${e.pts}`,'#ffc63f');scene.spark(W/2,w.cat.y-30,['#ff6f95','#ffc63f','#9be084','#5cc4e6','#ffffff'],28,1.5);},
-  ambush:e=>{sfx.boing();scene.pop(e.x,e.y,t('ambush'),'#ffc63f');scene.spark(e.x,e.y+20,['#d9a560','#f1c98a','#ffffff'],12,.9);},
-  zoomies:e=>{sfx.pounce();scene.pop(e.x,e.y,t('zoomies'),'#ffc63f');},
-  knead:e=>{sfx.confused();scene.pop(e.x,e.y,t('knead'),'#ff6f95');},
-  heal:e=>{if(e.first)sfx.purr();scene.heal(e.x,e.y);},
-  shutter_open:()=>sfx.click(),
-  loot_burst:e=>{sfx.plop();sfx.mrrp();scene.spark(e.x,e.y,GOLD,20,1);},
-  loot:e=>{reactPoints(e);sfx.treat();scene.spark(e.x,e.y,GOLD,12);},
-  unroll:e=>{sfx.plop();scene.pop(e.x,e.y,t('unroll'),'#ffffff');},
-  flit:e=>{sfx.respawn();scene.pop(e.x,e.y,t('flit'),'#6fb0f2');scene.spark(e.x,e.y+10,['#6fb0f2','#d9eefc','#ffffff'],8,.6);},
-  blackout:(e,world)=>{sfx.collapse();scene.pop(e.x,e.y,t(world.level.theme==='moonroof'?'cloud':'blackout'),'#fff09a');},
-  fly_buzz:e=>{sfx.slip();scene.pop(e.x,e.y-6,t('flyBuzz'),'#fff09a');},
-  fly_shoo:e=>{sfx.laser();scene.pop(e.x,e.y-6,t('flyShoo'),'#9be084');},
-  swat:reactPoints,
-  noise:(e,w)=>{if(e.muffled){ripple(e,w);sfx.hum();scene.pop(e.x,e.y,t('humPop'),'#9be084');}else loud(e,w);},
-  stealth:(e,w)=>{if(w.demo)return;scene.pop(W/2,w.cat.y-34,t('stealth'),'#9be084');scene.pop(W/2,w.cat.y-22,`+${e.pts}`,'#ffc63f');},
-  catch:reactPoints,
-  shelf:reactPoints,
-  knock:reactPoints,
-  treat:reactPoints,
-  goal:reactPoints,
-  mood:(e,w)=>{if(!w.demo)MOOD_SFX[e.mood]?.();},
-  win:()=>finish(true),
-  lose:()=>finish(false),
-};
+const REACTORS=createReactors({scene,S,finish});
 function react(events){
   const world=S.world;
   for(const e of events)REACTORS[e.type]?.(e,world);
@@ -792,7 +674,6 @@ function stepDemo(dt,world){
   if(!S.demoPath)return;
   S.demoLeft=demoLearned(world,S.demoPath)?0:Math.max(0,S.demoLeft-dt);
 }
-const demoPhase=()=>(DEMO.time-S.demoLeft)%DEMO.loop/DEMO.loop;
 function resultReady(world){
   if(!S.ended)return false;
   return world.status==='won'?(world.goal?.endT??0)>=endTime(world.level):S.since>LOSE_WAIT;
@@ -818,86 +699,9 @@ function update(dt){
   music(playing&&!S.ended,!!world.level.night||world.level.dream!==undefined);
 }
 
+const {drawHud,drawPops,drawLogo}=createHud({ctx,view,scene,S,still});
 function ui(){ctx.setTransform(view.u,0,0,view.u,0,0);ctx.imageSmoothingEnabled=false;}
-function drawHud(){
-  const world=S.world,k=view.k,[top,right,,left]=view.inset;
-  const x0=(left+58)/k,x1=view.uw-(right+110)/k,w=Math.min(170,x1-x0),x=Math.min((x0+x1+52/k-w)/2,x1-w),y=(top+8)/k,h=27;
-  box(ctx,x,y,w,h,SKIN.cream,{r:3,line:1,drop:2,lip:2});
-  label(ctx,t('hp').toUpperCase(),x+5,y+9.5,7,C.inkL,{align:'left',max:w-60});
-  const sw=measure(ctx,String(world.score),11);
-  label(ctx,String(world.score),x+w-5,y+11,11,C.ink,{align:'right'});
-  blit(ctx,'paw',x+w-sw-13,y+4);
-  if(world.stats.fish)fishShape(ctx,x+w-sw-23,y+7.5,S.t,still.matches);
-  const bx=x+5,by=y+13,bw=w-10,bh=8,n=Math.max(8,Math.floor(bw/5)),seg=bw/n,fill=Math.ceil(world.hp/100*n);
-  const low=world.hp<25,blink=low&&!still.matches&&S.t%.5<.25;
-  rect(ctx,bx,by,bw,bh,C.ink);
-  const color=world.hp>55?C.leaf:world.hp>25?C.sun:C.red;
-  for(let i=0;i<n;i++)rect(ctx,bx+1+i*seg,by+1,seg-1,bh-2,i<fill?(blink?C.redL:color):'#5a4458');
-  if(world.comboLive()){
-    const text=t('combo',{n:Math.min(5,world.combo)}),cw=measure(ctx,text,9)+12;
-    box(ctx,x+w-cw,y+h+3,cw,14,SKIN.sun,{r:2,line:1,lip:2});
-    label(ctx,text,x+w-cw/2,y+h+13,9,C.ink);
-  }
-  const total=partyTotal(world.level);
-  if(total)drawPartyCount(ctx,x,y+h+3,`${world.stats.treats}/${total}`,S.t,still.matches);
-  let below=total||world.comboLive()?20:4;
-  if(world.level.noise){drawNoise(world,x,y+h+below-1,w);below+=16;}
-  const tip=tipKey(world)||demoTip();
-  if(tip){
-    const text=t(tip),tw=Math.min(view.uw-16,measure(ctx,text,9)+14),wob=still.matches?0:Math.round(Math.sin(S.t*8));
-    box(ctx,(view.uw-tw)/2+wob,y+h+below,tw,15,tip==='tipFar'||tip==='tipDog'||tip==='tipNoise'?SKIN.red:SKIN.sky,{r:2,line:1,lip:2});
-    label(ctx,text,view.uw/2+wob,y+h+below+11,9,C.white,{edge:C.ink,line:2.5,max:tw-8});
-    below+=18;
-  }
-  if(S.screen==='play'&&staying(world))drawFarewell(ctx,world.level,view);
-}
-function drawNoise(world,x,y,w){
-  const level=world.noise/100,age=S.t-S.loudAt,lit=age<LOUD.time&&(still.matches||age%LOUD.beat<LOUD.beat/2),grow=lit&&!still.matches?1:0;
-  box(ctx,x-grow,y-grow,w+2*grow,14+2*grow,lit?SKIN.red:SKIN.cream,{r:2,line:1,lip:2});
-  label(ctx,t('noise'),x+5,y+9.5,7,lit?C.white:C.inkL,{align:'left',max:44});
-  const bx=x+52,bw=w-57;
-  rect(ctx,bx,y+3,bw,7,C.ink);
-  rect(ctx,bx+1,y+4,(bw-2)*level,5,level>.65?C.red:level>.3?C.sun:C.sky);
-}
-function dogDanger(world){
-  return world.dog?.state==='warn'&&!world.cat.air&&quakes(world.level,world.cat.plat);
-}
-const forTouch=key=>key==='tipShutter'&&S.mode==='touch'?'tipShutterTouch':key;
-function demoTip(){
-  const path=S.demoPath;
-  if(!path)return '';
-  if(demoLifting(path,demoPhase()))return forTouch('tipShutter');
-  return path.bounce?'tipMirror':'tipStripe';
-}
-function tipKey(world){
-  if(S.ended||!world.touched)return '';
-  if(dogDanger(world))return 'tipDog';
-  const extra=nightTip(world)||mirrorTip(world);
-  if(extra)return forTouch(extra);
-  if(world.amague&&!world.cat.air)return 'tipAmague';
-  if(world.mood==='far')return 'tipFar';
-  if(world.mood==='confused'&&world.farT>.35)return 'tipFar';
-  if(world.mood==='angry'||world.mood==='bored')return world.laser.on?'tipBored':'tipOff';
-  if(world.mood==='wait'&&world.offT>.6)return 'tipOff';
-  return '';
-}
 const needsHint=()=>S.world.level.code===1&&!S.ended&&!S.jumped&&!(S.world.touched&&hasProgress());
-function drawPops(){
-  for(const p of scene.pops){
-    const [sx,sy]=scene.toScreen(p.x,p.y),k=1.1-p.life;
-    ctx.globalAlpha=clamp(p.life*3,0,1);
-    const size=still.matches?10:10*Math.min(1,.5+k*5);
-    label(ctx,p.text,clamp(sx/view.u,20,view.uw-20),sy/view.u,size,p.color,{edge:C.ink,line:3});
-    ctx.globalAlpha=1;
-  }
-}
-function drawLogo(){
-  if(S.screen!=='menu')return;
-  const side=view.css.w>view.css.h*1.05;
-  const cx=side?view.uw*.3:view.uw/2,y=side?Math.max(58,view.uh*.26):(view.inset[0]+64)/view.k+56,size=side?42:Math.min(44,view.uw*.21);
-  const subSize=Math.max(12,Math.round(size*.34));
-  paintLogo(ctx,cx,y,size,S.t,still.matches,subSize);
-}
 function draw(){
   if(S.screen==='play'&&S.bonus&&S.bonus.phase!=='sink'&&S.bonus.phase!=='close'){
     drawBonusRoom(ctx,S.bonus,view,S.t,still.matches);
@@ -911,7 +715,7 @@ function draw(){
   ui();
   if(S.screen==='menu')drawLogo();
   if(S.screen==='play'||S.screen==='pause'||S.screen==='card'||S.screen==='result'){drawHud();drawPops();}
-  if(S.screen==='play'&&S.demoPath)drawMirrorDemo(ctx,{view,scene,path:S.demoPath,k:demoPhase(),mode:S.mode,calm:still.matches});
+  if(S.screen==='play'&&S.demoPath)drawMirrorDemo(ctx,{view,scene,path:S.demoPath,k:demoPhase(S),mode:S.mode,calm:still.matches});
   if(S.screen==='play'&&needsHint())drawGesture(ctx,{view,scene,cat:world.cat,mode:S.mode,time:S.t,calm:still.matches});
 }
 

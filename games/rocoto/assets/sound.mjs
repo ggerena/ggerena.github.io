@@ -123,24 +123,33 @@ export const sfx={
 };
 
 export function layers(count){return 1+(count>=2)+(count>=4)+(count>=7)+(count>=10);}
+function backing(step,{key,at,many}){
+  const bar=Math.floor(step/8);
+  if(many>3&&step%4===2)for(const n of CHORDS[bar])tone(rung(n)*key,.09,{type:'triangle',volume:.028,at});
+  if(many>3&&step%2)tone(5200,.025,{type:'square',volume:.006,at});
+  if(many>4&&step%8===7)sing(rung(CHORDS[bar][2])*key,.36,{vowel:'i',volume:.05,at});
+}
+function melody(note,step,phrase,{key,at,many,apart}){
+  tone(rung(note)*key/2,.2,{type:'triangle',volume:.045,at});
+  const vowel=(step%8<4)!==Boolean(phrase)?'a':'o';
+  if(many>1)sing(rung(note)*key/2,apart?.1:.24,{vowel:apart?'i':vowel,volume:apart?.06:.075,at});
+  if(many>2)sing(rung(note+2)*key/2,apart?.08:.22,{vowel:'o',volume:.045,at});
+  if(phrase===1&&many>2&&step%8===0)tone(rung(note)*key,.14,{type:'triangle',volume:.022,at});
+}
+function playStep(pace,singing,voice){
+  const {key,at}=voice,pos=beat%(TUNE_A.length*PHRASES.length),phrase=Math.floor(pos/TUNE_A.length),step=pos%TUNE_A.length;
+  const bar=Math.floor(step/8),note=PHRASES[phrase][step],strong=step%4===0;
+  if(strong)tone(ROOTS[bar]*key*(step%8?1.5:1),.34,{volume:.075,at});
+  if(note!==null)melody(note,step,phrase,voice);
+  backing(step,voice);
+  if(singing&&strong)for(const n of CHORDS[bar])sing(rung(n)*key/2,pace*4,{vowel:'a',volume:.06,at});
+}
 export function music({playing,count=1,apart=false,singing=false,mood=0}){
   if(!audio||muted||!playing||audio.state!=='running'){next=0;return;}
-  const now=audio.currentTime,{key,beat:pace}=MOODS[mood];
+  const now=audio.currentTime,{key,beat:pace}=MOODS[mood],many=layers(count);
   if(next<now-.3)next=now+.08;
   while(next<now+.2){
-    const total=TUNE_A.length*PHRASES.length,pos=beat%total,phrase=Math.floor(pos/TUNE_A.length),step=pos%TUNE_A.length;
-    const bar=Math.floor(step/8),note=PHRASES[phrase][step],many=layers(count),at=next;
-    if(step%4===0)tone(ROOTS[bar]*key*(step%8?1.5:1),.34,{volume:.075,at});
-    if(note!==null){
-      tone(rung(note)*key/2,.2,{type:'triangle',volume:.045,at});
-      if(many>1)sing(rung(note)*key/2,apart?.1:.24,{vowel:apart?'i':(step%8<4)!==Boolean(phrase)?'a':'o',volume:apart?.06:.075,at});
-      if(many>2)sing(rung(note+2)*key/2,apart?.08:.22,{vowel:'o',volume:.045,at});
-      if(phrase===1&&many>2&&step%8===0)tone(rung(note)*key,.14,{type:'triangle',volume:.022,at});
-    }
-    if(many>3&&step%4===2)for(const n of CHORDS[bar])tone(rung(n)*key,.09,{type:'triangle',volume:.028,at});
-    if(many>3&&step%2)tone(5200,.025,{type:'square',volume:.006,at});
-    if(many>4&&step%8===7)sing(rung(CHORDS[bar][2])*key,.36,{vowel:'i',volume:.05,at});
-    if(singing&&step%4===0)for(const n of CHORDS[bar])sing(rung(n)*key/2,pace*4,{vowel:'a',volume:.06,at});
+    playStep(pace,singing,{key,at:next,many,apart});
     beat++;
     next+=pace;
   }

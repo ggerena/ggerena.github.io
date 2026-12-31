@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs?v=15';
+import {t} from './i18n.mjs?v=45';
 export const SIN=.34, COS=Math.sqrt(1-SIN*SIN);
 const norm=Math.hypot(.45,.40,.80);
 const LIGHT=[-.45/norm,.40/norm,.80/norm];
@@ -16,46 +16,40 @@ export function rotation(x,y,z,angle){
   return [x*x*k+c,x*y*k-z*s,x*z*k+y*s,x*y*k+z*s,y*y*k+c,y*z*k-x*s,x*z*k-y*s,y*z*k+x*s,z*z*k+c];
 }
 
-export function cast(spec,m,scale=[1,1,1],line=true){
-  const {w,h,count,pixels,pivot,ball,tones,edge}=spec;
-  const reach=Math.ceil(spec.reach*Math.max(...scale)),half=reach+1,size=2*half+1;
-  const frame=new Uint32Array(size*size);
-  const [sx,sy,sz]=scale,area=w*h;
+function shadeBall(tones,color,u,wy,wz){
+  const ramp=tones.get(color);
+  if(!ramp)return color;
+  const light=(u*LIGHT[0]+wy*LIGHT[1]+wz*LIGHT[2])/(Math.hypot(u,wy,wz)||1);
+  return ramp[light<.12?0:light<.76?1:light<.965?2:3];
+}
+function raySteps(m,[sx,sy,sz]){
   const a=m[0]/sx,b=m[3]/sy,c=m[6]/sz,d=m[1]/sx,e=m[4]/sy,f=m[7]/sz,g=m[2]/sx,i=m[5]/sy,j=m[8]/sz;
-  const stepX=-b*COS-c*SIN,stepY=-e*COS-f*SIN,stepZ=-i*COS-j*SIN;
-  for(let v=-reach;v<=reach;v++){
-    const py=v*SIN,pz=-v*COS;
-    for(let u=-reach;u<=reach;u++){
-      const left=reach*reach-u*u-v*v;
-      if(left<0)continue;
-      const span=Math.ceil(Math.sqrt(left));
-      const oy=py+span*COS,oz=pz+span*SIN;
-      let x=a*u+b*oy+c*oz+pivot[0]+.5,y=d*u+e*oy+f*oz+pivot[1]+.5,z=g*u+i*oy+j*oz+pivot[2]+.5;
-      for(let t=-span;t<=span;t++){
-        if(x>=0&&y>=0&&z>=0&&x<w&&y<h&&z<count){
-          const color=pixels[(z|0)*area+(y|0)*w+(x|0)];
-          if(color){
-            let shade=color;
-            if(ball){
-              const wy=py-t*COS,wz=pz-t*SIN,length=Math.hypot(u,wy,wz)||1;
-              const light=(u*LIGHT[0]+wy*LIGHT[1]+wz*LIGHT[2])/length;
-              const ramp=tones.get(color);
-              if(ramp)shade=ramp[light<.12?0:light<.76?1:light<.965?2:3];
-            }
-            frame[(v+half)*size+u+half]=shade;
-            break;
-          }
-        }
-        x+=stepX;y+=stepY;z+=stepZ;
-      }
-    }
+  return {a,b,c,d,e,f,g,i,j,stepX:-b*COS-c*SIN,stepY:-e*COS-f*SIN,stepZ:-i*COS-j*SIN};
+}
+function castRay({w,h,count,pixels,pivot,ball,tones},ray,u,v,span){
+  const {a,b,c,d,e,f,g,i,j,stepX,stepY,stepZ}=ray,area=w*h,py=v*SIN,pz=-v*COS,oy=py+span*COS,oz=pz+span*SIN;
+  let x=a*u+b*oy+c*oz+pivot[0]+.5,y=d*u+e*oy+f*oz+pivot[1]+.5,z=g*u+i*oy+j*oz+pivot[2]+.5;
+  for(let t=-span;t<=span;t++){
+    const color=x>=0&&y>=0&&z>=0&&x<w&&y<h&&z<count?pixels[(z|0)*area+(y|0)*w+(x|0)]:0;
+    if(color)return ball?shadeBall(tones,color,u,py-t*COS,pz-t*SIN):color;
+    x+=stepX;y+=stepY;z+=stepZ;
+  }
+  return 0;
+}
+export function outlineFrame(frame,size,edge){
+  const out=frame.slice();
+  for(let k=size;k<frame.length-size;k++)if(!frame[k]&&(frame[k-1]||frame[k+1]||frame[k-size]||frame[k+size]))out[k]=edge;
+  return out;
+}
+export function cast(spec,m,scale=[1,1,1],line=true){
+  const reach=Math.ceil(spec.reach*Math.max(...scale)),half=reach+1,size=2*half+1,ray=raySteps(m,scale);
+  const frame=new Uint32Array(size*size);
+  for(let v=-reach;v<=reach;v++)for(let u=-reach;u<=reach;u++){
+    const left=reach*reach-u*u-v*v;
+    if(left>=0)frame[(v+half)*size+u+half]=castRay(spec,ray,u,v,Math.ceil(Math.sqrt(left)));
   }
   if(!line)return {size,half,frame};
-  const out=frame.slice();
-  for(let k=size;k<frame.length-size;k++){
-    if(!frame[k]&&(frame[k-1]||frame[k+1]||frame[k-size]||frame[k+size]))out[k]=edge;
-  }
-  return {size,half,rgba:new Uint8ClampedArray(out.buffer)};
+  return {size,half,rgba:new Uint8ClampedArray(outlineFrame(frame,size,spec.edge).buffer)};
 }
 
 export function unpack(spec,data){

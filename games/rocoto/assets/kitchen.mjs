@@ -1,4 +1,4 @@
-import {C,oval} from './pixel.mjs?v=6';
+import {C,oval} from './pixel.mjs?v=36';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rect=(g,x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};

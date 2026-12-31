@@ -37,100 +37,79 @@ export function getInkBox(ink) {
   };
 }
 
-export function isFloorSolidAt(world, xSub, rowIndex) {
-  const row = ROWS[rowIndex];
-  if (!row) return false;
-  const minX = toSub(42);
-  const maxX = toSub(348);
-  if (xSub < minX || xSub > maxX) return false;
-
-  for (let i = 0; i < world.bodies.length; i += 1) {
-    const body = world.bodies[i];
-    if (body.row !== rowIndex) continue;
-    const left = toSub(body.x - ROCK_W / 2);
-    const right = toSub(body.x + ROCK_W / 2);
-    if (xSub > left && xSub < right) {
-      return body.landed;
-    }
-  }
-
-  for (let i = 0; i < world.bridges.length; i += 1) {
-    const br = world.bridges[i];
-    if (br.row !== rowIndex) continue;
-    const left = toSub(br.x - BRIDGE_W / 2);
-    const right = toSub(br.x + BRIDGE_W / 2);
-    if (xSub > left && xSub < right) {
-      const idx = Math.floor((xSub - left) / toSub(SEG_SIZE));
-      const clamped = idx < 0 ? 0 : idx >= BRIDGE_SEG_COUNT ? BRIDGE_SEG_COUNT - 1 : idx;
-      const seg = br.segments[clamped];
-      return Boolean(seg && seg.active);
-    }
-  }
-
-  return true;
+function withinSpan(xSub, center, width) {
+  return xSub > toSub(center - width / 2) && xSub < toSub(center + width / 2);
 }
 
-function getPulleyOffsetSub(world, ownerId) {
-  for (let i = 0; i < world.mechanisms.length; i += 1) {
-    const mech = world.mechanisms[i];
-    if (mech.id === ownerId && mech.type === 'pulley') return mech.liftSub;
-  }
-  return 0;
+function isBridgeSolidAt(bridge, xSub) {
+  const left = toSub(bridge.x - BRIDGE_W / 2);
+  const idx = Math.floor((xSub - left) / toSub(SEG_SIZE));
+  const seg = bridge.segments[Math.max(0, Math.min(BRIDGE_SEG_COUNT - 1, idx))];
+  return Boolean(seg && seg.active);
+}
+
+export function isFloorSolidAt(world, xSub, rowIndex) {
+  if (!ROWS[rowIndex]) return false;
+  if (xSub < toSub(42) || xSub > toSub(348)) return false;
+
+  const body = world.bodies.find((b) => b.row === rowIndex && withinSpan(xSub, b.x, ROCK_W));
+  if (body) return body.landed;
+
+  const bridge = world.bridges.find((b) => b.row === rowIndex && withinSpan(xSub, b.x, BRIDGE_W));
+  return bridge ? isBridgeSolidAt(bridge, xSub) : true;
+}
+
+function getWallLiftSub(world, seg) {
+  if (seg.kind !== 'pulleyWall') return 0;
+  const mech = world.mechanisms.find((m) => m.id === seg.owner && m.type === 'pulley');
+  return mech ? mech.liftSub : 0;
+}
+
+function isActiveWall(seg, rowIndex) {
+  return seg.active && seg.row === rowIndex && (seg.kind === 'wall' || seg.kind === 'pulleyWall');
+}
+
+function getWallRect(world, seg) {
+  const half = toSub(SEG_SIZE / 2);
+  const cx = toSub(seg.x);
+  const cy = toSub(seg.y) - getWallLiftSub(world, seg);
+  return { l: cx - half, r: cx + half, t: cy - half, b: cy + half, owner: seg.owner, kind: seg.kind };
+}
+
+function getLockRect(mech, rowIndex) {
+  const cx = toSub(mech.x);
+  const by = toSub(ROWS[rowIndex].y);
+  return {
+    l: cx - toSub(LOCK_HALF_W),
+    r: cx + toSub(LOCK_HALF_W),
+    t: by - toSub(LOCK_HEIGHT),
+    b: by,
+    owner: mech.id,
+    kind: 'lock',
+  };
 }
 
 export function findBlockingRects(world, box, rowIndex) {
-  const half = toSub(SEG_SIZE / 2);
-  const rowY = ROWS[rowIndex].y;
   const blockers = [];
-
-  for (let i = 0; i < world.segments.length; i += 1) {
-    const seg = world.segments[i];
-    if (!seg.active) continue;
-    if (seg.kind !== 'wall' && seg.kind !== 'pulleyWall') continue;
-    if (seg.row !== rowIndex) continue;
-    const liftSub = seg.kind === 'pulleyWall' ? getPulleyOffsetSub(world, seg.owner) : 0;
-    const cx = toSub(seg.x);
-    const cy = toSub(seg.y) - liftSub;
-    const rect = {
-      l: cx - half,
-      r: cx + half,
-      t: cy - half,
-      b: cy + half,
-      owner: seg.owner,
-      kind: seg.kind,
-    };
+  for (const seg of world.segments) {
+    if (!isActiveWall(seg, rowIndex)) continue;
+    const rect = getWallRect(world, seg);
     if (rectsOverlap(box, rect)) blockers.push(rect);
   }
-
-  for (let i = 0; i < world.mechanisms.length; i += 1) {
-    const mech = world.mechanisms[i];
+  for (const mech of world.mechanisms) {
     if (mech.type !== 'lock' || mech.unlocked || mech.row !== rowIndex) continue;
-    const cx = toSub(mech.x);
-    const by = toSub(rowY);
-    const rect = {
-      l: cx - toSub(LOCK_HALF_W),
-      r: cx + toSub(LOCK_HALF_W),
-      t: by - toSub(LOCK_HEIGHT),
-      b: by,
-      owner: mech.id,
-      kind: 'lock',
-    };
+    const rect = getLockRect(mech, rowIndex);
     if (rectsOverlap(box, rect)) blockers.push(rect);
   }
-
   return blockers;
 }
 
 function recordTunnelPassage(world, ink, events) {
   const inkCenterX = fromSub(ink.x);
   const inkTopY = fromSub(ink.y) - INK_HEIGHT;
-  for (let i = 0; i < world.segments.length; i += 1) {
-    const seg = world.segments[i];
-    if (!seg.active || seg.row !== ink.row) continue;
-    if (seg.kind !== 'wall' && seg.kind !== 'pulleyWall') continue;
-    if (world.tunnelsUsed.has(seg.owner)) continue;
-    const lift = seg.kind === 'pulleyWall' ? fromSub(getPulleyOffsetSub(world, seg.owner)) : 0;
-    const segBottom = seg.y - lift + SEG_SIZE / 2;
+  for (const seg of world.segments) {
+    if (!isActiveWall(seg, ink.row) || world.tunnelsUsed.has(seg.owner)) continue;
+    const segBottom = seg.y - fromSub(getWallLiftSub(world, seg)) + SEG_SIZE / 2;
     if (Math.abs(inkCenterX - seg.x) <= SEG_SIZE / 2 && segBottom <= inkTopY + 1) {
       world.tunnelsUsed.add(seg.owner);
       events.push({ type: 'tunnelUsed', owner: seg.owner, x: seg.x, y: fromSub(ink.y) });
@@ -154,27 +133,25 @@ function moveInkTransfer(world, ink, events) {
   }
 }
 
+function tryClimb(world, ink, nextX, blockers) {
+  const highestTop = Math.min(ink.y, ...blockers.map((b) => b.t));
+  const stepNeeded = ink.y - highestTop;
+  if (stepNeeded <= 0 || stepNeeded > toSub(INK_MAX_STEP)) return false;
+  const climbBox = getInkBox({ x: nextX, y: highestTop });
+  if (findBlockingRects(world, climbBox, ink.row).length > 0) return false;
+  ink.x = nextX;
+  ink.y = highestTop;
+  ink.waitTicks = 0;
+  ink.state = 'walk';
+  return true;
+}
+
 function tryAdvanceInk(world, ink, events) {
   const nextX = ink.x + ink.direction * INK_SPEED_SUB;
-  const testBox = getInkBox({ x: nextX, y: ink.y });
-  const blockers = findBlockingRects(world, testBox, ink.row);
+  const blockers = findBlockingRects(world, getInkBox({ x: nextX, y: ink.y }), ink.row);
 
   if (blockers.length > 0) {
-    let highestTop = ink.y;
-    for (let i = 0; i < blockers.length; i += 1) {
-      if (blockers[i].t < highestTop) highestTop = blockers[i].t;
-    }
-    const stepNeeded = ink.y - highestTop;
-    if (stepNeeded > 0 && stepNeeded <= toSub(INK_MAX_STEP)) {
-      const climbBox = getInkBox({ x: nextX, y: highestTop });
-      if (findBlockingRects(world, climbBox, ink.row).length === 0) {
-        ink.x = nextX;
-        ink.y = highestTop;
-        ink.waitTicks = 0;
-        ink.state = 'walk';
-        return null;
-      }
-    }
+    if (tryClimb(world, ink, nextX, blockers)) return null;
     ink.waitTicks += 1;
     ink.state = ink.waitTicks >= INK_WORRY_TICKS ? 'worried' : 'wait';
     return blockers[0];
@@ -192,6 +169,25 @@ function tryAdvanceInk(world, ink, events) {
   return null;
 }
 
+function dropInk(ink, rowYSub) {
+  ink.state = 'fall';
+  ink.waitTicks = 0;
+  ink.vy = Math.min(ink.vy + GRAVITY_SUB, MAX_FALL_SUB);
+  ink.y += ink.vy;
+  return ink.y > rowYSub + toSub(INK_PIT_FAIL) ? { fail: 'pit' } : null;
+}
+
+function finishRow(ink, row) {
+  const endSub = toSub(row.endX);
+  const reachedEnd = row.dir > 0 ? ink.x >= endSub : ink.x <= endSub;
+  if (!reachedEnd) return null;
+  ink.x = endSub;
+  if (ink.row >= 2) return { win: true };
+  ink.state = 'transfer';
+  ink.vy = 0;
+  return null;
+}
+
 export function moveInk(world, events) {
   const { ink } = world;
   if (ink.state === 'transfer') {
@@ -201,18 +197,7 @@ export function moveInk(world, events) {
 
   const row = ROWS[ink.row];
   const rowYSub = toSub(row.y);
-  const supported = isFloorSolidAt(world, ink.x, ink.row);
-
-  if (!supported || ink.y > rowYSub) {
-    ink.state = 'fall';
-    ink.waitTicks = 0;
-    ink.vy = Math.min(ink.vy + GRAVITY_SUB, MAX_FALL_SUB);
-    ink.y += ink.vy;
-    if (ink.y > rowYSub + toSub(INK_PIT_FAIL)) {
-      return { fail: 'pit' };
-    }
-    return null;
-  }
+  if (!isFloorSolidAt(world, ink.x, ink.row) || ink.y > rowYSub) return dropInk(ink, rowYSub);
 
   if (ink.y < rowYSub) {
     ink.y = Math.min(rowYSub, ink.y + Math.max(INK_SPEED_SUB, ink.vy));
@@ -229,58 +214,27 @@ export function moveInk(world, events) {
   const blocker = tryAdvanceInk(world, ink, events);
   ink.blockedBy = blocker ? blocker.kind : null;
   ink.blockedOwner = blocker ? blocker.owner : null;
+  return finishRow(ink, row);
+}
 
-  const endSub = toSub(row.endX);
-  const reachedEnd = row.dir > 0 ? ink.x >= endSub : ink.x <= endSub;
-  if (reachedEnd) {
-    ink.x = endSub;
-    if (ink.row < 2) {
-      ink.state = 'transfer';
-      ink.vy = 0;
-    } else {
-      return { win: true };
-    }
-  }
+function getSpikeRect(seg) {
+  const rowY = toSub(ROWS[seg.row].y);
+  const cx = toSub(seg.x);
+  const halfW = toSub(SPIKE_HIT_HALF_W);
+  return { l: cx - halfW, r: cx + halfW, t: rowY - toSub(SPIKE_HIT_TOP), b: rowY - toSub(SPIKE_HIT_BOTTOM) };
+}
 
-  return null;
+function getRockRect(body) {
+  const cx = toSub(body.x);
+  const halfRock = toSub(ROCK_W / 2);
+  return { l: cx - halfRock, r: cx + halfRock, t: body.ySub, b: body.ySub + toSub(body.h) };
 }
 
 export function checkHazards(world) {
   const box = getInkBox(world.ink);
-  const halfW = toSub(SPIKE_HIT_HALF_W);
-  const topOff = toSub(SPIKE_HIT_TOP);
-  const botOff = toSub(SPIKE_HIT_BOTTOM);
-
-  for (let i = 0; i < world.segments.length; i += 1) {
-    const seg = world.segments[i];
-    if (!seg.active || seg.kind !== 'spike' || seg.row !== world.ink.row) continue;
-    const rowY = toSub(ROWS[seg.row].y);
-    const cx = toSub(seg.x);
-    const spikeRect = {
-      l: cx - halfW,
-      r: cx + halfW,
-      t: rowY - topOff,
-      b: rowY - botOff,
-    };
-    if (rectsOverlap(box, spikeRect)) {
-      return 'spike';
-    }
-  }
-
-  for (let i = 0; i < world.bodies.length; i += 1) {
-    const body = world.bodies[i];
-    if (!body.released || body.landed) continue;
-    const halfRock = toSub(ROCK_W / 2);
-    const rockRect = {
-      l: toSub(body.x) - halfRock,
-      r: toSub(body.x) + halfRock,
-      t: body.ySub,
-      b: body.ySub + toSub(body.h),
-    };
-    if (rectsOverlap(box, rockRect)) {
-      return 'rock';
-    }
-  }
-
+  const isSpike = (seg) => seg.active && seg.kind === 'spike' && seg.row === world.ink.row;
+  if (world.segments.some((seg) => isSpike(seg) && rectsOverlap(box, getSpikeRect(seg)))) return 'spike';
+  const isFalling = (body) => body.released && !body.landed;
+  if (world.bodies.some((body) => isFalling(body) && rectsOverlap(box, getRockRect(body)))) return 'rock';
   return null;
 }

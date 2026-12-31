@@ -1,8 +1,18 @@
-import { drawGoma, drawSacapuntas } from './characters.mjs';
+import { drawGoma } from './goma-render.mjs';
 import { createEffects, handleWorldEvents, updateEffects } from './effects.mjs';
 import { mountFeedback } from './feedback.mjs';
-import { detectLang, t } from './i18n.mjs';
+import {
+  appendWorldHeading,
+  applyLangTexts,
+  drawDogIcon,
+  qs,
+  starsString,
+  syncMuteButtons,
+  updateHudDom,
+} from './hud.mjs';
+import { t } from './i18n.mjs';
 import { attachInput } from './input.mjs';
+import { setupInstall } from './install.mjs';
 import { renderEndingScene, renderIntro } from './intro.mjs';
 import { LEVELS, getLevel } from './levels.mjs';
 import { renderTitleScene, renderWorld } from './render.mjs';
@@ -14,12 +24,11 @@ import {
   MAX_STARS,
   MAX_STEPS_FAST,
   MAX_STEPS_NORMAL,
-  PENCIL_STUB_LEN,
   PREP_TICKS,
-  STORAGE_KEY,
   TICK_DT,
   getPercent,
 } from './rules.mjs';
+import { loadSave, nextPlayableLevel, persistSave } from './save.mjs';
 import { createSound } from './sound.mjs';
 import { createTracker } from './telemetry.mjs';
 import { WORLDS, worldOfLevel } from './themes.mjs';
@@ -37,6 +46,7 @@ const MODE_SCREEN = {
 };
 const HUD_MODES = new Set(['prep', 'playing', 'paused', 'won', 'lost']);
 const RETRY_MODES = new Set(['playing', 'prep', 'lost', 'paused']);
+const DUCKED_INK_STATES = new Set(['wait', 'worried', 'scared']);
 const LOSS_KEY = {
   pit: 'failPit',
   spike: 'failSpike',
@@ -55,148 +65,26 @@ const TRACK_MAP = {
   doodleErased: 'doodle_erased',
 };
 
-const qs = (id) => document.getElementById(id);
-const defaultSave = () => ({ results: {}, lang: detectLang(), muted: false, introSeen: false });
 
-function sanitizeResults(raw) {
-  if (!raw || typeof raw !== 'object') return {};
-  const clean = {};
-  for (const lvl of LEVELS) {
-    const rec = raw[String(lvl.id)];
-    if (!rec || typeof rec !== 'object') continue;
-    clean[String(lvl.id)] = {
-      done: Boolean(rec.done),
-      remaining: Math.max(0, Math.min(lvl.budget, Math.floor(Number(rec.remaining) || 0))),
-      stars: Math.max(0, Math.min(3, Math.floor(Number(rec.stars) || 0))),
-      ko: Boolean(rec.ko),
-    };
-  }
-  return clean;
+function levelStarsText(rec, unlocked) {
+  if (rec) return starsString(rec.stars);
+  return unlocked ? '☆☆☆' : '🔒';
 }
 
-function loadSave() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultSave();
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return defaultSave();
-    return {
-      results: sanitizeResults(parsed.results),
-      lang: ['en', 'pt', 'ja'].includes(parsed.lang) ? parsed.lang : 'es',
-      muted: Boolean(parsed.muted),
-      introSeen: Boolean(parsed.introSeen),
-    };
-  } catch {
-    return defaultSave();
-  }
-}
-
-function persistSave(data) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    return;
-  }
-}
-
-function formatClock(ticksLeft) {
-  const secs = Math.max(0, Math.ceil(ticksLeft / 120));
-  return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-}
-
-function starsString(count) {
-  const n = Math.max(0, Math.min(3, Math.floor(Number(count) || 0)));
-  return '★'.repeat(n) + '☆'.repeat(3 - n);
-}
-
-function nextPlayableLevel(save) {
-  const found = LEVELS.find((lvl) => !save.results[String(lvl.id)]?.done);
-  return found ? found.id : 1;
-}
-
-function applyLangTexts(lang) {
-  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
-  document.title = t(lang, 'title');
-  const pairs = [
-    ['ui-title', 'title'], ['ui-tagline', 'tagline'], ['btn-play', 'play'], ['btn-levels', 'levels'],
-    ['btn-story', 'story'], ['btn-install', 'install'], ['btn-skip-intro', 'skip'], ['btn-levels-back', 'back'], ['levels-heading', 'levels'],
-    ['pause-heading', 'pause'], ['btn-resume', 'resume'], ['btn-pause-retry', 'retry'], ['btn-pause-menu', 'menu'],
-    ['hud-eraser-label', 'eraserLabel'], ['hud-pencil-label', 'pencilLabel'], ['win-ko', 'koStamp'], ['btn-win-retry', 'retry'],
-    ['btn-win-next', 'next'], ['btn-loss-retry', 'retry'], ['btn-loss-menu', 'menu'],
-    ['ending-heading', 'endingTitle'], ['ending-sub', 'endingSub'], ['btn-ending-replay', 'replayAll'],
-    ['btn-ending-levels', 'levels'],
-  ];
-  for (const [id, key] of pairs) qs(id).textContent = t(lang, key);
-  qs('btn-retry').setAttribute('aria-label', t(lang, 'retry'));
-  qs('btn-pause').setAttribute('aria-label', t(lang, 'pause'));
-  qs('btn-ff').setAttribute('aria-label', t(lang, 'fastForward'));
-  qs('btn-dog').setAttribute('aria-label', t(lang, 'dogButton'));
-  qs('btn-dog').title = t(lang, 'dogButton');
-  qs('lang-select').value = lang;
-}
-
-function updateHudDom(world, levelId) {
-  const pct = getPercent(world.remaining, world.budget);
-  const ratio = world.budget > 0 ? world.remaining / world.budget : 0;
-  qs('hud-level').textContent = `${levelId}/6`;
-  qs('hud-pct').textContent = `${pct}%`;
-  const fillPink = Math.min(0.55, ratio * 0.55);
-  qs('hud-bar-pink').style.width = `${fillPink * 100}%`;
-  qs('hud-bar-blue').style.width = `${Math.max(0, ratio - fillPink) * 100}%`;
-
-  const pen = world.pencil;
-  const penRatio = Math.max(0, (pen.length - PENCIL_STUB_LEN) / Math.max(1, pen.startLength - PENCIL_STUB_LEN));
-  qs('hud-pencil-fill').style.width = `${penRatio * 100}%`;
-  qs('hud-pencil-wrap').classList.toggle('ko', pen.ko);
-  qs('hud-pencil-wrap').classList.toggle('busy', pen.state === 'draw');
-
-  const ticksLeft = Math.max(0, world.limitTicks - world.tick);
-  const secsLeft = ticksLeft / 120;
-  const tText = qs('hud-time-text');
-  tText.classList.toggle('warn', secsLeft <= 10 && secsLeft > 5);
-  tText.classList.toggle('urgent', secsLeft <= 5);
-  tText.textContent = formatClock(ticksLeft);
-  updateDogButton(world);
-}
-
-function updateDogButton(world) {
-  const btn = qs('btn-dog');
-  const dog = world.dog;
-  btn.hidden = !dog;
-  if (!dog) return;
-  const usable = dog.state === 'home' && dog.charges > 0 && !world.pencil.ko && world.status === 'playing';
-  btn.disabled = !usable;
-  btn.classList.toggle('ready', usable && world.pencil.state === 'draw');
-  qs('dog-charges').textContent = '●'.repeat(dog.charges) + '○'.repeat(dog.maxCharges - dog.charges);
-}
-
-function drawDogIcon() {
-  const cv = qs('dog-icon');
-  const ctx = cv?.getContext('2d');
-  if (!ctx) return;
-  ctx.setTransform(2, 0, 0, 2, 0, 0);
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  drawSacapuntas(ctx, 17, 26, { phase: 'sit', time: 0, scale: 0.8 });
-}
-
-function syncMuteButtons(c) {
-  const label = c.save.muted ? t(c.save.lang, 'soundOff') : t(c.save.lang, 'soundOn');
-  const icon = c.save.muted ? '🔇' : '🔊';
-  for (const id of ['btn-mute', 'btn-title-mute']) {
-    const btn = qs(id);
-    if (!btn) continue;
-    btn.textContent = icon;
-    btn.setAttribute('aria-label', label);
-    btn.setAttribute('aria-pressed', c.save.muted ? 'true' : 'false');
-  }
-}
-
-function appendWorldHeading(grid, lang, theme) {
-  const heading = document.createElement('h3');
-  heading.className = 'world-heading';
-  heading.dataset.world = theme.key;
-  heading.textContent = `${theme.id} · ${t(lang, theme.titleKey)}`;
-  grid.appendChild(heading);
+function createLevelCard(c, lvl) {
+  const unlocked = lvl.id <= 1 || Boolean(c.save.results[String(lvl.id - 1)]?.done);
+  const rec = c.save.results[String(lvl.id)];
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `level-card${unlocked ? '' : ' locked'}`;
+  btn.dataset.world = worldOfLevel(lvl.id).key;
+  btn.disabled = !unlocked;
+  const stText = levelStarsText(rec, unlocked);
+  const bestText = rec ? `${getPercent(rec.remaining, lvl.budget)}%${rec.ko ? ' · K.O.' : ''}` : '';
+  btn.innerHTML = `<span class="lvl-num">${lvl.id}</span><span class="lvl-name">${t(c.save.lang, lvl.titleKey)}</span><span class="lvl-stars">${stText}</span><span class="lvl-best">${bestText}</span>`;
+  if (!unlocked) btn.title = t(c.save.lang, 'levelLocked');
+  btn.addEventListener('click', () => startLevel(c, lvl.id));
+  return btn;
 }
 
 function renderLevelGrid(c) {
@@ -205,19 +93,7 @@ function renderLevelGrid(c) {
   grid.innerHTML = '';
   for (const lvl of LEVELS) {
     if (lvl.id % 2 === 1) appendWorldHeading(grid, c.save.lang, worldOfLevel(lvl.id));
-    const unlocked = lvl.id <= 1 || Boolean(c.save.results[String(lvl.id - 1)]?.done);
-    const rec = c.save.results[String(lvl.id)];
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `level-card${unlocked ? '' : ' locked'}`;
-    btn.dataset.world = worldOfLevel(lvl.id).key;
-    btn.disabled = !unlocked;
-    const stText = rec ? starsString(rec.stars) : unlocked ? '☆☆☆' : '🔒';
-    const bestText = rec ? `${getPercent(rec.remaining, lvl.budget)}%${rec.ko ? ' · K.O.' : ''}` : '';
-    btn.innerHTML = `<span class="lvl-num">${lvl.id}</span><span class="lvl-name">${t(c.save.lang, lvl.titleKey)}</span><span class="lvl-stars">${stText}</span><span class="lvl-best">${bestText}</span>`;
-    if (!unlocked) btn.title = t(c.save.lang, 'levelLocked');
-    btn.addEventListener('click', () => startLevel(c, lvl.id));
-    grid.appendChild(btn);
+    grid.appendChild(createLevelCard(c, lvl));
   }
 }
 
@@ -340,22 +216,24 @@ function handleSimEvents(c, events) {
   }
 }
 
+function advanceWorld(c) {
+  const maxSteps = c.st.fastForward ? MAX_STEPS_FAST : MAX_STEPS_NORMAL;
+  const pending = c.input.drain();
+  if (c.st.pendingDog) pending.push({ type: 'dog' });
+  c.st.pendingDog = false;
+  let steps = 0;
+  while (c.st.accum >= TICK_DT && steps < maxSteps && c.st.world.status === 'playing') {
+    c.st.accum -= TICK_DT;
+    handleSimEvents(c, stepWorld(c.st.world, steps === 0 ? pending : []));
+    steps += 1;
+  }
+}
+
 function stepPlaying(c, dt) {
   const clampedMs = Math.min(dt * 1000, MAX_ACCUM_MS);
   c.st.accum += (clampedMs / 1000) * (c.st.fastForward ? 2 : 1);
-  const maxSteps = c.st.fastForward ? MAX_STEPS_FAST : MAX_STEPS_NORMAL;
-  if (c.st.accum >= TICK_DT && c.st.world.status === 'playing') {
-    const pending = c.input.drain();
-    if (c.st.pendingDog) pending.push({ type: 'dog' });
-    c.st.pendingDog = false;
-    let steps = 0;
-    while (c.st.accum >= TICK_DT && steps < maxSteps && c.st.world.status === 'playing') {
-      c.st.accum -= TICK_DT;
-      handleSimEvents(c, stepWorld(c.st.world, steps === 0 ? pending : []));
-      steps += 1;
-    }
-  }
-  c.sound.setDucked(c.st.world.ink.state === 'wait' || c.st.world.ink.state === 'worried' || c.st.world.ink.state === 'scared');
+  if (c.st.accum >= TICK_DT && c.st.world.status === 'playing') advanceWorld(c);
+  c.sound.setDucked(DUCKED_INK_STATES.has(c.st.world.ink.state));
   updateHudDom(c.st.world, c.st.levelId);
   if (c.st.world.status === 'lost' && c.st.lossTimer > 0) {
     c.st.lossTimer -= dt;
@@ -363,19 +241,21 @@ function stepPlaying(c, dt) {
   }
 }
 
+function stepIntro(c, dt) {
+  c.st.introSec += dt;
+  if (c.st.introSec >= 8) {
+    c.save.introSeen = true;
+    persistSave(c.save);
+    return startLevel(c, c.st.levelId);
+  }
+  return renderIntro(c.ctx, c.st.introSec, [0, 1, 2, 3].map((i) => t(c.save.lang, `intro${i}`)));
+}
+
 function stepFrame(c, dt) {
   c.st.clockSec += dt;
   if (c.st.mode === 'title') return renderTitleScene(c.ctx, c.st.clockSec);
   if (c.st.mode === 'ending') return renderEndingScene(c.ctx, c.st.clockSec);
-  if (c.st.mode === 'intro') {
-    c.st.introSec += dt;
-    if (c.st.introSec >= 8) {
-      c.save.introSeen = true;
-      persistSave(c.save);
-      return startLevel(c, c.st.levelId);
-    }
-    return renderIntro(c.ctx, c.st.introSec, [0, 1, 2, 3].map((i) => t(c.save.lang, `intro${i}`)));
-  }
+  if (c.st.mode === 'intro') return stepIntro(c, dt);
   if (c.st.pageTurnTimer > 0) {
     c.st.pageTurnTimer -= dt;
     c.st.fx.pageTurn = Math.min(1, 1 - c.st.pageTurnTimer / 0.35);
@@ -420,42 +300,34 @@ function resizeCanvas(c) {
   c.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function setupInstall(c) {
-  const btn = qs('btn-install');
-  const note = qs('install-note');
-  if (!btn) return;
-  const standalone = (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || Boolean(navigator.standalone);
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  let promptEv = null;
-  const sync = () => { btn.hidden = standalone || !(promptEv || isIOS); };
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptEv = e; sync(); });
-  window.addEventListener('appinstalled', () => { promptEv = null; if (note) note.hidden = true; sync(); });
-  btn.addEventListener('click', async () => {
-    c.tracker.track('install_click', { ios: !promptEv });
-    if (promptEv) {
-      promptEv.prompt();
-      try { await promptEv.userChoice; } catch {}
-      promptEv = null;
-      sync();
-    } else if (isIOS && note) {
-      note.textContent = t(c.save.lang, 'installIOS');
-      note.hidden = false;
-    }
+function pauseWhenHidden(c) {
+  if (!document.hidden) return;
+  c.sound.stopMusic();
+  if (c.st.mode === 'playing' || c.st.mode === 'prep') {
+    c.st.modeBeforePause = c.st.mode;
+    c.input.cancel();
+    c.st.accum = 0;
+    setMode(c, 'paused');
+  }
+}
+
+function bindFastForward(c) {
+  const ffBtn = qs('btn-ff');
+  ffBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    c.st.fastForward = true;
+    ffBtn.classList.add('active');
   });
-  sync();
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
+    ffBtn.addEventListener(ev, () => {
+      c.st.fastForward = false;
+      ffBtn.classList.remove('active');
+    });
+  }
 }
 
 function bindEvents(c) {
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) return;
-    c.sound.stopMusic();
-    if (c.st.mode === 'playing' || c.st.mode === 'prep') {
-      c.st.modeBeforePause = c.st.mode;
-      c.input.cancel();
-      c.st.accum = 0;
-      setMode(c, 'paused');
-    }
-  });
+  document.addEventListener('visibilitychange', () => pauseWhenHidden(c));
 
   const clicks = [
     ['btn-play', () => {
@@ -484,18 +356,7 @@ function bindEvents(c) {
   ];
   for (const [id, fn] of clicks) qs(id).addEventListener('click', fn);
 
-  const ffBtn = qs('btn-ff');
-  ffBtn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    c.st.fastForward = true;
-    ffBtn.classList.add('active');
-  });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
-    ffBtn.addEventListener(ev, () => {
-      c.st.fastForward = false;
-      ffBtn.classList.remove('active');
-    });
-  }
+  bindFastForward(c);
 
   qs('lang-select').addEventListener('change', (e) => {
     c.save.lang = e.target.value;
@@ -506,59 +367,30 @@ function bindEvents(c) {
   window.addEventListener('resize', () => resizeCanvas(c));
 }
 
-function boot() {
-  const save = loadSave();
-  const sound = createSound();
-  sound.setMuted(save.muted);
-  const canvas = qs('game-canvas');
-  const miniCanvas = qs('win-goma-canvas');
-  const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const c = {
-    save,
-    sound,
-    tracker: createTracker('goma-y-lapiz', { version: APP_VERSION }),
-    canvas,
-    ctx: canvas.getContext('2d'),
-    miniCanvas,
-    miniCtx: miniCanvas ? miniCanvas.getContext('2d') : null,
-    reducedMotion,
-    st: {
-      mode: 'title',
-      levelId: nextPlayableLevel(save),
-      world: createWorld(getLevel(1), 1),
-      fx: createEffects(11),
-      fastForward: false,
-      accum: 0,
-      lastFrame: 0,
-      clockSec: 0,
-      introSec: 0,
-      prepTicksLeft: PREP_TICKS,
-      prevBestPct: null,
-      lossTimer: 0,
-      pageTurnTimer: 0,
-      pageTurnNext: null,
-      pendingDog: false,
-      modeBeforePause: 'playing',
-      attempt: 1,
-    },
-    feedback: null,
-    input: null,
+function createState(save) {
+  return {
+    mode: 'title',
+    levelId: nextPlayableLevel(save),
+    world: createWorld(getLevel(1), 1),
+    fx: createEffects(11),
+    fastForward: false,
+    accum: 0,
+    lastFrame: 0,
+    clockSec: 0,
+    introSec: 0,
+    prepTicksLeft: PREP_TICKS,
+    prevBestPct: null,
+    lossTimer: 0,
+    pageTurnTimer: 0,
+    pageTurnNext: null,
+    pendingDog: false,
+    modeBeforePause: 'playing',
+    attempt: 1,
   };
-  c.st.fx.reducedMotion = reducedMotion;
+}
 
-  c.feedback = mountFeedback({
-    game: 'goma-y-lapiz',
-    version: APP_VERSION,
-    getContext: () => ({ level: c.st.levelId, mode: c.st.mode, pct: getPercent(c.st.world.remaining, c.st.world.budget) }),
-    onOpen: () => {
-      if (c.st.mode === 'playing' || c.st.mode === 'prep') {
-        togglePause(c);
-      }
-    },
-  });
-
-  c.input = attachInput(qs('board-hit'), canvas, {
+function inputCallbacks(c) {
+  return {
     isBlocked: () => c.feedback.isOpen() || (c.st.mode !== 'playing' && c.st.mode !== 'prep'),
     isModalOpen: () => c.feedback.isOpen(),
     onFirstInteract: () => {
@@ -580,14 +412,10 @@ function boot() {
       c.st.fastForward = on;
       qs('btn-ff')?.classList.toggle('active', on);
     },
-  });
+  };
+}
 
-  bindEvents(c);
-  setupInstall(c);
-  drawDogIcon();
-  resizeCanvas(c);
-  applyLang(c);
-  setMode(c, 'title');
+function startLoop(c) {
   const loop = (ts) => {
     if (!c.st.lastFrame) c.st.lastFrame = ts;
     const dt = Math.min((ts - c.st.lastFrame) / 1000, 0.1);
@@ -596,6 +424,51 @@ function boot() {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
+}
+
+function boot() {
+  const save = loadSave();
+  const sound = createSound();
+  sound.setMuted(save.muted);
+  const canvas = qs('game-canvas');
+  const miniCanvas = qs('win-goma-canvas');
+  const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const c = {
+    save,
+    sound,
+    tracker: createTracker('goma-y-lapiz', { version: APP_VERSION }),
+    canvas,
+    ctx: canvas.getContext('2d'),
+    miniCanvas,
+    miniCtx: miniCanvas ? miniCanvas.getContext('2d') : null,
+    reducedMotion,
+    st: createState(save),
+    feedback: null,
+    input: null,
+  };
+  c.st.fx.reducedMotion = reducedMotion;
+
+  c.feedback = mountFeedback({
+    game: 'goma-y-lapiz',
+    version: APP_VERSION,
+    getContext: () => ({ level: c.st.levelId, mode: c.st.mode, pct: getPercent(c.st.world.remaining, c.st.world.budget) }),
+    onOpen: () => {
+      if (c.st.mode === 'playing' || c.st.mode === 'prep') {
+        togglePause(c);
+      }
+    },
+  });
+
+  c.input = attachInput(qs('board-hit'), canvas, inputCallbacks(c));
+
+  bindEvents(c);
+  setupInstall(c);
+  drawDogIcon();
+  resizeCanvas(c);
+  applyLang(c);
+  setMode(c, 'title');
+  startLoop(c);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 

@@ -1,4 +1,4 @@
-import {WORLD2} from './levels2.mjs?v=2';
+import {WORLD2} from './levels2.mjs?v=32';
 
 const THIN=11.5;
 

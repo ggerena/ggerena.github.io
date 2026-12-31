@@ -39,26 +39,21 @@ function overPit(world, x, floorY) {
   return inside(world.bodies, ROCK_W) || inside(world.bridges, BRIDGE_W);
 }
 
+function dropOldestOfKind(particles, kind) {
+  const count = particles.filter((p) => p.kind === kind).length;
+  if (count > 0 && count >= KIND_LIMITS[kind]) {
+    particles.splice(particles.findIndex((p) => p.kind === kind), 1);
+  }
+}
+
 function pushParticle(fx, p) {
   if (fx.reducedMotion && p.kind === 'crumb') {
     settleCrumb({ ...p, y: floorBelow(p.y) });
     return;
   }
   if (fx.reducedMotion && p.kind !== 'shaving') return;
-  let countKind = 0;
-  let oldestKindIdx = -1;
-  for (let i = 0; i < fx.particles.length; i += 1) {
-    if (fx.particles[i].kind === p.kind) {
-      countKind += 1;
-      if (oldestKindIdx === -1) oldestKindIdx = i;
-    }
-  }
-  if (countKind >= KIND_LIMITS[p.kind] && oldestKindIdx >= 0) {
-    fx.particles.splice(oldestKindIdx, 1);
-  }
-  if (fx.particles.length >= MAX_PARTICLES) {
-    fx.particles.shift();
-  }
+  dropOldestOfKind(fx.particles, p.kind);
+  if (fx.particles.length >= MAX_PARTICLES) fx.particles.shift();
   fx.particles.push(p);
 }
 
@@ -146,43 +141,47 @@ export function spawnInkSplash(fx, x, y, count = 8) {
   }
 }
 
+function shake(fx, amp) {
+  if (fx.reducedMotion) return;
+  fx.shakeTime = 0.18;
+  fx.shakeAmp = amp;
+}
+
+function celebrateRelease(fx, ev) {
+  spawnShavings(fx, ev.x, ev.y, 20);
+  shake(fx, 2.4);
+}
+
+const EVENT_EFFECTS = {
+  erased: rubOut,
+  rockLanded(fx, ev) {
+    spawnGraphite(fx, ev.x, ev.y, 12);
+    shake(fx, 3.2);
+  },
+  metalHit(fx, ev) {
+    fx.lockShake = 0.25;
+    spawnGraphite(fx, ev.x, ev.y, 4);
+  },
+  pencilCaught: (fx, ev) => spawnShavings(fx, ev.x, ev.y, 16),
+  pencilDrew(fx, ev) {
+    fx.fresh[ev.id.replace(/R$/, '')] = 1.4;
+    spawnGraphite(fx, ev.x, ev.y, 10, CORRECTION);
+  },
+  pencilDodge: (fx, ev) => spawnGraphite(fx, ev.x, ev.y + 10, 6),
+  pencilKO: celebrateRelease,
+  lockOpened: celebrateRelease,
+  loss(fx, ev) {
+    fx.mustacheProgress = 0.01;
+    if (ev.reason === 'spike' || ev.reason === 'rock') spawnInkSplash(fx, ev.x, ev.y, 14);
+  },
+  win(fx) {
+    fx.pageTurnDir = 1;
+    fx.pageTurn = 0;
+  },
+};
+
 export function handleWorldEvents(fx, events) {
-  for (let i = 0; i < events.length; i += 1) {
-    const ev = events[i];
-    if (ev.type === 'erased') {
-      rubOut(fx, ev);
-    } else if (ev.type === 'rockLanded') {
-      spawnGraphite(fx, ev.x, ev.y, 12);
-      if (!fx.reducedMotion) {
-        fx.shakeTime = 0.18;
-        fx.shakeAmp = 3.2;
-      }
-    } else if (ev.type === 'metalHit') {
-      fx.lockShake = 0.25;
-      spawnGraphite(fx, ev.x, ev.y, 4);
-    } else if (ev.type === 'pencilCaught') {
-      spawnShavings(fx, ev.x, ev.y, 16);
-    } else if (ev.type === 'pencilDrew') {
-      fx.fresh[ev.id.replace(/R$/, '')] = 1.4;
-      spawnGraphite(fx, ev.x, ev.y, 10, CORRECTION);
-    } else if (ev.type === 'pencilDodge') {
-      spawnGraphite(fx, ev.x, ev.y + 10, 6);
-    } else if (ev.type === 'pencilKO' || ev.type === 'lockOpened') {
-      spawnShavings(fx, ev.x, ev.y, 20);
-      if (!fx.reducedMotion) {
-        fx.shakeTime = 0.18;
-        fx.shakeAmp = 2.4;
-      }
-    } else if (ev.type === 'loss') {
-      fx.mustacheProgress = 0.01;
-      if (ev.reason === 'spike' || ev.reason === 'rock') {
-        spawnInkSplash(fx, ev.x, ev.y, 14);
-      }
-    } else if (ev.type === 'win') {
-      fx.pageTurnDir = 1;
-      fx.pageTurn = 0;
-    }
-  }
+  for (const ev of events) EVENT_EFFECTS[ev.type]?.(fx, ev);
 }
 
 function updateScene(fx, dt, world) {
@@ -198,8 +197,7 @@ function landed(p, world) {
   return p.kind === 'crumb' && p.vy > 0 && p.y >= p.floorY && !overPit(world, p.x, p.floorY);
 }
 
-export function updateEffects(fx, dt, world) {
-  updateScene(fx, dt, world);
+function updateTimers(fx, dt) {
   if (fx.shakeTime > 0) fx.shakeTime = Math.max(0, fx.shakeTime - dt);
   if (fx.lockShake > 0) fx.lockShake = Math.max(0, fx.lockShake - dt);
   if (fx.mustacheProgress > 0 && fx.mustacheProgress < 1) {
@@ -208,9 +206,9 @@ export function updateEffects(fx, dt, world) {
   if (fx.pageTurnDir !== 0) {
     fx.pageTurn = Math.min(1, fx.pageTurn + dt / 0.4);
   }
-  if (world && world.dog && world.dog.state === 'sharpen' && fx.rng() < 0.35) {
-    spawnShavings(fx, world.pencil.x, world.pencil.y, 2);
-  }
+}
+
+function updateParticles(fx, dt, world) {
   for (let i = fx.particles.length - 1; i >= 0; i -= 1) {
     const p = fx.particles[i];
     p.life += dt;
@@ -226,6 +224,15 @@ export function updateEffects(fx, dt, world) {
     settleCrumb({ ...p, y: p.floorY - fx.rng() * 1.5 });
     fx.particles.splice(i, 1);
   }
+}
+
+export function updateEffects(fx, dt, world) {
+  updateScene(fx, dt, world);
+  updateTimers(fx, dt);
+  if (world && world.dog && world.dog.state === 'sharpen' && fx.rng() < 0.35) {
+    spawnShavings(fx, world.pencil.x, world.pencil.y, 2);
+  }
+  updateParticles(fx, dt, world);
 }
 
 export function drawEffects(ctx, fx) {

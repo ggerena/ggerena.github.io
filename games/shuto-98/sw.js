@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE = 'shuto98-v13';
+const CACHE = 'shuto98-v14';
 const FILES = [
   './',
   './index.html',
@@ -8,8 +8,16 @@ const FILES = [
   './assets/vendor/THREE-LICENSE',
   './assets/track.mjs',
   './assets/sim.mjs',
+  './assets/car-physics.mjs',
+  './assets/collisions.mjs',
+  './assets/driver.mjs',
   './assets/ps1.mjs',
+  './assets/geometry.mjs',
   './assets/world.mjs',
+  './assets/world-road.mjs',
+  './assets/world-city.mjs',
+  './assets/world-landmarks.mjs',
+  './assets/world-sky.mjs',
   './assets/cars.mjs',
   './assets/input.mjs',
   './assets/audio.mjs',

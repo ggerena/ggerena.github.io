@@ -5,30 +5,31 @@ import {
   toSub,
 } from './rules.mjs';
 
+function detachRope(world, ownerId) {
+  for (const seg of world.segments) {
+    if (seg.owner === ownerId && seg.kind === 'rope' && seg.active && !seg.detached) {
+      seg.detached = true;
+      seg.cutTick = world.tick;
+    }
+  }
+}
+
+function releaseMechanism(world, mech, events) {
+  mech.released = true;
+  events.push({ type: 'ropeCut', id: mech.id, kind: mech.type, x: mech.ropeX, y: mech.y });
+  detachRope(world, mech.id);
+  if (mech.type === 'pulley') {
+    events.push({ type: 'pulleyStart', id: mech.id, x: mech.x, y: mech.y });
+    return;
+  }
+  const body = world.bodies.find((b) => b.id === mech.id);
+  if (body) body.released = true;
+}
+
 function updateRopesAndSupports(world, events) {
-  for (let i = 0; i < world.mechanisms.length; i += 1) {
-    const mech = world.mechanisms[i];
-    if (mech.type !== 'rock' && mech.type !== 'pulley') continue;
-    if (mech.released) continue;
-    if (!world.cutRopeOwners.has(mech.id)) continue;
-
-    mech.released = true;
-    events.push({ type: 'ropeCut', id: mech.id, kind: mech.type, x: mech.ropeX, y: mech.y });
-
-    for (let j = 0; j < world.segments.length; j += 1) {
-      const seg = world.segments[j];
-      if (seg.owner === mech.id && seg.kind === 'rope' && seg.active && !seg.detached) {
-        seg.detached = true;
-        seg.cutTick = world.tick;
-      }
-    }
-
-    if (mech.type === 'rock') {
-      const body = world.bodies.find((b) => b.id === mech.id);
-      if (body) body.released = true;
-    } else if (mech.type === 'pulley') {
-      events.push({ type: 'pulleyStart', id: mech.id, x: mech.x, y: mech.y });
-    }
+  for (const mech of world.mechanisms) {
+    const hangs = mech.type === 'rock' || mech.type === 'pulley';
+    if (hangs && !mech.released && world.cutRopeOwners.has(mech.id)) releaseMechanism(world, mech, events);
   }
 }
 

@@ -1,4 +1,5 @@
-import { drawPencil, drawPencilSignature, drawSacapuntas } from './characters.mjs';
+import { drawPencil, drawPencilSignature } from './pencil-render.mjs';
+import { drawSacapuntas } from './sacapuntas-render.mjs';
 import { planFootprint } from './pencil.mjs';
 import { PALETTE, PENCIL_DRAW_TICKS, SEG_SIZE } from './rules.mjs';
 import { drawSticker } from './sticker.mjs';

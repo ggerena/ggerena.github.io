@@ -1,5 +1,5 @@
-import {C,SKIN,blit,box,label,measure} from './pixel.mjs?v=6';
-import {MOST,NEED} from './world.mjs?v=11';
+import {C,SKIN,blit,box,label,measure} from './pixel.mjs?v=36';
+import {MOST,NEED} from './world.mjs?v=41';
 
 function hudItem(icon,have,need,rest=need){
   const done=have>=need;

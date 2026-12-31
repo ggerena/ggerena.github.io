@@ -29,38 +29,42 @@ export function readPad(gp, swapped) {
   };
 }
 
-export function createInput({ pads, onPress, onCommand, onPadLost, isPlaying, isSwapped }) {
-  const pointers = new Map();
-  const padState = new Map();
+const stamp = (ts) => {
+  const now = performance.now();
+  return ts > now - 100 && ts <= now ? ts : now;
+};
 
-  const stamp = (ts) => {
-    const now = performance.now();
-    return ts > now - 100 && ts <= now ? ts : now;
-  };
+function createPointers(pads, onPress) {
+  const pointers = new Map();
 
   function paint() {
     const held = new Set(pointers.values());
     for (const [side, el] of Object.entries(pads)) el.classList.toggle('held', held.has(side));
   }
 
-  function release(e) {
-    if (pointers.delete(e.pointerId)) paint();
-  }
-
-  function clear() {
-    pointers.clear();
+  function press(e, side, el) {
+    e.preventDefault();
+    if (pointers.has(e.pointerId)) return;
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    pointers.set(e.pointerId, side);
     paint();
+    onPress(side, stamp(e.timeStamp));
   }
 
-  for (const [side, el] of Object.entries(pads)) {
-    el.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (pointers.has(e.pointerId)) return;
-      try { el.setPointerCapture(e.pointerId); } catch {}
-      pointers.set(e.pointerId, side);
+  return {
+    press,
+    release: (e) => { if (pointers.delete(e.pointerId)) paint(); },
+    clear: () => {
+      pointers.clear();
       paint();
-      onPress(side, stamp(e.timeStamp));
-    });
+    },
+  };
+}
+
+function bindPointers(pads, onPress) {
+  const { press, release, clear } = createPointers(pads, onPress);
+  for (const [side, el] of Object.entries(pads)) {
+    el.addEventListener('pointerdown', (e) => press(e, side, el));
     el.addEventListener('lostpointercapture', release);
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
@@ -69,54 +73,69 @@ export function createInput({ pads, onPress, onCommand, onPadLost, isPlaying, is
   window.addEventListener('blur', clear);
   window.addEventListener('pagehide', clear);
   document.addEventListener('visibilitychange', clear);
+  return clear;
+}
 
-  window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Escape' || e.code === 'KeyP') {
-      if (!e.repeat) onCommand('start');
-      return;
-    }
-    const side = KEYS[e.code];
-    if (!side) return;
-    if (isPlaying()) {
-      e.preventDefault();
-      if (!e.repeat) onPress(side, stamp(e.timeStamp));
-    } else if (e.code.startsWith('Arrow')) {
-      e.preventDefault();
-      onCommand(e.code === 'ArrowUp' || e.code === 'ArrowLeft' ? 'prev' : 'next');
-    }
-  });
+function onSideKey(e, side, { onPress, onCommand, isPlaying }) {
+  if (isPlaying()) {
+    e.preventDefault();
+    if (!e.repeat) onPress(side, stamp(e.timeStamp));
+  } else if (e.code.startsWith('Arrow')) {
+    e.preventDefault();
+    onCommand(e.code === 'ArrowUp' || e.code === 'ArrowLeft' ? 'prev' : 'next');
+  }
+}
 
+function onKeyDown(e, handlers) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    if (!e.repeat) handlers.onCommand('start');
+    return;
+  }
+  const side = KEYS[e.code];
+  if (side) onSideKey(e, side, handlers);
+}
+
+function pressFromPad(now, was, onPress) {
+  const ts = performance.now();
+  for (const side of ['L', 'R']) if (now[side] && !was[side]) onPress(side, ts);
+}
+
+function menuFromPad(now, was, onCommand) {
+  if (now.L && !was.L) onCommand(now.vertical < 0 ? 'prev' : 'next');
+  if (now.R && !was.R) onCommand('ok');
+  if (now.back && !was.back) onCommand('back');
+}
+
+function applyPad(now, was, { onPress, onCommand, isPlaying }) {
+  if (now.start && !was.start) onCommand('start');
+  else if (isPlaying()) pressFromPad(now, was, onPress);
+  else menuFromPad(now, was, onCommand);
+}
+
+function bindGamepads(handlers) {
+  const padState = new Map();
   window.addEventListener('gamepadconnected', () => document.body.classList.add('has-pad'));
   window.addEventListener('gamepaddisconnected', (e) => {
     padState.delete(e.gamepad.index);
     document.body.classList.toggle('has-pad', padState.size > 0);
-    onPadLost();
+    handlers.onPadLost();
   });
 
-  function pressFromPad(now, was) {
-    const ts = performance.now();
-    for (const side of ['L', 'R']) if (now[side] && !was[side]) onPress(side, ts);
-  }
-
-  function menuFromPad(now, was) {
-    if (now.L && !was.L) onCommand(now.vertical < 0 ? 'prev' : 'next');
-    if (now.R && !was.R) onCommand('ok');
-    if (now.back && !was.back) onCommand('back');
-  }
-
-  function poll() {
+  return function poll() {
     if (!navigator.getGamepads) return;
     for (const gp of navigator.getGamepads()) {
       if (!gp?.connected) continue;
-      const now = readPad(gp, isSwapped());
+      const now = readPad(gp, handlers.isSwapped());
       const was = padState.get(gp.index) || now;
       padState.set(gp.index, now);
-      if (now.start && !was.start) onCommand('start');
-      else if (isPlaying()) pressFromPad(now, was);
-      else menuFromPad(now, was);
+      applyPad(now, was, handlers);
     }
-  }
+  };
+}
 
-  return { poll, clear };
+export function createInput({ pads, ...handlers }) {
+  const clear = bindPointers(pads, handlers.onPress);
+  window.addEventListener('keydown', (e) => onKeyDown(e, handlers));
+  return { poll: bindGamepads(handlers), clear };
 }

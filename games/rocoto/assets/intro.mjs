@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-import {C,SKIN,surface,blit,box,label,oval} from './pixel.mjs?v=6';
+import {C,SKIN,surface,blit,box,label,oval} from './pixel.mjs?v=36';
 
 export const PANELS=4;
 const STEP=.22,POP=.24;

@@ -1,9 +1,11 @@
-const CACHE = 'miau-pulso-v0.1.2';
+const CACHE = 'miau-pulso-v0.1.3';
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/audio.mjs',
+  './assets/brush.mjs',
+  './assets/cats.mjs',
   './assets/draw.mjs',
   './assets/feedback.mjs',
   './assets/game.mjs',
@@ -11,9 +13,16 @@ const FILES = [
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/input.mjs',
+  './assets/judge.mjs',
   './assets/rules.mjs',
+  './assets/scene.mjs',
+  './assets/score.mjs',
+  './assets/shapes.mjs',
+  './assets/store.mjs',
   './assets/style.css',
+  './assets/synth.mjs',
   './assets/telemetry.mjs',
+  './assets/ui.mjs',
 ];
 
 const key = (url) => url.split(/[?#]/)[0];

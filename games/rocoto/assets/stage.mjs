@@ -1,4 +1,4 @@
-import {C,oval,blit} from './pixel.mjs?v=6';
+import {C,oval,blit} from './pixel.mjs?v=36';
 
 const TAU=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

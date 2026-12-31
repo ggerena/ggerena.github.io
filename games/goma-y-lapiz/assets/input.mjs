@@ -5,6 +5,45 @@ const bindListeners = (list, on) => {
   for (const [t, ev, fn, cap] of list) t[on ? 'addEventListener' : 'removeEventListener'](ev, fn, cap);
 };
 
+const KEY_ACTIONS = { r: 'onRetry', escape: 'onPause', m: 'onMute' };
+const isSecondaryClick = (e) => e.button !== 0 && e.pointerType === 'mouse';
+
+function toLogical(rect, e) {
+  const scaleX = rect.width > 0 ? rect.width / LOGICAL_W : 1;
+  const scaleY = rect.height > 0 ? rect.height / LOGICAL_H : scaleX;
+  const isTouch = e.pointerType === 'touch';
+  const offsetCss = isTouch ? POINTER_OFFSET_CSS_PX : 0;
+  const x = (e.clientX - rect.left) / scaleX;
+  const rawY = (e.clientY - rect.top) / scaleY;
+  const y = (e.clientY - rect.top - offsetCss) / scaleY;
+  const inRange = x >= -24 && x <= LOGICAL_W + 24 && rawY >= -24 && rawY <= LOGICAL_H + POINTER_OFFSET_CSS_PX / scaleY + 16;
+  return { x, y, rawY, isTouch, scale: scaleX, inRange };
+}
+
+function onPlayKey(callbacks, e, k) {
+  const isSpace = k === ' ' || e.code === 'Space';
+  if (isSpace) e.preventDefault();
+  if ((isSpace || k === 'd') && !e.repeat) callbacks.onDog?.();
+  if (k === 'f') callbacks.onFastForward?.(true);
+}
+
+function onKeyDown(callbacks, e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (callbacks.isModalOpen?.()) return;
+  const k = e.key.toLowerCase();
+  const action = KEY_ACTIONS[k];
+  if (action) {
+    if (callbacks[action]?.()) e.preventDefault();
+  } else if (!callbacks.isBlocked?.()) {
+    onPlayKey(callbacks, e, k);
+  }
+}
+
+function onKeyUp(callbacks, e) {
+  if (e.key.toLowerCase() === 'f') callbacks.onFastForward?.(false);
+  if (e.code === 'Space' && !callbacks.isModalOpen?.() && !callbacks.isBlocked?.()) e.preventDefault();
+}
+
 export function attachInput(hitZone, canvas, callbacks) {
   let activeId = null;
   let lastScale = 1;
@@ -19,21 +58,17 @@ export function attachInput(hitZone, canvas, callbacks) {
     everTouched: false,
   };
 
-  function getRect() {
-    return canvas.getBoundingClientRect();
+  function trackPointer(e) {
+    const pt = toLogical(canvas.getBoundingClientRect(), e);
+    lastScale = pt.scale;
+    return pt;
   }
 
-  function toLogical(e) {
-    const rect = getRect();
-    const scaleX = rect.width > 0 ? rect.width / LOGICAL_W : 1;
-    const scaleY = rect.height > 0 ? rect.height / LOGICAL_H : scaleX;
-    lastScale = scaleX;
-    const isTouch = e.pointerType === 'touch';
-    const offsetCss = isTouch ? POINTER_OFFSET_CSS_PX : 0;
-    const x = (e.clientX - rect.left) / scaleX;
-    const rawY = (e.clientY - rect.top) / scaleY;
-    const y = (e.clientY - rect.top - offsetCss) / scaleY;
-    return { x, y, rawY, isTouch, inRange: x >= -24 && x <= LOGICAL_W + 24 && rawY >= -24 && rawY <= LOGICAL_H + POINTER_OFFSET_CSS_PX / scaleY + 16 };
+  function moveStateTo(pt) {
+    state.x = pt.x;
+    state.y = pt.y;
+    state.rawY = pt.rawY;
+    state.isTouch = pt.isTouch;
   }
 
   function cancelActive() {
@@ -45,19 +80,14 @@ export function attachInput(hitZone, canvas, callbacks) {
   }
 
   function onPointerDown(e) {
-    if (callbacks.isBlocked?.()) return;
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if (activeId !== null) return;
-    const pt = toLogical(e);
+    if (callbacks.isBlocked?.() || isSecondaryClick(e) || activeId !== null) return;
+    const pt = trackPointer(e);
     if (!pt.inRange) return;
     activeId = e.pointerId;
     safeCapture(hitZone, e.pointerId);
     state.active = true;
     state.hover = true;
-    state.isTouch = pt.isTouch;
-    state.x = pt.x;
-    state.y = pt.y;
-    state.rawY = pt.rawY;
+    moveStateTo(pt);
     state.everTouched = true;
     callbacks.onFirstInteract?.();
     queue.push({ type: 'down', x: pt.x, y: pt.y });
@@ -65,11 +95,8 @@ export function attachInput(hitZone, canvas, callbacks) {
   }
 
   function onPointerMove(e) {
-    const pt = toLogical(e);
-    state.x = pt.x;
-    state.y = pt.y;
-    state.rawY = pt.rawY;
-    state.isTouch = pt.isTouch;
+    const pt = trackPointer(e);
+    moveStateTo(pt);
     state.hover = !pt.isTouch && pt.inRange;
     if (activeId !== e.pointerId) return;
     queue.push({ type: 'move', x: pt.x, y: pt.y });
@@ -88,33 +115,6 @@ export function attachInput(hitZone, canvas, callbacks) {
     if (!state.active) state.hover = false;
   }
 
-  function onPlayKey(e, k) {
-    const isSpace = k === ' ' || e.code === 'Space';
-    if (isSpace) e.preventDefault();
-    if ((isSpace || k === 'd') && !e.repeat) callbacks.onDog?.();
-    if (k === 'f') callbacks.onFastForward?.(true);
-  }
-
-  function onKeyDown(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (callbacks.isModalOpen?.()) return;
-    const k = e.key.toLowerCase();
-    if (k === 'r') {
-      if (callbacks.onRetry?.()) e.preventDefault();
-    } else if (k === 'escape') {
-      if (callbacks.onPause?.()) e.preventDefault();
-    } else if (k === 'm') {
-      if (callbacks.onMute?.()) e.preventDefault();
-    } else if (!callbacks.isBlocked?.()) {
-      onPlayKey(e, k);
-    }
-  }
-
-  function onKeyUp(e) {
-    if (e.key.toLowerCase() === 'f') callbacks.onFastForward?.(false);
-    if (e.code === 'Space' && !callbacks.isModalOpen?.() && !callbacks.isBlocked?.()) e.preventDefault();
-  }
-
   const listeners = [
     [hitZone, 'pointerdown', onPointerDown, false],
     [hitZone, 'pointermove', onPointerMove, false],
@@ -122,8 +122,8 @@ export function attachInput(hitZone, canvas, callbacks) {
     [hitZone, 'pointerleave', onPointerLeave, false],
     [window, 'pointerup', onPointerEnd, true],
     [window, 'pointercancel', onPointerEnd, true],
-    [window, 'keydown', onKeyDown, false],
-    [window, 'keyup', onKeyUp, false],
+    [window, 'keydown', (e) => onKeyDown(callbacks, e), false],
+    [window, 'keyup', (e) => onKeyUp(callbacks, e), false],
     [window, 'resize', cancelActive, false],
     [window, 'blur', cancelActive, false],
     [window, 'pagehide', cancelActive, false],
