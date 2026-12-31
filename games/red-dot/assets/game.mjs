@@ -1,4 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
+import {APP_VERSION} from './version.mjs';
 import {World,LEVELS,CHAPTERS,W,POINTS,quakes} from './world.mjs';
 import {nightTip} from './night.mjs';
 import {mirrorTip,demoPath,demoLearned,DEMO} from './mirror.mjs';
@@ -24,7 +25,7 @@ import {HopCue,MissTrace} from './hop-cue.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const APP_VERSION='0.20.4',GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -547,36 +548,38 @@ function dropTapClick(event){
   S.tapped=-1;
   event.preventDefault();event.stopPropagation();
 }
+const onEscape=leave=>event=>{
+  if(event.repeat||event.code!=='Escape')return;
+  event.preventDefault();leave();
+};
+function onPauseKey(event){
+  if(!event.repeat&&(event.code==='Escape'||event.code==='KeyP'))actions.resume();
+}
+const PLAY_KEYS={
+  Escape(){actions.pause();},
+  KeyP(){actions.pause();},
+  Enter(event){
+    const box=S.bonus?null:secretBoxAt(S.world);
+    if(!box)return;
+    event.preventDefault();wake();enterBonus(box);
+  },
+  Space(event){event.preventDefault();wake();turnOff();skipEnding(S.world);},
+};
+function onMoveKey(event){
+  event.preventDefault();wake();
+  if(event.repeat)return;
+  startKeyLaser();
+  S.mode='keys';S.pointer.on=false;S.keys.add(event.code);
+}
+function onPlayKey(event){
+  if(MOVE[event.code])onMoveKey(event);
+  else if(!event.repeat)PLAY_KEYS[event.code]?.(event);
+}
+const SCREEN_KEYS={card:onCardKey,intro:onEscape(()=>closeIntro(true)),dev:onEscape(showMenu),closet:onEscape(showMenu),pause:onPauseKey,play:onPlayKey};
 function onKeyDown(event){
   if(event.ctrlKey||event.metaKey||event.altKey)return;
   if(event.code==='KeyM'&&!event.repeat){wake();actions.mute();return;}
-  if(S.screen==='card'){onCardKey(event);return;}
-  if(S.screen==='intro'&&!event.repeat){
-    if(event.code==='Escape'){event.preventDefault();closeIntro(true);}
-    return;
-  }
-  if((S.screen==='dev'||S.screen==='closet')&&!event.repeat){
-    if(event.code==='Escape'){event.preventDefault();showMenu();}
-    return;
-  }
-  if((event.code==='Escape'||event.code==='KeyP')&&!event.repeat){
-    if(S.screen==='play')actions.pause();
-    else if(S.screen==='pause')actions.resume();
-    return;
-  }
-  if(S.screen==='play'&&event.code==='Enter'&&!event.repeat&&!S.bonus){
-    const box=secretBoxAt(S.world);
-    if(box){event.preventDefault();wake();enterBonus(box);return;}
-  }
-  if(S.screen==='play'&&event.code==='Space'&&!event.repeat){
-    event.preventDefault();wake();turnOff();skipEnding(S.world);return;
-  }
-  if(S.screen==='play'&&MOVE[event.code]){
-    event.preventDefault();wake();
-    if(event.repeat)return;
-    startKeyLaser();
-    S.mode='keys';S.pointer.on=false;S.keys.add(event.code);
-  }
+  SCREEN_KEYS[S.screen]?.(event);
 }
 
 const ownsPointer=event=>!S.pointer.on||S.pointer.id===null||S.pointer.id===event.pointerId;
@@ -624,30 +627,39 @@ function bindCanvasEvents(){
   canvas.addEventListener('pointerleave',onPointerLeave);
 }
 
+function onChaptersKey(event){
+  const step={ArrowLeft:-1,ArrowRight:1}[event.code];
+  if(!step)return;
+  event.preventDefault();
+  pickChapter((S.chapter+step+CHAPTERS.length)%CHAPTERS.length,true);
+}
+function onUiClick(event){
+  const node=event.target.closest('[data-act]');
+  if(!node||node.disabled)return;
+  wake();
+  if(node.dataset.act!=='mute'||save.muted)sfx.tap();
+  actions[node.dataset.act]?.(node);
+}
+function onVisibility(){
+  if(!document.hidden)return;
+  S.keys.clear();S.pointer.on=false;
+  if(S.screen==='play')actions.pause();
+  sleep();
+}
+function finishIntroReveal(){
+  if(S.screen==='intro'&&!still.matches&&S.since<REVEAL)S.since=REVEAL;
+}
 function bindEvents(){
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installState();});
   window.addEventListener('appinstalled',()=>{installPrompt=null;installState();});
-  $('chapters').addEventListener('keydown',event=>{
-    const step={ArrowLeft:-1,ArrowRight:1}[event.code];
-    if(!step)return;
-    event.preventDefault();
-    pickChapter((S.chapter+step+CHAPTERS.length)%CHAPTERS.length,true);
-  });
-  $('ui').addEventListener('click',event=>{
-    const node=event.target.closest('[data-act]');
-    if(!node||node.disabled)return;
-    wake();
-    if(node.dataset.act!=='mute'||save.muted)sfx.tap();
-    actions[node.dataset.act]?.(node);
-  });
+  $('chapters').addEventListener('keydown',onChaptersKey);
+  $('ui').addEventListener('click',onUiClick);
   $('langs').addEventListener('change',event=>{wake();sfx.tap();useLang(event.target.value);});
-  $('strip').addEventListener('click',()=>{if(S.screen==='intro'&&!still.matches&&S.since<REVEAL)S.since=REVEAL;});
+  $('strip').addEventListener('click',finishIntroReveal);
   bindCanvasEvents();
   window.addEventListener('keydown',onKeyDown);
   window.addEventListener('keyup',event=>S.keys.delete(event.code));
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){S.keys.clear();S.pointer.on=false;if(S.screen==='play')actions.pause();sleep();}
-  });
+  document.addEventListener('visibilitychange',onVisibility);
   for(const type of ['gesturestart','contextmenu'])document.addEventListener(type,event=>event.preventDefault(),{passive:false});
   document.addEventListener('touchmove',event=>{if(event.target===canvas)event.preventDefault();},{passive:false});
 }
@@ -781,23 +793,29 @@ function stepDemo(dt,world){
   S.demoLeft=demoLearned(world,S.demoPath)?0:Math.max(0,S.demoLeft-dt);
 }
 const demoPhase=()=>(DEMO.time-S.demoLeft)%DEMO.loop/DEMO.loop;
+function resultReady(world){
+  if(!S.ended)return false;
+  return world.status==='won'?(world.goal?.endT??0)>=endTime(world.level):S.since>LOSE_WAIT;
+}
+function stepPlay(dt,world){
+  if(S.bonus){stepBonus(dt);return false;}
+  if(S.hold>STEP/2)S.hold-=dt;
+  else if(!S.ended)react(world.step(dt,laserInput(dt)));
+  const opened=S.ended?null:secretDwell(world,dt);
+  if(opened){enterBonus(opened,true);return false;}
+  stepDemo(dt,world);
+  if(resultReady(world))showResult();
+  return true;
+}
 function update(dt){
   S.t+=dt;S.since+=dt;
-  const world=S.world,screen=S.screen;scene.mark(world);
+  const world=S.world,screen=S.screen,playing=screen==='play';scene.mark(world);
   if(screen==='menu'||screen==='intro')world.step(dt,demoLaser(world));
-  else if(screen==='play'){
-    if(S.bonus){stepBonus(dt);return;}
-    if(S.hold>STEP/2)S.hold-=dt;
-    else if(!S.ended)react(world.step(dt,laserInput(dt)));
-    const opened=S.ended?null:secretDwell(world,dt);
-    if(opened){enterBonus(opened,true);return;}
-    stepDemo(dt,world);
-    if(S.ended&&(world.status==='won'?(world.goal?.endT??0)>=endTime(world.level):S.since>LOSE_WAIT))showResult();
-  }
+  if(playing&&!stepPlay(dt,world))return;
   if(screen!=='pause'){scene.update(dt,world);scene.follow(world,dt);}
-  if(screen==='play')for(const [name,n] of scene.living.cues)sfx[name](n);
+  if(playing)for(const [name,n] of scene.living.cues)sfx[name](n);
   if(screen==='intro'&&intro)stepIntro();
-  music(screen==='play'&&!S.ended,!!world.level.night||world.level.dream!==undefined);
+  music(playing&&!S.ended,!!world.level.night||world.level.dream!==undefined);
 }
 
 function ui(){ctx.setTransform(view.u,0,0,view.u,0,0);ctx.imageSmoothingEnabled=false;}

@@ -303,32 +303,33 @@ export class Scene{
   }
   stepBird(dt,world){
     const bird=world.goal;
-    if(world.status==='won'&&typeof bird.endT==='number'){
-      const prevEnd=bird.endT;
-      bird.endT=Math.min(endTime(world.level),bird.endT+dt);
-      if(prevEnd<.22&&bird.endT>=.22&&bird.look!=='bigbox'&&!staying(world)){
-        bird.state='fly';
-        bird.flyT=0;
-        if(!this.calm){
-          this.spark(bird.x,bird.y-5,['#6fb0f2','#d9eefc','#ffffff'],6,.55);
-          this.spark(world.cat.x,world.cat.y-20,['#ffc63f','#fff09a','#ff3b4e','#ffffff'],8,1.2);
-          if(bird.look==='trophy')this.spark(bird.x+(bird.flyDir<0?-4:4),bird.y-21,['#ffc63f','#fff09a','#ffffff'],3,.6);
-        }
-      }
+    if(world.status==='won'&&typeof bird.endT==='number')this.stepFarewell(dt,world,bird);
+    if(bird.state==='fly')this.flyBird(dt,bird);
+  }
+  stepFarewell(dt,world,bird){
+    const prev=bird.endT;
+    bird.endT=Math.min(endTime(world.level),prev+dt);
+    if(prev>=.22||bird.endT<.22||bird.look==='bigbox'||staying(world))return;
+    bird.state='fly';
+    bird.flyT=0;
+    if(!this.calm)this.sparkTakeoff(world.cat,bird);
+  }
+  sparkTakeoff(cat,bird){
+    this.spark(bird.x,bird.y-5,['#6fb0f2','#d9eefc','#ffffff'],6,.55);
+    this.spark(cat.x,cat.y-20,['#ffc63f','#fff09a','#ff3b4e','#ffffff'],8,1.2);
+    if(bird.look==='trophy')this.spark(bird.x+(bird.flyDir<0?-4:4),bird.y-21,['#ffc63f','#fff09a','#ffffff'],3,.6);
+  }
+  flyBird(dt,bird){
+    const prev=bird.flyT,t=prev+dt;
+    bird.flyT=t;
+    if(this.calm){
+      if(t>.3)bird.state='gone';
+      return;
     }
-    if(bird.state==='fly'){
-      const prev=bird.flyT;
-      bird.flyT+=dt;
-      if(this.calm){
-        if(bird.flyT>.3)bird.state='gone';
-      }else{
-        const t=bird.flyT;
-        bird.x=bird.flyX+bird.flyDir*36*(1-Math.exp(-3*t));
-        bird.y=bird.flyY-40*t-Math.max(64,bird.flyY-this.camY)*t*t;
-        if(Math.floor(t*16)>Math.floor(prev*16))this.spark(bird.x,bird.y-5,['#6fb0f2','#d9eefc','#ffffff'],2,.35);
-        if(bird.y<this.camY-4)bird.state='gone';
-      }
-    }
+    bird.x=bird.flyX+bird.flyDir*36*(1-Math.exp(-3*t));
+    bird.y=bird.flyY-40*t-Math.max(64,bird.flyY-this.camY)*t*t;
+    if(Math.floor(t*16)>Math.floor(prev*16))this.spark(bird.x,bird.y-5,['#6fb0f2','#d9eefc','#ffffff'],2,.35);
+    if(bird.y<this.camY-4)bird.state='gone';
   }
   rigPose(world,idle){
     const name=this.catPose(world,0,{mood:this.mood});
