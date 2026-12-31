@@ -198,7 +198,7 @@ export function stepMaze(road, h, rng, facts) {
   supplyFlags(maze, h, rng);
   moveChasers(maze, h, distance);
   takeFlags(road, facts);
-  const cause = road.invulnerable > 0 ? '' : crashCause(maze);
+  const cause = road.invulnerable > 0 || !maze.flags.length ? '' : crashCause(maze);
   if (cause) facts.push({ type: 'hit', cause });
 }
 
