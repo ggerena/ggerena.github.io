@@ -1,21 +1,21 @@
 // Era catalogue and pacing for Classic Racing, from the first arcade cabinets (1974) to the mountain circuit (2004).
 
 const CHAIN = [
-  { id: 'crt', badge: 'eraCrt', year: 1974, label: 'CRT', goal: 8, speed: 70 },
-  { id: 'night', badge: 'eraNight', year: 1976, label: 'NIGHT', goal: 6, speed: 75 },
-  { id: 'monaco', badge: 'eraMonaco', year: 1979, label: 'MONACO', goal: 8, speed: 80 },
+  { id: 'crt', badge: 'eraCrt', year: 1974, label: 'CRT', goal: 14, speed: 70 },
+  { id: 'night', badge: 'eraNight', year: 1976, label: 'NIGHT', goal: 8, speed: 75 },
+  { id: 'monaco', badge: 'eraMonaco', year: 1979, label: 'MONACO', goal: 12, speed: 80 },
   { id: 'rally', badge: 'eraRally', year: 1980, label: 'RALLY', goal: 10, speed: 80, flags: true },
   {
-    id: 'lcd', badge: 'eraLcd', year: 1981, label: 'LCD', goal: 18, speed: 85,
+    id: 'lcd', badge: 'eraLcd', year: 1981, label: 'LCD', goal: 20, speed: 85,
     minGap: 1, twoCarChance: 0.35, baseTickMs: 420, minTickMs: 330, tickStepMs: 12, tickEvery: 2,
   },
-  { id: 'turbo', badge: 'eraTurbo', year: 1981, label: 'TURBO', goal: 12, speed: 150 },
-  { id: 'eight-bit', badge: 'era8', year: 1985, label: 'FORMULA', goal: 16, speed: 190 },
-  { id: 'sixteen-bit', badge: 'era16', year: 1991, label: 'COAST', goal: 26, speed: 240 },
+  { id: 'turbo', badge: 'eraTurbo', year: 1981, label: 'TURBO', goal: 16, speed: 150 },
+  { id: 'eight-bit', badge: 'era8', year: 1985, label: 'FORMULA', goal: 20, speed: 190 },
+  { id: 'sixteen-bit', badge: 'era16', year: 1991, label: 'COAST', goal: 28, speed: 240 },
   { id: 'thirty-two-bit', badge: 'era32', year: 1993, label: 'DRIFT', goal: 32, speed: 300 },
-  { id: 'oval', badge: 'eraOval', year: 1994, label: 'OVAL', goal: 26, speed: 320, bonusLives: 1 },
-  { id: 'antigrav', badge: 'eraAntigrav', year: 1995, label: 'ANTIGRAV', goal: 24, speed: 360 },
-  { id: 'sixty-four-bit', badge: 'era64', year: 1997, label: 'MEADOW', goal: 28, speed: 310, bonusLives: 1 },
+  { id: 'oval', badge: 'eraOval', year: 1994, label: 'OVAL', goal: 28, speed: 320, bonusLives: 1 },
+  { id: 'antigrav', badge: 'eraAntigrav', year: 1995, label: 'ANTIGRAV', goal: 26, speed: 360 },
+  { id: 'sixty-four-bit', badge: 'era64', year: 1997, label: 'MEADOW', goal: 30, speed: 310, bonusLives: 1 },
 ];
 
 // Levels kept with their road, music and renderer, but outside the race.
