@@ -1,6 +1,5 @@
 // Input wiring for Classic Racing: big on-screen pads, canvas tap/swipe, keyboard and gamepad.
 import { createGamepad } from './gamepad.mjs';
-import { KEY_HEADINGS, bindVertical, headingOf, releaseHeading } from './stick.mjs';
 
 // Works for both eras and while the evolution arch is on screen.
 
@@ -26,7 +25,7 @@ export function createHeld(onHold = () => {}) {
 
 const KEY_DIRS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
 
-export function bindInput({ canvas, btnLeft, btnRight, btnUp, btnDown, getPhase, isRoad, isMaze = () => false, onAim, onMove, onHold, onStart, onPause, onCamera, onLeave, isBlocked }) {
+export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, isMaze = () => false, onAim, onMove, onHold, onStart, onPause, onCamera, onLeave, isBlocked }) {
   const held = createHeld(onHold);
   const SWIPE_MIN = 34;
   let swipeId = null;
@@ -43,7 +42,7 @@ export function bindInput({ canvas, btnLeft, btnRight, btnUp, btnDown, getPhase,
 
   function fire(dir, btn) {
     pulse(btn);
-    onMove(dir);
+    (inMaze() ? onAim : onMove)(dir);
   }
 
   function inRun() {
@@ -65,13 +64,7 @@ export function bindInput({ canvas, btnLeft, btnRight, btnUp, btnDown, getPhase,
     swiped = false;
   }
 
-  const padOf = () => [btnUp, btnRight, btnDown, btnLeft];
   const inMaze = () => isMaze() && inRun();
-
-  function aim(heading) {
-    pulse(padOf()[heading]);
-    onAim(heading);
-  }
 
   function hold(el, e, dir) {
     held.press(`p${e.pointerId}`, dir);
@@ -98,24 +91,14 @@ export function bindInput({ canvas, btnLeft, btnRight, btnUp, btnDown, getPhase,
   for (const [btn, dir] of [[btnLeft, -1], [btnRight, 1]]) {
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      if (inMaze()) return aim(dir < 0 ? 3 : 1);
       hold(btn, e, dir);
       fire(dir, btn);
     });
   }
 
-  bindVertical(btnUp, btnDown, (heading) => inMaze() && aim(heading));
-
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    if (inMaze()) {
-      swipeId = e.pointerId;
-      startX = e.clientX;
-      startY = e.clientY;
-      swiped = false;
-      return;
-    }
-    if (isRoad() && inRun()) {
+    if (isRoad() && inRun() && !isMaze()) {
       hold(canvas, e, tapDir(e.clientX));
       return;
     }
@@ -132,13 +115,7 @@ export function bindInput({ canvas, btnLeft, btnRight, btnUp, btnDown, getPhase,
     if (swipeId !== e.pointerId || startX === null) return;
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
-    if (inMaze()) {
-      if (Math.hypot(dx, dy) < SWIPE_MIN) return;
-      swiped = true;
-      startX = e.clientX;
-      startY = e.clientY;
-      aim(headingOf(dx, dy));
-    } else if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) >= Math.abs(dy)) {
+    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) >= Math.abs(dy)) {
       swiped = true;
       startX = e.clientX;
       startY = e.clientY;
@@ -156,14 +133,11 @@ export function bindInput({ canvas, btnLeft, btnRight, btnUp, btnDown, getPhase,
     startY = null;
     startPhase = null;
     if (cancelled || sx === null) return;
-    if (inMaze()) {
-      if (!swiped) aim(releaseHeading(canvas, e, e.clientX - sx, e.clientY - sy));
-      return;
-    }
     const phase = getPhase();
     const dx = e.clientX - sx;
     const dy = e.clientY - sy;
     const swipedNow = Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) >= Math.abs(dy);
+    if (inMaze() && Math.abs(dy) >= SWIPE_MIN && !swipedNow) return;
     if (swipedNow && inRun()) {
       fire(dx < 0 ? -1 : 1, dx < 0 ? btnLeft : btnRight);
       return;
@@ -188,7 +162,6 @@ export function bindInput({ canvas, btnLeft, btnRight, btnUp, btnDown, getPhase,
   function pressArrow(e) {
     const dir = KEY_DIRS[e.code];
     e.preventDefault();
-    if (inMaze()) return aim(KEY_HEADINGS[e.code]);
     held.press(e.code, dir);
     fire(dir, dir < 0 ? btnLeft : btnRight);
   }
@@ -197,7 +170,7 @@ export function bindInput({ canvas, btnLeft, btnRight, btnUp, btnDown, getPhase,
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target && e.target.tagName;
     if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (Object.hasOwn(KEY_HEADINGS, e.code) && (inMaze() || Object.hasOwn(KEY_DIRS, e.code))) {
+    if (Object.hasOwn(KEY_DIRS, e.code)) {
       pressArrow(e);
     } else if (e.code === 'Space' || e.code === 'Enter') {
       if (tag === 'BUTTON') return;
@@ -212,7 +185,7 @@ export function bindInput({ canvas, btnLeft, btnRight, btnUp, btnDown, getPhase,
     }
   });
 
-  const poll = createGamepad({ getPhase, isBlocked, isMaze, onAim: aim, onDir: steerPad, onStart, onPause, onCamera });
+  const poll = createGamepad({ getPhase, isBlocked, onDir: steerPad, onStart, onPause, onCamera });
   const releaseAll = () => {
     clearAll();
     poll.reset();

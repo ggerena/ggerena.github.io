@@ -1,4 +1,4 @@
-// Flag hunt of 1980 (no DOM): the car never stops, a press books the next street to take and red cars give chase.
+// Flag hunt of 1980 (no DOM): the car never stops, a press books the next turn to its left (-1) or right (1) and red cars give chase.
 import { eraInfo } from './eras.mjs';
 import { approach } from './road-rivals.mjs';
 
@@ -70,28 +70,27 @@ export function placeFlags(maze, rng) {
   return flags;
 }
 
-// A booked heading is taken at the first corner that has that street; the car never turns back.
-function takes(maze) {
-  const { want, dir } = maze;
-  return want !== null && want !== back(dir) && isOpen(maze, want);
-}
+// A booked turn is taken at the first corner with a street on that side, as seen from the car.
+const takes = (maze) => maze.want !== null && isOpen(maze, turned(maze.dir, maze.want));
 
 // The booked street if it is here, else straight on, else whichever side is free of rocks.
 function exitOf(maze) {
-  if (takes(maze)) {
-    const { want } = maze;
-    maze.want = null;
-    return want;
-  }
+  if (takes(maze)) return turned(maze.dir, maze.want);
   if (isOpen(maze, maze.dir)) return maze.dir;
   const sides = [1, -1].map((side) => turned(maze.dir, side)).filter((dir) => isOpen(maze, dir));
   return sides.find((dir) => !hasRock(maze, dir)) ?? sides[0];
 }
 
+function drive(maze) {
+  const dir = exitOf(maze);
+  if (takes(maze)) maze.want = null;
+  return dir;
+}
+
 // A press just after driving straight through a corner still takes it.
 function turnLate(maze) {
   if (!maze.straight || maze.t > PACE.LATE || !takes(maze)) return;
-  Object.assign(maze, { dir: maze.want, want: null, straight: false });
+  Object.assign(maze, { dir: turned(maze.dir, maze.want), want: null, straight: false });
 }
 
 function advance(mover, distance, choose) {
@@ -185,12 +184,12 @@ export function stepMaze(road, h, rng, facts) {
   road.distance += (road.speed / 3.6) * h;
   road.playerX = approach(road.playerX, 0, h / PACE.SETTLE_S);
   maze.settle = Math.min(1, maze.settle + h / PACE.SETTLE_S);
-  if (road.aim !== null) maze.want = road.aim === back(maze.dir) || road.aim === maze.dir ? null : road.aim;
+  if (road.aim !== null) maze.want = road.aim;
   road.aim = null;
   const distance = ((road.speed / cfg.CRUISE_KMH) * PACE.TILES_S * h) / EDGE_TILES;
   const heading = maze.dir;
   turnLate(maze);
-  advance(maze, distance, exitOf);
+  advance(maze, distance, drive);
   maze.swing = approach(maze.swing + ((maze.dir - heading + 6) % 4) - 2, 0, h / PACE.SWING_S);
   if (road.calming) {
     maze.chasers = [];
@@ -203,8 +202,22 @@ export function stepMaze(road, h, rng, facts) {
   if (cause) facts.push({ type: 'hit', cause });
 }
 
-// Turns on offer at the next corner, for the hints on the road.
+// Turns on offer at the next corner, for the hints on the road; a bend with one way out turns by itself.
 export function nextTurns(maze) {
   const node = nodeAfter(maze, maze.dir);
-  return { ...node, sides: [-1, 1].filter((side) => isClear(node, turned(maze.dir, side))) };
+  const ways = [-1, 0, 1].filter((side) => isOpen(node, turned(maze.dir, side)));
+  return { ...node, sides: ways.length < 2 ? [] : ways.filter((side) => side && isClear(node, turned(maze.dir, side))) };
+}
+
+// Corner and street where the booked turn will be taken, past any bend on the way.
+export function bookedTurn(maze) {
+  if (maze.want === null) return null;
+  let at = maze;
+  for (let k = 0; k < COLS + ROWS; k++) {
+    at = { ...nodeAfter(at, at.dir), dir: at.dir, want: maze.want };
+    const dir = exitOf(at);
+    if (takes(at)) return { c: at.c, r: at.r, dir };
+    at.dir = dir;
+  }
+  return null;
 }

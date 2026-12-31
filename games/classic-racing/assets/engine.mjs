@@ -373,9 +373,9 @@ export function createGame(rng = Math.random) {
     state.held = next;
   }
 
-  // Four-way stick of the maze: 0 up, 1 right, 2 down, 3 left.
-  function aim(heading) {
-    if (state.phase === 'play' && !state.paused) Object.assign(state, { movedOnce: true }).sim.aim = heading;
+  // Books the next turn of the maze, seen from the car: -1 left, 1 right.
+  function aim(side) {
+    if (state.phase === 'play' && !state.paused) Object.assign(state, { movedOnce: true }).sim.aim = side;
   }
 
   function stepTransition() {

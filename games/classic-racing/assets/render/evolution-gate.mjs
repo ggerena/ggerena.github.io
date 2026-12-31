@@ -11,7 +11,6 @@ export const GATE_SKINS = {
   night: { label: '1976', ...WHITE_BAND },
   monaco: { label: '1979', ...RED_BAND },
   rally: { label: '1980', ...RED_BAND },
-  handheld: { label: '1981', ...RED_BAND },
   bits: { label: '1985', ...RED_BAND },
   pixel: { label: '1991', post: ['#f4f4f4', '#e63946', '#ff8a90', '#8a2440'], band: ['#141a3a', '#202c60', '#ff3ea5', '#ffb0dc'] },
   metal: { label: '1993', post: ['#c8d0dc', '#1838d0', '#6888ff', '#0c1c70'], band: ['#30343c', '#5c6470', '#e01820', '#ff8080'] },

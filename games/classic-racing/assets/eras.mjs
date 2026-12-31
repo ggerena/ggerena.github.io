@@ -6,7 +6,7 @@ const CHAIN = [
   { id: 'monaco', badge: 'eraMonaco', year: 1979, label: 'MONACO', goal: 12, speed: 80 },
   { id: 'rally', badge: 'eraRally', year: 1980, label: 'RALLY', goal: 10, speed: 80, flags: true },
   {
-    id: 'lcd', badge: 'eraLcd', year: 1981, label: 'LCD', goal: 20, speed: 85,
+    id: 'lcd', badge: 'eraLcd', year: 1981, label: 'LCD', goal: 36, speed: 85,
     minGap: 1, twoCarChance: 0.35, baseTickMs: 420, minTickMs: 330, tickStepMs: 12, tickEvery: 2,
   },
   { id: 'turbo', badge: 'eraTurbo', year: 1981, label: 'TURBO', goal: 16, speed: 150 },

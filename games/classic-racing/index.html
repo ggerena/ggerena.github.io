@@ -393,7 +393,7 @@ canvas#screen{
 }
 .util-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #btnStart,#btnRestart{min-width:80px}
-#btnRestart[hidden],#btnOpina[hidden]{
+#btnRestart[hidden]{
   display:inline-block!important;visibility:hidden;pointer-events:none;
 }
 .micro-btn{
@@ -414,17 +414,9 @@ body.era-eight-bit .micro-btn{
   color:#ffffff;border-color:#0c1c46;
   box-shadow:0 3px 0 #0a1a42,inset 0 1px 0 rgba(255,255,255,.3);
 }
-body.era-eight-bit .micro-btn.opina{
-  background:linear-gradient(180deg,#ffd23f 0%,#c99800 100%);color:#0c1230;
-  box-shadow:0 3px 0 #7a5c00,inset 0 1px 0 rgba(255,255,255,.4);
-}
 .micro-btn.install{
   background:linear-gradient(180deg,#3d6b47 0%,#26472d 100%);
   box-shadow:0 3px 0 #162a1b,inset 0 1px 0 rgba(255,255,255,.25);
-}
-.micro-btn.opina{
-  background:linear-gradient(180deg,#c9a227 0%,#8a6d12 100%);color:#1b1e22;
-  box-shadow:0 3px 0 #4a3a08,inset 0 1px 0 rgba(255,255,255,.35);
 }
 .controls{
   display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;
@@ -453,7 +445,6 @@ body.era-crt .brand h1,body.era-crt .brand span,body.era-crt .era-progress{color
 body.era-crt .era-badge{background:#241a12;color:#f4e6c6}
 body.era-crt .bezel{background:linear-gradient(180deg,#14100c 0%,#2a2118 100%);border-color:#5a4630;box-shadow:inset 0 3px 8px rgba(0,0,0,.85),0 1px 0 rgba(255,235,200,.35)}
 body.era-crt .micro-btn{background:linear-gradient(180deg,#8a6a44 0%,#5a3e22 100%);border-color:#2c1c0c;color:#fff4e0;box-shadow:0 3px 0 #2c1c0c,inset 0 1px 0 rgba(255,235,200,.3)}
-body.era-crt .micro-btn.opina{background:linear-gradient(180deg,#d8a044 0%,#a0601c 100%);color:#241a12;box-shadow:0 3px 0 #5a2e08,inset 0 1px 0 rgba(255,245,220,.45)}
 body.era-crt .foot-note{color:#e8d8b8}
 body.era-night{background:radial-gradient(circle at 50% 18%,#16181f 0%,#030304 85%)}
 body.era-night .shell{border-color:#2a2d36;background:linear-gradient(165deg,#26282e 0%,#1c1d22 45%,#08080a 100%);box-shadow:0 22px 50px rgba(0,0,0,.75),0 0 18px rgba(140,255,90,.12),inset 0 2px 1px rgba(140,255,90,.18),inset 0 -3px 6px rgba(0,0,0,.7)}
@@ -463,7 +454,6 @@ body.era-night .brand h1,body.era-night .brand span,body.era-night .era-progress
 body.era-night .era-badge{background:#12131a;color:#8cff5a}
 body.era-night .bezel{background:linear-gradient(180deg,#050607 0%,#0f1115 100%);border-color:#1e2420;box-shadow:inset 0 3px 8px rgba(0,0,0,.95),0 0 0 1px rgba(140,255,90,.18),0 1px 0 rgba(255,255,255,.12)}
 body.era-night .micro-btn{background:linear-gradient(180deg,#24262c 0%,#14151a 100%);border-color:#0a0b0e;color:#e8ece8;box-shadow:0 3px 0 #050506,inset 0 1px 0 rgba(140,255,90,.22)}
-body.era-night .micro-btn.opina{background:linear-gradient(180deg,#8cff5a 0%,#3fb03c 100%);color:#08120a;box-shadow:0 3px 0 #12420e,inset 0 1px 0 rgba(255,255,255,.4)}
 body.era-night .foot-note{color:#8fa89a}
 body.era-monaco{background:radial-gradient(circle at 50% 18%,#2a2d33 0%,#0b0c0e 85%)}
 body.era-monaco .shell{border-color:#8c8f94;background:linear-gradient(165deg,#2a2d33 0%,#17191d 48%,#0b0c0e 100%);box-shadow:0 22px 50px rgba(0,0,0,.7),inset 0 2px 1px rgba(244,230,198,.22),inset 0 -3px 6px rgba(0,0,0,.65)}
@@ -478,7 +468,6 @@ body.era-monaco .micro-btn.active{background:linear-gradient(180deg,#d83226 0%,#
 body.era-rally .brand h1,body.era-rally .brand span,body.era-rally .era-progress{color:var(--ink);text-shadow:none}
 body.era-rally .faceplate{border-color:#8C3408}
 body.era-rally .foot-note{color:#211B17}
-body.era-monaco .micro-btn.opina{background:linear-gradient(180deg,#f58a23 0%,#c25c08 100%);color:#17191d;box-shadow:0 3px 0 #6c3002,inset 0 1px 0 rgba(244,230,198,.5)}
 body.era-monaco .foot-note{color:#d8cbb0}
 body.era-sixteen-bit{background:radial-gradient(circle at 50% 18%,#30b8d8 0%,#30304a 75%)}
 body.era-sixteen-bit .shell{border-color:#30304a}
@@ -494,10 +483,6 @@ body.era-sixteen-bit .micro-btn{
 body.era-sixteen-bit .micro-btn.active{
   background:linear-gradient(180deg,#f03878 0%,#b81c58 100%);
   box-shadow:0 3px 0 #6c0c34,inset 0 1px 0 rgba(255,255,255,.3);
-}
-body.era-sixteen-bit .micro-btn.opina{
-  background:linear-gradient(180deg,#30b8d8 0%,#1c88a8 100%);color:#10102a;
-  box-shadow:0 3px 0 #0c4c60,inset 0 1px 0 rgba(255,255,255,.4);
 }
 body.era-sixteen-bit .foot-note{color:#30304a}
 body.era-thirty-two-bit{background:radial-gradient(circle at 50% 18%,#1c4cb0 0%,#080c18 80%)}
@@ -636,28 +621,15 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
   .result .actions{gap:6px}
   .micro-btn{padding:7px 5px;letter-spacing:0;white-space:nowrap}
   #btnStart,#btnRestart{min-width:64px}
-  #btnInstall,#btnRestart[hidden],#btnOpina[hidden]{display:none!important}
-  .bezel:has(.result:not([hidden])) + .util-row :is(#btnRestart,#btnOpina){display:none!important}
+  #btnInstall,#btnRestart[hidden]{display:none!important}
+  .bezel:has(.result:not([hidden])) + .util-row #btnRestart{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){
   .shell,.faceplate,.bezel,.pad-btn{transition:none}
 }
-.pwa-upd{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:6px 8px 6px 12px;border:2px solid var(--shell-hi);border-radius:8px;background:var(--shell);color:var(--plate);box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 var(--shell-hi);font:700 13px/1.1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.03em}
-.pwa-upd-act{border:1px solid var(--red-lo);border-radius:5px;background:var(--red);color:#fff;box-shadow:0 2px 0 var(--red-lo);padding:5px 10px;font:inherit;cursor:pointer;white-space:nowrap}
-.pwa-upd-x{border:0;background:transparent;color:var(--plate);font:inherit;padding:3px 6px;cursor:pointer;line-height:1}
-.mid{display:flex;flex-direction:column;gap:6px;align-items:center}
-.pad-btn.vert{display:none}
-body.era-rally .mid .speaker{display:none}
-body.era-rally .pad-btn.vert{display:flex;width:88px;height:44px;min-height:0;padding:0}
-@media (orientation:landscape) and (max-height:700px){
-  .mid{display:contents}
-  body.era-rally .mid{display:flex;grid-area:1/3;gap:8px}
-  body.era-rally .pad-btn.vert{width:100%;max-width:170px;height:min(25dvh,104px)}
-  body.era-rally #btnLeft,body.era-rally #btnRight{grid-area:1/1;width:calc(50% - 3px)}
-  body.era-rally #btnLeft{justify-self:start}
-  body.era-rally #btnRight{justify-self:end}
-  body.era-rally .pad-btn .lbl{display:none}
-}
+.pwa-upd{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:6px 8px 6px 12px;border:2px solid var(--shell-hi);border-radius:8px;background:#f4f1e6;color:#17191d;box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 var(--shell-hi);font:700 13px/1.1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.03em}
+.pwa-upd-act{border:1px solid #7a1032;border-radius:5px;background:#b81d4e;color:#fff;box-shadow:0 2px 0 #7a1032;padding:5px 10px;font:inherit;cursor:pointer;white-space:nowrap}
+.pwa-upd-x{border:0;background:transparent;color:inherit;font:inherit;padding:3px 6px;cursor:pointer;line-height:1}
 </style>
 </head>
 <body>
@@ -667,7 +639,7 @@ body.era-rally .pad-btn.vert{display:flex;width:88px;height:44px;min-height:0;pa
       <div class="brand">
         <h1 id="brand">CLASSIC RACING</h1>
         <span id="subtitle">HISTORY OF RACING</span>
-        <button class="ver" id="appVersion" type="button">💬 v0.8.26</button>
+        <button class="ver" id="appVersion" type="button">💬 v0.8.27</button>
       </div>
       <select id="langSel" class="pill-btn lang-select" aria-label="Language">
         <option value="es" lang="es">Español</option>
@@ -714,7 +686,6 @@ body.era-rally .pad-btn.vert{display:flex;width:88px;height:44px;min-height:0;pa
       </div>
       <div class="util-group">
         <button id="btnSound" class="micro-btn" type="button" aria-pressed="false">♪ SOUND</button>
-        <button id="btnOpina" class="micro-btn opina" type="button">💬 Feedback</button>
         <button id="btnInstall" class="micro-btn install" type="button" hidden>INSTALL</button>
       </div>
     </div>
@@ -722,20 +693,16 @@ body.era-rally .pad-btn.vert{display:flex;width:88px;height:44px;min-height:0;pa
 
   <div class="controls">
     <button id="btnLeft" class="pad-btn" type="button" aria-label="Left">
-      <span>◄</span>
+      <span id="icoLeft">◄</span>
       <span class="lbl" id="lblLeft">LEFT</span>
     </button>
-    <div class="mid">
     <div class="speaker" aria-hidden="true">
       <i></i><i></i><i></i>
       <i></i><i></i><i></i>
       <i></i><i></i><i></i>
     </div>
-    <button id="btnUp" class="pad-btn vert" type="button" aria-label="▲"><span>▲</span></button>
-    <button id="btnDown" class="pad-btn vert" type="button" aria-label="▼"><span>▼</span></button>
-    </div>
     <button id="btnRight" class="pad-btn" type="button" aria-label="Right">
-      <span>►</span>
+      <span id="icoRight">►</span>
       <span class="lbl" id="lblRight">RIGHT</span>
     </button>
   </div>

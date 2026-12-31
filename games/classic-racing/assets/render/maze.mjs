@@ -1,6 +1,6 @@
 // Scene of 1980: the map keeps its bearing and scrolls under the car, which turns to face its street.
 import { SCREEN_W as W, SCREEN_H as H } from '../transition.mjs';
-import { COLS, EDGE_TILES, HEADINGS, ROCKS, ROWS, activeChasers, createMaze, isOpen, nextTurns, tileOf } from '../rally-maze.mjs';
+import { COLS, EDGE_TILES, HEADINGS, ROCKS, ROWS, activeChasers, bookedTurn, createMaze, isOpen, nextTurns, tileOf } from '../rally-maze.mjs';
 import { px } from './eight-bit-world.mjs';
 import { HALF, PLAYER_Y, createTopdown, drawCar } from './topdown.mjs';
 
@@ -81,16 +81,27 @@ function drawFlag(ctx) {
   px(ctx, -1, -11, 8, 7, '#f07800');
 }
 
-function drawArrow(ctx, side, booked) {
-  const grow = booked ? 1.5 : 1;
-  for (let i = 0; i < 5; i++) px(ctx, side * (10 - i * 4) * grow - 2 * grow, -(i * 3 + 2) * grow, 4 * grow + 1, (i * 6 + 4) * grow, booked ? '#ffe14d' : '#9cb0ff');
+function drawArrow(ctx, side) {
+  for (let i = 0; i < 5; i++) px(ctx, side * (10 - i * 4) - 2, -(i * 3 + 2), 5, i * 6 + 4, '#9cb0ff');
+}
+
+// Long arrow over the street booked, pointing up before it is rotated: dark edge first, then the bright body.
+function drawBooked(ctx, { c, r, dir }) {
+  upright(ctx, c * EDGE, r * EDGE, (dir * Math.PI) / 2, () => {
+    for (const [edge, color] of [[3, '#080c28'], [0, '#ffe14d']]) {
+      px(ctx, -5 - edge, -52 - edge, 10 + edge * 2, 40 + edge * 2, color);
+      for (let i = 0; i < 6; i++) px(ctx, -3 - i * 3 - edge, -72 + i * 4 - edge, 6 + i * 6 + edge * 2, 4 + edge * 2, color);
+    }
+  });
 }
 
 function drawHints(ctx, maze) {
   const { c, r, sides } = nextTurns(maze);
   upright(ctx, c * EDGE, r * EDGE, (maze.dir * Math.PI) / 2, () => {
-    for (const side of sides) upright(ctx, side * EDGE * 0.32, 0, 0, () => drawArrow(ctx, side, maze.want === (maze.dir + side + 4) % 4));
+    for (const side of sides) if (side !== maze.want) upright(ctx, side * EDGE * 0.32, 0, 0, () => drawArrow(ctx, side));
   });
+  const booked = bookedTurn(maze);
+  if (booked) drawBooked(ctx, booked);
 }
 
 function drawWorld(ctx, state, maze) {

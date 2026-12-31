@@ -1,4 +1,4 @@
-import { SCREEN_W as W, SCREEN_H as H, TRANSITION } from '../transition.mjs';
+import { SCREEN_W as W, SCREEN_H as H, TRANSITION, clamp01 } from '../transition.mjs';
 import { CRT, MONACO, topdownGate } from './topdown.mjs';
 import { RALLY } from './maze.mjs';
 import { drawNight, nightView } from './night.mjs';
@@ -17,6 +17,9 @@ import { GATE_SKINS, gateRect, drawGate } from './evolution-gate.mjs';
 const CX = W / 2;
 const COAST_CAR_BOTTOM = 296;
 const ZOOM_SHARE = 0.8;
+const FADE_FROM = 0.4;
+const PALE = 0.5;
+const smooth = (t) => clamp01(t) ** 2 * (3 - 2 * clamp01(t));
 const BURST_Y = 190;
 
 function groundGate(cfg) {
@@ -26,8 +29,6 @@ function groundGate(cfg) {
   };
   return (st, progress) => gateRect(createApexView(st, cfg), progress, st.reducedMotion, onRoad);
 }
-
-const quietHandheld = (g, st, opts) => drawHandheld(g, st, { ...opts, T: { ...opts.T, evolveBanner: '' } });
 
 const bitGate = (st, progress) => gateRect(createView(st), progress, st.reducedMotion);
 
@@ -41,7 +42,6 @@ const GATES = {
     skin: GATE_SKINS.monaco,
   },
   monaco: { drawOld: MONACO.draw, drawNew: RALLY.draw, drawCar: MONACO.drawPlayer, gate: topdownGate, skin: GATE_SKINS.rally },
-  rally: { drawOld: RALLY.draw, drawNew: quietHandheld, drawCar: RALLY.drawPlayer, gate: topdownGate, skin: GATE_SKINS.handheld },
   turbo: { drawOld: drawTurbo, drawNew: drawEightBit, drawCar: drawTurboPlayer, gate: bitGate, skin: GATE_SKINS.bits },
   'eight-bit': { drawOld: drawEightBit, drawNew: drawSixteenBit, drawCar: drawEightBitPlayer, gate: bitGate, skin: GATE_SKINS.pixel },
   'sixteen-bit': {
@@ -156,6 +156,20 @@ export function createTransitionView(ctx, nextCanvas, nextCtx) {
     drawHandheld(ctx, st, { T, muted });
   }
 
+  // The maze pales towards the ink of the LCD, so the handheld takes over without a jump.
+  function drawPalingMaze(g, st, { T }, share) {
+    RALLY.draw(g, st, { T });
+    g.fillStyle = `rgba(178, 191, 155, ${(share * PALE).toFixed(3)})`;
+    g.fillRect(0, 0, W, H);
+  }
+
+  function announceMaze(st, opts) {
+    drawPalingMaze(ctx, st, opts, smooth(st.transitionProgress));
+    ctx.fillStyle = '#080c28';
+    ctx.fillRect(CX - 90, 42, 180, 28);
+    drawBanner(ctx, opts.T.evolveBanner);
+  }
+
   function announceGate(st, { T }) {
     const { drawOld, drawNew, drawCar, gate, skin } = GATES[st.era];
     drawOld(ctx, st, { T, hidePlayer: true });
@@ -175,11 +189,13 @@ export function createTransitionView(ctx, nextCanvas, nextCtx) {
 
   const settled = (progress) => Math.min(1, progress / ZOOM_SHARE);
 
-  function wipeIntoHandheld(st, { T, muted }) {
-    drawHandheld(ctx, st, { T, muted });
-    if (st.transitionProgress >= ZOOM_SHARE) return;
-    RALLY.draw(nextCtx, st, { T });
-    zoom(st.reducedMotion ? 1 : settled(st.transitionProgress));
+  function wipeIntoHandheld(st, opts) {
+    drawHandheld(ctx, st, opts);
+    drawPalingMaze(nextCtx, st, opts, 1);
+    ctx.save();
+    ctx.globalAlpha = 1 - smooth((st.transitionProgress - FADE_FROM) / (1 - FADE_FROM));
+    zoom(st.reducedMotion ? 1 : smooth(settled(st.transitionProgress)));
+    ctx.restore();
   }
 
   function wipeOutOfHandheld(st, { T, muted }) {
@@ -204,13 +220,14 @@ export function createTransitionView(ctx, nextCanvas, nextCtx) {
     if (playerUnrevealed) drawCar(ctx, st);
   }
 
+  const ANNOUNCES = { rally: announceMaze, lcd: announceHandheld };
   const WIPES = { rally: wipeIntoHandheld, lcd: wipeOutOfHandheld };
 
   return {
-    renderAnnounce: (st, opts) => (st.era === 'lcd' ? announceHandheld : announceGate)(st, opts),
+    renderAnnounce: (st, opts) => (ANNOUNCES[st.era] || announceGate)(st, opts),
     renderWipe(st, opts) {
       (WIPES[st.era] || wipeGate)(st, opts);
-      drawBurst(ctx, st);
+      if (st.era !== 'rally') drawBurst(ctx, st);
     },
   };
 }

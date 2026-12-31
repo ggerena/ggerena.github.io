@@ -307,9 +307,10 @@ function paintUi() {
   $('btnSound').textContent = (muted ? '✕ ' : '♪ ') + T.sound;
   $('btnSound').setAttribute('aria-pressed', String(muted));
   $('btnSound').setAttribute('aria-label', muted ? T.muteOn : T.muteOff);
-  $('btnOpina').textContent = '💬 ' + T.opina;
-  $('btnOpina').hidden = racing && !st.paused;
   $('btnInstall').textContent = T.install;
+  const [left, right] = st.sim.maze ? ['↶', '↷'] : ['◄', '►'];
+  $('icoLeft').textContent = left;
+  $('icoRight').textContent = right;
   $('lblLeft').textContent = T.left;
   $('lblRight').textContent = T.right;
   $('btnLeft').setAttribute('aria-label', T.left);
@@ -406,11 +407,6 @@ $('eraBadge').addEventListener('click', openLevels);
 $('btnRestart').addEventListener('click', restart);
 $('btnAgain').addEventListener('click', restart);
 $('btnShare').addEventListener('click', share);
-$('btnOpina').addEventListener('click', (e) => {
-  e.stopPropagation();
-  const st = game.state;
-  openFeedback(st.paused ? 'pause' : st.phase === 'over' ? 'over' : 'title');
-});
 $('btnResultOpina').addEventListener('click', (e) => {
   e.stopPropagation();
   openFeedback('result');
@@ -453,8 +449,6 @@ const input = bindInput({
   canvas,
   btnLeft: $('btnLeft'),
   btnRight: $('btnRight'),
-  btnUp: $('btnUp'),
-  btnDown: $('btnDown'),
   isMaze: () => Boolean(game.state.sim.maze),
   onAim: game.aim,
   getPhase: () => game.state.phase,
