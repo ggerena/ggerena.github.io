@@ -1,6 +1,6 @@
-# Classic Racing (`v0.8.22`) - Niveles activos y referencias
+# Classic Racing (`v0.8.30`) - Niveles activos y referencias
 
-Catálogo actualizado de los **12 niveles activos** (1974–1997, 11 cruces, meta de 214 entre adelantamientos y banderas) según `assets/eras.mjs`. Los niveles de 2001 a 2004 quedan archivados para la próxima actualización «Era PS2».
+Catálogo actualizado de los **12 niveles activos** (1974–1997, 11 cruces, meta de 260 entre adelantamientos y banderas) según `assets/eras.mjs`. Los niveles de 2001 a 2004 quedan archivados para la próxima actualización «Era PS2».
 
 Para el estudio exhaustivo de movimiento, tecnología histórica, sonido, controles por era y propuestas de cronología, ver [referencias-movimiento-eras.md](referencias-movimiento-eras.md).
 
@@ -8,18 +8,18 @@ Para el estudio exhaustivo de movimiento, tecnología histórica, sonido, contro
 
 | Nivel | Año | Era (`id`) | Meta | Vista / estilo actual | Referencia clásica (homenaje) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **1974** | CRT (`crt`) | 8 | Vista aérea B/N, aceite y camión; desplazamiento plano `0°` | *Speed Race* (Taito, 1974) |
-| 2 | **1976** | Noche (`night`) | 6 | 1.ª persona nocturna, postes en curvas, capó fijo | *Night Driver* (Atari, 1976) |
-| 3 | **1979** | Mónaco (`monaco`) | 8 | Vista aérea primer color, puente que cierra carril; `0°` | *Monaco GP* (Sega, 1979) |
-| 4 | **1980** | Rally (`rally`) | 10 banderas | Laberinto aéreo con cruces, rocas, perseguidores rojos y radar; giros de 90° | *Rally-X* (Namco, 1980) |
-| 5 | **1981** | LCD (`lcd`) | 18 | Consola portátil, 3 carriles discretos | *Game & Watch* / portátiles LCD (1981) |
-| 6 | **1981** | Turbo (`turbo`) | 12 | Tráfico propio (sedán, deportivo y furgón). Perspectiva trasera arcade: ciudad, túnel y costa; trasera rígida | *Turbo* (Sega, 1981) |
-| 7 | **1985** | Fórmula (`eight-bit`) | 16 | Pseudo-3D trasero pixel art, pasto; motor continuo sin melodía | *Pole Position* (Namco, 1982) |
-| 8 | **1991** | Costa (`sixteen-bit`) | 26 | Costa con colinas, 4 carriles, 3 botellas de nitro | *Out Run* / *Top Gear* (16-bit) |
+| 1 | **1974** | CRT (`crt`) | 14 | Vista aérea B/N, aceite y camión; desplazamiento plano `0°` | *Speed Race* (Taito, 1974) |
+| 2 | **1976** | Noche (`night`) | 8 | 1.ª persona nocturna, postes en curvas, capó fijo | *Night Driver* (Atari, 1976) |
+| 3 | **1979** | Mónaco (`monaco`) | 12 | Vista aérea primer color, puente que cierra carril; `0°` | *Monaco GP* (Sega, 1979) |
+| 4 | **1980** | Rally (`rally`) | 10 banderas | Laberinto aéreo con cruces, rocas, perseguidores rojos y radar; giros de 90° con dos botones (izquierda y derecha del auto) | *Rally-X* (Namco, 1980) |
+| 5 | **1981** | LCD (`lcd`) | 36 | Consola portátil, 3 carriles discretos | *Game & Watch* / portátiles LCD (1981) |
+| 6 | **1981** | Turbo (`turbo`) | 16 | Tráfico propio (sedán, deportivo y furgón). Perspectiva trasera arcade: ciudad, túnel y costa; trasera rígida | *Turbo* (Sega, 1981) |
+| 7 | **1985** | Fórmula (`eight-bit`) | 20 | Pseudo-3D trasero pixel art, pasto; motor continuo sin melodía | *Pole Position* (Namco, 1982) |
+| 8 | **1991** | Costa (`sixteen-bit`) | 28 | Costa con colinas, 4 carriles, 3 botellas de nitro | *Out Run* / *Top Gear* (16-bit) |
 | 9 | **1993** | Derrape (`thirty-two-bit`) | 32 | Circuito poligonal 3D, túnel, derrape y cámara cabina | *Ridge Racer* (Namco, 1993) |
-| 10 | **1994** | Óvalo (`oval`) | 26 | Curvas peraltadas, acantilado tallado, arco 777, tribunas y estela (drafting) | *Daytona USA* (Sega, 1994) |
-| 11 | **1995** | Antigravedad (`antigrav`) | 24 | Naves en pista elevada con franjas de aceleración | *Wipeout* (Psygnosis, 1995) |
-| 12 | **1997** | Pradera (`sixty-four-bit`) | 28 | Pradera 3D con niebla suave | *Gran Turismo* / *Cruis'n* / era N64–PS1 |
+| 10 | **1994** | Óvalo (`oval`) | 28 | Curvas peraltadas, acantilado tallado, arco 777, tribunas y estela (drafting) | *Daytona USA* (Sega, 1994) |
+| 11 | **1995** | Antigravedad (`antigrav`) | 26 | Naves en pista elevada con franjas de aceleración | *Wipeout* (Psygnosis, 1995) |
+| 12 | **1997** | Pradera (`sixty-four-bit`) | 30 | Pradera 3D con niebla suave | *Gran Turismo* / *Cruis'n* / era N64–PS1 |
 
 ## Niveles archivados (listos para «Era PS2»)
 

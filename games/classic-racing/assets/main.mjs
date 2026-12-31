@@ -5,11 +5,12 @@ import { createAudio } from './audio.mjs';
 import { createTracker } from './telemetry.mjs';
 import { mountFeedback } from './feedback.mjs';
 import { bindInput } from './input.mjs';
+import { mountGameFocus } from './game-focus.mjs';
 import { onSecondFinger } from './second-finger.mjs';
 import { mountPwa } from './pwa.mjs';
 import { ERA_UI, sharpness } from './era-ui.mjs';
 import { shareResult, shareText, shareUrl, shortfall } from './share.mjs';
-import { defeatCause, goalText, goalVisible } from './objective.mjs';
+import { canPractice, defeatCause, signText } from './objective.mjs';
 import { loadRecord, saveRecord } from './records.mjs';
 import { markReached, mountLevelSelect } from './level-select.mjs';
 import { ERAS, ERA_ORDER, eraInfo, levelProgress, supportsCockpit } from './eras.mjs';
@@ -111,6 +112,7 @@ function jumpToEra(era, test = false) {
   lastEraClass = null;
   handleEvents(events);
   paintUi();
+  focusGame();
 }
 function openFeedback(via) {
   feedback?.open?.(via);
@@ -245,6 +247,9 @@ function paintResult() {
   $('resultComing').textContent = coming ? T.comingSoon : '';
   $('resultLine').textContent = resultLine(st);
   $('btnAgain').textContent = T.retry;
+  $('btnPractice').hidden = !canPractice(st);
+  $('lblPractice').textContent = formatStr(T.practiceYear, { year: eraInfo(st.era).year });
+  $('hintPractice').textContent = T.practiceHint;
   $('btnShare').hidden = !inRace();
   $('btnShare').textContent = justCopied ? T.copied : T.share;
 }
@@ -370,7 +375,8 @@ function render() {
   else if (st.transitionPhase === 'wipe') transitionView.renderWipe(st, { T, muted });
   else renderEra(st);
 
-  if (goalVisible(st)) drawGoalSign(ctx, goalText(st, T));
+  const sign = signText(st, T);
+  if (sign) drawGoalSign(ctx, sign);
   if (st.paused) drawPauseVeil(ctx);
 }
 
@@ -387,6 +393,7 @@ function startOrPause() {
     handleEvents(game.togglePause());
   }
   paintUi();
+  focusGame();
 }
 
 function onMove(dir) {
@@ -407,10 +414,17 @@ function restart() {
   input.release();
   handleEvents(game.start());
   paintUi();
+  focusGame();
+}
+function practiceAgain() {
+  const { era } = game.state;
+  jumpToEra(era);
+  tel.track('level_select', { era, meta: { source: 'defeat' } });
 }
 $('eraBadge').addEventListener('click', openLevels);
 $('btnRestart').addEventListener('click', restart);
 $('btnAgain').addEventListener('click', restart);
+$('btnPractice').addEventListener('click', practiceAgain);
 $('btnShare').addEventListener('click', share);
 $('btnShareGame').addEventListener('click', share);
 $('btnFeedback').addEventListener('click', (e) => {
@@ -438,6 +452,10 @@ $('btnSound').addEventListener('click', () => {
   audio.resume();
   if (!muted) audio.sfx.move(1);
   paintUi();
+});
+
+const focusGame = mountGameFocus({
+  canvas, langSel: $('langSel'), state: game.state, tools: [$('btnSound'), $('btnCam')],
 });
 
 function pauseOnLeave() {
@@ -513,6 +531,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 let frames = 0;
+const MAX_FRAME_S = 1 / 15;
 
 function playTrack(st) {
   const switchAt = st.nextEra === QUIET_ERA ? 1.1 : 0.25;
@@ -533,7 +552,7 @@ function updateAudio(st, dt) {
 
 function loop(now) {
   if (bootAt === null) bootAt = now;
-  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  const dt = Math.min(MAX_FRAME_S, Math.max(0, (now - last) / 1000));
   last = now;
   input.poll();
   const events = game.update(dt);

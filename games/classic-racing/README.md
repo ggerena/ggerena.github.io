@@ -1,34 +1,34 @@
-# Classic Racing (`v0.8.22`)
+# Classic Racing (`v0.8.30`)
 
 Juego web de carreras que muestra la evolución de los videojuegos de carreras cruzando un arco de evolución en plena carrera. Cubre **CRT (1974) → Noche (1976) → Mónaco (1979) → Rally (1980) → LCD (1981) → Turbo (1981) → Fórmula (1985) → Costa (1991) → Derrape (1993) → Óvalo (1994) → Antigravedad (1995) → Pradera (1997)**. Los niveles de 2001 a 2004 quedan archivados para la próxima actualización «Era PS2».
 
 - Identificador: `classic-racing`
-- Versión visible: `v0.8.22`
+- Versión visible: `v0.8.30`
 - Canvas lógico: `440 × 320`
 
 ## Cómo se juega
 
 Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de los niveles ya alcanzados. Empezar desde un nivel que no sea el primero es una **práctica**: no guarda récord ni cuenta como carrera completa.
 
-- **1974 · CRT**: vista desde arriba en blanco y negro. Tras los primeros autos aparecen aceite (el primer resbalón no quita vidas) y un camión largo. El motor suma un pulso retro que sigue la velocidad real (90-110 km/h) con un cambio automático LO a HI. 8 adelantamientos.
-- **1976 · Noche**: primera persona; los postes anuncian las curvas. 6 adelantamientos. El motor simula 4 marchas con armónicos medios y el capó clásico de alto contraste queda fijo abajo.
-- **1979 · Mónaco**: primer color, con un puente anunciado que cierra un carril. 8 adelantamientos.
-- **1980 · Rally**: laberinto visto desde arriba. El auto avanza solo y el mapa queda fijo y se desplaza bajo el auto, como en los laberintos de 1980; se maneja con cuatro direcciones (▲▼◄►, flechas/WASD, cruceta o stick, deslizar o tocar) y la orden se toma en el primer cruce que la permita. Hay que tomar **10 banderas** esquivando 4 rocas y autos rojos que persiguen (el segundo aparece tras 8 banderas). El radar muestra las banderas que faltan, tu auto y los rojos.
-- **1981 · LCD**: la pantalla se achica dentro de una consola portátil. 18 adelantamientos en tres carriles.
-- **1981 · Turbo**: ciudad, túnel y costa. 8 adelantamientos.
+- **1974 · CRT**: vista desde arriba en blanco y negro. Tras los primeros autos aparecen aceite (el primer resbalón no quita vidas) y un camión largo. El motor suma un pulso retro que sigue la velocidad real (90-110 km/h) con un cambio automático LO a HI. 14 adelantamientos.
+- **1976 · Noche**: primera persona; los postes anuncian las curvas. 8 adelantamientos. El motor simula 4 marchas con armónicos medios y el capó clásico de alto contraste queda fijo abajo.
+- **1979 · Mónaco**: primer color, con un puente anunciado que cierra un carril. 12 adelantamientos.
+- **1980 · Rally**: laberinto visto desde arriba. El auto avanza solo y el mapa queda fijo y se desplaza bajo el auto, como en los laberintos de 1980; se maneja con dos botones (`↶` / `↷`, `←` / `→`, cruceta o stick, tocar o deslizar a un lado): cada toque reserva un giro de 90° visto desde el auto, que se toma en el primer cruce que lo permita y se marca con una flecha sobre la calle elegida. Sin tocar nada sigue recto, y en las curvas con una sola salida gira solo. Hay que tomar **10 banderas** esquivando 4 rocas y autos rojos que persiguen (el segundo aparece tras 8 banderas). El radar muestra las banderas que faltan, tu auto y los rojos.
+- **1981 · LCD**: la pantalla se achica dentro de una consola portátil. 36 adelantamientos en tres carriles.
+- **1981 · Turbo**: ciudad, túnel y costa. 16 adelantamientos.
 - En **Fórmula** la conducción es continua, con curvas que empujan el auto hacia afuera. El pasto frena y no suma adelantamientos; chocar el cartel lateral cuesta una vida.
 - Al completar cada nivel aparece un arco y cambia la era sin detener la carrera (cruce seguro, sin obstáculos).
 - La era **Fórmula** agrega colores, música de onda cuadrada y motor.
-- Tras 16 adelantamientos en Fórmula llega **Costa**: costa con colinas, cuatro carriles, tres botellas de **nitro** opcionales (+3 puntos cada una) y música FM.
-- Tras 26 adelantamientos en Costa llega **Derrape**: circuito poligonal con ciudad, túnel, viaducto y acantilado, y música techno. Mantener el giro hacia adentro en una curva rápida inicia un **derrape** (+1 punto cada 0,4 s, hasta 6 por curva), con humo breve al perder adherencia y sin frenazo. Tocar a un rival solo resta velocidad; el muro quita una vida.
-- **1994 · Óvalo** (tras 32 adelantamientos): curvas peraltadas, tribunas y costa, +1 vida con máximo de 3. Seguir la **estela** celeste de un rival durante un instante da un impulso y +3 puntos (una vez por rival). El roce lateral no quita vidas; un golpe fuerte abolla el auto y lo deja más lento 3 s. 26 adelantamientos.
-- **1995 · Antigravedad**: naves sobre una pista elevada en una ciudad al atardecer, con muchas franjas de aceleración. Rozar el muro lateral hace perder velocidad, pero no vidas. 24 adelantamientos.
-- **1997 · Pradera**: pradera con niebla suave, +1 vida; 28 adelantamientos. Cierra la carrera activa.
+- Tras 20 adelantamientos en Fórmula llega **Costa**: costa con colinas, cuatro carriles, tres botellas de **nitro** opcionales (+3 puntos cada una) y música FM.
+- Tras 28 adelantamientos en Costa llega **Derrape**: circuito poligonal con ciudad, túnel, viaducto y acantilado, y música techno. Mantener el giro hacia adentro en una curva rápida inicia un **derrape** (+1 punto cada 0,4 s, hasta 6 por curva), con humo breve al perder adherencia y sin frenazo. Tocar a un rival solo resta velocidad; el muro quita una vida.
+- **1994 · Óvalo** (tras 32 adelantamientos): curvas peraltadas, tribunas y costa, +1 vida con máximo de 3. Seguir la **estela** celeste de un rival durante un instante da un impulso y +3 puntos (una vez por rival). El roce lateral no quita vidas; un golpe fuerte abolla el auto y lo deja más lento 3 s. 28 adelantamientos.
+- **1995 · Antigravedad**: naves sobre una pista elevada en una ciudad al atardecer, con muchas franjas de aceleración. Rozar el muro lateral hace perder velocidad, pero no vidas. 26 adelantamientos.
+- **1997 · Pradera**: pradera con niebla suave, +1 vida; 30 adelantamientos. Cierra la carrera activa.
 - Los niveles **2001 · Lluvia**, **2002 · Touge**, **2003 · Calle** y **2004 · Cumbre** están archivados: conservan su código, caminos, música y dibujantes (`ARCHIVED` en `assets/eras.mjs`) para la próxima actualización «Era PS2», pero no forman parte de la carrera. Al ganar se anuncia «Próximamente: 2001–2004».
 - El nivel **2025 · HD** también está archivado: su código, música y dibujo se conservan, pero no forma parte de la carrera.
 - Los rivales se mueven dentro de su carril y algunos cambian de carril a lo lejos; mantienen su línea cuando están cerca.
 - En CRT y Mónaco el auto se desplaza de lado sin girar, y en Noche el capó queda fijo.
-- La carrera clásica se gana al alcanzar **214 puntos de avance** en total (204 adelantamientos más las 10 banderas de Rally). Tienes **3 vidas**.
+- La carrera clásica se gana al alcanzar **260 puntos de avance** en total (250 adelantamientos más las 10 banderas de Rally). Tienes **3 vidas**: cada choque que quita una avisa cuántas quedan y la carrera sigue en el mismo nivel; al perder la tercera termina. Desde 1976, la derrota ofrece **practicar** ese nivel con 3 vidas y sin récord.
 - Classic es el único modo de juego; no hay selector de modo.
 - Al terminar, el resultado muestra el año alcanzado y los últimos 5 autos. **Compartir** envía o copia «Llegué hasta <AÑO> en Classic Racing — ¿Hasta qué año llegas tú?» y el enlace. Si pierdes, dice con qué chocaste, en qué nivel y cuánto faltó, sin revelar el año siguiente.
 
@@ -42,17 +42,19 @@ Tocar el año sobre la pantalla pausa la carrera y permite elegir cualquiera de 
 - En celular vertical el juego se alinea arriba, para dejar libre el tercio inferior.
 - Gesto táctil sobre la pantalla: toque a izquierda/derecha o deslizamiento lateral.
 - En todos los niveles menos el LCD, mantener presionado un botón, una tecla o una mitad de la pantalla gira de forma continua.
-- Botones auxiliares: sonido, pausa/reinicio, opinión anónima, instalar app y selector de idioma (ES / EN / PT-BR / JA / KO / ZH).
+- Botones auxiliares: sonido, pausa/reinicio, instalar app y selector de idioma (ES / EN / PT-BR / JA / KO / ZH).
+- La opinión anónima se abre con `💬 Opina` al centro de la barra de botones, siempre visible y con el estilo de los demás botones.
 - Al entrar a cada nivel se muestra su objetivo. Si la ventana pierde el foco, la carrera queda en pausa.
 - Con `prefers-reduced-motion` la transición dura 400 ms y no usa destellos.
 
 ## Ejecutar y verificar
 
 ```powershell
-node scripts/verify.mjs
+node scripts/verify.mjs          # suite completa
+node scripts/verify.mjs --quick  # sin las simulaciones largas de carrera completa
 ```
 
-Comprueba sintaxis, manifiesto PWA, service worker, textos en los seis idiomas, los 11 cruces en su umbral, meta a 214, los seis niveles de 1974 a 1981, marcador y resultado sin adelantar años, cruce sin choques conservando vidas/puntaje/carril, pausa y reinicio durante el cruce, 300 simulaciones sin input que nunca ganan y, en Fórmula, duración de 35–48 s, derrota sin input, pasto sin adelantamientos, consistencia a 30/60/120 Hz y cruce sin salto del auto; en Costa, duración, franjas, segundo cruce, lomas, movimiento reducido y presupuesto de dibujo; en Derrape, derrape, tercer cruce, imagen del circuito y marcadores; desde el Óvalo, duración, dificultad, vida extra, cruces y música; estela, roces y nitro; cuneta de 2002; trazada de 2004; y el botón Compartir.
+Comprueba sintaxis, manifiesto PWA, service worker, textos en los seis idiomas, los 11 cruces en su umbral, meta a 260, los seis niveles de 1974 a 1981, marcador y resultado sin adelantar años, cruce sin choques conservando vidas/puntaje/carril, pausa y reinicio durante el cruce, 300 simulaciones sin input que nunca ganan y, en Fórmula, duración de 40–55 s, derrota sin input, pasto sin adelantamientos, consistencia a 30/60/120 Hz y cruce sin salto del auto; en Costa, duración, franjas, segundo cruce, lomas, movimiento reducido y presupuesto de dibujo; en Derrape, derrape, tercer cruce, imagen del circuito y marcadores; desde el Óvalo, duración, dificultad, vida extra, cruces y música; estela, roces y nitro; cuneta de 2002; trazada de 2004; y el botón Compartir.
 
 Para probar en local sirve la carpeta como sitio estático (por ejemplo `python -m http.server 8080`) y abre `http://localhost:8080`.
 
@@ -113,8 +115,11 @@ Para probar en local sirve la carpeta como sitio estático (por ejemplo `python 
 | `assets/music.mjs` | Melodías y voces de Rally, Turbo, Fórmula, Costa y Derrape |
 | `assets/i18n.mjs` | Textos ES / EN / PT-BR / JA / KO / ZH |
 | `assets/telemetry.mjs` | Registro de eventos y métricas |
+| `assets/pwa.mjs` | Instalación y aviso de versión nueva |
+| `assets/version.mjs` | Versión visible |
 | `assets/feedback.mjs` | Modal de opinión anónima |
-| `scripts/verify.mjs` | Suite de verificación |
+| `scripts/verify.mjs` | Punto de entrada de la verificación |
+| `scripts/tests/` | Pruebas por tema; `core.mjs` y `dom-harness.mjs` son ayudas comunes |
 | `scripts/build_icons.py` | Genera los íconos PWA |
 | `sw.js`, `manifest.webmanifest` | Soporte PWA (caché `classic-racing-*`) |
 

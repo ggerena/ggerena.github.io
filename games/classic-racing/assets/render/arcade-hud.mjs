@@ -52,8 +52,6 @@ export function drawArcadeSigns(ctx, state, T, inks, x) {
     plate(ctx, T.attractTitle || 'CLASSIC RACING', 110, inks, 26);
     plate(ctx, T.attractSub || '', 152, inks, 13);
     if (!state.blinkPhase) plate(ctx, T.startHint || '', 196, inks, 16);
-  } else if (state.phase === 'crash') {
-    plate(ctx, T.crash || '', 110, inks, 22);
   } else if (cueVisible(state)) {
     write(ctx, '◄', x - 58, 262, { color: inks.ink, size: 28, align: 'center' });
     write(ctx, '►', x + 58, 262, { color: inks.ink, size: 28, align: 'center' });

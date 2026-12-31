@@ -290,7 +290,6 @@ function drawCrash(ctx, segDraw, state) {
 
 function bannerText(state, T) {
   if (state.paused) return T.pauseLabel || '';
-  if (state.phase === 'crash') return T.crash || '';
   return isTransitioning(state) ? T.evolveBanner || '' : '';
 }
 

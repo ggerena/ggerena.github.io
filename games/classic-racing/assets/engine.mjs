@@ -18,6 +18,7 @@ export const NEAR_BONUS = 1;
 export const LANE_SPEED = 9; // lanes per second for lanePosition animation
 export const MAX_LIVES = 3;
 export const TAP_S = 1 / 30;
+export const SOFT_NOTICE_S = 1.2;
 
 function isCar(cell) {
   return !!(cell && cell.kind === 'car');
@@ -217,6 +218,7 @@ function makeInitialState() {
     roadPhase: 0,
     tickAcc: 0,
     crashT: 0,
+    noticeT: 0,
     crashLane: 1,
     tunnelT: 0,
     tunnelDone: false,
@@ -303,6 +305,7 @@ export function createGame(rng = Math.random) {
     const timings = transitionTimings(state.reducedMotion);
     state.transitionPhase = 'announce';
     state.transitionProgress = 0;
+    state.noticeT = 0;
     state.transitionT = 0;
     state.transitionDur = timings.announce;
     state.transitionGrace = timings.grace;
@@ -339,7 +342,10 @@ export function createGame(rng = Math.random) {
   function triggerCrash({ soft = false, cause = 'car' } = {}) {
     state.lives--;
     state.lastHit = cause;
-    if (soft && state.lives > 0) return [{ type: 'crash', lives: state.lives, gameOver: false, soft }];
+    if (soft && state.lives > 0) {
+      state.noticeT = SOFT_NOTICE_S;
+      return [{ type: 'crash', lives: state.lives, gameOver: false, soft }];
+    }
     state.crashLane = state.playerLane;
     state.crashT = 1.25;
     state.tapT = 0;
@@ -468,6 +474,7 @@ export function createGame(rng = Math.random) {
 
     if (state.phase !== 'play') return [];
     state.tunnelT = Math.max(0, state.tunnelT - dt);
+    state.noticeT = Math.max(0, state.noticeT - dt);
     state.cueT += dt;
     const events = isTransitioning(state) ? advanceTransition(state, clearGrid, dt) : [];
     if (!isTransitioning(state)) state.lapT += dt;
