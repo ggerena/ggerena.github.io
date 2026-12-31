@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v0.8.24';
+const CACHE = 'classic-racing-v0.8.25';
 const FILES = [
   './',
   './index.html',
@@ -36,6 +36,7 @@ const FILES = [
   './assets/records.mjs',
   './assets/level-select.mjs',
   './assets/main.mjs',
+  './assets/version.mjs',
   './assets/telemetry.mjs',
   './assets/feedback.mjs',
   './assets/render/lcd.mjs',

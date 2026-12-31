@@ -1,5 +1,7 @@
 // © Gery Gerena — https://ggerena.cl
 // Lightweight anonymous feedback modal + SemVer badge for ggerena.cl games.
+import { APP_VERSION } from './version.mjs';
+
 const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
 
 const COPY = {
@@ -481,7 +483,7 @@ function bindFeedbackEvents(ctx) {
 }
 
 export function mountFeedback({
-  game, version = '0.8.24', getContext, onOpen, onClose, onVersionSecret,
+  game, version = APP_VERSION, getContext, onOpen, onClose, onVersionSecret,
   devEras = () => [], onJump, captureCanvas, home = true,
 } = {}) {
   if (document.getElementById('gg-fb-backdrop')) return;

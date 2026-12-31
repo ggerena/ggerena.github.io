@@ -1,10 +1,11 @@
 // Flag hunt of 1980 (no DOM): the car never stops, a press books the next street to take and red cars give chase.
+import { eraInfo } from './eras.mjs';
 import { approach } from './road-rivals.mjs';
 
 export const COLS = 8;
 export const ROWS = 7;
 export const EDGE_TILES = 3;
-export const FLAGS = 10;
+export const FLAGS = eraInfo('rally').goal;
 const ACROSS = ['-------', ' --  --', ' -- -- ', '- -  --', '-   - -', '- - - -', '-------'];
 const DOWN = ['| |||| |', '||||||||', '|||||| |', '||||||| ', '||||||||', '||||||||'];
 // Each rock lies halfway along the street that leaves [column, row] to the right (1) or downwards (2).
