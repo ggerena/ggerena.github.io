@@ -5,6 +5,7 @@ import { createAudio } from './audio.mjs';
 import { createTracker } from './telemetry.mjs';
 import { mountFeedback } from './feedback.mjs';
 import { bindInput } from './input.mjs';
+import { onSecondFinger } from './second-finger.mjs';
 import { mountPwa } from './pwa.mjs';
 import { ERA_UI, sharpness } from './era-ui.mjs';
 import { shareResult, shareText, shareUrl, shortfall } from './share.mjs';
@@ -75,11 +76,8 @@ const feedback = mountFeedback({
   game: GAME_ID,
   version: APP_VERSION,
   onOpen: (via) => {
-    input.release();
-    const st = game.state;
-    if ((st.phase === 'play' || st.phase === 'crash') && !st.paused) handleEvents(game.togglePause());
-    paintUi();
-    tel.track('feedback_open', { era: st.era, meta: { via } });
+    holdRace();
+    tel.track('feedback_open', { era: game.state.era, meta: { via } });
   },
   getContext: playContext,
   devEras: () => Object.keys(ERAS).map((id) => ({ id, label: T[eraInfo(id).badge] })),
@@ -94,12 +92,16 @@ const levels = mountLevelSelect({
   },
 });
 
-function openLevels() {
+function holdRace() {
   input.release();
-  const st = game.state;
-  if ((st.phase === 'play' || st.phase === 'crash') && !st.paused) handleEvents(game.togglePause());
+  const { phase, paused } = game.state;
+  if ((phase === 'play' || phase === 'crash') && !paused) handleEvents(game.togglePause());
   paintUi();
-  levels.open(T, st.era);
+}
+
+function openLevels() {
+  holdRace();
+  levels.open(T, game.state.era);
 }
 
 function jumpToEra(era, test = false) {
@@ -250,12 +252,15 @@ function paintResult() {
 let justCopied = false;
 
 async function share() {
+  holdRace();
   const st = game.state;
-  const via = await shareResult(shareText(st, T, shareUrl(location)));
+  const reached = inRace() && st.phase !== 'attract';
+  const url = shareUrl(location);
+  const via = await shareResult(reached ? shareText(st, T, url) : `${T.title}\n${url}`);
   tel.track('share', { era: st.era, score: st.score, meta: { via, won: st.won, mode: st.mode } });
   if (via === 'failed') showToast(T.shareFailed);
   if (via !== 'copied') return;
-  showToast(T.shareCopied);
+  showToast(reached ? T.shareCopied : T.linkCopied);
   justCopied = true;
   paintResult();
   setTimeout(() => {
@@ -285,8 +290,9 @@ function paintUi() {
   document.documentElement.lang = T.htmlLang;
   document.title = T.title;
   $('subtitle').textContent = T.subtitle;
-  $('appVersion').textContent = '💬 v' + APP_VERSION;
-  $('appVersion').setAttribute('aria-label', `${T.opina} (v${APP_VERSION})`);
+  $('appVersion').textContent = 'v' + APP_VERSION;
+  $('lblFeedback').textContent = T.opina;
+  $('btnShareGame').setAttribute('aria-label', T.share);
 
   const racing = st.phase === 'play' || st.phase === 'crash';
   const hasCam = supportsCockpit(st.era);
@@ -406,10 +412,12 @@ $('eraBadge').addEventListener('click', openLevels);
 $('btnRestart').addEventListener('click', restart);
 $('btnAgain').addEventListener('click', restart);
 $('btnShare').addEventListener('click', share);
-$('appVersion').addEventListener('click', (e) => {
+$('btnShareGame').addEventListener('click', share);
+$('btnFeedback').addEventListener('click', (e) => {
   e.stopPropagation();
-  openFeedback('version');
+  openFeedback('button');
 });
+onSecondFinger($('btnFeedback'), () => openFeedback('button'));
 function toggleCamera() {
   const st = game.state;
   if (!supportsCockpit(st.era) || st.phase !== 'play' || st.paused || isTransitioning(st)) return;

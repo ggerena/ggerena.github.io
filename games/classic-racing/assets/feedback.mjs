@@ -376,6 +376,8 @@ function openDevMenu(ctx) {
 }
 
 function openModal(ctx, via = 'button', shot = '') {
+  if (ctx.backdrop.classList.contains('open')) return;
+  ctx.pressed = false;
   clearTimeout(ctx.closeTimer);
   const { shotWrap, shotChk, shotImg, sendBtn, statusEl, textEl, backdrop } = ctx;
   ctx.opener = document.activeElement;
@@ -417,7 +419,9 @@ function handleDevClick(ctx, e) {
 
 function handleBackdropClick(ctx, e) {
   e.stopPropagation();
-  if (e.target === ctx.backdrop) closeModal(ctx);
+  const shouldClose = e.target === ctx.backdrop && ctx.pressed;
+  ctx.pressed = false;
+  if (shouldClose) closeModal(ctx);
 }
 
 function handleInput(ctx) {
@@ -475,6 +479,7 @@ function bindFeedbackEvents(ctx) {
     try { ctx.onVersionSecret?.(); } catch (_) {}
     openDevMenu(ctx);
   });
+  ctx.backdrop.addEventListener('pointerdown', (e) => { ctx.pressed = e.target === ctx.backdrop; });
   ctx.backdrop.addEventListener('click', (e) => handleBackdropClick(ctx, e));
   ctx.cancelBtn.addEventListener('click', () => closeModal(ctx));
   ctx.devCloseBtn.addEventListener('click', () => closeModal(ctx));
@@ -498,7 +503,7 @@ export function mountFeedback({
     hpEl: q('hp'), countEl: q('count'), privEl: q('priv'), statusEl: q('status'),
     cancelBtn: q('cancel'), sendBtn: q('send'),
     devTitleEl: dj('title'), devCloseBtn: dj('close'), devListEl: dj('list'),
-    lastSentAt: 0, sending: false, opener: null, inerted: [], currentShot: '', closeTimer: 0,
+    lastSentAt: 0, sending: false, opener: null, inerted: [], currentShot: '', closeTimer: 0, pressed: false,
   };
   bindFeedbackEvents(ctx);
   syncCopy(ctx);
