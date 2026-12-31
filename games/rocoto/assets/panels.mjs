@@ -43,15 +43,14 @@ function composeCard(inner,gyro,extra){
   return {rows,title:t('level',{code:level.code}),tint:TINTS[level.theme]};
 }
 function composePause(extra){
-  return {rows:[button('resume',t('resume'),'sun',32),gap(6),{kind:'pair',h:26,pair:[['again',t('again')],['menu',t('menu')]]},gap(5),button('feedback',t('feedback'),'cream',24,{size:13}),...extra],title:t('pauseTitle'),tint:'red'};
+  return {rows:[button('resume',t('resume'),'sun',32),gap(6),{kind:'pair',h:26,pair:[['again',t('again')],['menu',t('menu')]]},...extra],title:t('pauseTitle'),tint:'red'};
 }
 function composeResult(inner,note){
   const last=S.level===LEVELS.length-1,{goals}=S.result;
-  const fb=['feedback',t('feedback'),'cream',12];
-  const pair=last?[['again',t('again')],['share',t('share'),'lilac',12],fb]:view.side?[['again',t('again')],['menu',t('menu')],['share',t('share'),'lilac',12],fb]:[['again',t('again')],['menu',t('menu')]];
+  const pair=last?[['again',t('again')],['share',t('share'),'lilac',12]]:view.side?[['again',t('again')],['menu',t('menu')],['share',t('share'),'lilac',12]]:[['again',t('again')],['menu',t('menu')]];
   const rows=[{kind:'stars',h:32},...goals.map(goal=>text(t(goal.key,goal.vars),10.5,goal.ok?C.ink:C.inkL,inner-14,3,{goal,left:true})),gap(3),
     last?button('menu',t('backToMenu'),'sun',30,{size:15}):button('next',t('next'),'sun',30),gap(5),
-    {kind:'pair',h:26,pair},...(!last&&!view.side?[gap(5),{kind:'pair',h:24,pair:[['share',t('share'),'lilac',13],fb]}]:[]),...(note?[gap(3),note]:[])];
+    {kind:'pair',h:26,pair},...(!last&&!view.side?[gap(5),button('share',t('share'),'lilac',24,{size:13})]:[]),...(note?[gap(3),note]:[])];
   const [n,stage]=S.world.level.code.split('-');
   return {rows,title:t(stage==='3'?'worldDone':'won',{n}),tint:'leaf'};
 }

@@ -22,6 +22,7 @@
 :root{
   --ink:#f6f2ea;--dim:rgba(246,242,234,.6);--amber:#ffb23e;--red:#ff4d3d;--line:rgba(246,242,234,.35);
   --panel:rgba(12,8,24,.78);--f:'Jersey 10','DotGothic16',ui-monospace,monospace;
+  --fb-bg:var(--panel);--fb-fg:var(--ink);--fb-border:2px solid var(--amber);--fb-radius:0;--fb-shadow:0 3px 0 rgba(0,0,0,.55);--fb-font:var(--f);--fb-ver-color:var(--ink);
   --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
 }
 :lang(ja){--f:'DotGothic16','Jersey 10',ui-monospace,monospace}
@@ -60,10 +61,10 @@ body.touchmode .hk{display:none}
 @media (prefers-reduced-motion: reduce){.tb.cue,.hk b.cue{animation:none}}
 .topbtns{position:fixed;right:calc(var(--sr) + 10px);top:calc(var(--st) + 8px);display:none;gap:6px;z-index:20}
 body.racing .topbtns{display:flex}
-body.racing #gg-fb-pill .gg-fb-word{display:none}
+#gg-fb-version{font-size:16px;font-weight:400}
 .ib{min-width:38px;height:32px;padding:0 8px;background:var(--panel);border:1px solid var(--line);font-size:16px;line-height:1}
 .ib[aria-pressed="true"]{color:var(--dim);text-decoration:line-through}
-.touch{position:fixed;left:0;right:0;bottom:calc(var(--sb) + 44px);display:none;justify-content:space-between;padding:0 calc(var(--sr) + 12px) 0 calc(var(--sl) + 12px);pointer-events:none;z-index:15}
+.touch{position:fixed;left:0;right:0;bottom:calc(var(--sb) + 64px);display:none;justify-content:space-between;padding:0 calc(var(--sr) + 12px) 0 calc(var(--sl) + 12px);pointer-events:none;z-index:15}
 body.racing.touchmode .touch{display:flex}
 .tg{display:flex;gap:10px;pointer-events:auto}
 .tb{width:84px;height:84px;border-radius:50%;background:rgba(14,10,28,.42);border:2px solid rgba(246,242,234,.5);font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;padding:0}
@@ -71,8 +72,8 @@ body.racing.touchmode .touch{display:flex}
 .tb.on{background:rgba(255,178,62,.45);border-color:var(--amber)}
 #tA.auto{border-color:var(--amber)}
 #tA.auto small{color:var(--amber)}
-body.touchmode .hud-br{bottom:calc(var(--sb) + 140px)}
-.overlay{position:fixed;inset:0;display:none;overflow-y:auto;z-index:30;padding:calc(var(--st) + 14px) calc(var(--sr) + 14px) calc(var(--sb) + 48px) calc(var(--sl) + 14px)}
+body.touchmode .hud-br{bottom:calc(var(--sb) + 160px)}
+.overlay{position:fixed;inset:0;display:none;overflow-y:auto;z-index:30;padding:calc(var(--st) + 14px) calc(var(--sr) + 14px) calc(var(--sb) + 72px) calc(var(--sl) + 14px)}
 .overlay.on{display:block}
 .menu-grid{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.2fr);gap:16px;align-items:start}
 .brand h1{margin:0;font-size:84px;line-height:.82;font-weight:400;letter-spacing:.02em;color:var(--ink)}
@@ -149,7 +150,7 @@ body.touchmode .hud-br{bottom:calc(var(--sb) + 140px)}
   #map{width:100px;height:72px}
   .spd{font-size:38px}
   .tb{width:68px;height:68px}
-  .touch{bottom:calc(var(--sb) + 42px)}
+  .touch{bottom:calc(var(--sb) + 64px)}
   body.touchmode .hud-br{bottom:calc(var(--sb) + 10px);top:auto;left:50%;right:auto;transform:translateX(-50%);text-align:center}
   .center{margin-top:2vh}
   .big{font-size:64px}
@@ -278,8 +279,8 @@ import { createInput } from './assets/input.mjs';
 import { createAudio } from './assets/audio.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 import { mountFeedback } from './assets/feedback.mjs';
+import { APP_VERSION } from './assets/version.mjs';
 
-const APP_VERSION = '0.3.5';
 const $ = id => document.getElementById(id);
 const tel = createTracker('shuto-98', { version: APP_VERSION });
 const audio = createAudio();
@@ -337,7 +338,7 @@ function applyLang() {
   $('tAlbl').textContent = autoAccel ? T.tLift : T.tGas;
   $('tAico').textContent = autoAccel ? '△' : '▲';
 }
-$('langSel').addEventListener('change', e => { lang = STR[e.target.value] ? e.target.value : 'es'; store.set('Lang', lang); applyLang(); audio.beep('click'); });
+$('langSel').addEventListener('change', e => { lang = STR[e.target.value] ? e.target.value : 'es'; store.set('Lang', lang); applyLang(); feedback.sync(); audio.beep('click'); });
 
 const canvas = $('view');
 let renderer;
@@ -819,9 +820,15 @@ document.addEventListener('visibilitychange', () => {
   else audio.resume();
 });
 
-mountFeedback({
+let resumeOnClose = false;
+const feedback = mountFeedback({
   game: 'shuto-98', version: APP_VERSION, pos: 'bottom-left',
-  onOpen: () => { tel.track('feedback_open'); if (mode === 'race') setPaused(true); },
+  onOpen: via => {
+    tel.track('feedback_open', { meta: { via } });
+    resumeOnClose = mode === 'race' && !paused;
+    if (mode === 'race') setPaused(true);
+  },
+  onClose: () => { if (resumeOnClose) setPaused(false); },
   getContext: () => ({ screen: mode, car: carId, lap: race ? race.state.player.lapsDone + 1 : 0, pos: race ? race.state.player.pos : 0, time: race ? Math.round(race.state.raceTime) : 0 }),
 });
 

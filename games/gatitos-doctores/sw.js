@@ -1,11 +1,10 @@
 const PREFIX = 'gatitos-doctores-';
-const CACHE = `${PREFIX}v0.4.0`;
+const CACHE = `${PREFIX}v0.4.1`;
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/app.js',
-  './assets/feedback.js',
   './assets/style.css',
   './assets/bg-cover-ghibli.webp',
   './assets/bg-clinic-ghibli.webp',

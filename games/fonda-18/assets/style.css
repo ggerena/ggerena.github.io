@@ -4,6 +4,14 @@
   --blue: #264A86;
   --cream: #FBEFD2;
   --target: #FFD23F;
+  --fb-bg: var(--target);
+  --fb-fg: var(--ink);
+  --fb-border: 3px solid var(--ink);
+  --fb-font: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --fb-radius: 10px;
+  --fb-shadow: 3px 3px 0 var(--ink);
+  --fb-ver-color: var(--cream);
+  --dock: 66px;
   color-scheme: only light;
   font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
 }
@@ -166,17 +174,14 @@ h1 {
   .pass { padding-top: 12px; }
 }
 
-body[data-mode="play"] #gg-fb-pill.bl,
-body[data-mode="result"] #gg-fb-pill.bl { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 26px); }
-body[data-mode="result"] #gg-fb-pill.bl { left: calc(env(safe-area-inset-left, 0px) + 10px); }
-body[data-mode="play"] #gg-fb-pill.bl { left: auto; right: calc(env(safe-area-inset-right, 0px) + 114px); min-height: 42px; padding: 5px 9px; }
-body[data-mode="play"] #gg-fb-pill span[aria-hidden], body[data-mode="play"] .gg-fb-word { display: none; }
-
+@media (orientation: portrait) {
+  .menu, .libre, .result, .pass { bottom: var(--dock); padding-bottom: 8px; }
+}
 @media (min-width: 700px) {
   .menu header { padding-left: 0; min-height: 0; text-align: center; }
 }
 @media (max-height: 740px) and (orientation: portrait) {
-  .menu { gap: 8px; padding-bottom: 46px; }
+  .menu { gap: 8px; }
   .menu header { min-height: 84px; }
   .levels button { min-height: 44px; }
   #jornadas { gap: 8px; }
@@ -187,7 +192,7 @@ body[data-mode="play"] #gg-fb-pill span[aria-hidden], body[data-mode="play"] .gg
 .pwa-update {
   position: fixed;
   left: 50%;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--dock) + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 950;
   display: flex;

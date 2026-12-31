@@ -52,7 +52,6 @@ const UI = {
   resume: 'Seguir',
   soundOn: 'Sonido: sí',
   soundOff: 'Sonido: no',
-  feedback: 'Opina',
   home: 'Volver al inicio',
   endTitle: 'Fin del turno',
   attention: 'Atenciones',
@@ -965,7 +964,6 @@ const { reasonFor } = modules['copy'];
 const { FINALE, ROUNDS_PER_JOURNEY, closesJourney, closesShift, createFinale, journeyOf } = modules['journey'];
 
 const GAME_ID = 'gatitos-doctores';
-const VERSION = '0.4.0';
 const LIVES = 3;
 const MAX_LEVEL = 3;
 const ACT_MS = [7000, 6000, 5500];
@@ -1146,7 +1144,7 @@ function quitGame(g) {
   enter(g, 'over');
   g.micro = null;
 }
-return { GAME_ID, VERSION, LIVES, MAX_LEVEL, ACT_MS, INTRO_OPEN_MS, SKIP_AFTER_MS, levelFor, phaseMs, createGame, tick, accepts, send, skipJourney, pauseGame, resumeGame, quitGame };
+return { GAME_ID, LIVES, MAX_LEVEL, ACT_MS, INTRO_OPEN_MS, SKIP_AFTER_MS, levelFor, phaseMs, createGame, tick, accepts, send, skipJourney, pauseGame, resumeGame, quitGame };
 })();
 modules['input'] = (() => {
 const KEY_NAMES = {
@@ -1456,74 +1454,732 @@ function createAudio(muted) {
 }
 return { createAudio };
 })();
+modules['env'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
+const isDev = () => {
+  try { return location.protocol === 'file:' || LOCAL_HOSTS.has(location.hostname); } catch (_) { return false; }
+};
+return { isDev };
+})();
 modules['telemetry'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+// Lightweight cookieless beacon telemetry for ggerena.cl games.
+// No envía nada en dev (localhost o file:).
+const { isDev } = modules['env'];
+
 const ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
 
 const SID = (typeof crypto !== 'undefined' && crypto.randomUUID)
   ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
-  : `${Date.now().toString(36)}x`;
+  : Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
 
 const isMobile = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const isPwa = () => (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches)
-  || (typeof navigator !== 'undefined' && navigator.standalone === true);
+const isPwa = () => (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const curLang = () => (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
 
-function addLocationMeta(meta) {
-  if (typeof location === 'undefined') return;
-  if (location.hostname) meta.host = location.hostname;
-  const params = new URLSearchParams(location.search);
-  const source = params.get('r');
-  const campaign = params.get('c');
-  if (source) meta.r = source.slice(0, 32);
-  if (campaign) meta.c = campaign.slice(0, 48);
-}
-
-function pageMeta(version) {
-  const meta = { v: version };
+const siteOf = (host) => {
+  const parts = host.split('.');
+  const keep = /^[a-z]{2}$/.test(parts[parts.length - 1]) && /^(co|com|org|net|gob|gov|edu|ac)$/.test(parts[parts.length - 2]) ? 3 : 2;
+  return parts.slice(-keep).join('.');
+};
+const getRef = () => {
+  try { return document.referrer ? (siteOf(new URL(document.referrer).hostname).slice(0, 48) || 'direct') : 'direct'; }
+  catch (_) { return 'direct'; }
+};
+const getHost = () => {
+  try { return (location.hostname || '').slice(0, 48) || 'local'; }
+  catch (_) { return 'local'; }
+};
+const SOURCES = new Set(['wa', 'ig', 'x', 'li', 'fb', 'tt', 'yt', 'th', 'bsky', 'mail', 'qr', 'gh', 'dc', 'tg']);
+const getParam = (a, b) => {
+  try { const p = new URLSearchParams(location.search); const v = (p.get(a) || p.get(b) || '').trim(); return /^(?=.*[a-z])(?!.*\d{6})[\w-]{1,24}$/i.test(v) ? v : ''; }
+  catch (_) { return ''; }
+};
+const getReturning = (game) => {
   try {
-    addLocationMeta(meta);
-    if (typeof document !== 'undefined' && document.referrer) {
-      meta.ref = new URL(document.referrer).hostname;
-    } else {
-      meta.ref = 'direct';
-    }
-  } catch {
-    return meta;
-  }
-  return meta;
+    const k = 'ggSeen_' + game;
+    const seen = localStorage.getItem(k) ? 1 : 0;
+    localStorage.setItem(k, '1');
+    return seen;
+  } catch (_) { return 0; }
+};
+
+const ERROR_LIMIT = 3;
+
+const beacon = (body) => {
+  try { return navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'text/plain' })); } catch (_) { return false; }
+};
+
+function scrub(text) {
+  return String(text)
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/https?:\/\/\S+/gi, '[url]')
+    .replace(/[^\s@]+@[^\s@]+/g, '[email]')
+    .replace(/\d{6,}/g, '[n]')
+    .slice(0, 120);
 }
 
-function createTracker(game, version) {
-  const base = pageMeta(version);
+const OWN = location.origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  function track(event, data = {}) {
-    if (!ENDPOINT || typeof navigator === 'undefined') return;
+function stackPlace(err) {
+  const m = String(err.stack || '').replace(/#\S*/g, '').match(new RegExp(OWN + '/[^\\s?#:]*?([\\w.-]+\\.(?:m?js|html))(?:\\?[^\\s#:]*)?:(\\d+):\\d+'));
+  return m ? { f: m[1], l: Number(m[2]) } : { f: '', l: 0 };
+}
+
+function errorMeta(e) {
+  const err = e.reason || e.error || {};
+  const place = String(e.filename).startsWith(location.origin + '/') ? { f: e.filename.split(/[?#]/)[0].split('/').pop(), l: e.lineno || 0 } : stackPlace(err);
+  if (!/^[\w.-]+\.(m?js|html)$/.test(place.f)) place.f = '';
+  return { m: scrub(e.message || err.message || err), f: place.f.slice(0, 40), l: place.l };
+}
+
+function safeContext(fn) {
+  try { return (fn && fn()) || {}; } catch (_) { return {}; }
+}
+
+function watchErrors(send) {
+  let count = 0;
+  const onError = (e) => {
+    if (count >= ERROR_LIMIT) return;
+    count += 1;
+    try { send('js_error', { meta: errorMeta(e) }); } catch (_) {}
+  };
+  window.addEventListener('error', onError);
+  window.addEventListener('unhandledrejection', onError);
+}
+
+function watchLeaves(send, context) {
+  let active = 0;
+  let since = performance.now();
+  let visible = document.visibilityState !== 'hidden';
+  let leaves = 0;
+  const leave = () => {
+    if (!visible) return;
+    visible = false;
+    active += performance.now() - since;
+    leaves += 1;
+    send('session_end', { duration_s: Math.round(active / 1000), meta: { n: leaves, ...safeContext(context) } });
+  };
+  const back = () => { visible = true; since = performance.now(); };
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? leave() : back()));
+  window.addEventListener('pagehide', leave);
+}
+
+function createTracker(game, opts = {}) {
+  let startedAt = 0;
+  function send(event, data = {}) {
+    if (isDev()) return;
     try {
       const payload = JSON.stringify({
         game,
         event,
         sid: SID,
         device: isMobile() ? 'mobile' : 'desktop',
+        lang: curLang(),
         pwa: isPwa(),
         ...data,
-        meta: { ...base, ...(data.meta || {}) },
       });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'text/plain' }));
-      } else {
-        fetch(ENDPOINT, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
-      }
-    } catch {
+      if (!beacon(payload)) fetch(ENDPOINT, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
+    } catch (_) {}
+  }
+  const pageMeta = { ref: getRef(), host: getHost(), ret: getReturning(game) };
+  if (opts.version) pageMeta.v = opts.version;
+  const utm = getParam('utm_source', 'r').toLowerCase();
+  if (utm) pageMeta.utm = SOURCES.has(utm) ? utm : 'other';
+  const camp = getParam('utm_campaign', 'c');
+  if (camp) pageMeta.camp = camp;
+  send('page_view', { meta: pageMeta });
+  watchErrors(send);
+  watchLeaves(send, opts.context);
+  return {
+    start(data = {}) {
+      startedAt = performance.now();
+      send('game_start', data);
+    },
+    elapsed() {
+      return startedAt ? Math.max(0, Math.round((performance.now() - startedAt) / 1000)) : 0;
+    },
+    track: send,
+  };
+}
+return { createTracker };
+})();
+modules['feedback-i18n'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const COPY = {
+  es: {
+    btn: 'Opina',
+    title: 'Enviar feedback',
+    placeholder: '¿Encontraste un bug o tienes una idea para mejorar el juego?',
+    privacy: 'Envío anónimo para mejorar el juego. No incluyas datos personales (nombre, correo o teléfono). Se adjuntan datos técnicos genéricos (navegador, sistema y tamaño de pantalla).',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    cancel: 'Cerrar',
+    ok: '¡Gracias! Tu comentario se envió.',
+    tooShort: 'Escribe al menos 3 caracteres.',
+    wait: 'Espera unos segundos antes de enviar otro.',
+    err: 'No se pudo enviar. Intenta de nuevo.',
+    shot: 'Adjuntar pantallazo',
+  },
+  en: {
+    btn: 'Feedback',
+    title: 'Send feedback',
+    placeholder: 'Found a bug or have an idea to improve the game?',
+    privacy: 'Anonymous feedback to improve the game. Please do not include personal data (name, email, phone). Generic technical info (browser, OS, screen size) is attached.',
+    send: 'Send',
+    sending: 'Sending…',
+    cancel: 'Close',
+    ok: 'Thanks! Your feedback was sent.',
+    tooShort: 'Please write at least 3 characters.',
+    wait: 'Please wait a few seconds before sending again.',
+    err: 'Could not send. Please try again.',
+    shot: 'Attach screenshot',
+  },
+  pt: {
+    btn: 'Opinião',
+    title: 'Enviar opinião',
+    placeholder: 'Encontrou um bug ou tem uma ideia para melhorar o jogo?',
+    privacy: 'Envio anônimo para melhorar o jogo. Não inclua dados pessoais (nome, e-mail ou telefone). São anexados dados técnicos genéricos (navegador, sistema e tamanho da tela).',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    cancel: 'Fechar',
+    ok: 'Obrigado! Seu comentário foi enviado.',
+    tooShort: 'Escreva pelo menos 3 caracteres.',
+    wait: 'Aguarde alguns segundos antes de enviar outro.',
+    err: 'Não foi possível enviar. Tente novamente.',
+    shot: 'Anexar captura',
+  },
+  ja: {
+    btn: 'かんそう',
+    title: 'かんそうを おくる',
+    placeholder: 'へんな ところや、いい アイデアを おしえて ください',
+    privacy: 'なまえは わかりません。ゲームを よく するために つかいます。なまえ、メール、でんわばんごうは 書かないで ください。ブラウザ、OS、画面の 大きさも いっしょに おくります。',
+    send: 'おくる',
+    sending: 'おくっています…',
+    cancel: 'とじる',
+    ok: 'ありがとうございます！おくりました。',
+    tooShort: '3文字 いじょう 書いて ください。',
+    wait: '少し まって から、もう一度 おくって ください。',
+    err: 'おくれませんでした。もう一度 おねがいします。',
+    shot: '画面の しゃしんも おくる',
+  },
+  zh: {
+    btn: '反馈',
+    title: '发送反馈',
+    placeholder: '发现了问题或有改进建议？欢迎告诉我们',
+    privacy: '匿名提交，仅用于改进游戏。请勿包含个人信息（姓名、邮箱或电话）。系统会自动附带浏览器、系统和屏幕尺寸信息。',
+    send: '发送',
+    sending: '发送中…',
+    cancel: '关闭',
+    ok: '感谢！你的反馈已发送。',
+    tooShort: '请至少输入3个字符。',
+    wait: '请稍等几秒再发送。',
+    err: '发送失败，请重试。',
+    shot: '附加截图',
+  },
+  ko: {
+    btn: '의견',
+    title: '의견 보내기',
+    placeholder: '버그를 발견했거나 게임을 개선할 아이디어가 있나요?',
+    privacy: '게임 개선을 위한 익명 전송입니다. 개인정보(이름, 이메일, 전화번호)는 입력하지 마세요. 일반적인 기술 정보(브라우저, 운영체제, 화면 크기)가 함께 전송됩니다.',
+    send: '보내기',
+    sending: '보내는 중…',
+    cancel: '닫기',
+    ok: '감사합니다! 의견이 전송되었어요.',
+    tooShort: '3자 이상 입력해 주세요.',
+    wait: '잠시 후 다시 보내 주세요.',
+    err: '전송하지 못했어요. 다시 시도해 주세요.',
+    shot: '스크린샷 첨부',
+  },
+  nl: {
+    btn: 'Feedback',
+    title: 'Feedback sturen',
+    placeholder: 'Een bug gevonden of een idee om het spel te verbeteren?',
+    privacy: 'Anonieme feedback om het spel te verbeteren. Vul geen persoonsgegevens in (naam, e-mail, telefoon). Algemene technische info (browser, besturingssysteem, schermgrootte) wordt meegestuurd.',
+    send: 'Versturen',
+    sending: 'Versturen…',
+    cancel: 'Sluiten',
+    ok: 'Bedankt! Je feedback is verstuurd.',
+    tooShort: 'Schrijf minstens 3 tekens.',
+    wait: 'Wacht een paar seconden voordat je opnieuw verstuurt.',
+    err: 'Versturen mislukt. Probeer het opnieuw.',
+    shot: 'Screenshot bijvoegen',
+  },
+  it: {
+    btn: 'Opinione',
+    title: 'Invia un’opinione',
+    placeholder: 'Hai trovato un bug o hai un’idea per migliorare il gioco?',
+    privacy: 'Invio anonimo per migliorare il gioco. Non inserire dati personali (nome, e-mail o telefono). Vengono allegati dati tecnici generici (browser, sistema e dimensioni dello schermo).',
+    send: 'Invia',
+    sending: 'Invio in corso…',
+    cancel: 'Chiudi',
+    ok: 'Grazie! Il tuo commento è stato inviato.',
+    tooShort: 'Scrivi almeno 3 caratteri.',
+    wait: 'Attendi qualche secondo prima di inviarne un altro.',
+    err: 'Invio non riuscito. Riprova.',
+    shot: 'Allega screenshot',
+  },
+  fr: {
+    btn: 'Avis',
+    title: 'Envoyer un avis',
+    placeholder: 'Vous avez trouvé un bug ou avez une idée pour améliorer le jeu ?',
+    privacy: 'Envoi anonyme pour améliorer le jeu. N’indiquez aucune donnée personnelle (nom, e-mail ou téléphone). Des informations techniques génériques (navigateur, système et taille d’écran) sont jointes.',
+    send: 'Envoyer',
+    sending: 'Envoi…',
+    cancel: 'Fermer',
+    ok: 'Merci ! Votre avis a été envoyé.',
+    tooShort: 'Écrivez au moins 3 caractères.',
+    wait: 'Patientez quelques secondes avant d’en envoyer un autre.',
+    err: 'Échec de l’envoi. Réessayez.',
+    shot: 'Joindre une capture d’écran',
+  },
+  de: {
+    btn: 'Feedback',
+    title: 'Feedback senden',
+    placeholder: 'Hast du einen Fehler gefunden oder eine Idee, um das Spiel zu verbessern?',
+    privacy: 'Anonymes Feedback zur Verbesserung des Spiels. Bitte keine persönlichen Daten angeben (Name, E-Mail, Telefon). Allgemeine technische Angaben (Browser, Betriebssystem, Bildschirmgröße) werden mitgesendet.',
+    send: 'Senden',
+    sending: 'Wird gesendet…',
+    cancel: 'Schließen',
+    ok: 'Danke! Dein Feedback wurde gesendet.',
+    tooShort: 'Bitte schreibe mindestens 3 Zeichen.',
+    wait: 'Bitte warte ein paar Sekunden, bevor du erneut sendest.',
+    err: 'Senden fehlgeschlagen. Bitte versuche es erneut.',
+    shot: 'Screenshot anhängen',
+  },
+};
+
+const getLang = () => {
+  const l = (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
+  return COPY[l] ? l : 'es';
+};
+return { COPY, getLang };
+})();
+modules['feedback-style'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const FB_CSS = `
+    #gg-fb-dock{position:fixed;z-index:9990;display:flex;align-items:center;gap:8px;pointer-events:none}
+    #gg-fb-dock.bl{left:var(--fb-left,calc(env(safe-area-inset-left,0px) + 8px));bottom:var(--fb-bottom,calc(env(safe-area-inset-bottom,0px) + 8px))}
+    #gg-fb-dock.br{flex-direction:row-reverse;right:var(--fb-right,calc(env(safe-area-inset-right,0px) + 8px));bottom:var(--fb-bottom,calc(env(safe-area-inset-bottom,0px) + 8px))}
+    #gg-fb-dock.tl{left:var(--fb-left,calc(env(safe-area-inset-left,0px) + 8px));top:var(--fb-top,calc(env(safe-area-inset-top,0px) + 8px))}
+    #gg-fb-version{color:var(--fb-ver-color,#f4f4f6);font:600 12px/1.1 var(--fb-font,system-ui,-apple-system,sans-serif);text-shadow:0 1px 3px rgba(0,0,0,.8);user-select:none;-webkit-user-select:none}
+    #gg-fb-version.dev{pointer-events:auto;padding:12px 4px;touch-action:manipulation}
+    #gg-fb-btn{pointer-events:auto;box-sizing:border-box;flex:none;width:48px;height:48px;min-width:48px;margin:0;padding:0;display:grid;place-items:center;border:var(--fb-border,1px solid rgba(255,255,255,.28));border-radius:var(--fb-radius,999px);background:var(--fb-bg,rgba(20,22,28,.76));color:var(--fb-fg,#f4f4f6);font:600 22px/1 var(--fb-font,system-ui,-apple-system,sans-serif);box-shadow:var(--fb-shadow,0 2px 8px rgba(0,0,0,.28));cursor:pointer;touch-action:manipulation}
+    #gg-fb-btn:focus-visible{outline:2px solid #f7c948;outline-offset:2px}
+    #gg-fb-backdrop{position:fixed;inset:0;height:100dvh;box-sizing:border-box;z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;background:rgba(10,12,18,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    @media (min-height:700px) and (pointer:fine){#gg-fb-backdrop{align-items:center}}
+    #gg-fb-backdrop.open{display:flex}
+    #gg-fb-box{box-sizing:border-box;width:min(100%,400px);background:#1b1f2a;color:#f3f5f8;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px;font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:left;text-shadow:none}
+    #gg-fb-box *{box-sizing:border-box}
+    #gg-fb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    #gg-fb-title{margin:0;font:700 17px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;text-shadow:none}
+    #gg-fb-ver{font:600 12px/1.2 system-ui,-apple-system,sans-serif;color:#b8c0d4;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:999px;white-space:nowrap}
+    #gg-fb-text{display:block;width:100%;min-height:96px;max-height:200px;margin:0;padding:10px 12px;background:#11141c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;resize:vertical}
+    #gg-fb-text::placeholder{color:rgba(255,255,255,.45);opacity:1}
+    #gg-fb-text:focus{outline:2px solid #f7c948;outline-offset:1px;border-color:transparent}
+    #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font:500 12.5px/1.2 system-ui,-apple-system,sans-serif;color:#a8b2c8}
+    #gg-fb-home{color:#a8b2c8;text-decoration:none;padding:4px 0}#gg-fb-home:hover,#gg-fb-home:focus-visible{color:#f7c948;text-decoration:underline}
+    #gg-fb-priv{margin:0 0 8px;font:400 12.5px/1.4 system-ui,-apple-system,sans-serif;color:#aeb7cc}
+    #gg-fb-status{min-height:18px;margin:0 0 8px;font:600 14px/1.35 system-ui,-apple-system,sans-serif}
+    #gg-fb-status.ok{color:#6ee7b7}
+    #gg-fb-status.err{color:#fca5a5}
+    #gg-fb-actions{display:flex;justify-content:flex-end;gap:8px}
+    #gg-fb-actions button{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.18);font:600 16px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:none;text-shadow:none;touch-action:manipulation}
+    #gg-fb-cancel{background:transparent;color:#d6dce8}
+    #gg-fb-send{background:#f7c948;color:#141720;border-color:transparent}
+    #gg-fb-send:disabled{opacity:.55;cursor:not-allowed}
+    #gg-fb-cancel:focus-visible,#gg-fb-send:focus-visible{outline:2px solid #f7c948;outline-offset:2px}
+    #gg-fb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+    #gg-fb-dev{position:fixed;z-index:9991;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(20,22,28,.8);color:#fff;font:600 15px/1 system-ui,sans-serif;cursor:pointer;opacity:.8;box-shadow:0 2px 8px rgba(0,0,0,.3);touch-action:manipulation}
+    #gg-fb-dev:hover{opacity:1}
+    #gg-fb-shot-wrap{margin:6px 0 8px}
+    #gg-fb-shot-img{display:block;max-width:100%;max-height:130px;border-radius:8px;border:1px solid rgba(255,255,255,.18);margin-bottom:4px;background:#000}
+    #gg-fb-shot-lbl{display:inline-flex;align-items:center;gap:8px;min-height:40px;font:500 13px/1.2 system-ui,-apple-system,sans-serif;color:#d6dce8;cursor:pointer}
+    #gg-fb-shot-chk{width:18px;height:18px;margin:0;accent-color:#f7c948}
+`;
+
+return { FB_CSS };
+})();
+modules['feedback-dom'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const { FB_CSS } = modules['feedback-style'];
+
+const POS_CLASS = { 'bottom-left': 'bl', 'bottom-right': 'br', 'top-left': 'tl' };
+
+function createFeedbackDom({ pos, version, dev, home }) {
+  const style = document.createElement('style');
+  style.textContent = FB_CSS;
+  document.head.appendChild(style);
+
+  const dock = document.createElement('div');
+  dock.id = 'gg-fb-dock';
+  dock.className = POS_CLASS[pos] || 'bl';
+  dock.innerHTML = '<span id="gg-fb-version"></span><button id="gg-fb-btn" type="button"><span aria-hidden="true">💬</span></button>';
+  const verTag = dock.querySelector('#gg-fb-version');
+  verTag.textContent = `v${version}`;
+  verTag.classList.toggle('dev', dev);
+  const btn = dock.querySelector('#gg-fb-btn');
+
+  const devBtn = document.createElement('button');
+  devBtn.id = 'gg-fb-dev';
+  devBtn.type = 'button';
+  devBtn.title = 'Dev screenshot feedback';
+  devBtn.setAttribute('aria-label', 'Dev screenshot feedback');
+  devBtn.textContent = '🐛';
+  devBtn.hidden = true;
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'gg-fb-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-labelledby', 'gg-fb-title');
+  backdrop.innerHTML = `
+    <div id="gg-fb-box">
+      <div id="gg-fb-head">
+        <h2 id="gg-fb-title"></h2>
+        <span id="gg-fb-ver"></span>
+      </div>
+      <textarea id="gg-fb-text" maxlength="500" rows="4"></textarea>
+      <div id="gg-fb-meta">${home ? '<a id="gg-fb-home" href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a>' : '<span></span>'}<span id="gg-fb-count">0/500</span></div>
+      <div id="gg-fb-shot-wrap" hidden>
+        <img id="gg-fb-shot-img" alt="">
+        <label id="gg-fb-shot-lbl"><input id="gg-fb-shot-chk" type="checkbox" checked><span id="gg-fb-shot-txt"></span></label>
+      </div>
+      <input id="gg-fb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p id="gg-fb-priv"></p>
+      <p id="gg-fb-status" role="status" aria-live="polite"></p>
+      <div id="gg-fb-actions">
+        <button id="gg-fb-cancel" type="button"></button>
+        <button id="gg-fb-send" type="button"></button>
+      </div>
+    </div>
+  `;
+
+  backdrop.querySelector('#gg-fb-ver').textContent = `v${version}`;
+
+  document.body.appendChild(dock);
+  document.body.appendChild(devBtn);
+  document.body.appendChild(backdrop);
+  return { dock, verTag, btn, devBtn, backdrop };
+}
+
+return { createFeedbackDom };
+})();
+modules['feedback-data'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const { getLang } = modules['feedback-i18n'];
+
+function detectOS() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iOS';
+  if (/Android/i.test(ua)) return 'Android';
+  if (/CrOS/i.test(ua)) return 'ChromeOS';
+  if (/Windows/i.test(ua)) return 'Windows';
+  if (/Mac OS X|Macintosh/i.test(ua)) return 'macOS';
+  if (/Linux/i.test(ua)) return 'Linux';
+  return 'Other';
+}
+
+const BROWSERS = [
+  [/Edg\//i, 'Edge'],
+  [/OPR\/|Opera/i, 'Opera'],
+  [/SamsungBrowser/i, 'Samsung'],
+  [/Firefox\/|FxiOS/i, 'Firefox'],
+  [/Chrome\/|CriOS/i, 'Chrome'],
+  [/Safari\//i, 'Safari'],
+];
+
+function detectBrowser() {
+  if (navigator.brave) return 'Brave';
+  const ua = navigator.userAgent || '';
+  const match = BROWSERS.find(([pattern]) => pattern.test(ua));
+  return match ? match[1] : 'Other';
+}
+
+function mediaMatches(query) {
+  return typeof matchMedia === 'function' && matchMedia(query).matches;
+}
+
+function deviceInfo() {
+  return {
+    device: mediaMatches('(pointer: coarse)') ? 'mobile' : 'desktop',
+    os: detectOS(),
+    browser: detectBrowser(),
+    viewport: roundedViewport(),
+    lang: getLang(),
+    pwa: mediaMatches('(display-mode: standalone)') || navigator.standalone === true,
+  };
+}
+
+function roundedDpr() {
+  return Math.round((window.devicePixelRatio || 1) * 10) / 10;
+}
+
+function readContext(getContext) {
+  if (typeof getContext !== 'function') return {};
+  try { return getContext() || {}; } catch (_) { return {}; }
+}
+
+function roundedViewport() {
+  const w = Math.max(10, Math.round(window.innerWidth / 10) * 10);
+  const h = Math.max(10, Math.round(window.innerHeight / 10) * 10);
+  return `${w}x${h}`;
+}
+
+function findMainCanvas() {
+  let best = null;
+  let bestArea = 0;
+  for (const c of document.querySelectorAll('canvas')) {
+    const area = (c.width || 0) * (c.height || 0);
+    if (area > bestArea) { best = c; bestArea = area; }
+  }
+  return best;
+}
+
+function encodeCanvas(src) {
+  const maxW = 480;
+  const scale = src.width > maxW ? maxW / src.width : 1;
+  const tmp = document.createElement('canvas');
+  tmp.width = Math.max(1, Math.round(src.width * scale));
+  tmp.height = Math.max(1, Math.round(src.height * scale));
+  const ctx = tmp.getContext('2d');
+  if (!ctx) return '';
+  ctx.drawImage(src, 0, 0, tmp.width, tmp.height);
+  for (const q of [0.72, 0.55]) {
+    let data = tmp.toDataURL('image/webp', q);
+    if (!data.startsWith('data:image/webp')) data = tmp.toDataURL('image/jpeg', q);
+    if (data.length <= 92160) return data;
+  }
+  return '';
+}
+
+function captureCanvasShot(captureCanvas) {
+  try {
+    if (typeof captureCanvas === 'function') {
+      const custom = captureCanvas();
+      if (typeof custom === 'string' && custom.startsWith('data:image/')) return custom;
+      if (custom && custom.width && custom.height) return encodeCanvas(custom);
+    }
+    const c = findMainCanvas();
+    return c ? encodeCanvas(c) : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function buildFeedbackPayload({ game, version, message, hp, getContext, dev, shot }) {
+  const context = { dpr: roundedDpr(), ...readContext(getContext) };
+  if (dev) {
+    context.dev = true;
+    context.screen = `${screen.width}x${screen.height}`;
+    context.url = location.pathname;
+  }
+  const payload = { game, message, hp, ...deviceInfo(), app_version: version, context };
+  if (shot) payload.screenshot = shot;
+  return payload;
+}
+return { captureCanvasShot, buildFeedbackPayload };
+})();
+modules['feedback'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+// Cáscara canónica: botón 💬, versión y modal de feedback anónimo.
+const { isDev } = modules['env'];
+const { COPY, getLang } = modules['feedback-i18n'];
+const { createFeedbackDom } = modules['feedback-dom'];
+const { buildFeedbackPayload, captureCanvasShot } = modules['feedback-data'];
+
+
+const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
+const COOLDOWN_MS = 15000;
+const CLOSE_AFTER_MS = 2000;
+const STOP_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'];
+
+function safeCall(fn, arg) {
+  try { fn?.(arg); } catch (_) {}
+}
+
+function draftProblem(message, lastSentAt) {
+  if (message.length < 3) return 'tooShort';
+  return Date.now() - lastSentAt < COOLDOWN_MS ? 'wait' : '';
+}
+
+async function postFeedback(payload) {
+  const res = await fetch(FEEDBACK_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
+function pageLock(backdrop) {
+  let inerted = [];
+  return {
+    lock() {
+      inerted = [...document.body.children].filter((el) => el !== backdrop && !el.inert);
+      inerted.forEach((el) => { el.inert = true; });
+    },
+    unlock() {
+      inerted.forEach((el) => { el.inert = false; });
+      inerted = [];
+    },
+  };
+}
+
+function onSevenTaps(el, unlock) {
+  let taps = 0;
+  let timer = 0;
+  el.addEventListener('click', () => {
+    taps += 1;
+    clearTimeout(timer);
+    timer = setTimeout(() => { taps = 0; }, 4000);
+    if (taps >= 7) {
+      taps = 0;
+      unlock();
+    }
+  });
+}
+
+function modalParts(backdrop) {
+  const q = (id) => backdrop.querySelector(`#gg-fb-${id}`);
+  return {
+    title: q('title'), text: q('text'), count: q('count'), priv: q('priv'), status: q('status'),
+    hp: q('hp'), cancel: q('cancel'), send: q('send'),
+    shotWrap: q('shot-wrap'), shotImg: q('shot-img'), shotChk: q('shot-chk'), shotTxt: q('shot-txt'),
+  };
+}
+
+function setStatus(ui, text, kind = '') {
+  ui.status.textContent = text;
+  ui.status.className = kind;
+}
+
+function paintCopy(ui, btn, version, sending) {
+  const t = COPY[getLang()];
+  btn.setAttribute('aria-label', `${t.btn} (v${version})`);
+  btn.title = t.btn;
+  ui.title.textContent = t.title;
+  ui.text.placeholder = t.placeholder;
+  ui.text.setAttribute('aria-label', t.title);
+  ui.priv.textContent = t.privacy;
+  ui.shotTxt.textContent = t.shot;
+  ui.cancel.textContent = t.cancel;
+  ui.send.textContent = sending ? t.sending : t.send;
+}
+
+function createModal(dom, opts) {
+  const { btn, backdrop } = dom;
+  const ui = modalParts(backdrop);
+  const page = pageLock(backdrop);
+  let lastSentAt = 0;
+  let sending = false;
+  let opener = null;
+  let shot = '';
+  let closeTimer = 0;
+
+  const isOpen = () => backdrop.classList.contains('open');
+  const sync = () => paintCopy(ui, btn, opts.version, sending);
+
+  function open(via = 'button') {
+    if (isOpen()) return;
+    clearTimeout(closeTimer);
+    opener = document.activeElement;
+    shot = captureCanvasShot(opts.captureCanvas);
+    ui.shotWrap.hidden = !shot;
+    ui.shotChk.checked = via === 'dev';
+    if (shot) ui.shotImg.src = shot;
+    ui.send.disabled = sending;
+    safeCall(opts.onOpen, via);
+    sync();
+    setStatus(ui, '');
+    backdrop.classList.add('open');
+    page.lock();
+    ui.text.focus();
+  }
+
+  function close() {
+    if (!isOpen()) return;
+    clearTimeout(closeTimer);
+    backdrop.classList.remove('open');
+    page.unlock();
+    safeCall(opts.onClose);
+    (opener?.isConnected ? opener : btn).focus();
+  }
+
+  async function send() {
+    if (sending) return;
+    const message = ui.text.value.trim();
+    const problem = draftProblem(message, lastSentAt);
+    if (problem) {
+      setStatus(ui, COPY[getLang()][problem], 'err');
       return;
+    }
+    sending = true;
+    let sent = false;
+    ui.send.disabled = true;
+    setStatus(ui, '');
+    sync();
+    try {
+      await postFeedback(buildFeedbackPayload({
+        ...opts, message, hp: ui.hp.value, dev: isDev(), shot: ui.shotChk.checked ? shot : '',
+      }));
+      sent = true;
+      lastSentAt = Date.now();
+      ui.text.value = '';
+      ui.count.textContent = '0/500';
+      setStatus(ui, COPY[getLang()].ok, 'ok');
+      if (isOpen()) closeTimer = setTimeout(close, CLOSE_AFTER_MS);
+    } catch {
+      setStatus(ui, COPY[getLang()].err, 'err');
+    } finally {
+      sending = false;
+      ui.send.disabled = sent;
+      sync();
     }
   }
 
-  if (typeof window !== 'undefined') {
-    track('page_view', { level: typeof location !== 'undefined' ? location.pathname : '/' });
+  ui.cancel.addEventListener('click', close);
+  ui.send.addEventListener('click', send);
+  ui.text.addEventListener('input', () => { ui.count.textContent = `${ui.text.value.length}/500`; });
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  window.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') close();
+  }, true);
+
+  return { open, close, sync, isOpen };
+}
+
+function mountFeedback({ game, version, pos = 'bottom-left', home = true, getContext, onOpen, onClose, onVersionSecret, captureCanvas } = {}) {
+  if (document.getElementById('gg-fb-dock')) return undefined;
+  const dev = isDev();
+  const dom = createFeedbackDom({ pos, version, dev, home });
+  const modal = createModal(dom, { game, version, getContext, onOpen, onClose, captureCanvas });
+
+  dom.btn.addEventListener('click', () => modal.open('button'));
+  dom.devBtn.addEventListener('click', () => modal.open('dev'));
+  if (dev) {
+    onSevenTaps(dom.verTag, () => {
+      dom.devBtn.hidden = false;
+      safeCall(onVersionSecret);
+    });
+  }
+  for (const el of [dom.dock, dom.devBtn, dom.backdrop]) {
+    for (const type of STOP_EVENTS) el.addEventListener(type, (e) => e.stopPropagation());
   }
 
-  return { track };
+  modal.sync();
+  return modal;
 }
-return { createTracker };
+return { mountFeedback, isDev };
+})();
+modules['version'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const APP_VERSION = '0.4.1';
+return { APP_VERSION };
 })();
 modules['layout'] = (() => {
 const { clamp, FIELD_H } = modules['micro-core'];
@@ -4221,12 +4877,14 @@ function registerWorker() {
 return { registerWorker };
 })();
 modules['main'] = (() => {
-const { GAME_ID, VERSION, accepts, createGame, pauseGame, quitGame, resumeGame, send, skipJourney, tick } = modules['game'];
+const { GAME_ID, accepts, createGame, pauseGame, quitGame, resumeGame, send, skipJourney, tick } = modules['game'];
 const { gestureOf, stepsOf } = modules['microgames'];
 const { beatsHeard } = modules['micro-frecuencia'];
 const { createInput } = modules['input'];
 const { createAudio } = modules['audio'];
 const { createTracker } = modules['telemetry'];
+const { mountFeedback } = modules['feedback'];
+const { APP_VERSION } = modules['version'];
 const { fieldMap, layoutFor } = modules['layout'];
 const { paint } = modules['view'];
 const { preloadBackdrops } = modules['backdrop'];
@@ -4280,7 +4938,7 @@ const app = {
 };
 
 const audio = createAudio(app.muted);
-const tracker = createTracker(GAME_ID, VERSION);
+const tracker = createTracker(GAME_ID, { version: APP_VERSION });
 
 function setMode(mode, focusId) {
   app.mode = mode;
@@ -4308,7 +4966,7 @@ function showOver(g) {
   $('over-title').textContent = g.discharged ? UI.discharged : UI.endTitle;
   document.body.dataset.discharged = String(g.discharged);
   audio.play(g.discharged ? 'relief' : 'over');
-  tracker.track('run_end', runData(g));
+  tracker.track('game_over', runData(g));
   setMode('over', g.discharged ? 'btn-endless-over' : 'btn-retry');
 }
 
@@ -4440,7 +5098,7 @@ function play(endless = false) {
   app.pointer = null;
   app.last = performance.now();
   setMode('play');
-  tracker.track('run_start', { level: '1', meta: { mode: endless ? 'endless' : 'shift' } });
+  tracker.start({ level: '1', meta: { mode: endless ? 'endless' : 'shift' } });
   handle([{ type: 'journey', index: 0, healed: false }]);
 }
 
@@ -4514,22 +5172,23 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-const feedback = window.mountFeedback({
+let pausedByFeedback = false;
+
+mountFeedback({
   game: GAME_ID,
-  version: VERSION,
+  version: APP_VERSION,
   captureCanvas: () => canvas,
   getContext: () => ({ screen: app.mode, ...(app.game ? { level: app.game.level, round: app.game.round, score: app.game.wins, slug: app.game.micro?.id || '' } : {}) }),
-  onOpen: (via) => tracker.track('feedback_open', { meta: { via } }),
+  onOpen: (via) => {
+    pausedByFeedback = app.mode === 'play';
+    pause();
+    tracker.track('feedback_open', { meta: { via } });
+  },
+  onClose: () => {
+    if (pausedByFeedback && app.mode === 'paused') resume();
+  },
 });
 
-document.querySelectorAll('[data-version]').forEach((button) => {
-  button.textContent = `v${VERSION}`;
-  button.setAttribute('aria-label', `Versión ${VERSION}. ${UI.feedback}`);
-  button.addEventListener('click', () => {
-    pause();
-    feedback.open('version');
-  });
-});
 $('btn-play').addEventListener('click', () => play());
 $('btn-endless').addEventListener('click', () => play(true));
 $('btn-endless-over').addEventListener('click', () => play(true));
@@ -4538,8 +5197,6 @@ $('btn-resume').addEventListener('click', resume);
 $('btn-pause').addEventListener('click', pause);
 $('btn-pause-menu').addEventListener('click', home);
 $('btn-sound').addEventListener('click', toggleSound);
-$('btn-pause-fb').addEventListener('click', () => feedback.open('pause'));
-$('btn-result-fb').addEventListener('click', () => feedback.open('result'));
 window.addEventListener('resize', onResize);
 
 paintSound();

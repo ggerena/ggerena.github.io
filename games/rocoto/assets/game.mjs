@@ -5,25 +5,24 @@ import {Input} from './input.mjs?v=38';
 import {t,lang,setLang,pick} from './i18n.mjs?v=45';
 import {sfx,music,wake,sleep,setMuted} from './sound.mjs?v=40';
 import {C} from './pixel.mjs?v=36';
-import {createTracker} from './telemetry.mjs?v=34';
-import {mountFeedback} from './feedback.mjs?v=42';
+import {APP_VERSION} from './version.mjs?v=1';
+import {createTracker} from './telemetry.mjs?v=35';
+import {mountFeedback} from './feedback.mjs?v=43';
 import * as intro from './intro.mjs?v=33';
 import {closeLangMenu} from './lang-menu.mjs?v=32';
 import {S,view,save,persist,unlocked,hasProgress,calmScreen,loadFlag,scene,input,mountPlay,$,app,canvas,still,clamp,say,moveText} from './state.mjs?v=31';
-import {compose} from './panels.mjs?v=31';
+import {compose} from './panels.mjs?v=32';
 import {addPanelButtons,addChromeButtons,makeControlNode} from './buttons.mjs?v=31';
 import {react,talk,PARTY} from './reactions.mjs?v=31';
-import {loadShareArt,doShare} from './share.mjs?v=31';
+import {loadShareArt,doShare} from './share.mjs?v=32';
 import {draw} from './overlay.mjs?v=31';
-const APP_VERSION='0.8.3';
 const playContext=()=>({screen:S.screen,level:S.world?.level?.code||null,notes:S.world?.notesGot??null});
 const tel=createTracker('rocoto',{version:APP_VERSION,context:playContext});
-const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,pos:'bottom-left',onOpen:pauseForFeedback,getContext:playContext});
+const feedback=mountFeedback({game:'rocoto',version:APP_VERSION,onOpen:pauseForFeedback,getContext:playContext});
 function pauseForFeedback(via){
   tel.track('feedback_open',{meta:{via}});
   actions.pause();
 }
-const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 const VERSION=7,LANG='rocotoLang',SEEN='rocotoIntroSeen';
 const controls=$('controls');
@@ -35,7 +34,7 @@ function localize(){
   document.querySelector('meta[name="description"]').content=t('description');
   $('keysHelp').textContent=t('keysHelp');
   for(const id of ['share','install'])$(id).setAttribute('aria-label',t(id));
-  feedback?.sync();
+  feedback.sync();
 }
 function useLang(value){
   setLang(value);
@@ -67,6 +66,7 @@ function layout(){
     {id:'jump',x:view.w-right-6-big,y:low-big,w:big,h:big},
     side?{id:'merge',x:view.w-right-6-big-50,y:low-40,w:46,h:40}:{id:'merge',x:view.w-right-6-big,y:low-big-46,w:big,h:40},
   ].map(p=>({...p,x:Math.round(p.x),y:Math.round(p.y)}));
+  document.documentElement.style.setProperty('--pads-top',(view.h-view.pads[0].y)*view.css+'px');
   if(input)input.zones=view.pads.map(p=>({id:p.id,x:p.x*view.css,y:p.y*view.css,w:p.w*view.css,h:p.h*view.css}));
   frameScene();
   refresh();
@@ -166,7 +166,6 @@ const actions={
   again(){S.via='again';startLevel(S.level);},
   next(){S.via='next';startLevel(S.level+1);},
   menu(){showMenu();},
-  feedback(){openFeedback(S.screen);},
   mute(){save.muted=!save.muted;setMuted(save.muted);persist();refresh();},
   gyro:toggleGyro,
   install:promptInstall,
@@ -291,7 +290,7 @@ function tickScreen(dt,world,screen){
   return false;
 }
 function update(dt){
-  if(feedback?.isOpen())return;
+  if(feedback.isOpen())return;
   S.t+=dt;S.since+=dt;
   const {world,screen}=S;
   const singing=tickScreen(dt,world,screen);

@@ -1,4 +1,4 @@
-const CACHE = 'goma-y-lapiz-v0.4.1';
+const CACHE = 'goma-y-lapiz-v0.4.2';
 const FILES = [
   './',
   './index.html',
@@ -6,7 +6,12 @@ const FILES = [
   './assets/build.mjs',
   './assets/duel-render.mjs',
   './assets/effects.mjs',
+  './assets/env.mjs',
   './assets/erase.mjs',
+  './assets/feedback-data.mjs',
+  './assets/feedback-dom.mjs',
+  './assets/feedback-i18n.mjs',
+  './assets/feedback-style.mjs',
   './assets/feedback.mjs',
   './assets/game.mjs',
   './assets/goma-render.mjs',
@@ -38,6 +43,7 @@ const FILES = [
   './assets/telemetry.mjs',
   './assets/themes.mjs',
   './assets/tinta-render.mjs',
+  './assets/version.mjs',
   './assets/world.mjs',
 ];
 

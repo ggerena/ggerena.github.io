@@ -1,4 +1,3 @@
-export const APP_VERSION = '0.4.1';
 export const STORAGE_KEY = 'goma-y-lapiz:v1';
 
 export const LOGICAL_W = 390;

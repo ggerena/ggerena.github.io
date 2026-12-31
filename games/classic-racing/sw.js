@@ -1,4 +1,4 @@
-const CACHE = 'classic-racing-v0.8.30';
+const CACHE = 'classic-racing-v0.8.31';
 const FILES = [
   './',
   './index.html',
@@ -40,7 +40,12 @@ const FILES = [
   './assets/second-finger.mjs',
   './assets/version.mjs',
   './assets/telemetry.mjs',
+  './assets/env.mjs',
   './assets/feedback.mjs',
+  './assets/feedback-data.mjs',
+  './assets/feedback-dom.mjs',
+  './assets/feedback-i18n.mjs',
+  './assets/feedback-style.mjs',
   './assets/render/lcd.mjs',
   './assets/render/arcade-hud.mjs',
   './assets/render/topdown.mjs',

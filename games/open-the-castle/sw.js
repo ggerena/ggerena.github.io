@@ -1,4 +1,4 @@
-const CACHE = 'open-the-castle-v0.1.1';
+const CACHE = 'open-the-castle-v0.1.2';
 const FILES = [
   './',
   './index.html',

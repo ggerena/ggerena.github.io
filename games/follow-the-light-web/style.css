@@ -4,6 +4,12 @@
   --muted: #8f9ab4;
   --gold: #ffd36b;
   --gold-deep: #e6a640;
+  --fb-bg: radial-gradient(circle at 50% 40%, rgba(255, 211, 107, 0.34), rgba(14, 16, 28, 0.88) 72%);
+  --fb-fg: var(--gold);
+  --fb-border: 1px solid rgba(255, 211, 107, 0.55);
+  --fb-radius: 50%;
+  --fb-shadow: 0 0 18px rgba(255, 200, 90, 0.4);
+  --fb-ver-color: #ffe39a;
   color-scheme: dark;
 }
 
@@ -256,7 +262,7 @@ h2 {
 #toast {
   position: fixed;
   left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom));
+  bottom: calc(68px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 40;
   margin: 0;

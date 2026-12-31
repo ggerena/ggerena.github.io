@@ -1,5 +1,5 @@
 const PREFIX = 'ftl-web-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v0.2.4';
 const FILES = [
   './',
   'index.html',
@@ -22,8 +22,14 @@ const FILES = [
   'sprites.mjs',
   'view.mjs',
   'manifest.webmanifest',
+  'assets/env.mjs',
   'assets/feedback.mjs',
+  'assets/feedback-data.mjs',
+  'assets/feedback-dom.mjs',
+  'assets/feedback-i18n.mjs',
+  'assets/feedback-style.mjs',
   'assets/telemetry.mjs',
+  'assets/version.mjs',
   'assets/icon-192.png',
   'assets/icon-512.png',
 ];

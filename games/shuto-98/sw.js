@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE = 'shuto98-v14';
+const CACHE = 'shuto98-v0.3.6';
 const FILES = [
   './',
   './index.html',
@@ -23,7 +23,13 @@ const FILES = [
   './assets/audio.mjs',
   './assets/i18n.mjs',
   './assets/telemetry.mjs',
+  './assets/env.mjs',
+  './assets/version.mjs',
   './assets/feedback.mjs',
+  './assets/feedback-data.mjs',
+  './assets/feedback-dom.mjs',
+  './assets/feedback-i18n.mjs',
+  './assets/feedback-style.mjs',
   './assets/jersey10.ttf',
   './assets/jersey10-OFL.txt',
   './assets/dotgothic16-ja.ttf',

@@ -1,4 +1,5 @@
-import { APP_VERSION, TRACKS, buildChart, buildDemo, songLength } from './rules.mjs';
+import { APP_VERSION } from './version.mjs';
+import { TRACKS, buildChart, buildDemo, songLength } from './rules.mjs';
 import { createJudge } from './judge.mjs';
 import { createAudio } from './audio.mjs';
 import { createInput } from './input.mjs';
@@ -29,6 +30,7 @@ let swapped = store.get('swap', '0') === '1';
 let lastFrame = performance.now();
 let starting = false;
 let feedback = null;
+let resumeAfterFeedback = false;
 
 audio.setMuted(muted);
 
@@ -76,7 +78,7 @@ async function begin(index, retry = false) {
   show('play');
   audio.start(track, scene.now, 0);
   if (!retry) say(tr('watch'), beat * 6);
-  tracker.track('game_start', { level: track.id, meta: { retry } });
+  tracker.start({ level: track.id, meta: { retry } });
   showHud(run.judge);
 }
 
@@ -101,6 +103,17 @@ async function resume() {
   run.scene.label = null;
   show('play');
   audio.start(track, from, run.judge.stats.band);
+}
+
+function onFeedbackOpen(via) {
+  resumeAfterFeedback = mode === 'play';
+  pause();
+  tracker.track('feedback_open', { meta: { via } });
+}
+
+function onFeedbackClose() {
+  if (resumeAfterFeedback && !document.hidden && document.hasFocus()) resume();
+  resumeAfterFeedback = false;
 }
 
 function toMenu() {
@@ -131,7 +144,7 @@ function finish() {
   }
   showResult(title, score, stats);
   $('btn-next').hidden = !won || trackIndex === TRACKS.length - 1;
-  tracker.track(won ? 'game_win' : 'game_over', {
+  tracker.track(won ? 'level_complete' : 'game_over', {
     level: track.id,
     score,
     meta: { won, reason: title, best: stats.best, strays: stats.strays, at: Math.round(scene.now) },
@@ -311,8 +324,8 @@ setLang(store.get('lang', (navigator.language || 'es').slice(0, 2)));
 feedback = mountFeedback({
   game: 'miau-pulso',
   version: APP_VERSION,
-  pos: 'top-left',
-  onOpen: () => pause(),
+  onOpen: onFeedbackOpen,
+  onClose: onFeedbackClose,
   getContext: () => ({ screen: mode, track: TRACKS[trackIndex].id, acc: run ? percent(run.judge.accuracy()) : null }),
 });
 renderText();

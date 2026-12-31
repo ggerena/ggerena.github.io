@@ -17,7 +17,6 @@ import { renderEndingScene, renderIntro } from './intro.mjs';
 import { LEVELS, getLevel } from './levels.mjs';
 import { renderTitleScene, renderWorld } from './render.mjs';
 import {
-  APP_VERSION,
   LOGICAL_H,
   LOGICAL_W,
   MAX_ACCUM_MS,
@@ -32,6 +31,7 @@ import { loadSave, nextPlayableLevel, persistSave } from './save.mjs';
 import { createSound } from './sound.mjs';
 import { createTracker } from './telemetry.mjs';
 import { WORLDS, worldOfLevel } from './themes.mjs';
+import { APP_VERSION } from './version.mjs';
 import { createWorld, getResult, stepWorld } from './world.mjs';
 
 const SCREEN_IDS = ['screen-title', 'screen-intro', 'screen-levels', 'screen-pause', 'screen-win', 'screen-loss', 'screen-ending'];
@@ -132,7 +132,7 @@ function startLevel(c, id) {
   c.st.pendingDog = false;
   setMode(c, 'prep');
   updateHudDom(c.st.world, id);
-  c.tracker.track('level_start', { level: id });
+  c.tracker.start({ level: id });
 }
 
 function showWinCard(c, res) {
@@ -159,14 +159,14 @@ function showWinCard(c, res) {
     drawGoma(c.miniCtx, 48, 30, { remaining: res.remaining, budget: res.budget, mood: 'smile', scale: 1.25 });
   }
   setMode(c, 'won');
-  c.tracker.track('level_win', { level: c.st.levelId, stars: res.stars, pct: res.percent });
+  c.tracker.track('level_complete', { level: c.st.levelId, meta: { stars: res.stars, pct: res.percent } });
 }
 
 function showLossCard(c, res) {
   qs('loss-heading').textContent = t(c.save.lang, LOSS_KEY[res.reason] || 'failOutOfEraser');
   qs('loss-level-name').textContent = t(c.save.lang, getLevel(c.st.levelId).titleKey);
   setMode(c, 'lost');
-  c.tracker.track('level_fail', { level: c.st.levelId, reason: res.reason });
+  c.tracker.track('game_over', { level: c.st.levelId, meta: { reason: res.reason } });
 }
 
 function retryLevel(c) {
@@ -290,7 +290,7 @@ function applyLang(c) {
   applyLangTexts(c.save.lang);
   syncMuteButtons(c);
   renderLevelGrid(c);
-  c.feedback.syncCopy();
+  c.feedback.sync();
 }
 
 function resizeCanvas(c) {
@@ -420,7 +420,7 @@ function startLoop(c) {
     if (!c.st.lastFrame) c.st.lastFrame = ts;
     const dt = Math.min((ts - c.st.lastFrame) / 1000, 0.1);
     c.st.lastFrame = ts;
-    stepFrame(c, dt);
+    if (!c.feedback.isOpen()) stepFrame(c, dt);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -449,14 +449,19 @@ function boot() {
   };
   c.st.fx.reducedMotion = reducedMotion;
 
+  let pausedByFeedback = false;
   c.feedback = mountFeedback({
     game: 'goma-y-lapiz',
     version: APP_VERSION,
     getContext: () => ({ level: c.st.levelId, mode: c.st.mode, pct: getPercent(c.st.world.remaining, c.st.world.budget) }),
-    onOpen: () => {
-      if (c.st.mode === 'playing' || c.st.mode === 'prep') {
-        togglePause(c);
-      }
+    onOpen: (via) => {
+      pausedByFeedback = c.st.mode === 'playing' || c.st.mode === 'prep';
+      if (pausedByFeedback) togglePause(c);
+      c.tracker.track('feedback_open', { meta: { via } });
+    },
+    onClose: () => {
+      if (pausedByFeedback && !document.hidden) togglePause(c);
+      pausedByFeedback = false;
     },
   });
 

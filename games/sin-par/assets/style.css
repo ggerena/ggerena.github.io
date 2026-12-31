@@ -1,9 +1,14 @@
-:root { --ink: #392c42; --cream: #fff1d6; --red: #c93550; --teal: #1f7a72; }
+:root {
+  --ink: #392c42; --cream: #fff1d6; --red: #c93550; --teal: #1f7a72;
+  --font: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --fb-bg: #ffe2b4; --fb-fg: var(--ink); --fb-border: 3px solid var(--ink); --fb-radius: 14px; --fb-shadow: 0 4px 0 var(--ink); --fb-font: var(--font); --fb-ver-color: var(--cream);
+  --fb-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #20243d; color: var(--ink); }
 body {
-  font: 600 16px/1.25 ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Segoe UI', Roboto, system-ui, sans-serif; touch-action: none; overscroll-behavior: none;
+  font: 600 16px/1.25 var(--font); touch-action: none; overscroll-behavior: none;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
 #safe { position: fixed; visibility: hidden; padding-top: env(safe-area-inset-top, 0px); }
@@ -66,10 +71,15 @@ header p { margin: 14px 0 0; display: inline-block; padding: 5px 14px; border-ra
 #toast.show { opacity: 1 !important; }
 #hand { position: fixed; z-index: 3; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 3px 0 #1b142a88); }
 body:not([data-mode='play']) #hand { display: none; }
-[data-mode='play'] .gg-fb-word { display: none; }
-#gg-fb-pill { min-height: 36px !important; }
 #btn-update { position: fixed; z-index: 20; left: 50%; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
 [data-mode='play'] #btn-update { display: none; }
+@media (max-width: 640px) {
+  .screen { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); }
+  [data-mode='play'] #tools { left: 114px; right: 10px; translate: 0; width: auto; gap: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+  #btn-undo, #btn-reset { min-height: 48px; padding: 4px 2px; white-space: nowrap; }
+  #btn-undo { flex: 1.2; }
+  #btn-update { left: 114px; right: 10px; translate: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); padding: 4px 8px; }
+}
 @media (pointer: coarse) { .keys { display: none; } }
 @media (max-height: 700px) { header p { display: none; } }
 @media (max-height: 640px) { .screen { gap: 8px; } h1 { font-size: 46px; } .card { gap: 8px; padding: 14px; } .level { min-height: 76px; } }

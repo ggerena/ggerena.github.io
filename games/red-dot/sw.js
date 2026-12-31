@@ -1,5 +1,5 @@
 // © Gery Gerena — https://ggerena.cl
-const CACHE='reddot-v0.20.6';
+const CACHE='reddot-v0.20.7';
 const FILES=[
   './',
   './index.html',
@@ -21,7 +21,12 @@ const FILES=[
   './assets/dotgothic16-ja.woff2',
   './assets/dream-art.mjs',
   './assets/dream-levels.mjs',
+  './assets/env.mjs',
   './assets/extras.mjs',
+  './assets/feedback-data.mjs',
+  './assets/feedback-dom.mjs',
+  './assets/feedback-i18n.mjs',
+  './assets/feedback-style.mjs',
   './assets/feedback.mjs',
   './assets/feet.mjs',
   './assets/finale-levels.mjs',

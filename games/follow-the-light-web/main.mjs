@@ -2,7 +2,8 @@ import { createRenderer } from './render.mjs';
 import { createAudio } from './audio.mjs';
 import { createInput } from './input.mjs';
 import { createGame, startIntro, replay, updateGame } from './game.mjs';
-import { APP_VERSION, initFeedback } from './assets/feedback.mjs';
+import { APP_VERSION } from './assets/version.mjs';
+import { mountFeedback } from './assets/feedback.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 
 const TOUCH = window.matchMedia('(pointer: coarse)').matches;
@@ -35,6 +36,7 @@ let bannerTimer = 0;
 let last = performance.now();
 let filterKey = '';
 let feedbackOpen = false;
+let levelNumber = 0;
 
 function showHint(key) {
   if (key === hintKey) return;
@@ -44,6 +46,7 @@ function showHint(key) {
 }
 
 function showLevel({ index, total, name }) {
+  levelNumber = index + 1;
   ui.level.textContent = `${index + 1} / ${total}`;
   ui.level.classList.remove('hidden');
   ui.banner.textContent = `${index + 1} · ${name}`;
@@ -158,12 +161,15 @@ function setupPwa() {
 bindUi();
 setupPwa();
 syncMute();
-initFeedback({
-  onOpen: () => {
+mountFeedback({
+  game: 'follow-the-light-web',
+  version: APP_VERSION,
+  getContext: () => ({ level: levelNumber }),
+  onOpen: via => {
     feedbackOpen = true;
     input.reset();
     audio.suspend();
-    tel.track('feedback_open');
+    tel.track('feedback_open', { meta: { via } });
   },
   onClose: () => {
     feedbackOpen = false;

@@ -27,7 +27,7 @@ import {HopCue,MissTrace} from './hop-cue.mjs';
 import {BonusRun,secretBoxAt,secretDwell,applyBonusReturn} from './bonus.mjs';
 import {drawBonusOverlay,drawBonusRoom,bonusInputFor,hitsSecretBox} from './bonus-scene.mjs';
 
-const GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/';
+const GAME='red-dot',URL_HOME='https://ggerena.cl/games/red-dot/',URL_SHARE=URL_HOME+'?r=share';
 const PORTAL=document.querySelector('meta[name="gg-build"]')?.content==='portal',DEV=devAllowed(location,PORTAL);
 const LANG='redDotLang',SEEN='redDotIntroSeen',LOSE_WAIT=.5;
 const $=id=>document.getElementById(id);
@@ -43,10 +43,9 @@ const S={screen:'menu',press:null,tapped:-1,hold:0,jumped:false,level:0,dream:nu
   fails:{},trace:new MissTrace(),demoLeft:0,demoPath:null,
   pointer:{on:false,id:null,x:0,y:0,fingerX:0,fingerY:0,cut:false},keys:new Set(),kl:{on:false,x:0,y:0},ended:false,best:false,demoNext:0,demoAim:null};
 const feedback=mountFeedback({game:GAME,version:APP_VERSION,pos:'bottom-left',home:!PORTAL,onOpen:via=>{actions.pause();tel.track('feedback_open',{meta:{via}});},
-  onVersionSecret:DEV?()=>{openDev();return true;}:undefined,
-  onClose(){if(S.screen==='pause')document.querySelector('[data-act="resume"]').focus({preventScroll:true});},
+  onVersionSecret:DEV?openDev:undefined,
+  onClose(){if(S.screen==='pause')requestAnimationFrame(()=>document.querySelector('[data-act="resume"]').focus({preventScroll:true}));},
   getContext:playContext});
-const openFeedback=via=>feedback?.open?feedback.open(via):document.getElementById('gg-fb-pill')?.click();
 
 const TRY_ALL=DEV&&new URLSearchParams(location.search).get('unlock')==='1';
 let store=TRY_ALL?STORE_DEV:STORE;
@@ -74,7 +73,6 @@ function localize(){
   $('shareBtn').setAttribute('aria-label',t('share'));
   $('nekoBtn').setAttribute('aria-label',t('nekoAria'));
   feedback?.sync();
-  for(const node of document.querySelectorAll('.fb'))node.setAttribute('aria-label',t('feedback'));
   $('intro').setAttribute('aria-label',t('introSay'));
   muteButton();levelButtons();devLevelButtons();
   if(S.screen==='menu')chapterNote();
@@ -192,7 +190,7 @@ function show(name){
   app.dataset.screen=name;
   langBtn.hidden=name!=='menu';
   if(name!=='menu')closeLangMenu();
-  $('pauseBtn').hidden=$('playFb').hidden=name!=='play';
+  $('pauseBtn').hidden=name!=='play';
   $('skipBtn').hidden=name!=='intro';
   if(name!=='play'){S.pointer.on=false;S.keys.clear();}
   else S.pointer.cut=false;
@@ -362,6 +360,7 @@ function fillResult(){
 }
 function showResult(){
   fillResult();
+  $('resNote').textContent='';
   show('result');
   const world=S.world;
   say(world.status==='won'?t('winSay',{reason:reasonText(world),score:world.score}):t('loseSay',{reason:reasonText(world)}));
@@ -370,13 +369,13 @@ function showResult(){
 let installPrompt=null;
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-const installState=()=>{$('installBtn').hidden=PORTAL||standalone||!(installPrompt||isIOS);$('shareBtn').hidden=PORTAL;};
+const installState=()=>{$('installBtn').hidden=PORTAL||standalone||!(installPrompt||isIOS);$('shareBtn').hidden=$('resShare').hidden=PORTAL;};
 
 const storyFile=()=>storyImage({save,url:URL_HOME});
 async function copyLink(){
   try{
-    await navigator.clipboard.writeText(URL_HOME);
-    $('menuNote').textContent=t('copied');say(t('copied'));
+    await navigator.clipboard.writeText(URL_SHARE);
+    $(S.screen==='result'?'resNote':'menuNote').textContent=t('copied');say(t('copied'));
   }catch{}
 }
 let sharing=false;
@@ -398,10 +397,10 @@ async function doShare(){
     file=await storyFile();
     sharedImage=!!navigator.canShare?.({files:[file]});
   }catch{}
-  tel.track('share_click',{meta:{native,image:sharedImage}});
+  tel.track('share_click',{meta:{native,image:sharedImage,from:S.screen}});
   try{
     if(!native)await copyLink();
-    else await navigator.share(sharedImage?{files:[file],title:'Red Dot',text:`${t('shareText')} ${URL_HOME}`}:{title:'Red Dot',text:t('shareText'),url:URL_HOME});
+    else await navigator.share(sharedImage?{files:[file],title:'Red Dot',text:`${t('shareText')} ${URL_SHARE}`}:{title:'Red Dot',text:t('shareText'),url:URL_SHARE});
   }catch(error){
     if(error?.name!=='AbortError')await copyLink();
   }finally{sharing=false;}
@@ -429,7 +428,6 @@ const actions={
     startLevel(Math.min(LEVELS.length-1,S.level+1));
   },
   menu(){showMenu();},
-  feedback(){openFeedback(S.screen);},
   mute(){save.muted=!save.muted;setMuted(save.muted);persist();muteButton();},
   install:doInstall,
   share:doShare,

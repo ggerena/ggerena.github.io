@@ -36,7 +36,7 @@ export const LAYOUTS = {
     menuPile: { x: 195, y: 243, s: 0.55 },
     orderY: 116,
     intro: { y: -204, band: 116, order: [0, -20, 54], hint: [0, 33] },
-    time: [16, 632, 358],
+    time: [124, 632, 250],
   },
 };
 

@@ -1,4 +1,4 @@
-const CACHE='rocoto-v0.8.3';
+const CACHE='rocoto-v0.8.4';
 const FILES=[
   './',
   './index.html',
@@ -16,6 +16,11 @@ const FILES=[
   './assets/dotgothic16-OFL.txt',
   './assets/dotgothic16-ja.ttf',
   './assets/dotgothic16-ja.woff2',
+  './assets/env.mjs',
+  './assets/feedback-data.mjs',
+  './assets/feedback-dom.mjs',
+  './assets/feedback-i18n.mjs',
+  './assets/feedback-style.mjs',
   './assets/feedback.mjs',
   './assets/field.mjs',
   './assets/flagOff.png',
@@ -65,6 +70,7 @@ const FILES=[
   './assets/tree1.png',
   './assets/urchin.png',
   './assets/valley.mjs',
+  './assets/version.mjs',
   './assets/voxel.mjs',
   './assets/world.mjs',
 ];

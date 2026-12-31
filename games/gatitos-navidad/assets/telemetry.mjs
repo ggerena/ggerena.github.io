@@ -1,6 +1,8 @@
 // © Gery Gerena — https://ggerena.cl
 // Lightweight cookieless beacon telemetry for ggerena.cl games.
-// Set ENDPOINT after deploying Cloudflare Worker (mine/game-telemetry).
+// No envía nada en dev (localhost o file:).
+import { isDev } from './env.mjs';
+
 const ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
 
 const SID = (typeof crypto !== 'undefined' && crypto.randomUUID)
@@ -102,7 +104,7 @@ function watchLeaves(send, context) {
 export function createTracker(game, opts = {}) {
   let startedAt = 0;
   function send(event, data = {}) {
-    if (!ENDPOINT) return;
+    if (isDev() || !ENDPOINT) return;
     try {
       const payload = JSON.stringify({
         game,

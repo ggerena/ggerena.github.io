@@ -1,6 +1,8 @@
 // © Gery Gerena — https://ggerena.cl
 // Lightweight cookieless beacon telemetry for ggerena.cl games.
-// Set ENDPOINT after deploying Cloudflare Worker (mine/game-telemetry).
+// No envía nada en dev (localhost o file:).
+import { isDev } from './env.mjs';
+
 const ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
 
 const SID = (typeof crypto !== 'undefined' && crypto.randomUUID)
@@ -24,7 +26,7 @@ const getHost = () => {
   try { return (location.hostname || '').slice(0, 48) || 'local'; }
   catch (_) { return 'local'; }
 };
-const SOURCES = new Set(['wa', 'ig', 'x', 'li', 'fb', 'tt', 'yt', 'th', 'bsky', 'mail', 'qr', 'gh', 'dc', 'tg']);
+const SOURCES = new Set(['wa', 'ig', 'x', 'li', 'fb', 'tt', 'yt', 'th', 'bsky', 'mail', 'qr', 'gh', 'dc', 'tg', 'share']);
 const getParam = (a, b) => {
   try { const p = new URLSearchParams(location.search); const v = (p.get(a) || p.get(b) || '').trim(); return /^(?=.*[a-z])(?!.*\d{6})[\w-]{1,24}$/i.test(v) ? v : ''; }
   catch (_) { return ''; }
@@ -102,7 +104,7 @@ function watchLeaves(send, context) {
 export function createTracker(game, opts = {}) {
   let startedAt = 0;
   function send(event, data = {}) {
-    if (!ENDPOINT) return;
+    if (!ENDPOINT || isDev()) return;
     try {
       const payload = JSON.stringify({
         game,

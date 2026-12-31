@@ -7,7 +7,8 @@ import { createAudio } from './audio.mjs';
 import { createInput } from './input.mjs';
 import { createI18n } from './i18n.mjs';
 import { createGame } from './game.mjs';
-import { APP_VERSION, initFeedback } from './assets/feedback.mjs';
+import { APP_VERSION } from './assets/version.mjs';
+import { mountFeedback } from './assets/feedback.mjs';
 import { createTracker } from './assets/telemetry.mjs';
 
 const GAME_ID = 'youre-already-dead';
@@ -40,16 +41,12 @@ const markers = [];
 let game = null;
 let snapCamera = true;
 let lastWin = null;
+let feedback = null;
 
 const tracker = createTracker(GAME_ID, {
   version: APP_VERSION,
   context: () => ({ room: 1, state: game ? game.state : 'title' }),
 });
-
-function modalOpen() {
-  const backdrop = document.getElementById('gg-fb-backdrop');
-  return Boolean(backdrop && backdrop.classList.contains('open'));
-}
 
 function showOverlay(id) {
   titleEl.classList.toggle('hidden', id !== 'title');
@@ -139,6 +136,12 @@ function wakeAudio() {
   audio.resume();
 }
 
+function resumePlay() {
+  if (document.hidden || feedback.isOpen()) return;
+  last = performance.now();
+  if (!['title', 'dead', 'won'].includes(game.state)) audio.resume();
+}
+
 function startRun() {
   wakeAudio();
   game.startRun();
@@ -154,6 +157,7 @@ function bindControls() {
     btn.addEventListener('click', () => {
       audio.unlock();
       i18n.setLang(btn.dataset.lang);
+      feedback.sync();
       syncMute();
       if (lastWin) $('win-fallen').textContent = i18n.t('win.fallen', { n: lastWin.fallen });
     });
@@ -182,24 +186,22 @@ function bindControls() {
       input.reset();
       return;
     }
-    last = performance.now();
-    if (game.state !== 'title' && game.state !== 'dead' && game.state !== 'won') audio.resume();
+    resumePlay();
   });
 }
 
 function initFeedbackUi() {
-  initFeedback({
+  feedback = mountFeedback({
     game: GAME_ID,
     version: APP_VERSION,
-    pos: 'bottom-left',
     getContext: () => ({ room: 1, state: game.state, attempt: game.snapshot().attempt }),
-    onOpen: () => {
+    onOpen: (via) => {
       input.reset();
-      tracker.track('feedback_open', { room: 1, state: game.state });
+      audio.suspend();
+      tracker.track('feedback_open', { meta: { via, room: 1, state: game.state } });
     },
+    onClose: resumePlay,
   });
-  const pill = document.getElementById('gg-fb-pill');
-  $('feedback-btn').addEventListener('click', () => pill?.click());
 }
 
 let last = performance.now();
@@ -209,7 +211,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const raw = (now - last) / 1000;
   last = now;
-  if (modalOpen()) return;
+  if (feedback.isOpen()) return;
 
   const dt = Math.min(MAX_DT, Math.max(0, raw));
   elapsed += dt;
@@ -224,7 +226,6 @@ function frame(now) {
 
 function boot() {
   i18n.apply();
-  $('version').textContent = `v${APP_VERSION}`;
   bindControls();
   initFeedbackUi();
   syncMute();

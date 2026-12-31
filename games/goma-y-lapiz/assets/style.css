@@ -12,6 +12,13 @@
   --text: #2B2A38;
   --desk: #CDB58C;
   --orange: #D97A22;
+  --fb-bg: var(--paper);
+  --fb-fg: var(--text);
+  --fb-border: 2px solid var(--stroke);
+  --fb-radius: 10px;
+  --fb-shadow: 0 2px 0 var(--paper-shadow);
+  --fb-font: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --fb-ver-color: var(--text);
 }
 
 * {
@@ -427,7 +434,7 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  padding-left: 96px;
+  padding-left: 110px;
   padding-bottom: 10px;
 }
 
@@ -697,22 +704,20 @@ body.in-game[data-world="night"] {
   background: radial-gradient(circle at 30% 20%, #C9BFD6, #9890B4);
 }
 
-body #gg-fb-pill {
-  min-height: 44px;
+#gg-fb-dock #gg-fb-version {
+  text-shadow: none;
 }
 
-body.in-game #gg-fb-pill .gg-fb-word {
-  display: none;
+#gg-fb-text {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 @media (max-width: 359px) {
-  body.in-game #gg-fb-pill {
-    gap: 0;
-    padding: 5px 8px;
-  }
-
-  body.in-game #gg-fb-pill span:first-child {
-    display: none;
+  #gg-fb-dock.bl {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 2px;
   }
 
   .hud-bottom {

@@ -1,4 +1,4 @@
-const CACHE = 'clase-media-v0.1.1';
+const CACHE = 'clase-media-v0.1.2';
 const FILES = [
   './',
   './index.html',

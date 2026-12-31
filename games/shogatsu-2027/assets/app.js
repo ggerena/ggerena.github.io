@@ -684,7 +684,6 @@ const { hasLearned } = modules['learned'];
 const { BOSS_ID, MICRO_IDS, createMicro, sendMicro, stepMicro, timeUp } = modules['microgames'];
 
 const GAME_ID = 'shogatsu-2027';
-const VERSION = '0.4.17';
 const LIVES = 3;
 const ROUNDS_PER_LEVEL = 5;
 const MAX_LEVEL = 3;
@@ -855,7 +854,7 @@ function steer(g, axis) {
   g.micro.axis = axis;
   if (axis && g.phase === 'intro' && ARROW_STARTS.has(g.micro.id)) enter(g, 'act');
 }
-return { GAME_ID, VERSION, LIVES, ROUNDS_PER_LEVEL, MAX_LEVEL, BOSS_EVERY, BOSS_SCORE, HITSTOP_MS, rankFor, phaseMs, createGame, restartRound, tick, send, steer };
+return { GAME_ID, LIVES, ROUNDS_PER_LEVEL, MAX_LEVEL, BOSS_EVERY, BOSS_SCORE, HITSTOP_MS, rankFor, phaseMs, createGame, restartRound, tick, send, steer };
 })();
 modules['art'] = (() => {
 const INK = '#2B2320';
@@ -2283,7 +2282,6 @@ const MORE_COPY = {
     paused: 'Pausa',
     resume: 'Continuar',
     menu: 'Menu',
-    feedback: 'Opinião',
     retry: 'De novo',
     best: 'Recorde {n}',
     newBest: 'Novo recorde!',
@@ -2359,7 +2357,6 @@ const MORE_COPY = {
     paused: '잠깐 쉬기',
     resume: '계속하기',
     menu: '메뉴',
-    feedback: '의견',
     retry: '다시 하기',
     best: '최고 {n}',
     newBest: '신기록!',
@@ -2435,7 +2432,6 @@ const MORE_COPY = {
     paused: '休息一下',
     resume: '继续',
     menu: '菜单',
-    feedback: '反馈',
     retry: '再来一次',
     best: '最高 {n}',
     newBest: '新纪录！',
@@ -2518,7 +2514,6 @@ const COPY = {
     paused: 'ひとやすみ',
     resume: 'つづける',
     menu: 'メニュー',
-    feedback: 'いけん',
     retry: 'もういちど',
     best: 'さいこう {n}',
     newBest: 'しんきろく！',
@@ -2594,7 +2589,6 @@ const COPY = {
     paused: 'Pausa',
     resume: 'Continuar',
     menu: 'Menú',
-    feedback: 'Opina',
     retry: 'Otra vez',
     best: 'Récord {n}',
     newBest: '¡Nuevo récord!',
@@ -2670,7 +2664,6 @@ const COPY = {
     paused: 'Paused',
     resume: 'Continue',
     menu: 'Menu',
-    feedback: 'Feedback',
     retry: 'Try again',
     best: 'Best {n}',
     newBest: 'New record!',
@@ -2978,7 +2971,7 @@ const LAYOUTS = {
     menuPile: { x: 195, y: 243, s: 0.55 },
     orderY: 116,
     intro: { y: -204, band: 116, order: [0, -20, 54], hint: [0, 33] },
-    time: [16, 632, 358],
+    time: [124, 632, 250],
   },
 };
 
@@ -3244,47 +3237,124 @@ function createAudio(muted) {
 }
 return { createAudio };
 })();
+modules['env'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
+const isDev = () => {
+  try { return location.protocol === 'file:' || LOCAL_HOSTS.has(location.hostname); } catch (_) { return false; }
+};
+return { isDev };
+})();
 modules['telemetry'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+// Lightweight cookieless beacon telemetry for ggerena.cl games.
+// No envía nada en dev (localhost o file:).
+const { isDev } = modules['env'];
+
 const ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/e';
 
 const SID = (typeof crypto !== 'undefined' && crypto.randomUUID)
   ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
-  : `${Date.now().toString(36)}x`;
+  : Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
 
 const isMobile = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const isPwa = () => (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || (typeof navigator !== 'undefined' && navigator.standalone === true);
-const curLang = () => (typeof document !== 'undefined' ? (document.documentElement.lang || 'es').slice(0, 2).toLowerCase() : 'es');
+const isPwa = () => (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const curLang = () => (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
 
-function addLocationMeta(meta) {
-  if (typeof location === 'undefined') return;
-  if (location.hostname) meta.host = location.hostname;
-  const params = new URLSearchParams(location.search);
-  const r = params.get('r');
-  const c = params.get('c');
-  if (r) meta.r = r.slice(0, 32);
-  if (c) meta.c = c.slice(0, 48);
+const siteOf = (host) => {
+  const parts = host.split('.');
+  const keep = /^[a-z]{2}$/.test(parts[parts.length - 1]) && /^(co|com|org|net|gob|gov|edu|ac)$/.test(parts[parts.length - 2]) ? 3 : 2;
+  return parts.slice(-keep).join('.');
+};
+const getRef = () => {
+  try { return document.referrer ? (siteOf(new URL(document.referrer).hostname).slice(0, 48) || 'direct') : 'direct'; }
+  catch (_) { return 'direct'; }
+};
+const getHost = () => {
+  try { return (location.hostname || '').slice(0, 48) || 'local'; }
+  catch (_) { return 'local'; }
+};
+const SOURCES = new Set(['wa', 'ig', 'x', 'li', 'fb', 'tt', 'yt', 'th', 'bsky', 'mail', 'qr', 'gh', 'dc', 'tg']);
+const getParam = (a, b) => {
+  try { const p = new URLSearchParams(location.search); const v = (p.get(a) || p.get(b) || '').trim(); return /^(?=.*[a-z])(?!.*\d{6})[\w-]{1,24}$/i.test(v) ? v : ''; }
+  catch (_) { return ''; }
+};
+const getReturning = (game) => {
+  try {
+    const k = 'ggSeen_' + game;
+    const seen = localStorage.getItem(k) ? 1 : 0;
+    localStorage.setItem(k, '1');
+    return seen;
+  } catch (_) { return 0; }
+};
+
+const ERROR_LIMIT = 3;
+
+const beacon = (body) => {
+  try { return navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'text/plain' })); } catch (_) { return false; }
+};
+
+function scrub(text) {
+  return String(text)
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/https?:\/\/\S+/gi, '[url]')
+    .replace(/[^\s@]+@[^\s@]+/g, '[email]')
+    .replace(/\d{6,}/g, '[n]')
+    .slice(0, 120);
 }
 
-function pageMeta({ version, dev }) {
-  const meta = { v: version };
-  if (typeof dev === 'function' ? dev() : dev) meta.dev = true;
-  try {
-    addLocationMeta(meta);
-    if (typeof document !== 'undefined') {
-      meta.ref = document.referrer ? new URL(document.referrer).hostname : 'direct';
-    }
-  } catch {}
-  return meta;
+const OWN = location.origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function stackPlace(err) {
+  const m = String(err.stack || '').replace(/#\S*/g, '').match(new RegExp(OWN + '/[^\\s?#:]*?([\\w.-]+\\.(?:m?js|html))(?:\\?[^\\s#:]*)?:(\\d+):\\d+'));
+  return m ? { f: m[1], l: Number(m[2]) } : { f: '', l: 0 };
+}
+
+function errorMeta(e) {
+  const err = e.reason || e.error || {};
+  const place = String(e.filename).startsWith(location.origin + '/') ? { f: e.filename.split(/[?#]/)[0].split('/').pop(), l: e.lineno || 0 } : stackPlace(err);
+  if (!/^[\w.-]+\.(m?js|html)$/.test(place.f)) place.f = '';
+  return { m: scrub(e.message || err.message || err), f: place.f.slice(0, 40), l: place.l };
+}
+
+function safeContext(fn) {
+  try { return (fn && fn()) || {}; } catch (_) { return {}; }
+}
+
+function watchErrors(send) {
+  let count = 0;
+  const onError = (e) => {
+    if (count >= ERROR_LIMIT) return;
+    count += 1;
+    try { send('js_error', { meta: errorMeta(e) }); } catch (_) {}
+  };
+  window.addEventListener('error', onError);
+  window.addEventListener('unhandledrejection', onError);
+}
+
+function watchLeaves(send, context) {
+  let active = 0;
+  let since = performance.now();
+  let visible = document.visibilityState !== 'hidden';
+  let leaves = 0;
+  const leave = () => {
+    if (!visible) return;
+    visible = false;
+    active += performance.now() - since;
+    leaves += 1;
+    send('session_end', { duration_s: Math.round(active / 1000), meta: { n: leaves, ...safeContext(context) } });
+  };
+  const back = () => { visible = true; since = performance.now(); };
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? leave() : back()));
+  window.addEventListener('pagehide', leave);
 }
 
 function createTracker(game, opts = {}) {
+  let startedAt = 0;
   function send(event, data = {}) {
-    if (!ENDPOINT || typeof navigator === 'undefined') return;
+    if (isDev()) return;
     try {
-      const baseMeta = pageMeta(opts);
-      const mergedMeta = data.meta && typeof data.meta === 'object'
-        ? { ...baseMeta, ...data.meta }
-        : baseMeta;
       const payload = JSON.stringify({
         game,
         event,
@@ -3293,33 +3363,34 @@ function createTracker(game, opts = {}) {
         lang: curLang(),
         pwa: isPwa(),
         ...data,
-        meta: mergedMeta,
       });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(ENDPOINT, new Blob([payload], { type: 'text/plain' }));
-      } else {
-        fetch(ENDPOINT, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
-      }
-    } catch {
-      return;
-    }
+      if (!beacon(payload)) fetch(ENDPOINT, { method: 'POST', body: payload, keepalive: true }).catch(() => {});
+    } catch (_) {}
   }
-
-  if (typeof window !== 'undefined') {
-    send('page_view', { level: typeof location !== 'undefined' ? location.pathname : '/' });
-  }
-
+  const pageMeta = { ref: getRef(), host: getHost(), ret: getReturning(game) };
+  if (opts.version) pageMeta.v = opts.version;
+  const utm = getParam('utm_source', 'r').toLowerCase();
+  if (utm) pageMeta.utm = SOURCES.has(utm) ? utm : 'other';
+  const camp = getParam('utm_campaign', 'c');
+  if (camp) pageMeta.camp = camp;
+  send('page_view', { meta: pageMeta });
+  watchErrors(send);
+  watchLeaves(send, opts.context);
   return {
+    start(data = {}) {
+      startedAt = performance.now();
+      send('game_start', data);
+    },
+    elapsed() {
+      return startedAt ? Math.max(0, Math.round((performance.now() - startedAt) / 1000)) : 0;
+    },
     track: send,
   };
 }
 return { createTracker };
 })();
-modules['feedback'] = (() => {
+modules['feedback-i18n'] = (() => {
 // © Gery Gerena — https://ggerena.cl
-// Lightweight anonymous feedback modal + SemVer badge for ggerena.cl games.
-const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
-
 const COPY = {
   es: {
     btn: 'Opina',
@@ -3364,18 +3435,102 @@ const COPY = {
     shot: 'Anexar captura',
   },
   ja: {
-    btn: 'ご意見',
-    title: 'フィードバック',
-    placeholder: 'バグ報告や改善アイデアがあれば教えてください',
-    privacy: 'ゲーム改善のための匿名送信です。個人情報（氏名・メール・電話など）は入力しないでください。ブラウザ・OS・画面サイズのみ自動添付されます。',
-    send: '送信',
-    sending: '送信中…',
-    cancel: '閉じる',
-    ok: 'ありがとうございます！送信しました。',
-    tooShort: '3文字以上入力してください。',
-    wait: '少し待ってからもう一度送信してください。',
-    err: '送信できませんでした。もう一度お試しください。',
-    shot: 'スクリーンショットを添付',
+    btn: 'かんそう',
+    title: 'かんそうを おくる',
+    placeholder: 'へんな ところや、いい アイデアを おしえて ください',
+    privacy: 'なまえは わかりません。ゲームを よく するために つかいます。なまえ、メール、でんわばんごうは 書かないで ください。ブラウザ、OS、画面の 大きさも いっしょに おくります。',
+    send: 'おくる',
+    sending: 'おくっています…',
+    cancel: 'とじる',
+    ok: 'ありがとうございます！おくりました。',
+    tooShort: '3文字 いじょう 書いて ください。',
+    wait: '少し まって から、もう一度 おくって ください。',
+    err: 'おくれませんでした。もう一度 おねがいします。',
+    shot: '画面の しゃしんも おくる',
+  },
+  zh: {
+    btn: '反馈',
+    title: '发送反馈',
+    placeholder: '发现了问题或有改进建议？欢迎告诉我们',
+    privacy: '匿名提交，仅用于改进游戏。请勿包含个人信息（姓名、邮箱或电话）。系统会自动附带浏览器、系统和屏幕尺寸信息。',
+    send: '发送',
+    sending: '发送中…',
+    cancel: '关闭',
+    ok: '感谢！你的反馈已发送。',
+    tooShort: '请至少输入3个字符。',
+    wait: '请稍等几秒再发送。',
+    err: '发送失败，请重试。',
+    shot: '附加截图',
+  },
+  ko: {
+    btn: '의견',
+    title: '의견 보내기',
+    placeholder: '버그를 발견했거나 게임을 개선할 아이디어가 있나요?',
+    privacy: '게임 개선을 위한 익명 전송입니다. 개인정보(이름, 이메일, 전화번호)는 입력하지 마세요. 일반적인 기술 정보(브라우저, 운영체제, 화면 크기)가 함께 전송됩니다.',
+    send: '보내기',
+    sending: '보내는 중…',
+    cancel: '닫기',
+    ok: '감사합니다! 의견이 전송되었어요.',
+    tooShort: '3자 이상 입력해 주세요.',
+    wait: '잠시 후 다시 보내 주세요.',
+    err: '전송하지 못했어요. 다시 시도해 주세요.',
+    shot: '스크린샷 첨부',
+  },
+  nl: {
+    btn: 'Feedback',
+    title: 'Feedback sturen',
+    placeholder: 'Een bug gevonden of een idee om het spel te verbeteren?',
+    privacy: 'Anonieme feedback om het spel te verbeteren. Vul geen persoonsgegevens in (naam, e-mail, telefoon). Algemene technische info (browser, besturingssysteem, schermgrootte) wordt meegestuurd.',
+    send: 'Versturen',
+    sending: 'Versturen…',
+    cancel: 'Sluiten',
+    ok: 'Bedankt! Je feedback is verstuurd.',
+    tooShort: 'Schrijf minstens 3 tekens.',
+    wait: 'Wacht een paar seconden voordat je opnieuw verstuurt.',
+    err: 'Versturen mislukt. Probeer het opnieuw.',
+    shot: 'Screenshot bijvoegen',
+  },
+  it: {
+    btn: 'Opinione',
+    title: 'Invia un’opinione',
+    placeholder: 'Hai trovato un bug o hai un’idea per migliorare il gioco?',
+    privacy: 'Invio anonimo per migliorare il gioco. Non inserire dati personali (nome, e-mail o telefono). Vengono allegati dati tecnici generici (browser, sistema e dimensioni dello schermo).',
+    send: 'Invia',
+    sending: 'Invio in corso…',
+    cancel: 'Chiudi',
+    ok: 'Grazie! Il tuo commento è stato inviato.',
+    tooShort: 'Scrivi almeno 3 caratteri.',
+    wait: 'Attendi qualche secondo prima di inviarne un altro.',
+    err: 'Invio non riuscito. Riprova.',
+    shot: 'Allega screenshot',
+  },
+  fr: {
+    btn: 'Avis',
+    title: 'Envoyer un avis',
+    placeholder: 'Vous avez trouvé un bug ou avez une idée pour améliorer le jeu ?',
+    privacy: 'Envoi anonyme pour améliorer le jeu. N’indiquez aucune donnée personnelle (nom, e-mail ou téléphone). Des informations techniques génériques (navigateur, système et taille d’écran) sont jointes.',
+    send: 'Envoyer',
+    sending: 'Envoi…',
+    cancel: 'Fermer',
+    ok: 'Merci ! Votre avis a été envoyé.',
+    tooShort: 'Écrivez au moins 3 caractères.',
+    wait: 'Patientez quelques secondes avant d’en envoyer un autre.',
+    err: 'Échec de l’envoi. Réessayez.',
+    shot: 'Joindre une capture d’écran',
+  },
+  de: {
+    btn: 'Feedback',
+    title: 'Feedback senden',
+    placeholder: 'Hast du einen Fehler gefunden oder eine Idee, um das Spiel zu verbessern?',
+    privacy: 'Anonymes Feedback zur Verbesserung des Spiels. Bitte keine persönlichen Daten angeben (Name, E-Mail, Telefon). Allgemeine technische Angaben (Browser, Betriebssystem, Bildschirmgröße) werden mitgesendet.',
+    send: 'Senden',
+    sending: 'Wird gesendet…',
+    cancel: 'Schließen',
+    ok: 'Danke! Dein Feedback wurde gesendet.',
+    tooShort: 'Bitte schreibe mindestens 3 Zeichen.',
+    wait: 'Bitte warte ein paar Sekunden, bevor du erneut sendest.',
+    err: 'Senden fehlgeschlagen. Bitte versuche es erneut.',
+    shot: 'Screenshot anhängen',
   },
 };
 
@@ -3383,6 +3538,121 @@ const getLang = () => {
   const l = (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
   return COPY[l] ? l : 'es';
 };
+return { COPY, getLang };
+})();
+modules['feedback-style'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const FB_CSS = `
+    #gg-fb-dock{position:fixed;z-index:9990;display:flex;align-items:center;gap:8px;pointer-events:none}
+    #gg-fb-dock.bl{left:var(--fb-left,calc(env(safe-area-inset-left,0px) + 8px));bottom:var(--fb-bottom,calc(env(safe-area-inset-bottom,0px) + 8px))}
+    #gg-fb-dock.br{flex-direction:row-reverse;right:var(--fb-right,calc(env(safe-area-inset-right,0px) + 8px));bottom:var(--fb-bottom,calc(env(safe-area-inset-bottom,0px) + 8px))}
+    #gg-fb-dock.tl{left:var(--fb-left,calc(env(safe-area-inset-left,0px) + 8px));top:var(--fb-top,calc(env(safe-area-inset-top,0px) + 8px))}
+    #gg-fb-version{color:var(--fb-ver-color,#f4f4f6);font:600 12px/1.1 var(--fb-font,system-ui,-apple-system,sans-serif);text-shadow:0 1px 3px rgba(0,0,0,.8);user-select:none;-webkit-user-select:none}
+    #gg-fb-version.dev{pointer-events:auto;padding:12px 4px;touch-action:manipulation}
+    #gg-fb-btn{pointer-events:auto;box-sizing:border-box;flex:none;width:48px;height:48px;min-width:48px;margin:0;padding:0;display:grid;place-items:center;border:var(--fb-border,1px solid rgba(255,255,255,.28));border-radius:var(--fb-radius,999px);background:var(--fb-bg,rgba(20,22,28,.76));color:var(--fb-fg,#f4f4f6);font:600 22px/1 var(--fb-font,system-ui,-apple-system,sans-serif);box-shadow:var(--fb-shadow,0 2px 8px rgba(0,0,0,.28));cursor:pointer;touch-action:manipulation}
+    #gg-fb-btn:focus-visible{outline:2px solid #f7c948;outline-offset:2px}
+    #gg-fb-backdrop{position:fixed;inset:0;height:100dvh;box-sizing:border-box;z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;background:rgba(10,12,18,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    @media (min-height:700px) and (pointer:fine){#gg-fb-backdrop{align-items:center}}
+    #gg-fb-backdrop.open{display:flex}
+    #gg-fb-box{box-sizing:border-box;width:min(100%,400px);background:#1b1f2a;color:#f3f5f8;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px;font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:left;text-shadow:none}
+    #gg-fb-box *{box-sizing:border-box}
+    #gg-fb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    #gg-fb-title{margin:0;font:700 17px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;text-shadow:none}
+    #gg-fb-ver{font:600 12px/1.2 system-ui,-apple-system,sans-serif;color:#b8c0d4;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:999px;white-space:nowrap}
+    #gg-fb-text{display:block;width:100%;min-height:96px;max-height:200px;margin:0;padding:10px 12px;background:#11141c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;resize:vertical}
+    #gg-fb-text::placeholder{color:rgba(255,255,255,.45);opacity:1}
+    #gg-fb-text:focus{outline:2px solid #f7c948;outline-offset:1px;border-color:transparent}
+    #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font:500 12.5px/1.2 system-ui,-apple-system,sans-serif;color:#a8b2c8}
+    #gg-fb-home{color:#a8b2c8;text-decoration:none;padding:4px 0}#gg-fb-home:hover,#gg-fb-home:focus-visible{color:#f7c948;text-decoration:underline}
+    #gg-fb-priv{margin:0 0 8px;font:400 12.5px/1.4 system-ui,-apple-system,sans-serif;color:#aeb7cc}
+    #gg-fb-status{min-height:18px;margin:0 0 8px;font:600 14px/1.35 system-ui,-apple-system,sans-serif}
+    #gg-fb-status.ok{color:#6ee7b7}
+    #gg-fb-status.err{color:#fca5a5}
+    #gg-fb-actions{display:flex;justify-content:flex-end;gap:8px}
+    #gg-fb-actions button{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.18);font:600 16px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:none;text-shadow:none;touch-action:manipulation}
+    #gg-fb-cancel{background:transparent;color:#d6dce8}
+    #gg-fb-send{background:#f7c948;color:#141720;border-color:transparent}
+    #gg-fb-send:disabled{opacity:.55;cursor:not-allowed}
+    #gg-fb-cancel:focus-visible,#gg-fb-send:focus-visible{outline:2px solid #f7c948;outline-offset:2px}
+    #gg-fb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+    #gg-fb-dev{position:fixed;z-index:9991;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(20,22,28,.8);color:#fff;font:600 15px/1 system-ui,sans-serif;cursor:pointer;opacity:.8;box-shadow:0 2px 8px rgba(0,0,0,.3);touch-action:manipulation}
+    #gg-fb-dev:hover{opacity:1}
+    #gg-fb-shot-wrap{margin:6px 0 8px}
+    #gg-fb-shot-img{display:block;max-width:100%;max-height:130px;border-radius:8px;border:1px solid rgba(255,255,255,.18);margin-bottom:4px;background:#000}
+    #gg-fb-shot-lbl{display:inline-flex;align-items:center;gap:8px;min-height:40px;font:500 13px/1.2 system-ui,-apple-system,sans-serif;color:#d6dce8;cursor:pointer}
+    #gg-fb-shot-chk{width:18px;height:18px;margin:0;accent-color:#f7c948}
+`;
+
+return { FB_CSS };
+})();
+modules['feedback-dom'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const { FB_CSS } = modules['feedback-style'];
+
+const POS_CLASS = { 'bottom-left': 'bl', 'bottom-right': 'br', 'top-left': 'tl' };
+
+function createFeedbackDom({ pos, version, dev, home }) {
+  const style = document.createElement('style');
+  style.textContent = FB_CSS;
+  document.head.appendChild(style);
+
+  const dock = document.createElement('div');
+  dock.id = 'gg-fb-dock';
+  dock.className = POS_CLASS[pos] || 'bl';
+  dock.innerHTML = '<span id="gg-fb-version"></span><button id="gg-fb-btn" type="button"><span aria-hidden="true">💬</span></button>';
+  const verTag = dock.querySelector('#gg-fb-version');
+  verTag.textContent = `v${version}`;
+  verTag.classList.toggle('dev', dev);
+  const btn = dock.querySelector('#gg-fb-btn');
+
+  const devBtn = document.createElement('button');
+  devBtn.id = 'gg-fb-dev';
+  devBtn.type = 'button';
+  devBtn.title = 'Dev screenshot feedback';
+  devBtn.setAttribute('aria-label', 'Dev screenshot feedback');
+  devBtn.textContent = '🐛';
+  devBtn.hidden = true;
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'gg-fb-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-labelledby', 'gg-fb-title');
+  backdrop.innerHTML = `
+    <div id="gg-fb-box">
+      <div id="gg-fb-head">
+        <h2 id="gg-fb-title"></h2>
+        <span id="gg-fb-ver"></span>
+      </div>
+      <textarea id="gg-fb-text" maxlength="500" rows="4"></textarea>
+      <div id="gg-fb-meta">${home ? '<a id="gg-fb-home" href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a>' : '<span></span>'}<span id="gg-fb-count">0/500</span></div>
+      <div id="gg-fb-shot-wrap" hidden>
+        <img id="gg-fb-shot-img" alt="">
+        <label id="gg-fb-shot-lbl"><input id="gg-fb-shot-chk" type="checkbox" checked><span id="gg-fb-shot-txt"></span></label>
+      </div>
+      <input id="gg-fb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p id="gg-fb-priv"></p>
+      <p id="gg-fb-status" role="status" aria-live="polite"></p>
+      <div id="gg-fb-actions">
+        <button id="gg-fb-cancel" type="button"></button>
+        <button id="gg-fb-send" type="button"></button>
+      </div>
+    </div>
+  `;
+
+  backdrop.querySelector('#gg-fb-ver').textContent = `v${version}`;
+
+  document.body.appendChild(dock);
+  document.body.appendChild(devBtn);
+  document.body.appendChild(backdrop);
+  return { dock, verTag, btn, devBtn, backdrop };
+}
+
+return { createFeedbackDom };
+})();
+modules['feedback-data'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const { getLang } = modules['feedback-i18n'];
 
 function detectOS() {
   const ua = navigator.userAgent || '';
@@ -3441,24 +3711,6 @@ function roundedViewport() {
   return `${w}x${h}`;
 }
 
-const POS_CLASS = { 'bottom-right': 'br', 'top-left': 'tl' };
-const DEV_KEY = 'gg_dev';
-
-function initDevMode() {
-  try {
-    if (new URLSearchParams(location.search).get('dev') === '1') {
-      sessionStorage.setItem(DEV_KEY, '1');
-    }
-    return sessionStorage.getItem(DEV_KEY) === '1';
-  } catch (_) {
-    return false;
-  }
-}
-
-function enableDevMode() {
-  try { sessionStorage.setItem(DEV_KEY, '1'); } catch (_) {}
-}
-
 function findMainCanvas() {
   let best = null;
   let bestArea = 0;
@@ -3486,30 +3738,7 @@ function encodeCanvas(src) {
   return '';
 }
 
-const canAttachScreenshot = () => true;
-
-const STOP_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'];
-function stopPointerEvents(...els) {
-  const stop = (e) => e.stopPropagation();
-  for (const el of els) for (const ev of STOP_EVENTS) el.addEventListener(ev, stop);
-}
-
-function draftProblem(message, lastSentAt) {
-  if (message.length < 3) return 'tooShort';
-  return Date.now() - lastSentAt < 15000 ? 'wait' : '';
-}
-
-async function postFeedback(payload) {
-  const res = await fetch(FEEDBACK_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-}
-
 function captureCanvasShot(captureCanvas) {
-  if (!canAttachScreenshot()) return '';
   try {
     if (typeof captureCanvas === 'function') {
       const custom = captureCanvas();
@@ -3523,278 +3752,212 @@ function captureCanvasShot(captureCanvas) {
   }
 }
 
-function buildFeedbackPayload(game, version, message, hp, getContext, devActive, shot) {
-  const ctxData = { dpr: roundedDpr(), ...readContext(getContext) };
-  if (devActive) {
-    ctxData.dev = true;
-    ctxData.screen = `${screen.width}x${screen.height}`;
-    ctxData.url = location.pathname + location.search;
+function buildFeedbackPayload({ game, version, message, hp, getContext, dev, shot }) {
+  const context = { dpr: roundedDpr(), ...readContext(getContext) };
+  if (dev) {
+    context.dev = true;
+    context.screen = `${screen.width}x${screen.height}`;
+    context.url = location.pathname;
   }
-  const payload = {
-    game,
-    message,
-    hp,
-    ...deviceInfo(),
-    app_version: version,
-    context: ctxData,
-  };
+  const payload = { game, message, hp, ...deviceInfo(), app_version: version, context };
   if (shot) payload.screenshot = shot;
   return payload;
 }
+return { captureCanvasShot, buildFeedbackPayload };
+})();
+modules['feedback'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+// Cáscara canónica: botón 💬, versión y modal de feedback anónimo.
+const { isDev } = modules['env'];
+const { COPY, getLang } = modules['feedback-i18n'];
+const { createFeedbackDom } = modules['feedback-dom'];
+const { buildFeedbackPayload, captureCanvasShot } = modules['feedback-data'];
 
-function bindVerTapUnlock(verEl, onUnlock) {
+
+const FEEDBACK_ENDPOINT = 'https://ggerena-game-telemetry.gery-gerena-ae6.workers.dev/feedback';
+const COOLDOWN_MS = 15000;
+const CLOSE_AFTER_MS = 2000;
+const STOP_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'];
+
+function safeCall(fn, arg) {
+  try { fn?.(arg); } catch (_) {}
+}
+
+function draftProblem(message, lastSentAt) {
+  if (message.length < 3) return 'tooShort';
+  return Date.now() - lastSentAt < COOLDOWN_MS ? 'wait' : '';
+}
+
+async function postFeedback(payload) {
+  const res = await fetch(FEEDBACK_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
+function pageLock(backdrop) {
+  let inerted = [];
+  return {
+    lock() {
+      inerted = [...document.body.children].filter((el) => el !== backdrop && !el.inert);
+      inerted.forEach((el) => { el.inert = true; });
+    },
+    unlock() {
+      inerted.forEach((el) => { el.inert = false; });
+      inerted = [];
+    },
+  };
+}
+
+function onSevenTaps(el, unlock) {
   let taps = 0;
   let timer = 0;
-  verEl.addEventListener('click', () => {
+  el.addEventListener('click', () => {
     taps += 1;
     clearTimeout(timer);
     timer = setTimeout(() => { taps = 0; }, 4000);
     if (taps >= 7) {
       taps = 0;
-      onUnlock();
+      unlock();
     }
   });
 }
 
-const FB_CSS = `
-    #gg-fb-pill{position:fixed;z-index:9990;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,22,28,.76);color:#f4f4f6;font:600 12px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:.01em;cursor:pointer;opacity:.82;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation;box-shadow:0 2px 8px rgba(0,0,0,.28);min-height:28px}
-    #gg-fb-pill:hover,#gg-fb-pill:focus-visible{opacity:1;outline:2px solid #f7c948;outline-offset:2px}
-    #gg-fb-pill.bl{left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
-    #gg-fb-pill.br{right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
-    #gg-fb-pill.tl{left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px)}
-    #gg-fb-backdrop{position:fixed;inset:0;height:100dvh;box-sizing:border-box;z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px;overflow-y:auto;background:rgba(10,12,18,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-    @media (min-height:700px) and (pointer:fine){#gg-fb-backdrop{align-items:center}}
-    #gg-fb-backdrop.open{display:flex}
-    #gg-fb-box{width:min(100%,400px);background:#1b1f2a;color:#f3f5f8;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px;font:400 14px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.45);text-align:left;text-shadow:none}
-    #gg-fb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-    #gg-fb-title{margin:0;font-size:16px;font-weight:700;color:#fff;text-shadow:none;line-height:1.2}
-    #gg-fb-ver{font-size:12px;font-weight:600;color:#b8c0d4;background:rgba(255,255,255,.08);padding:2px 8px;border-radius:999px}
-    ;font-size:16px
-    #gg-fb-text:focus{outline:2px solid #f7c948;border-color:transparent}
-    #gg-fb-meta{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px;font-size:12px;color:#a8b2c8}
-    #gg-fb-home{color:#a8b2c8;text-decoration:none}#gg-fb-home:hover,#gg-fb-home:focus-visible{color:#f7c948;text-decoration:underline}
-    #gg-fb-priv{margin:0 0 8px;font-size:12px;line-height:1.35;color:#aeb7cc}
-    #gg-fb-status{min-height:16px;margin:0 0 8px;font-size:13px;font-weight:600}
-    #gg-fb-status.ok{color:#6ee7b7}
-    #gg-fb-status.err{color:#fca5a5}
-    #gg-fb-actions{display:flex;justify-content:flex-end;gap:8px}
-    #gg-fb-actions button{min-height:38px;padding:6px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.18);font:600 14px/1 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:none;text-shadow:none}
-    #gg-fb-cancel{background:transparent;color:#d6dce8}
-    #gg-fb-send{background:#f7c948;color:#141720;border-color:transparent}
-    #gg-fb-send:disabled{opacity:.55;cursor:not-allowed}
-    #gg-fb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
-    #gg-fb-dev{position:fixed;z-index:9991;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px);width:34px;height:34px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(20,22,28,.8);color:#fff;font:600 15px/1 system-ui,sans-serif;cursor:pointer;opacity:.8;box-shadow:0 2px 8px rgba(0,0,0,.3);touch-action:manipulation}
-    #gg-fb-dev:hover{opacity:1}
-    #gg-fb-shot-wrap{margin:6px 0 8px}
-    #gg-fb-shot-img{display:block;max-width:100%;max-height:130px;border-radius:8px;border:1px solid rgba(255,255,255,.18);margin-bottom:4px;background:#000}
-    #gg-fb-shot-lbl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#d6dce8;cursor:pointer}
-`;
-
-function createFeedbackDom(pos, version, devActive, home = true) {
-  const style = document.createElement('style');
-  style.textContent = FB_CSS;
-  document.head.appendChild(style);
-
-  const pill = document.createElement('button');
-  pill.id = 'gg-fb-pill';
-  pill.type = 'button';
-  pill.className = POS_CLASS[pos] || 'bl';
-  pill.innerHTML = `<span aria-hidden="true">💬</span><span class="gg-fb-word"></span><span>v${version}</span>`;
-
-  const devBtn = document.createElement('button');
-  devBtn.id = 'gg-fb-dev';
-  devBtn.type = 'button';
-  devBtn.title = 'Dev screenshot feedback';
-  devBtn.setAttribute('aria-label', 'Dev screenshot feedback');
-  devBtn.textContent = '🐛';
-  devBtn.hidden = !devActive;
-
-  const backdrop = document.createElement('div');
-  backdrop.id = 'gg-fb-backdrop';
-  backdrop.setAttribute('role', 'dialog');
-  backdrop.setAttribute('aria-modal', 'true');
-  backdrop.setAttribute('aria-labelledby', 'gg-fb-title');
-  backdrop.innerHTML = `
-    <div id="gg-fb-box">
-      <div id="gg-fb-head">
-        <h2 id="gg-fb-title"></h2>
-        <span id="gg-fb-ver">v${version}</span>
-      </div>
-      <textarea id="gg-fb-text" maxlength="500" rows="4"></textarea>
-      <div id="gg-fb-shot-wrap" hidden>
-        <img id="gg-fb-shot-img" alt="">
-        <label id="gg-fb-shot-lbl"><input id="gg-fb-shot-chk" type="checkbox" checked><span id="gg-fb-shot-txt"></span></label>
-      </div>
-      <input id="gg-fb-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div id="gg-fb-meta">${home ? '<a id="gg-fb-home" href="https://ggerena.cl" target="_blank" rel="noopener noreferrer">ggerena.cl</a>' : '<span></span>'}<span id="gg-fb-count">0/500</span></div>
-      <p id="gg-fb-priv"></p>
-      <p id="gg-fb-status" role="status" aria-live="polite"></p>
-      <div id="gg-fb-actions">
-        <button id="gg-fb-cancel" type="button"></button>
-        <button id="gg-fb-send" type="button"></button>
-      </div>
-    </div>
-  `;
-
-  document.body.appendChild(pill);
-  document.body.appendChild(devBtn);
-  document.body.appendChild(backdrop);
-  return { pill, devBtn, backdrop };
+function modalParts(backdrop) {
+  const q = (id) => backdrop.querySelector(`#gg-fb-${id}`);
+  return {
+    title: q('title'), text: q('text'), count: q('count'), priv: q('priv'), status: q('status'),
+    hp: q('hp'), cancel: q('cancel'), send: q('send'),
+    shotWrap: q('shot-wrap'), shotImg: q('shot-img'), shotChk: q('shot-chk'), shotTxt: q('shot-txt'),
+  };
 }
 
-function mountFeedback({ game, version = '0.2.3', pos = 'bottom-left', home = true, getContext, onOpen, onClose, onVersionSecret, captureCanvas } = {}) {
-  if (document.getElementById('gg-fb-pill')) return;
-  let devActive = initDevMode();
-  const { pill, devBtn, backdrop } = createFeedbackDom(pos, version, devActive, home);
+function setStatus(ui, text, kind = '') {
+  ui.status.textContent = text;
+  ui.status.className = kind;
+}
 
-  const titleEl = backdrop.querySelector('#gg-fb-title');
-  const verEl = backdrop.querySelector('#gg-fb-ver');
-  const textEl = backdrop.querySelector('#gg-fb-text');
-  const shotWrap = backdrop.querySelector('#gg-fb-shot-wrap');
-  const shotImg = backdrop.querySelector('#gg-fb-shot-img');
-  const shotChk = backdrop.querySelector('#gg-fb-shot-chk');
-  const shotTxt = backdrop.querySelector('#gg-fb-shot-txt');
-  const hpEl = backdrop.querySelector('#gg-fb-hp');
-  const countEl = backdrop.querySelector('#gg-fb-count');
-  const privEl = backdrop.querySelector('#gg-fb-priv');
-  const statusEl = backdrop.querySelector('#gg-fb-status');
-  const cancelBtn = backdrop.querySelector('#gg-fb-cancel');
-  const sendBtn = backdrop.querySelector('#gg-fb-send');
+function paintCopy(ui, btn, version, sending) {
+  const t = COPY[getLang()];
+  btn.setAttribute('aria-label', `${t.btn} (v${version})`);
+  btn.title = t.btn;
+  ui.title.textContent = t.title;
+  ui.text.placeholder = t.placeholder;
+  ui.text.setAttribute('aria-label', t.title);
+  ui.priv.textContent = t.privacy;
+  ui.shotTxt.textContent = t.shot;
+  ui.cancel.textContent = t.cancel;
+  ui.send.textContent = sending ? t.sending : t.send;
+}
 
+function createModal(dom, opts) {
+  const { btn, backdrop } = dom;
+  const ui = modalParts(backdrop);
+  const page = pageLock(backdrop);
   let lastSentAt = 0;
   let sending = false;
   let opener = null;
-  let inerted = [];
-  let currentShot = '';
+  let shot = '';
   let closeTimer = 0;
 
-  function lockPage() {
-    inerted = [...document.body.children].filter((el) => el !== backdrop && !el.inert);
-    inerted.forEach((el) => { el.inert = true; });
-  }
+  const isOpen = () => backdrop.classList.contains('open');
+  const sync = () => paintCopy(ui, btn, opts.version, sending);
 
-  function unlockPage() {
-    inerted.forEach((el) => { el.inert = false; });
-    inerted = [];
-  }
-
-  function syncCopy() {
-    const t = COPY[getLang()];
-    pill.setAttribute('aria-label', `${t.btn} (v${version})`);
-    pill.title = `${t.btn} · v${version}`;
-    pill.querySelector('.gg-fb-word').textContent = `${t.btn} ·`;
-    titleEl.textContent = t.title;
-    textEl.placeholder = t.placeholder;
-    privEl.textContent = t.privacy;
-    shotTxt.textContent = t.shot;
-    cancelBtn.textContent = t.cancel;
-    sendBtn.textContent = sending ? t.sending : t.send;
-  }
-
-  function openModal(via = 'pill', shot = '') {
+  function open(via = 'button') {
+    if (isOpen()) return;
     clearTimeout(closeTimer);
     opener = document.activeElement;
-    currentShot = canAttachScreenshot() ? (shot || captureCanvasShot(captureCanvas)) : '';
-    shotWrap.hidden = !currentShot;
-    shotChk.checked = !!devActive;
-    if (currentShot) {
-      shotImg.src = currentShot;
-    }
-    try { onOpen?.(via); } catch (_) {}
-    syncCopy();
-    statusEl.textContent = '';
-    statusEl.className = '';
+    shot = captureCanvasShot(opts.captureCanvas);
+    ui.shotWrap.hidden = !shot;
+    ui.shotChk.checked = via === 'dev';
+    if (shot) ui.shotImg.src = shot;
+    ui.send.disabled = sending;
+    safeCall(opts.onOpen, via);
+    sync();
+    setStatus(ui, '');
     backdrop.classList.add('open');
-    lockPage();
-    textEl.focus();
+    page.lock();
+    ui.text.focus();
   }
 
-  function closeModal() {
+  function close() {
+    if (!isOpen()) return;
     clearTimeout(closeTimer);
     backdrop.classList.remove('open');
-    unlockPage();
-    try { onClose?.(); } catch (_) {}
-    (opener?.isConnected ? opener : pill).focus();
+    page.unlock();
+    safeCall(opts.onClose);
+    (opener?.isConnected ? opener : btn).focus();
   }
 
-  stopPointerEvents(pill, devBtn, backdrop);
-  const guardKeys = (e) => {
-    if (!backdrop.classList.contains('open')) return;
-    e.stopImmediatePropagation();
-    if (e.key === 'Escape') closeModal();
-  };
-  window.addEventListener('keydown', guardKeys, true);
-
-  pill.addEventListener('click', (e) => {
-    e.stopPropagation();
-    openModal('pill');
-  });
-
-  devBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    openModal('dev', captureCanvasShot(captureCanvas));
-  });
-
-  bindVerTapUnlock(verEl, () => {
-    devActive = true;
-    enableDevMode();
-    devBtn.hidden = false;
-    try { onVersionSecret?.(); } catch (_) {}
-  });
-
-  backdrop.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (e.target === backdrop) closeModal();
-  });
-
-  cancelBtn.addEventListener('click', closeModal);
-
-  textEl.addEventListener('input', () => {
-    countEl.textContent = `${textEl.value.length}/500`;
-  });
-
-  sendBtn.addEventListener('click', async () => {
-    const t = COPY[getLang()];
-    const message = textEl.value.trim();
+  async function send() {
+    if (sending) return;
+    const message = ui.text.value.trim();
     const problem = draftProblem(message, lastSentAt);
     if (problem) {
-      statusEl.textContent = t[problem];
-      statusEl.className = 'err';
+      setStatus(ui, COPY[getLang()][problem], 'err');
       return;
     }
-
     sending = true;
-    sendBtn.disabled = true;
-    sendBtn.textContent = t.sending;
-    statusEl.textContent = '';
-    statusEl.className = '';
-
+    let sent = false;
+    ui.send.disabled = true;
+    setStatus(ui, '');
+    sync();
     try {
-      const payload = buildFeedbackPayload(
-        game, version, message, hpEl.value, getContext, devActive,
-        currentShot && shotChk.checked ? currentShot : ''
-      );
-      await postFeedback(payload);
+      await postFeedback(buildFeedbackPayload({
+        ...opts, message, hp: ui.hp.value, dev: isDev(), shot: ui.shotChk.checked ? shot : '',
+      }));
+      sent = true;
       lastSentAt = Date.now();
-      textEl.value = '';
-      countEl.textContent = '0/500';
-      statusEl.textContent = t.ok;
-      statusEl.className = 'ok';
-      closeTimer = setTimeout(closeModal, 2000);
+      ui.text.value = '';
+      ui.count.textContent = '0/500';
+      setStatus(ui, COPY[getLang()].ok, 'ok');
+      if (isOpen()) closeTimer = setTimeout(close, CLOSE_AFTER_MS);
     } catch {
-      statusEl.textContent = t.err;
-      statusEl.className = 'err';
+      setStatus(ui, COPY[getLang()].err, 'err');
     } finally {
       sending = false;
-      sendBtn.disabled = false;
-      sendBtn.textContent = COPY[getLang()].send;
+      ui.send.disabled = sent;
+      sync();
     }
-  });
+  }
 
-  syncCopy();
-  return { open: openModal, close: closeModal, sync: syncCopy };
+  ui.cancel.addEventListener('click', close);
+  ui.send.addEventListener('click', send);
+  ui.text.addEventListener('input', () => { ui.count.textContent = `${ui.text.value.length}/500`; });
+  backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+  window.addEventListener('keydown', (e) => {
+    if (!isOpen()) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') close();
+  }, true);
+
+  return { open, close, sync, isOpen };
 }
-return { canAttachScreenshot, mountFeedback };
+
+function mountFeedback({ game, version, pos = 'bottom-left', home = true, getContext, onOpen, onClose, onVersionSecret, captureCanvas } = {}) {
+  if (document.getElementById('gg-fb-dock')) return undefined;
+  const dev = isDev();
+  const dom = createFeedbackDom({ pos, version, dev, home });
+  const modal = createModal(dom, { game, version, getContext, onOpen, onClose, captureCanvas });
+
+  dom.btn.addEventListener('click', () => modal.open('button'));
+  dom.devBtn.addEventListener('click', () => modal.open('dev'));
+  if (dev) {
+    onSevenTaps(dom.verTag, () => {
+      dom.devBtn.hidden = false;
+      safeCall(onVersionSecret);
+    });
+  }
+  for (const el of [dom.dock, dom.devBtn, dom.backdrop]) {
+    for (const type of STOP_EVENTS) el.addEventListener(type, (e) => e.stopPropagation());
+  }
+
+  modal.sync();
+  return modal;
+}
+return { mountFeedback, isDev };
 })();
 modules['input'] = (() => {
 const { toScene } = modules['draw'];
@@ -4107,21 +4270,17 @@ const { MICRO_IDS } = modules['microgames'];
 
 const OPENS = { fukuwarai: 29, koma: 30, daruma: 31 };
 
-const isDev = (search) => {
-  if (new URLSearchParams(search).get('dev') === '1') return true;
-  try {
-    return sessionStorage.getItem('gg_dev') === '1';
-  } catch (_) {
-    return false;
-  }
-};
-
 const opensOn = (id) => (OPENS[id] ? `12/${OPENS[id]}` : '');
 
 const isUnlocked = (id, now, dev = false) => dev || !OPENS[id] || now >= new Date(2026, 11, OPENS[id]);
 
 const unlockedIds = (now, dev) => MICRO_IDS.filter((id) => isUnlocked(id, now, dev));
-return { isDev, opensOn, isUnlocked, unlockedIds };
+return { opensOn, isUnlocked, unlockedIds };
+})();
+modules['version'] = (() => {
+// © Gery Gerena — https://ggerena.cl
+const APP_VERSION = '0.4.18';
+return { APP_VERSION };
 })();
 modules['icons'] = (() => {
 const { at, sheep, mochi, mortar, mikan, oniBust, shape, ball, GOLD, INK, curve } = modules['art'];
@@ -4294,7 +4453,7 @@ function onClick(id, action) {
 return { load, save, buildCatalog, enableDev, syncLocks, syncText, syncBest, syncSound, syncResult, setMode, focusOn, onClick };
 })();
 modules['main'] = (() => {
-const { GAME_ID, VERSION, createGame, rankFor, restartRound, send, steer, tick } = modules['game'];
+const { GAME_ID, createGame, rankFor, restartRound, send, steer, tick } = modules['game'];
 const { BOSS_ID } = modules['microgames'];
 const { pickLayout, render } = modules['draw'];
 const { celebrate, createFx, drizzle, goldRain, hurt, sparkle, stepFx } = modules['fx'];
@@ -4306,14 +4465,16 @@ const { mountInput } = modules['input'];
 const { mountLangMenu } = modules['langmenu'];
 const { mountInstall, registerWorker } = modules['install'];
 const { mountShare } = modules['share'];
-const { isDev, unlockedIds } = modules['unlock'];
+const { unlockedIds } = modules['unlock'];
+const { APP_VERSION } = modules['version'];
 const ui = modules['ui'];
 
 const CARD_DELAY_MS = 1300;
 const MAX_FRAME_MS = 100;
 const ROUND_MIN_PX = 48;
 const BEST_KEY = 'best-micro';
-let dev = isDev(location.search);
+let dev = false;
+let resumeOnClose = false;
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('game');
@@ -4338,7 +4499,7 @@ const app = {
   still: matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 const audio = createAudio(app.muted);
-const tracker = createTracker(GAME_ID, { version: VERSION, dev: () => dev });
+const tracker = createTracker(GAME_ID, { version: APP_VERSION });
 
 function setMode(mode) {
   app.mode = mode;
@@ -4368,7 +4529,7 @@ function start(only = '') {
   setMode('play');
   audio.startMusic();
   audio.play('round');
-  tracker.track('game_start', { level: 1 });
+  tracker.start({ level: 1 });
 }
 
 function showMenu() {
@@ -4486,7 +4647,6 @@ function enableDev() {
   dev = true;
   ui.syncLocks(new Date(), dev);
   ui.enableDev(start);
-  feedback.close();
   showMenu();
 }
 
@@ -4508,17 +4668,28 @@ function toggleSound(event) {
   event.currentTarget.blur();
 }
 
+function onFeedbackOpen(via) {
+  resumeOnClose = app.mode === 'play';
+  pause();
+  tracker.track('feedback_open', { meta: { via } });
+}
+
+function onFeedbackClose() {
+  if (resumeOnClose && !document.hidden) resume();
+}
+
 const feedback = mountFeedback({
   game: GAME_ID,
-  version: VERSION,
-  onOpen: () => pause(),
+  version: APP_VERSION,
+  onOpen: onFeedbackOpen,
+  onClose: onFeedbackClose,
   onVersionSecret: enableDev,
-  getContext: () => ({ dpr: devicePixelRatio, screen: app.mode, score: app.game.score, micro: app.game.micro.id }),
+  getContext: () => ({ mode: app.mode, score: app.game.score, micro: app.game.micro.id }),
 });
 
 const share = mountShare(
   () => ({ lang: app.lang, rank: app.result.rank, score: app.result.game.score }),
-  (method, result) => tracker.track('share', { meta: { method, rank: result.rank } }),
+  (method, result) => tracker.track('share_click', { meta: { method, rank: result.rank } }),
 );
 const input = mountInput({
   canvas,
@@ -4531,7 +4702,6 @@ const input = mountInput({
 
 ui.buildCatalog();
 ui.syncLocks(new Date(), dev);
-if (dev) ui.enableDev(start);
 mountLangMenu(app.lang, setLang);
 mountInstall();
 ui.syncText(app.lang);
@@ -4541,10 +4711,8 @@ ui.onClick('btn-sound', toggleSound);
 ui.onClick('btn-pause', pause);
 ui.onClick('btn-play', () => start());
 ui.onClick('btn-resume', resume);
-ui.onClick('btn-pause-fb', () => feedback?.open?.('pause'));
 ui.onClick('btn-pause-menu', showMenu);
 ui.onClick('btn-retry', () => start(app.game.only));
-ui.onClick('btn-result-fb', () => feedback?.open?.('result'));
 ui.onClick('btn-menu', showMenu);
 addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => {

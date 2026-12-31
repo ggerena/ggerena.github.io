@@ -4,6 +4,13 @@
   --muted: #96a0ba;
   --gold: #ffd36b;
   --gold-deep: #c98a2a;
+  --fb-bg: linear-gradient(180deg, rgba(12, 16, 28, 0.92), rgba(6, 8, 16, 0.96));
+  --fb-fg: var(--gold);
+  --fb-border: 1px solid rgba(255, 211, 107, 0.55);
+  --fb-radius: 4px;
+  --fb-shadow: 0 3px 0 #6e4712, 0 0 14px rgba(255, 180, 70, 0.28);
+  --fb-font: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+  --fb-ver-color: var(--muted);
   color-scheme: dark;
 }
 
@@ -318,35 +325,6 @@ button.primary:active {
   color: #8e97b1;
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-#version {
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-}
-
-#feedback-btn {
-  min-width: 44px;
-  min-height: 38px;
-  padding: 4px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--ink);
-  font-size: 17px;
-  line-height: 1;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
 h2 {
   margin: 0 0 8px;
   font-size: clamp(1.1rem, 4.4vw, 1.45rem);
@@ -421,11 +399,6 @@ h2 {
 
   .controls {
     margin-top: 8px;
-  }
-
-  .meta {
-    margin-top: 8px;
-    padding-top: 6px;
   }
 
   .body {

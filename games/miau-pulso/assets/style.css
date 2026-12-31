@@ -1,8 +1,18 @@
+:root{
+  --dock:60px;
+  --fb-bg:#000;
+  --fb-fg:#fff;
+  --fb-border:2.5px solid #fff;
+  --fb-radius:4px;
+  --fb-shadow:none;
+  --fb-font:"Trebuchet MS",system-ui,sans-serif;
+  --fb-ver-color:#b8b8b8;
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none}
 body{font:500 16px/1.35 "Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#app{position:fixed;inset:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#app{position:fixed;inset:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + var(--dock)) env(safe-area-inset-left,0px)}
 button{font:inherit;color:#fff;background:#000;border:2.5px solid #fff;border-radius:4px;min-height:48px;padding:8px 16px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button:focus-visible{outline:2.5px solid #fff;outline-offset:4px}
 button:hover,button:active{background:#fff;color:#000}
@@ -23,15 +33,9 @@ button:hover,button:active{background:#fff;color:#000}
 @keyframes hint{0%,45%{background:#fff;color:#000}100%{background:#000;color:#fff}}
 body:not([data-mode=play]) #controls{display:none}
 body:not([data-mode=play]) #hud{visibility:hidden}
-body[data-mode=play] #hud{padding-left:94px;gap:10px}
-body[data-mode=play] #gg-fb-pill{top:calc(env(safe-area-inset-top,0px) + 14px);min-height:36px}
-body[data-mode=play] #gg-fb-pill .gg-fb-word{display:none}
-@media (max-width:389px){
-  body[data-mode=play] #hud{padding-left:74px;gap:6px;font-size:17px}
-  body[data-mode=play] #hud-lives{letter-spacing:1px}
-  body[data-mode=play] #gg-fb-pill>span:first-child{display:none}
-}
-.screen{grid-row:3;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:440px;margin:0 auto;padding:4px 20px 24px;text-align:center}
+#gg-fb-btn>span{filter:grayscale(1)}
+@media (min-width:1130px){:root{--dock:0px}}
+.screen{grid-row:3;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:440px;margin:0 auto;padding:4px 20px 12px;text-align:center}
 .screen>button,.track{width:100%}
 h1{margin:0;font-size:clamp(38px,11vw,56px);line-height:1;letter-spacing:-.02em;font-weight:700}
 h2{margin:0;font-size:32px;line-height:1.1}
@@ -47,12 +51,12 @@ p{margin:0}
 #btn-update{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 8px);font-size:14px;z-index:5}
 body[data-mode=play] #btn-update{display:none}
 @media (max-height:520px) and (orientation:landscape){
+  :root{--dock:0px}
   #hud{min-height:44px;padding:2px 12px}
-  body[data-mode=play] #gg-fb-pill{top:calc(env(safe-area-inset-top,0px) + 8px)}
   body:not([data-mode=play]) #hud{min-height:0;height:0;padding:0;overflow:hidden}
-  #controls{height:96px}
+  #controls{height:96px;max-width:min(900px,100vw - 232px)}
   #tracks{grid-template-columns:repeat(3,1fr)}
-  .screen{max-width:760px;gap:6px;padding-bottom:10px}
+  .screen{max-width:min(760px,100vw - 232px);padding-inline:0;gap:6px;padding-bottom:10px}
   h1{font-size:30px}
   .track{padding:4px 10px;min-height:48px}
   .track strong{font-size:15px}

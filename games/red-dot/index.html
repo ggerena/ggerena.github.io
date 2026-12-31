@@ -21,7 +21,7 @@
 <style>
 @font-face{font-family:"Jersey 10";src:url("./assets/jersey10.woff2") format("woff2"),url("./assets/jersey10.ttf") format("truetype");font-display:swap}
 @font-face{font-family:"DotGothic16";src:url("./assets/dotgothic16-ja.woff2") format("woff2"),url("./assets/dotgothic16-ja.ttf") format("truetype");font-display:swap}
-:root{color-scheme:only light;--ink:#2b1d2e}
+:root{color-scheme:only light;--ink:#2b1d2e;--fb-bg:#fff6e2;--fb-fg:var(--ink);--fb-border:3px solid var(--ink);--fb-radius:4px;--fb-shadow:inset 0 -4px 0 #e9c99a,inset 0 3px 0 #fff,0 3px 0 #2b1d2e55;--fb-font:"Jersey 10","DotGothic16",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7ead5;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;font:400 1.4rem/1.15 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink)}
@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 [hidden]{display:none!important}
 .btn{--f:#fff6e2;--l:#ffffff;--d:#e9c99a;position:relative;border:3px solid var(--ink);border-radius:4px;background:var(--f);box-shadow:inset 0 -4px 0 var(--d),inset 0 3px 0 var(--l),0 3px 0 #2b1d2e55;min-height:44px;padding:4px 12px 6px;cursor:pointer;font-size:1.45rem;line-height:1;white-space:nowrap}
 .btn:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 var(--d),inset 0 2px 0 var(--l)}
-.pwa-upd{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:5px 7px 5px 11px;border:3px solid var(--ink);border-radius:4px;background:#fff6e2;color:var(--ink);box-shadow:inset 0 -3px 0 #e9c99a,0 3px 0 #2b1d2e55;font:400 1.25rem/1 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
+.pwa-upd{position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));padding:5px 7px 5px 11px;border:3px solid var(--ink);border-radius:4px;background:#fff6e2;color:var(--ink);box-shadow:inset 0 -3px 0 #e9c99a,0 3px 0 #2b1d2e55;font:400 1.25rem/1 "Jersey 10","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
 :lang(ja) .pwa-upd{font-family:"DotGothic16","Jersey 10",sans-serif;font-size:.95rem}
 :lang(ko) #app,:lang(ko) .pwa-upd,.lm-opt:lang(ko){font-family:"Jersey 10","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
 :lang(zh) #app,:lang(zh) .pwa-upd,.lm-opt:lang(zh){font-family:"Jersey 10","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
@@ -54,7 +54,6 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 .off{--f:#d9c6bd;--l:#eadcd2;--d:#b79d9a;color:#8a7380!important}
 .leaf,.red,.lilac,.sky{text-shadow:-1px 0 var(--ink),1px 0 var(--ink),0 -1px var(--ink),0 2px var(--ink)}
 .icon{width:44px;height:44px;padding:0;display:grid;place-items:center}
-#playFb{opacity:.85;font-size:1.3rem}
 .icon canvas{display:block;image-rendering:pixelated}
 #ui #langs+.btn{position:relative;font-family:"Jersey 10",sans-serif;width:56px;min-height:0;height:32px;margin-top:6px;padding:0 18px 3px 6px;font-size:1.3rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%232b1d2e'/%3E%3C/svg%3E") no-repeat right 5px center,var(--f)}
 #langs+.btn::before{content:"";position:absolute;inset:-9px -3px}
@@ -65,7 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 .lm-opt[aria-selected=true]::before{content:"\25B6  "}
 .lm-opt:active{transform:translateY(2px)}
 .lm-opt:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:auto;overflow-x:hidden;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 60px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 54px) calc(env(safe-area-inset-left) + 12px)}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:auto;overflow-x:hidden;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 60px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 64px) calc(env(safe-area-inset-left) + 12px)}
 .screen.on{display:flex}
 .panel{pointer-events:auto;position:relative;background:#fff6e2;border:3px solid var(--ink);border-radius:6px;box-shadow:inset 0 -5px 0 #e9c99a,inset 0 3px 0 #fff,0 5px 0 #2b1d2e55;padding:16px 14px 16px;width:min(100%,340px);margin:auto;text-align:center;display:flex;flex-direction:column;gap:10px}
 .panel p{margin:0}
@@ -113,11 +112,9 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
 #app[data-screen=menu] #topbar{top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px)}
 .corner{position:absolute;z-index:3;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px}
 #app:not([data-screen=menu]) .corner{display:none}
-#ui .corner button{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,22,28,.76);color:#f4f4f6;box-shadow:0 2px 8px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation}
+#ui .corner button{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:48px;height:48px;min-height:0;padding:0;border:var(--fb-border);border-radius:var(--fb-radius);background:var(--fb-bg);color:var(--ink);box-shadow:var(--fb-shadow);cursor:pointer;touch-action:manipulation}
+#gg-fb-dock #gg-fb-version{font-size:18px;font-weight:400;text-shadow:-1px 0 var(--ink),1px 0 var(--ink),0 -1px var(--ink),0 2px var(--ink)}
 .corner svg{width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges;pointer-events:none}
-#app[data-screen=menu] ~ #gg-fb-pill{left:calc(env(safe-area-inset-left,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);min-height:32px}
-#app[data-screen=menu] ~ #gg-fb-pill::before{content:"";position:absolute;inset:-7px 0}
-#app:not([data-screen=menu]) ~ #gg-fb-pill .gg-fb-word{display:none}
 .tag{font-size:1.35rem;color:#6f5a6c}
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .progress{display:flex;align-items:center;gap:8px;font-size:1.15rem;line-height:1;color:#6f5a6c;white-space:nowrap}
@@ -184,7 +181,7 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
   #dev .panel{width:min(100%,460px)}
   #dev .levels{grid-template-columns:repeat(8,1fr)}
 }
-@media (orientation:portrait) and (max-height:620px){.screen{padding-bottom:calc(env(safe-area-inset-bottom) + 48px)}}
+@media (orientation:portrait) and (max-height:620px){.screen{padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}}
 @media (prefers-reduced-motion:reduce){.door.open canvas,.seg.lit{animation:none}.btn:active{transform:none}}
 #load{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#f7ead5}
 #load[hidden]{display:none}
@@ -204,7 +201,6 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
     <button type="button" id="pauseBtn" class="btn sun icon" data-act="pause" hidden></button>
     <button type="button" id="skipBtn" class="btn sun" data-act="skip" data-t="skip" hidden>Saltar</button>
     <span class="grow"></span>
-    <button type="button" id="playFb" class="btn icon fb" data-act="feedback" hidden><span aria-hidden="true">💬</span></button>
     <select id="langs" class="btn" aria-label="Idioma">
       <option value="es" lang="es" data-short="ES">Español</option><option value="en" lang="en" data-short="EN">English</option><option value="pt" lang="pt-BR" data-short="PT">Português (BR)</option><option value="ja" lang="ja" data-short="JA">日本語</option><option value="ko" lang="ko" data-short="KO">한국어</option><option value="zh" lang="zh" data-short="ZH">简体中文</option>
     </select>
@@ -246,7 +242,6 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
       <div class="row">
         <button type="button" class="btn" data-act="again" data-t="again"></button>
         <button type="button" class="btn" data-act="menu" data-t="menu"></button>
-        <button type="button" class="btn fb" data-act="feedback"><span aria-hidden="true">💬</span> <span data-t="feedback"></span></button>
       </div>
     </div>
   </section>
@@ -264,8 +259,9 @@ html,body{margin:0;height:100%;overflow:hidden;overflow-x:hidden;background:#f7e
       <div class="row">
         <button type="button" class="btn" id="resAgain" data-act="again" data-t="again"></button>
         <button type="button" class="btn" id="resMenu" data-act="menu" data-t="menu"></button>
-        <button type="button" class="btn fb" id="resFb" data-act="feedback"><span aria-hidden="true">💬</span> <span data-t="feedback"></span></button>
+        <button type="button" class="btn" id="resShare" data-act="share" data-t="share"></button>
       </div>
+      <p class="note" id="resNote" role="status"></p>
     </div>
   </section>
   <section id="dev" class="screen" role="dialog" aria-modal="true" aria-labelledby="devTitle">

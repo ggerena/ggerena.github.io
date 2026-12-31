@@ -1,5 +1,5 @@
 const PREFIX = 'youre-already-dead-';
-const CACHE = `${PREFIX}v0.1.3`;
+const CACHE = `${PREFIX}v0.1.4`;
 const FILES = [
   './',
   './index.html',
@@ -19,8 +19,14 @@ const FILES = [
   './room.mjs',
   './scene.mjs',
   './soul.mjs',
+  './assets/env.mjs',
+  './assets/feedback-data.mjs',
+  './assets/feedback-dom.mjs',
+  './assets/feedback-i18n.mjs',
+  './assets/feedback-style.mjs',
   './assets/feedback.mjs',
   './assets/telemetry.mjs',
+  './assets/version.mjs',
   './assets/vendor/three.module.min.js',
   './assets/icon-192.png',
   './assets/icon-512.png',

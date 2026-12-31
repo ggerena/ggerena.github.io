@@ -81,8 +81,7 @@ const feedback = mountFeedback({
     tel.track('feedback_open', { era: game.state.era, meta: { via } });
   },
   getContext: playContext,
-  devEras: () => Object.keys(ERAS).map((id) => ({ id, label: T[eraInfo(id).badge] })),
-  onJump: (era) => jumpToEra(era, true),
+  onVersionSecret: openTestLevels,
 });
 const inRace = () => game.state.run === 'race';
 const trackRace = (event, data) => inRace() && tel.track(event, data);
@@ -91,6 +90,7 @@ const levels = mountLevelSelect({
     jumpToEra(era);
     tel.track('level_select', { era });
   },
+  onTest: (era) => jumpToEra(era, true),
 });
 
 function holdRace() {
@@ -105,6 +105,11 @@ function openLevels() {
   levels.open(T, game.state.era);
 }
 
+function openTestLevels() {
+  holdRace();
+  levels.openAll(T, game.state.era);
+}
+
 function jumpToEra(era, test = false) {
   audio.resume();
   input.release();
@@ -113,9 +118,6 @@ function jumpToEra(era, test = false) {
   handleEvents(events);
   paintUi();
   focusGame();
-}
-function openFeedback(via) {
-  feedback?.open?.(via);
 }
 
 const saveBest = () => saveRecord(game.state.best);
@@ -295,8 +297,7 @@ function paintUi() {
   document.documentElement.lang = T.htmlLang;
   document.title = T.title;
   $('subtitle').textContent = T.subtitle;
-  $('appVersion').textContent = 'v' + APP_VERSION;
-  $('lblFeedback').textContent = T.opina;
+  feedback.sync();
   $('btnShareGame').setAttribute('aria-label', T.share);
 
   const racing = st.phase === 'play' || st.phase === 'crash';
@@ -427,11 +428,7 @@ $('btnAgain').addEventListener('click', restart);
 $('btnPractice').addEventListener('click', practiceAgain);
 $('btnShare').addEventListener('click', share);
 $('btnShareGame').addEventListener('click', share);
-$('btnFeedback').addEventListener('click', (e) => {
-  e.stopPropagation();
-  openFeedback('button');
-});
-onSecondFinger($('btnFeedback'), () => openFeedback('button'));
+onSecondFinger($('gg-fb-btn'), () => feedback.open('button'));
 function toggleCamera() {
   const st = game.state;
   if (!supportsCockpit(st.era) || st.phase !== 'play' || st.paused || isTransitioning(st)) return;
@@ -474,7 +471,7 @@ const input = bindInput({
   onAim: game.aim,
   getPhase: () => game.state.phase,
   isRoad: () => game.state.sim.active,
-  isBlocked: () => levels.isOpen() || document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()) || !!$('gg-fb-backdrop')?.classList.contains('open'),
+  isBlocked: () => levels.isOpen() || document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()) || feedback.isOpen(),
   onMove,
   onHold: game.steer,
   onStart: startOrPause,

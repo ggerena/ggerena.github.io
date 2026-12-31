@@ -289,29 +289,24 @@ body.era-eight-bit .faceplate{
 }
 body.era-eight-bit .brand h1{color:#0c1230;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 body.era-eight-bit .brand span{color:#173a70}
-.ver,.share-fab{
-  position:fixed;z-index:15;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);
-  border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,22,28,.76);color:#f4f4f6;
-  box-shadow:0 2px 8px rgba(0,0,0,.28);
-}
-.ver{
-  left:calc(env(safe-area-inset-left,0px) + 8px);padding:7px 10px;pointer-events:none;white-space:nowrap;
-  font:600 12px/1.1 system-ui,-apple-system,sans-serif;
+body{
+  --fb-bg:linear-gradient(180deg,var(--shell-hi) 0%,var(--shell) 100%);
+  --fb-fg:var(--btn-ink);
+  --fb-border:1px solid var(--shell-lo);
+  --fb-radius:14px;
+  --fb-shadow:0 3px 0 var(--shell-lo),inset 0 1px 0 rgba(255,255,255,.3);
+  --fb-font:ui-monospace,monospace;
+  --fb-ver-color:#ffffff;
 }
 .share-fab{
+  position:fixed;z-index:15;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);
+  border:var(--fb-border);border-radius:var(--fb-radius);background:var(--fb-bg);color:var(--fb-fg);
+  box-shadow:var(--fb-shadow);
   right:calc(env(safe-area-inset-right,0px) + 8px);appearance:none;cursor:pointer;touch-action:manipulation;
-  display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;
+  display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;
 }
 .share-fab svg{width:20px;height:20px;fill:currentColor;shape-rendering:crispEdges}
 .share-fab:focus-visible{outline:2px solid #f7c948;outline-offset:2px}
-.fb-btn{
-  touch-action:manipulation;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-width:56px;height:44px;
-}
-.fb-btn span:first-child{font-size:16px;line-height:1}
-.micro-btn.fb-btn{padding-top:0;padding-bottom:0}
-.fb-btn:focus-visible{outline:2px solid #f7c948;outline-offset:2px}
 .era-row{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   font-size:11px;font-weight:800;letter-spacing:.8px;
@@ -405,7 +400,7 @@ canvas#screen{
 .result button.practice small{font-size:11px;font-weight:700;letter-spacing:0;margin-top:3px}
 .result button:active{transform:translateY(2px);box-shadow:0 2px 0 #7a5c00}
 .util-row{
-  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
   min-height:32px;
 }
 .util-group{display:flex;gap:6px;align-items:center}
@@ -609,7 +604,6 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
   .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px)}
 }
 @media (orientation:portrait) and (max-width:389px){
-  .fb-btn{min-width:48px}
   .result{gap:2px;padding:4px}
   .micro-btn{padding:7px 5px;letter-spacing:0}
   #btnStart,#btnRestart{min-width:0}
@@ -708,7 +702,6 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
         <button id="btnCam" class="micro-btn" type="button" aria-pressed="false" hidden>📷 CAM</button>
         <button id="btnRestart" class="micro-btn" type="button" hidden>RESTART</button>
       </div>
-      <button class="micro-btn fb-btn" id="btnFeedback" type="button"><span aria-hidden="true">💬</span><span id="lblFeedback">Feedback</span></button>
       <div class="util-group">
         <button id="btnSound" class="micro-btn" type="button" aria-pressed="false">♪ SOUND</button>
         <button id="btnInstall" class="micro-btn install" type="button" hidden>INSTALL</button>
@@ -734,7 +727,6 @@ body.era-eight-bit .foot-note{color:#cfe4ff}
 
   <div class="foot-note" id="footNote">Tap ◄ ► or use ← → keys</div>
 </main>
-<div class="ver" id="appVersion">v0.8.30</div>
 <button class="share-fab" id="btnShareGame" type="button" aria-label="SHARE"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 0h3v3H7zM0 3.5h3v3H0zM7 7h3v3H7zM3 4h1V3h1V2h2v1H6v1H5v1H3zM3 5h2v1h1v1h1v1H5V7H4V6H3z"/></svg></button>
 <div id="toast" class="toast" hidden></div>
 <script type="module" src="./assets/main.mjs"></script>

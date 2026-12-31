@@ -26,7 +26,7 @@ function el(tag, className, parent) {
   return node;
 }
 
-export function mountLevelSelect({ onPick }) {
+export function mountLevelSelect({ onPick, onTest }) {
   const backdrop = el('div', 'levels', document.body);
   backdrop.hidden = true;
   const box = el('div', 'levels-box', backdrop);
@@ -50,34 +50,50 @@ export function mountLevelSelect({ onPick }) {
     opener?.focus?.();
   }
 
-  function item(T, id, i, current) {
+  function item(i) {
     const btn = el('button', 'levels-item', list);
     btn.type = 'button';
     btn.setAttribute('data-level', String(i + 1));
-    if (i > reachedIndex()) {
-      btn.disabled = true;
-      btn.textContent = `🔒 ${i + 1}`;
-      btn.setAttribute('aria-label', formatStr(T.levelLocked, { n: i + 1 }));
-      return;
-    }
+    return btn;
+  }
+
+  function lockedItem(T, i) {
+    const btn = item(i);
+    btn.disabled = true;
+    btn.textContent = `🔒 ${i + 1}`;
+    btn.setAttribute('aria-label', formatStr(T.levelLocked, { n: i + 1 }));
+  }
+
+  function openItem(T, id, i, current, pick) {
+    const btn = item(i);
+    btn.setAttribute('data-era', id);
     btn.textContent = T[eraInfo(id).badge];
     if (id === current) btn.setAttribute('aria-current', 'true');
     btn.addEventListener('click', () => {
       close();
-      onPick(id);
+      pick(id);
     });
   }
 
-  function open(T, current) {
+  function show(T, fill) {
+    if (isOpen()) return;
     opener = document.activeElement;
     title.textContent = T.levelsTitle;
     closeBtn.textContent = T.levelsClose;
     list.innerHTML = '';
-    ERA_ORDER.forEach((id, i) => item(T, id, i, current));
+    fill();
     backdrop.hidden = false;
     page.inert = true;
     closeBtn.focus();
   }
+
+  const open = (T, current) => show(T, () => {
+    const reached = reachedIndex();
+    ERA_ORDER.forEach((id, i) => (i > reached ? lockedItem(T, i) : openItem(T, id, i, current, onPick)));
+  });
+  const openAll = (T, current) => show(T, () => {
+    Object.keys(ERAS).forEach((id, i) => openItem(T, id, i, current, onTest));
+  });
 
   closeBtn.addEventListener('click', close);
   backdrop.addEventListener('click', (e) => {
@@ -89,5 +105,5 @@ export function mountLevelSelect({ onPick }) {
     if (e.key === 'Escape') close();
   }, true);
 
-  return { open, close, isOpen };
+  return { open, openAll, close, isOpen };
 }

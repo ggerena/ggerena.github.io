@@ -1,4 +1,4 @@
-const CACHE = 'sin-par-v0.1.1';
+const CACHE = 'sin-par-v0.1.2';
 const FILES = [
   './',
   './index.html',

@@ -4,7 +4,7 @@ import {C,SKIN,box,label,wrap} from './pixel.mjs?v=36';
 import {paintTitle,drawShareBackdrop,drawShareFrame} from './poster.mjs?v=32';
 import {S,save,say} from './state.mjs?v=31';
 
-const URL_HOME='https://ggerena.cl/games/rocoto/';
+const URL_HOME='https://ggerena.cl/games/rocoto/',URL_SHARE=URL_HOME+'?r=share';
 let shareArt=null,sharing=false;
 export function loadShareArt(){
   const img=new Image();
@@ -43,7 +43,7 @@ function saveBlob(blob){
 }
 async function fallbackShare(blob,refresh){
   let copied=false,saved=false;
-  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(URL_HOME);copied=true;}}catch{}
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(URL_SHARE);copied=true;}}catch{}
   if(blob)try{saveBlob(blob);saved=true;}catch{}
   const note=copied?'copied':saved?'shareSaved':'';
   if(note){S.note=note;say(t(note));refresh();}
@@ -61,7 +61,7 @@ export async function doShare({tel,refresh}){
   tel.track('share_click',{level:S.screen==='result'?S.world?.level?.code||null:null,meta:{native,image:sharedImage,from:S.screen}});
   try{
     if(!native)await fallbackShare(blob,refresh);
-    else await navigator.share(sharedImage?{files:[file],title:'Rocoto',text:`${t('shareText')} ${URL_HOME}`}:{title:'Rocoto',text:t('shareText'),url:URL_HOME});
+    else await navigator.share(sharedImage?{files:[file],title:'Rocoto',text:`${t('shareText')} ${URL_SHARE}`}:{title:'Rocoto',text:t('shareText'),url:URL_SHARE});
   }catch(error){
     if(error?.name!=='AbortError')await fallbackShare(blob,refresh);
   }finally{sharing=false;}

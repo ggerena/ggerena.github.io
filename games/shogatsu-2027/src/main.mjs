@@ -1,4 +1,4 @@
-import { GAME_ID, VERSION, createGame, rankFor, restartRound, send, steer, tick } from './game.mjs';
+import { GAME_ID, createGame, rankFor, restartRound, send, steer, tick } from './game.mjs';
 import { BOSS_ID } from './microgames.mjs';
 import { pickLayout, render } from './draw.mjs';
 import { celebrate, createFx, drizzle, goldRain, hurt, sparkle, stepFx } from './fx.mjs';
@@ -10,14 +10,16 @@ import { mountInput } from './input.mjs';
 import { mountLangMenu } from './langmenu.mjs';
 import { mountInstall, registerWorker } from './install.mjs';
 import { mountShare } from './share.mjs';
-import { isDev, unlockedIds } from './unlock.mjs';
+import { unlockedIds } from './unlock.mjs';
+import { APP_VERSION } from './version.mjs';
 import * as ui from './ui.mjs';
 
 const CARD_DELAY_MS = 1300;
 const MAX_FRAME_MS = 100;
 const ROUND_MIN_PX = 48;
 const BEST_KEY = 'best-micro';
-let dev = isDev(location.search);
+let dev = false;
+let resumeOnClose = false;
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('game');
@@ -42,7 +44,7 @@ const app = {
   still: matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 const audio = createAudio(app.muted);
-const tracker = createTracker(GAME_ID, { version: VERSION, dev: () => dev });
+const tracker = createTracker(GAME_ID, { version: APP_VERSION });
 
 function setMode(mode) {
   app.mode = mode;
@@ -72,7 +74,7 @@ function start(only = '') {
   setMode('play');
   audio.startMusic();
   audio.play('round');
-  tracker.track('game_start', { level: 1 });
+  tracker.start({ level: 1 });
 }
 
 function showMenu() {
@@ -190,7 +192,6 @@ function enableDev() {
   dev = true;
   ui.syncLocks(new Date(), dev);
   ui.enableDev(start);
-  feedback.close();
   showMenu();
 }
 
@@ -212,17 +213,28 @@ function toggleSound(event) {
   event.currentTarget.blur();
 }
 
+function onFeedbackOpen(via) {
+  resumeOnClose = app.mode === 'play';
+  pause();
+  tracker.track('feedback_open', { meta: { via } });
+}
+
+function onFeedbackClose() {
+  if (resumeOnClose && !document.hidden) resume();
+}
+
 const feedback = mountFeedback({
   game: GAME_ID,
-  version: VERSION,
-  onOpen: () => pause(),
+  version: APP_VERSION,
+  onOpen: onFeedbackOpen,
+  onClose: onFeedbackClose,
   onVersionSecret: enableDev,
-  getContext: () => ({ dpr: devicePixelRatio, screen: app.mode, score: app.game.score, micro: app.game.micro.id }),
+  getContext: () => ({ mode: app.mode, score: app.game.score, micro: app.game.micro.id }),
 });
 
 const share = mountShare(
   () => ({ lang: app.lang, rank: app.result.rank, score: app.result.game.score }),
-  (method, result) => tracker.track('share', { meta: { method, rank: result.rank } }),
+  (method, result) => tracker.track('share_click', { meta: { method, rank: result.rank } }),
 );
 const input = mountInput({
   canvas,
@@ -235,7 +247,6 @@ const input = mountInput({
 
 ui.buildCatalog();
 ui.syncLocks(new Date(), dev);
-if (dev) ui.enableDev(start);
 mountLangMenu(app.lang, setLang);
 mountInstall();
 ui.syncText(app.lang);
@@ -245,10 +256,8 @@ ui.onClick('btn-sound', toggleSound);
 ui.onClick('btn-pause', pause);
 ui.onClick('btn-play', () => start());
 ui.onClick('btn-resume', resume);
-ui.onClick('btn-pause-fb', () => feedback?.open?.('pause'));
 ui.onClick('btn-pause-menu', showMenu);
 ui.onClick('btn-retry', () => start(app.game.only));
-ui.onClick('btn-result-fb', () => feedback?.open?.('result'));
 ui.onClick('btn-menu', showMenu);
 addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => {
