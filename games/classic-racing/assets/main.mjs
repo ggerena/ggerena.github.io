@@ -5,6 +5,7 @@ import { createAudio } from './audio.mjs';
 import { createTracker } from './telemetry.mjs';
 import { mountFeedback } from './feedback.mjs';
 import { bindInput } from './input.mjs';
+import { mountPwa } from './pwa.mjs';
 import { ERA_UI, sharpness } from './era-ui.mjs';
 import { shareResult, shareText, shareUrl, shortfall } from './share.mjs';
 import { defeatCause, goalText, goalVisible } from './objective.mjs';
@@ -485,11 +486,6 @@ applyReducedMotion();
 if (motionQuery.addEventListener) motionQuery.addEventListener('change', applyReducedMotion);
 else if (motionQuery.addListener) motionQuery.addListener(applyReducedMotion);
 
-let deferredPrompt = null;
-const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-const ownHost = location.hostname === 'localhost' || location.hostname === 'ggerena.cl' || location.hostname.endsWith('.ggerena.cl');
-const canPwa = window.self === window.top && ownHost;
 let toastTimer = null;
 function showToast(msg, ms = 3500) {
   const el = $('toast');
@@ -498,97 +494,7 @@ function showToast(msg, ms = 3500) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
-if (canPwa) {
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (!standalone) $('btnInstall').hidden = false;
-  });
-  if (isIOS && !standalone) $('btnInstall').hidden = false;
-  $('btnInstall').addEventListener('click', async () => {
-    tel.track('install_click', { meta: { ios: !deferredPrompt } });
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      $('btnInstall').hidden = true;
-    } else if (isIOS) {
-      showToast(T.installIos);
-    }
-  });
-  try {
-    if ('serviceWorker' in navigator) registerSwWithUpdate();
-  } catch (_) {}
-}
-
-const PWA_UPDATE_COPY = {
-  es: ['✨ Nueva versión', 'Actualizar', 'Cerrar'],
-  en: ['✨ New version', 'Update', 'Close'],
-  ja: ['✨ あたらしい バージョン', 'あたらしく する', 'とじる'],
-  pt: ['✨ Nova versão', 'Atualizar', 'Fechar'],
-  ko: ['✨ 새 버전', '업데이트', '닫기'],
-  zh: ['✨ 新版本', '更新', '关闭'],
-};
-
-function showPwaUpdateBanner(onReload) {
-  if (document.getElementById('pwa-upd')) return;
-  const code = (document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
-  const [msg, act, closeLabel] = PWA_UPDATE_COPY[code] || PWA_UPDATE_COPY.en;
-  const bar = document.createElement('div');
-  bar.id = 'pwa-upd';
-  bar.className = 'pwa-upd';
-  bar.setAttribute('role', 'status');
-  const label = document.createElement('span');
-  label.textContent = msg;
-  const action = document.createElement('button');
-  action.type = 'button';
-  action.className = 'pwa-upd-act';
-  action.textContent = act;
-  action.addEventListener('click', (e) => {
-    e.stopPropagation();
-    onReload();
-  });
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'pwa-upd-x';
-  close.textContent = '✕';
-  close.setAttribute('aria-label', closeLabel);
-  close.addEventListener('click', (e) => {
-    e.stopPropagation();
-    bar.remove();
-  });
-  bar.append(label, action, close);
-  document.body.appendChild(bar);
-}
-
-function registerSwWithUpdate() {
-  const sw = navigator.serviceWorker;
-  const had = Boolean(sw.controller);
-  let waiting = null;
-  let reloading = false;
-  const reload = () => {
-    if (reloading) return;
-    reloading = true;
-    waiting?.postMessage?.({ type: 'SKIP_WAITING' });
-    location.reload();
-  };
-  const notify = (w) => {
-    if (w) waiting = w;
-    showPwaUpdateBanner(reload);
-  };
-  sw.addEventListener?.('controllerchange', () => {
-    if (had && !reloading) notify(null);
-  });
-  navigator.serviceWorker.register('./sw.js').then((reg) => {
-    if (reg?.waiting && had) notify(reg.waiting);
-    reg?.addEventListener?.('updatefound', () => {
-      const nw = reg.installing;
-      nw?.addEventListener?.('statechange', () => {
-        if (nw.state === 'installed' && sw.controller) notify(nw);
-      });
-    });
-  }).catch(() => {});
-}
+mountPwa({ button: $('btnInstall'), showToast, track: tel.track, text: () => T });
 
 // ------------------------------------------------------------
 // Main loop
