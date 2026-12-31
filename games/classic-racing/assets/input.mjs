@@ -176,6 +176,8 @@ export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, isMaze 
       if (tag === 'BUTTON') return;
       e.preventDefault();
       onStart();
+    } else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+      e.preventDefault();
     } else if (e.code === 'KeyP' || e.code === 'Escape') {
       e.preventDefault();
       onPause();

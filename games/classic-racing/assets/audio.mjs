@@ -92,10 +92,17 @@ export function createAudio() {
   let nextSkid = 0;
   let pulseClock = 0;
 
+  let unlocked = false;
+
   function ensure() {
     if (AC) return AC;
     const Ctor = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
     if (!Ctor) return null;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+        navigator.audioSession.type = 'playback';
+      }
+    } catch (_) {}
     try {
       AC = new Ctor();
     } catch (_) {
@@ -107,8 +114,19 @@ export function createAudio() {
   function resume() {
     if (hidden) return;
     ensure();
-    if (AC && (AC.state === 'suspended' || AC.state === 'interrupted')) {
+    if (!AC) return;
+    if (AC.state === 'suspended' || AC.state === 'interrupted') {
       try { AC.resume(); } catch (_) {}
+      if (!unlocked && typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent || '') && typeof AC.createBuffer === 'function' && typeof AC.createBufferSource === 'function') {
+        try {
+          const src = AC.createBufferSource();
+          src.buffer = AC.createBuffer(1, 1, 22050);
+          src.connect(AC.destination);
+          release(src, []);
+          src.start(0);
+          unlocked = true;
+        } catch (_) {}
+      }
     }
   }
 

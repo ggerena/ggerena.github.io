@@ -34,8 +34,8 @@ function drawBeam(ctx, view) {
     ctx.fillStyle = tone;
     ctx.beginPath();
     ctx.moveTo(W / 2 - 190 * spread, H);
-    ctx.lineTo(reach.x - reach.half * spread, reach.y);
-    ctx.lineTo(reach.x + reach.half * spread, reach.y);
+    ctx.lineTo(W / 2 - reach.half * spread, reach.y);
+    ctx.lineTo(W / 2 + reach.half * spread, reach.y);
     ctx.lineTo(W / 2 + 190 * spread, H);
     ctx.closePath();
     ctx.fill();
