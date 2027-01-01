@@ -35,6 +35,7 @@ function onKeyDown(callbacks, e) {
   if (action) {
     if (callbacks[action]?.()) e.preventDefault();
   } else if (!callbacks.isBlocked?.()) {
+    if (k === 'arrowup' || k === 'arrowdown') e.preventDefault();
     onPlayKey(callbacks, e, k);
   }
 }

@@ -24,6 +24,7 @@ export function mountInput({ canvas, getLayout, isPlaying, act, steer, pause }) 
     const { code, type, repeat } = event;
     const down = type === 'keydown';
     if (code === 'Escape' && down) pause();
+    if (code === 'ArrowDown') event.preventDefault();
     if (!TAPS.has(code) && !ARROWS[code]) return;
     event.preventDefault();
     if (repeat) return;

@@ -112,9 +112,21 @@ function schedule(a) {
   }
 }
 
+function playSilence(ctx) {
+  try {
+    const source = ctx.createBufferSource();
+    source.buffer = ctx.createBuffer(1, 1, 22050);
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {}
+}
+
 function openContext(a) {
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context) return;
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+  } catch {}
   a.ctx = new Context();
   a.master = a.ctx.createGain();
   a.master.gain.value = a.muted ? 0 : 0.8;
@@ -133,7 +145,9 @@ export function createAudio(muted) {
   return {
     unlock() {
       if (!a.ctx) openContext(a);
-      a.ctx?.resume().catch(() => {});
+      if (!a.ctx || a.ctx.state === 'running') return;
+      a.ctx.resume().catch(() => {});
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent)) playSilence(a.ctx);
     },
     suspend() {
       a.ctx?.suspend().catch(() => {});

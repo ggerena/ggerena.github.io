@@ -1,6 +1,6 @@
 import {MOST,CHORUS,chorusTier} from './world.mjs?v=41';
 import {t} from './i18n.mjs?v=45';
-import {sfx} from './sound.mjs?v=40';
+import {sfx} from './sound.mjs?v=41';
 import {C} from './pixel.mjs?v=36';
 import {S,scene,say,calmScreen} from './state.mjs?v=31';
 

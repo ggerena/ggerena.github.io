@@ -27,6 +27,7 @@ const KEY_DIRS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
 
 export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, isMaze = () => false, onAim, onMove, onHold, onStart, onPause, onCamera, onLeave, isBlocked }) {
   const held = createHeld(onHold);
+  const pointers = new Map();
   const SWIPE_MIN = 34;
   let swipeId = null;
   let startX = null;
@@ -57,6 +58,7 @@ export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, isMaze 
 
   function clearAll() {
     held.clear();
+    pointers.clear();
     swipeId = null;
     startX = null;
     startY = null;
@@ -66,7 +68,20 @@ export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, isMaze 
 
   const inMaze = () => isMaze() && inRun();
 
+  function drop(e, cancelled) {
+    pointers.delete(e.pointerId);
+    held.release(`p${e.pointerId}`);
+    endSwipe(e, cancelled);
+  }
+
+  // A first contact (isPrimary) proves that no other pointer of its kind is still down.
+  function dropStale({ isPrimary, pointerType }) {
+    if (!isPrimary) return;
+    for (const [pointerId, type] of pointers) if (type === pointerType) drop({ pointerId }, true);
+  }
+
   function hold(el, e, dir) {
+    pointers.set(e.pointerId, e.pointerType);
     held.press(`p${e.pointerId}`, dir);
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
   }
@@ -79,13 +94,11 @@ export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, isMaze 
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
-  window.addEventListener('pointerup', (e) => {
-    held.release(`p${e.pointerId}`);
-    endSwipe(e, false);
-  }, true);
-  window.addEventListener('pointercancel', (e) => {
-    held.release(`p${e.pointerId}`);
-    endSwipe(e, true);
+  window.addEventListener('pointerup', (e) => drop(e, false), true);
+  window.addEventListener('pointercancel', (e) => drop(e, true), true);
+  window.addEventListener('pointerdown', dropStale, true);
+  window.addEventListener('pointermove', (e) => {
+    if (e.buttons === 0 && (pointers.has(e.pointerId) || swipeId === e.pointerId)) drop(e, true);
   }, true);
 
   for (const [btn, dir] of [[btnLeft, -1], [btnRight, 1]]) {
@@ -104,6 +117,7 @@ export function bindInput({ canvas, btnLeft, btnRight, getPhase, isRoad, isMaze 
     }
     if (swipeId !== null) return;
     swipeId = e.pointerId;
+    pointers.set(e.pointerId, e.pointerType);
     startX = e.clientX;
     startY = e.clientY;
     startPhase = getPhase();

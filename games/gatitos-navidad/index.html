@@ -828,9 +828,13 @@ try{muted=localStorage.getItem('gatitosMute')==='1';}catch(_){}
 function audioInit(){
   if(!AC){
     const C=window.AudioContext||window.webkitAudioContext;
+    try{if(navigator.audioSession&&navigator.audioSession.type==='auto')navigator.audioSession.type='playback';}catch(_){}
     if(C){try{AC=new C();master=AC.createGain();master.gain.value=muted?0:0.7;master.connect(AC.destination);}catch(_){AC=null;}}
   }
-  if(AC&&AC.state!=='running')AC.resume?.().catch?.(()=>{});
+  if(AC&&AC.state!=='running'){
+    AC.resume?.().catch?.(()=>{});
+    if(/iPad|iPhone|iPod/.test(navigator.userAgent))try{const src=AC.createBufferSource();src.buffer=AC.createBuffer(1,1,22050);src.connect(AC.destination);src.start(0);}catch(_){}
+  }
 }
 function tone(f,dur,o){
   if(!AC||muted)return;

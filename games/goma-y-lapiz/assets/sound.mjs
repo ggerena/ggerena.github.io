@@ -2,6 +2,9 @@ const PENTATONIC_HZ = [261.63, 0, 329.63, 0, 392.0, 329.63, 293.66, 0];
 const BEAT_MS = (60 / 84) * 1000 * 0.5;
 
 function initAudioGraph(s, AudioCtx) {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+  } catch (_) {}
   s.ctx = new AudioCtx();
   s.masterGain = s.ctx.createGain();
   s.masterGain.gain.value = s.muted ? 0 : 0.7;
@@ -17,12 +20,24 @@ function initAudioGraph(s, AudioCtx) {
   for (let i = 0; i < len; i += 1) data[i] = Math.random() * 2 - 1;
 }
 
+function playSilence(ctx) {
+  try {
+    const src = ctx.createBufferSource();
+    src.buffer = ctx.createBuffer(1, 1, 22050);
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch (_) {}
+}
+
 function ensureContext(s) {
   if (typeof window === 'undefined') return null;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return null;
   if (!s.ctx) initAudioGraph(s, AudioCtx);
-  if (s.ctx.state !== 'running') s.ctx.resume().catch(() => {});
+  if (s.ctx.state !== 'running') {
+    s.ctx.resume().catch(() => {});
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) playSilence(s.ctx);
+  }
   return s.ctx;
 }
 

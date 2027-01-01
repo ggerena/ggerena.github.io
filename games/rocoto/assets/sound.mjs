@@ -13,6 +13,7 @@ export function wake(){
   if(!audio){
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio)return;
+    try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch{}
     try{
       audio=new Audio();
       master=audio.createGain();
@@ -20,7 +21,9 @@ export function wake(){
       master.connect(audio.destination);
     }catch{audio=null;return;}
   }
-  if(audio.state!=='running')audio.resume?.().catch?.(()=>{});
+  if(audio.state==='running')return;
+  audio.resume?.().catch?.(()=>{});
+  if(/iPad|iPhone|iPod/.test(navigator.userAgent))try{const src=audio.createBufferSource();src.buffer=audio.createBuffer(1,1,22050);src.connect(audio.destination);src.start(0);}catch{}
 }
 export function sleep(){if(audio?.state==='running')audio.suspend();}
 export function setMuted(value){muted=value;if(master)master.gain.value=value?0:.7;}

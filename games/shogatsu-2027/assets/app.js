@@ -3188,9 +3188,21 @@ function schedule(a) {
   }
 }
 
+function playSilence(ctx) {
+  try {
+    const source = ctx.createBufferSource();
+    source.buffer = ctx.createBuffer(1, 1, 22050);
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {}
+}
+
 function openContext(a) {
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context) return;
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+  } catch {}
   a.ctx = new Context();
   a.master = a.ctx.createGain();
   a.master.gain.value = a.muted ? 0 : 0.8;
@@ -3209,7 +3221,9 @@ function createAudio(muted) {
   return {
     unlock() {
       if (!a.ctx) openContext(a);
-      a.ctx?.resume().catch(() => {});
+      if (!a.ctx || a.ctx.state === 'running') return;
+      a.ctx.resume().catch(() => {});
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent)) playSilence(a.ctx);
     },
     suspend() {
       a.ctx?.suspend().catch(() => {});
@@ -3986,6 +4000,7 @@ function mountInput({ canvas, getLayout, isPlaying, act, steer, pause }) {
     const { code, type, repeat } = event;
     const down = type === 'keydown';
     if (code === 'Escape' && down) pause();
+    if (code === 'ArrowDown') event.preventDefault();
     if (!TAPS.has(code) && !ARROWS[code]) return;
     event.preventDefault();
     if (repeat) return;
@@ -4398,7 +4413,7 @@ return { opensOn, isUnlocked, unlockedIds };
 })();
 modules['version'] = (() => {
 // © Gery Gerena — https://ggerena.cl
-const APP_VERSION = '0.4.19';
+const APP_VERSION = '0.4.20';
 return { APP_VERSION };
 })();
 modules['icons'] = (() => {

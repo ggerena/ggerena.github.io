@@ -1,6 +1,6 @@
 import {LEVELS} from './world.mjs?v=41';
 import {t,pick} from './i18n.mjs?v=45';
-import {sfx} from './sound.mjs?v=40';
+import {sfx} from './sound.mjs?v=41';
 import {C,SKIN,HINT,blit,box,label,measure,wrap,gesture,keycap} from './pixel.mjs?v=36';
 import {drawHud} from './hud.mjs?v=33';
 import {drawLink,drawSelect} from './links.mjs?v=32';

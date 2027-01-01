@@ -182,12 +182,17 @@ function motionSensor(win,wait){
   };
 }
 
+function session(nav,type){
+  try{if(nav?.audioSession)nav.audioSession.type=type;}catch(_){}
+}
+
 function micSensor(win,nav){
   let micOn=false,broken=false,live=null,token=0,pending=0,graph=null;
   function stopBlow(){
     token++;pending=0;
     close(live);live=null;
     unplug(graph);graph=null;
+    session(nav,'playback');
   }
   function fail(error){
     broken=true;
@@ -199,10 +204,12 @@ function micSensor(win,nav){
     if(!win.isSecureContext)return 'micHttps';
     if(!nav?.mediaDevices?.getUserMedia)return 'micNone';
     let stream;
+    session(nav,'play-and-record');
     try{stream=await nav.mediaDevices.getUserMedia(AUDIO);}
-    catch(error){return /NotFound|Overconstrained|NotReadable/.test(error?.name||'')?'micNone':'micDenied';}
+    catch(error){session(nav,'playback');return /NotFound|Overconstrained|NotReadable/.test(error?.name||'')?'micNone':'micDenied';}
     const ok=flowing(stream);
     close(stream);
+    session(nav,'playback');
     if(!ok)return 'micNone';
     micOn=true;
     return 'micOn';
@@ -211,13 +218,14 @@ function micSensor(win,nav){
     if(!micOn||broken||live||pending)return false;
     const mine=pending=++token;
     let stream;
+    session(nav,'play-and-record');
     try{stream=await nav.mediaDevices.getUserMedia(AUDIO);}
-    catch(error){if(pending===mine){pending=0;fail(error);}return false;}
-    if(mine!==token||win.document?.hidden){close(stream);if(pending===mine)pending=0;return false;}
+    catch(error){session(nav,'playback');if(pending===mine){pending=0;fail(error);}return false;}
+    if(mine!==token||win.document?.hidden){close(stream);session(nav,'playback');if(pending===mine)pending=0;return false;}
     pending=0;
-    if(!flowing(stream)){close(stream);fail();return false;}
+    if(!flowing(stream)){close(stream);session(nav,'playback');fail();return false;}
     try{graph=analyse(win,context,stream);}
-    catch(_){close(stream);fail();return false;}
+    catch(_){close(stream);session(nav,'playback');fail();return false;}
     live=stream;
     const lost=()=>{if(live===stream){stopBlow();fail();}};
     for(const track of tracks(stream)){track.addEventListener?.('ended',lost);track.addEventListener?.('mute',lost);}

@@ -12,6 +12,7 @@ import {
 export const LANES = 3;
 export const ROWS = 5; // 0 (horizon) .. 4 (player row)
 export const FLAG_BONUS = 2;
+export const LIFE_FLAG = 5;
 export const BOOST_BONUS = 3;
 export const DRIFT_BONUS = 1;
 export const NEAR_BONUS = 1;
@@ -261,6 +262,13 @@ export function createGame(rng = Math.random) {
     return { type: 'flag', total: state.flags, bonus: FLAG_BONUS };
   }
 
+  // The flag count only restarts with a new game, so this life is given once per game.
+  function flagLife() {
+    if (state.flags !== LIFE_FLAG || state.lives >= MAX_LIVES) return [];
+    state.lives++;
+    return [{ type: 'life', lives: state.lives }];
+  }
+
   function collectBoost() {
     state.boosts++;
     addScore(BOOST_BONUS);
@@ -418,7 +426,7 @@ export function createGame(rng = Math.random) {
 
   const roadFacts = {
     passed: (events, fact) => gainPasses(events, fact.count),
-    flag: (events) => events.push(collectFlag()),
+    flag: (events) => events.push(collectFlag(), ...flagLife()),
     boost: (events) => events.push(collectBoost()),
     slip: (events) => events.push({ type: 'slip' }),
     gutter: (events, { slot }) => events.push({ type: 'gutter', slot }),

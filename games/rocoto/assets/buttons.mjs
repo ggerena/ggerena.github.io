@@ -1,6 +1,6 @@
 import {LEVELS} from './world.mjs?v=41';
 import {t,lang,pick} from './i18n.mjs?v=45';
-import {sfx,wake} from './sound.mjs?v=40';
+import {sfx,wake} from './sound.mjs?v=41';
 import {measure} from './pixel.mjs?v=36';
 import * as intro from './intro.mjs?v=33';
 import {openLangMenu} from './lang-menu.mjs?v=32';

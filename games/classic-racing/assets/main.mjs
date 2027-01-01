@@ -290,7 +290,9 @@ function paintEra(st) {
     lastEraClass = era;
     for (const id of Object.keys(ERAS)) document.body.classList.toggle(`era-${id}`, era === id);
   }
-  $('eraBadge').textContent = T[eraInfo(era).badge];
+  const pick = st.phase === 'attract';
+  $('eraBadge').textContent = pick ? `${T.levelsTitle} · ${T[eraInfo(era).badge]}` : T[eraInfo(era).badge];
+  $('eraBadge').classList.toggle('pick', pick);
   $('eraBadge').setAttribute('aria-label', `${T.levelsTitle}: ${T[eraInfo(era).badge]}`);
   $('eraProgress').textContent = era === st.era ? levelProgress(st).text : '';
 }
