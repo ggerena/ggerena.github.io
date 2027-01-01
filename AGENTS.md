@@ -41,6 +41,7 @@ To preview locally, open `index.html` in a browser or use any static file server
 - Cada imagen nueva se publica sin metadatos EXIF (la foto original `yo.jpg` exponía coordenadas GPS; se borró del sitio, pero sigue en el historial del repo).
 - Antes de cambiar el diseño, cargar la skill `frontend-ui-engineering` y verificar accesibilidad (contraste 4,5:1, foco visible, lector de pantalla, sin desborde de 320 a 1440 px).
 - Las páginas se regeneraron con un script temporal que no quedó en el repo; editar el HTML a mano manteniendo las claves `data-i18n` iguales en `en`, `es`, `pt` y `ja`.
+- **Estilo por página y verificación visual (01-01-2027):** respetar siempre los componentes nativos de cada página (en `/about/` usar `.links` + `.btn` pixel-art, nunca `.wish` de la portada) y revisar una captura real de las secciones tocadas antes de hacer `push`.
 
 ## Publicación del sitio personal desde Codex
 
