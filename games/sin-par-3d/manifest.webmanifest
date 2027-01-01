@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Sin Par 3D / Odd Sock 3D",
+  "name": "Sin Par 3D / Odd Pair 3D",
   "short_name": "Sin Par 3D",
-  "description": "Abre cajones, trepa y junta el par.",
+  "description": "Un conejito levantador de cajones busca a su par.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
