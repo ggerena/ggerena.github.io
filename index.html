@@ -103,14 +103,22 @@
       "@id": "https://ggerena.cl/#person",
       "@type": "Person",
       "url": "https://ggerena.cl/about/",
-      "name": "Gery Gerena"
+      "name": "Gery Gerena",
+      "sameAs": [
+        "https://ggerena.itch.io/",
+        "https://x.com/ggerena",
+        "https://bsky.app/profile/ggerena.bsky.social",
+        "https://www.tiktok.com/@gerygerena",
+        "https://www.threads.com/@gery.gerena",
+        "https://www.youtube.com/@ggerena"
+      ]
     }
   ]
 }
   </script>
   <link rel="preload" href="/assets/fonts/jersey10.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/dotgothic16-ja.woff2?v=308" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=309">
+  <link rel="stylesheet" href="/styles.css?v=310">
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" hidden>
@@ -365,13 +373,22 @@
     </section>
   </main>
   <footer class="foot">
-    <div class="wish">
-      <p data-i18n="wish">What game should I make next?</p>
-      <a href="https://x.com/ggerena" target="_blank" rel="noopener noreferrer">X</a>
+    <p data-i18n="wish">What game should I make next?</p>
+    <div class="wish" role="group" aria-labelledby="portals">
+      <p id="portals" data-i18n="portals">Game portals</p>
       <a href="https://ggerena.itch.io/" target="_blank" rel="noopener noreferrer">itch.io</a>
       <a href="https://plicy.net/GamePlay/245465" target="_blank" rel="noopener noreferrer">PLiCy</a>
     </div>
-    <span>Gery Gerena © 2026 · <span data-site-version>v3.08</span></span>
+    <div class="wish" role="group" aria-labelledby="social">
+      <p id="social" data-i18n="social">Social media</p>
+      <a href="https://x.com/ggerena" target="_blank" rel="noopener noreferrer">X</a>
+      <a href="https://bsky.app/profile/ggerena.bsky.social" target="_blank" rel="noopener noreferrer">Bluesky</a>
+      <a href="https://www.tiktok.com/@gerygerena" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a href="https://www.instagram.com/gery.gerena/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://www.threads.com/@gery.gerena" target="_blank" rel="noopener noreferrer">Threads</a>
+      <a href="https://www.youtube.com/@ggerena" target="_blank" rel="noopener noreferrer">YouTube</a>
+    </div>
+    <span>Gery Gerena © 2026 · <span data-site-version>v3.10</span></span>
   </footer>
   <script>
     const i18n = {
@@ -414,6 +431,8 @@
         "ribbon-updated": "UPDATED",
         "d30": "Dec 30",
         "d29": "Dec 29",
+        "portals": "Game portals",
+        "social": "Social media",
         "wish": "What game should I make next?",
         "hook-0": "React before time runs out!",
         "hook-1": "Tilt the world and roll!",
@@ -471,6 +490,8 @@
         "ribbon-updated": "ACTUALIZADO",
         "d30": "30 dic",
         "d29": "29 dic",
+        "portals": "Portales",
+        "social": "Redes sociales",
         "wish": "¿Qué juego quieres que haga?",
         "hook-0": "¡Reacciona antes de que se acabe el tiempo!",
         "hook-1": "¡Inclina el mundo y rueda!",
@@ -528,6 +549,8 @@
         "ribbon-updated": "ATUALIZADO",
         "d30": "30 dez",
         "d29": "29 dez",
+        "portals": "Portais",
+        "social": "Redes sociais",
         "wish": "Que jogo você quer que eu faça?",
         "hook-0": "Reaja antes que o tempo acabe!",
         "hook-1": "Incline o mundo e role!",
@@ -585,6 +608,8 @@
         "ribbon-updated": "更新",
         "d30": "12月30日",
         "d29": "12月29日",
+        "portals": "ゲーム",
+        "social": "SNS",
         "wish": "どんな ゲームを 作って ほしいですか？",
         "hook-0": "時間が なくなる 前に うごこう！",
         "hook-1": "せかいを かたむけて ころがろう！",
@@ -606,7 +631,7 @@
     };
   </script>
   <script src="/assets/javascripts/language.js"></script>
-  <script type="module" src="/assets/javascripts/feedback.js?v=309"></script>
+  <script type="module" src="/assets/javascripts/feedback.js?v=310"></script>
   <script type="module" src="/assets/javascripts/stack.js?v=309"></script>
   <script type="module" src="/assets/javascripts/trailers.js?v=306"></script>
 </body>

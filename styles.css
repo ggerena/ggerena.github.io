@@ -563,7 +563,7 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
 }
 .wish p { color: var(--text); margin-right: 0.5rem; }
 @media (max-width: 539px) { .wish p { width: 100%; } }
-.wish a { min-width: 44px; justify-content: center; }
+.wish a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
 @media (max-width: 539px) {
   #gg-fb-pill { padding: 0; justify-content: center; }
   #gg-fb-pill span:last-child { display: none; }
