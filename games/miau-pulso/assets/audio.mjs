@@ -1,10 +1,16 @@
-import { buildScore, noteFor } from './score.mjs';
+import { buildScore, hitNotes, noteFor } from './score.mjs';
 import { VOICES, createNoise, hz, meowTone, tone } from './synth.mjs';
 
 const LOOKAHEAD = 0.12;
+const BASE = [1, 0.35, 0.55, 0.48, 0.10];
 const LEVELS = [1, 0.8, 0.9, 0.62, 0.5];
+const HIT = {
+  peak: { type: 'triangle', peak: 0.4, len: 0.2 },
+  tunnel: { type: 'triangle', peak: 0.55, len: 0.26, cutoff: 650 },
+  diamond: { type: 'triangle', peak: 0.2, len: 0.34 },
+};
 
-const layerLevel = (i, band) => (i <= band ? LEVELS[i] : 0);
+const layerLevel = (i, band) => (i <= band ? LEVELS[i] : BASE[i]);
 const clockOffset = (ctx) => ctx.currentTime - performance.now() / 1000;
 
 function createMaster(ctx, muted) {
@@ -50,14 +56,10 @@ function latency(ctx) {
   return Number.isFinite(l) ? Math.min(0.3, Math.max(0, l)) : 0;
 }
 
-function hitTones(master, run, track, o, perfect) {
-  const f = hz(noteFor(track, o));
+function hitTones(master, track, o, perfect) {
   const now = master.context.currentTime;
-  tone(master, now, { type: 'triangle', from: f, peak: 0.4, len: 0.22 });
-  if (perfect) tone(master, now, { from: f * 2, peak: 0.16, len: 0.3 });
-  if (!run) return;
-  const echo = o.t + 240 / track.bpm + run.zero;
-  if (echo > now) tone(run.bus, echo, { type: 'triangle', from: f, peak: 0.13, len: 0.16 });
+  for (const note of hitNotes(track, o)) tone(master, now, { ...HIT[o.type], from: hz(note) });
+  if (perfect) tone(master, now, { from: hz(noteFor(track, o) + 12), peak: 0.16, len: 0.32 });
 }
 
 function failTones(master) {
@@ -136,7 +138,7 @@ export function createAudio() {
   return {
     unlock, start, stop, sync, setBand, setMuted,
     songTime: (ts = performance.now()) => (run ? ts / 1000 + offset - run.zero - latency(ctx) : 0),
-    hit: (track, o, perfect) => ifLive(() => hitTones(master, run, track, o, perfect)),
+    hit: (track, o, perfect) => ifLive(() => hitTones(master, track, o, perfect)),
     fail: () => ifLive(() => failTones(master)),
     stray: () => ifLive(() => tone(master, ctx.currentTime, { from: 130, to: 90, peak: 0.12, len: 0.06 })),
     meow: (step) => ifLive(() => meowTone(master, ctx.currentTime, step)),

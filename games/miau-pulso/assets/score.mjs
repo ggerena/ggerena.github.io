@@ -1,4 +1,4 @@
-import { songLength } from './rules.mjs';
+import { buildChart, songLength } from './rules.mjs';
 
 const _ = null;
 
@@ -41,28 +41,41 @@ const SONGS = {
   },
 };
 
-function barEvents(song, bar, start, slot) {
-  const chord = song.chords[bar % 4];
-  const lead = song.lead[bar % 4];
-  const out = [];
-  const add = (i, layer, kind, note) => out.push({ t: start + i * slot, layer, kind, note, len: slot });
-  for (let i = 0; i < 8; i++) {
-    if (song.kick.includes(i)) add(i, 0, 'kick');
-    if (i % 2 === 0) add(i, 0, 'tick', i === 0 ? 96 : 84);
-    if (song.snare.includes(i)) add(i, 1, 'snare');
-    if (song.hat.includes(i)) add(i, 1, 'hat');
-    if (song.bass[i] !== _) add(i, 2, 'bass', chord[0] - 12 + song.bass[i]);
-    if (lead[i] !== _) add(i, 3, 'lead', lead[i]);
-    add(i, 4, 'arp', chord[[0, 1, 2, 1][i % 4]] + (i > 3 ? 36 : 24));
-  }
-  return out;
+const CUES = { peak: 'cueUp', tunnel: 'cueDown', diamond: 'cueTwin' };
+const ARPS = [[0, 1, 2, 1], [2, 1, 0, 1]];
+const CLAPS = [[], [2, 6]];
+
+const beats = (slots, layer, kind) => slots.map((i) => ({ i, layer, kind }));
+const line = (notes, layer, kind) => notes.map((note, i) => ({ i, layer, kind, note })).filter((e) => e.note !== _);
+const shift = (notes, by) => notes.map((n) => (n === _ ? _ : n + by));
+
+function barEvents(song, index, start, slot) {
+  const chord = song.chords[(index + 4) % 4];
+  const lead = song.lead[(index + 4) % 4];
+  const section = Math.max(0, Math.floor(index / 8)) % 2;
+  const arp = ARPS[section].map((n) => chord[n]);
+  return [
+    ...beats(song.kick, 0, 'kick'),
+    ...line([96, _, 84, _, 84, _, 84, _], 0, 'tick'),
+    ...beats(song.snare, 1, 'snare'),
+    ...beats(CLAPS[section], 1, 'clap'),
+    ...beats(song.hat, 1, 'hat'),
+    ...line(shift(song.bass, chord[0] - 12), 2, 'bass'),
+    ...line([...lead.slice(0, 4), ...shift(lead.slice(4), index % 8 === 7 ? 12 : 0)], 3, 'lead'),
+    ...line([...shift(arp, 24), ...shift(arp, 36)], 4, 'arp'),
+  ].map(({ i, ...e }) => ({ ...e, t: start + i * slot, len: slot }));
+}
+
+function cueEvents(track) {
+  const half = 30 / track.bpm;
+  return buildChart(track).map((o) => ({ t: o.t - half, layer: 0, kind: CUES[o.type], note: noteFor(track, o), len: half }));
 }
 
 export function buildScore(track) {
   const slot = 30 / track.bpm;
-  const events = [];
+  const events = cueEvents(track);
   for (let bar = -2; bar < track.bars.length; bar++) {
-    events.push(...barEvents(SONGS[track.id], (bar + 4) % 4, bar * 8 * slot, slot));
+    events.push(...barEvents(SONGS[track.id], bar, bar * 8 * slot, slot));
   }
   events.push({ t: songLength(track), layer: 0, kind: 'kick', len: slot });
   return events.sort((a, b) => a.t - b.t);
@@ -71,4 +84,9 @@ export function buildScore(track) {
 export function noteFor(track, o) {
   const chord = SONGS[track.id].chords[o.bar % 4];
   return { peak: chord[2] + 24, tunnel: chord[0] + 24, diamond: chord[1] + 36 }[o.type];
+}
+
+export function hitNotes(track, o) {
+  if (o.type === 'diamond') return SONGS[track.id].chords[o.bar % 4].map((n) => n + 24);
+  return [noteFor(track, o) - (o.type === 'tunnel' ? 12 : 0)];
 }

@@ -68,8 +68,25 @@ export const VOICES = {
     hiss(out, t, noise, { type: 'bandpass', freq: 1900, peak: 0.5, len: 0.16 });
     tone(out, t, { type: 'triangle', from: 210, to: 150, peak: 0.2, len: 0.09 });
   },
+  clap: (out, t, e, noise) => {
+    for (const [gap, len] of [[0, 0.03], [0.012, 0.03], [0.024, 0.13]]) {
+      hiss(out, t + gap, noise, { type: 'bandpass', freq: 1300, peak: 0.3, len });
+    }
+  },
   hat: (out, t, e, noise) => hiss(out, t, noise, { type: 'highpass', freq: 7500, peak: 0.12, len: 0.045 }),
   bass: (out, t, e) => tone(out, t, { type: 'triangle', from: hz(e.note), peak: 0.42, len: e.len * 1.5 }),
-  lead: (out, t, e) => tone(out, t, { type: 'square', from: hz(e.note), peak: 0.16, len: e.len * 1.7, cutoff: 2200 }),
-  arp: (out, t, e) => tone(out, t, { type: 'triangle', from: hz(e.note), peak: 0.14, len: e.len * 0.9 }),
+  lead: (out, t, e) => {
+    tone(out, t, { type: 'square', from: hz(e.note), peak: 0.13, len: e.len * 1.7, cutoff: 2400 });
+    tone(out, t, { type: 'triangle', from: hz(e.note), peak: 0.14, len: e.len * 1.9, detune: 7 });
+  },
+  arp: (out, t, e) => {
+    tone(out, t, { type: 'triangle', from: hz(e.note), peak: 0.12, len: e.len * 1.1 });
+    tone(out, t, { from: hz(e.note + 12), peak: 0.05, len: e.len * 0.6 });
+  },
+  cueUp: (out, t, e) => tone(out, t, { type: 'triangle', from: hz(e.note - 7), to: hz(e.note), glide: 0.07, peak: 0.15, len: 0.13 }),
+  cueDown: (out, t, e) => tone(out, t, { type: 'triangle', from: hz(e.note - 12), to: hz(e.note - 24), glide: 0.14, peak: 0.22, len: 0.19 }),
+  cueTwin: (out, t, e) => {
+    tone(out, t, { type: 'triangle', from: hz(e.note - 12), peak: 0.12, len: 0.08 });
+    tone(out, t + e.len * 0.4, { type: 'triangle', from: hz(e.note), peak: 0.12, len: 0.12 });
+  },
 };
