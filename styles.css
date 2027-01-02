@@ -557,13 +557,13 @@ html:lang(ja) .hud nav, html:lang(ja) .layers { font-size: 1rem; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 1rem;
+  gap: 0.5rem 1rem;
   width: 100%;
+  padding: 0.75rem 0;
   border-bottom: 1px dashed var(--border);
 }
-.wish p { color: var(--text); margin-right: 0.5rem; }
-@media (max-width: 539px) { .wish p { width: 100%; } }
-.wish a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
+.wish p { color: var(--text); width: 100%; }
+.wish .links { margin-top: 0; }
 @media (max-width: 539px) {
   #gg-fb-pill { padding: 0; justify-content: center; }
   #gg-fb-pill span:last-child { display: none; }
