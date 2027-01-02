@@ -75,6 +75,11 @@
     </div>
   </section>
   <button id="btn-update" type="button" data-t="update" hidden></button>
-  <script src="./assets/app.js" defer></script>
+  <script>
+    (() => {
+      const mode = new URLSearchParams(location.search).get('modo');
+      document.body.append(Object.assign(document.createElement('script'), { src: `./assets/${mode === 'otra-partida' ? 'otra' : 'app'}.js` }));
+    })();
+  </script>
 </body>
 </html>
