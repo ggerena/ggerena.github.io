@@ -107,7 +107,7 @@ html[lang='ja'] .poster h1 { font-size: clamp(34px, 11vw, 48px); word-break: kee
 @keyframes circle { from { transform: rotate(0) translateX(8px); } to { transform: rotate(360deg) translateX(8px); } }
 
 #btn-update { position: fixed; z-index: 20; right: calc(env(safe-area-inset-right, 0px) + 8px); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); background: var(--mustard); }
-[data-mode='play'] #btn-update { display: none; }
+[data-mode='play'] #btn-update, [data-mode='film'] #btn-update, [data-mode='film'] #gg-fb-dock { display: none !important; }
 
 @media (max-height: 660px) {
   .screen { padding-top: calc(env(safe-area-inset-top, 0px) + 14px); gap: 8px; }
