@@ -210,7 +210,7 @@ function doctores(ctx, t) {
   rect(ctx, '#5c9ead', 46, y + 17, 2, 4);
 }
 
-const scenes = [christmas, hills, race, laser, shogatsu, doctores];
+const scenes = [shogatsu, laser, race, christmas];
 function printLabels() {
   cards.forEach((card, index) => {
     const ctx = card.querySelector('canvas').getContext('2d');
