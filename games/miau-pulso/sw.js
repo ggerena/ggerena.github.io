@@ -1,4 +1,4 @@
-const CACHE = 'miau-pulso-v0.1.4';
+const CACHE = 'miau-pulso-v0.1.5';
 const FILES = [
   './',
   './index.html',

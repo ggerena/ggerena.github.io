@@ -1,6 +1,6 @@
 const TEXT = {
   es: {
-    tag: 'Arma la banda sin perder el pulso', dedication: 'Para Mango y Canela 🐾', patitas: 'Patitas', bigotes: 'Bigotes eléctricos', medianoche: 'Gatos de medianoche',
+    tag: 'Arma la banda sin perder el pulso', dedication: 'Para Mango y Canela 🐾', tutorial: 'Tutorial', patitas: 'Patitas', bigotes: 'Bigotes eléctricos', medianoche: 'Gatos de medianoche',
     peak: 'Saltar', tunnel: 'Aplastarse', diamond: 'Girar', watch: 'Mira', you: '¡Tú!', perfect: '¡Perfecto!', good: 'Bien',
     wrong: 'Era {s}', late: 'Tarde: {s}', half: 'Van los dos: ◇', extra: 'Toque de más', join: '¡Se suma a la banda!',
     pause: 'Pausa', resume: 'Seguir', retry: 'Otra vez', menu: 'Canciones', win: '¡Qué banda!', over: 'Se cortó la línea', low: 'Faltó pulso',
@@ -9,7 +9,7 @@ const TEXT = {
     swap: 'Mando: ∩ en {b}', mute: 'Sonido', best: 'Récord {p} %', lang: 'Idioma', update: 'Nueva versión · Actualizar',
   },
   en: {
-    tag: 'Build the band, keep the beat', dedication: 'For Mango & Canela 🐾', patitas: 'Little Paws', bigotes: 'Electric Whiskers', medianoche: 'Midnight Cats',
+    tag: 'Build the band, keep the beat', dedication: 'For Mango & Canela 🐾', tutorial: 'Tutorial', patitas: 'Little Paws', bigotes: 'Electric Whiskers', medianoche: 'Midnight Cats',
     peak: 'Jump', tunnel: 'Squash', diamond: 'Spin', watch: 'Watch', you: 'You!', perfect: 'Perfect!', good: 'Good',
     wrong: 'It was {s}', late: 'Late: {s}', half: 'Press both: ◇', extra: 'Extra tap', join: 'A new bandmate!',
     pause: 'Paused', resume: 'Resume', retry: 'Again', menu: 'Songs', win: 'What a band!', over: 'The line broke', low: 'Off the beat',
@@ -18,7 +18,7 @@ const TEXT = {
     swap: 'Pad: ∩ on {b}', mute: 'Sound', best: 'Best {p}%', lang: 'Language', update: 'New version · Update',
   },
   ja: {
-    tag: 'リズムで バンドを つくろう', dedication: 'マンゴーとカネラへ 🐾', patitas: 'ちいさな あし', bigotes: 'でんき ひげ', medianoche: 'まよなかの ねこ',
+    tag: 'リズムで バンドを つくろう', dedication: 'マンゴーとカネラへ 🐾', tutorial: 'れんしゅう', patitas: 'ちいさな あし', bigotes: 'でんき ひげ', medianoche: 'まよなかの ねこ',
     peak: 'ジャンプ', tunnel: 'ぺたんこ', diamond: 'まわる', watch: 'みて', you: 'どうぞ！', perfect: 'ぴったり！', good: 'いいね',
     wrong: '{s} でした', late: 'おそい：{s}', half: 'ふたつ おす：◇', extra: 'おしすぎ', join: 'なかまが きた！',
     pause: 'おやすみ', resume: 'つづける', retry: 'もういちど', menu: 'きょく', win: 'すてきな バンド！', over: 'せんが きれた', low: 'もう すこし',

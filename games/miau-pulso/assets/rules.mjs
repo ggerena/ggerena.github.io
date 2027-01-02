@@ -11,6 +11,16 @@ const SYMBOL = { '^': 'peak', n: 'tunnel', o: 'diamond' };
 
 export const TRACKS = [
   {
+    id: 'tutorial',
+    bpm: 72,
+    tutorial: true,
+    bars: [
+      '....^...', '....^...', '^...^...', '....n...',
+      '....n...', 'n...n...', '^...n...', 'n...^...',
+      '^.n.^...', '....o...', '^...o...', 'n...o...',
+    ],
+  },
+  {
     id: 'patitas',
     bpm: 96,
     bars: [

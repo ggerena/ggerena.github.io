@@ -234,6 +234,8 @@ const input = createInput({
   isSwapped: () => swapped,
 });
 
+const cueText = (type) => `${SIGN[type]} ${tr(type)}`;
+
 function playDemo() {
   const { scene, demo, track, beat } = run;
   for (const o of demo) {
@@ -243,7 +245,7 @@ function playDemo() {
     act(o.type);
     flash(o.type);
     audio.hit(track, o, false);
-    say(`${SIGN[o.type]} ${tr(o.type)}`, beat * 1.6);
+    say(cueText(o.type), beat * 1.6);
   }
   if (!run.told && scene.now > -beat) {
     run.told = true;
@@ -252,12 +254,13 @@ function playDemo() {
 }
 
 function guide() {
-  const { scene, chart, retry, beat } = run;
+  const { scene, chart, retry, beat, track } = run;
   if (retry) return;
-  const o = chart.slice(0, 6).find((c) => !c.state && !c.guided && c.t - scene.now < beat * 0.35);
+  const o = chart.slice(0, track.tutorial ? chart.length : 6).find((c) => !c.state && !c.guided && c.t - scene.now < beat * 0.35);
   if (!o) return;
   o.guided = true;
   flash(o.type);
+  if (track.tutorial) say(cueText(o.type), beat * 0.9);
 }
 
 function stepPlay(dt) {
